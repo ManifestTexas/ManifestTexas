@@ -224,6 +224,72 @@ create policy flyers_admin_update on storage.objects for update using (bucket_id
 drop policy if exists flyers_admin_delete on storage.objects;
 create policy flyers_admin_delete on storage.objects for delete using (bucket_id = 'flyers' and public.is_admin());
 
+-- ============================================================
+-- THE CROWD: members-only drops, reports, levels and fan photos
+-- Safe to run again; it only adds what is missing.
+-- ============================================================
+create table if not exists public.drops (id text primary key, data jsonb not null default '{}', updated_at timestamptz not null default now());
+create table if not exists public.reports (
+  id text primary key, data jsonb not null default '{}', updated_at timestamptz not null default now(),
+  user_id uuid default auth.uid() references auth.users on delete cascade
+);
+alter table public.drops enable row level security;
+alter table public.reports enable row level security;
+drop trigger if exists touch on public.drops;
+create trigger touch before update on public.drops for each row execute function public.touch();
+drop trigger if exists touch on public.reports;
+create trigger touch before update on public.reports for each row execute function public.touch();
+
+-- Drops (presale codes, free RSVP spots): any signed-in member can read them; only admins post them.
+drop policy if exists p_read on public.drops;
+drop policy if exists p_insert on public.drops;
+drop policy if exists p_update on public.drops;
+drop policy if exists p_delete on public.drops;
+create policy p_read on public.drops for select using (auth.uid() is not null);
+create policy p_insert on public.drops for insert with check (public.is_admin());
+create policy p_update on public.drops for update using (public.is_admin()) with check (public.is_admin());
+create policy p_delete on public.drops for delete using (public.is_admin());
+
+-- Reports: members flag posts; only admins (and the person who reported) can see them.
+drop policy if exists p_read on public.reports;
+drop policy if exists p_insert on public.reports;
+drop policy if exists p_update on public.reports;
+drop policy if exists p_delete on public.reports;
+create policy p_read on public.reports for select using (user_id = auth.uid() or public.is_admin());
+create policy p_insert on public.reports for insert with check (auth.uid() is not null and user_id = auth.uid());
+create policy p_update on public.reports for update using (false);
+create policy p_delete on public.reports for delete using (user_id = auth.uid() or public.is_admin());
+
+do $$ declare t text; begin
+  foreach t in array array['drops','reports'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- Levels: how many different shows each member was scanned in at. Only the count leaves the database.
+create or replace function public.crowd_levels()
+returns table(user_id uuid, shows bigint) language sql stable security definer set search_path = public as $$
+  select buyer_id, count(distinct event_id) from public.orders
+  where buyer_id is not null and status in ('paid','rsvp','comp')
+    and coalesce(nullif(data->>'checked', '')::numeric, 0) > 0
+  group by buyer_id
+$$;
+revoke all on function public.crowd_levels() from public;
+grant execute on function public.crowd_levels() to anon, authenticated;
+
+-- Fan photos for recap walls: members upload into their own folder, up to 6 MB, images only.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('crowd', 'crowd', true, 6291456, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists crowd_member_insert on storage.objects;
+create policy crowd_member_insert on storage.objects for insert
+  with check (bucket_id = 'crowd' and auth.uid() is not null and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists crowd_member_delete on storage.objects;
+create policy crowd_member_delete on storage.objects for delete
+  using (bucket_id = 'crowd' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
 -- ---------- make yourself the first admin ----------
 -- After you sign in on the site once with your email, run:
 --   insert into public.team(user_id, role)

@@ -12,20 +12,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const okUrl = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^\/(?!\/)/.test(u));
 const LIVE = () => MODE === 'live';
 
-const COLS = ['settings', 'business', 'venues', 'venuedeals', 'events', 'posts', 'comments', 'likes', 'orders', 'staff', 'shifts', 'inventory', 'contracts', 'ledger'];
-const ACCESS = { settings: 'all', venues: 'all', events: 'all', posts: 'all', comments: 'all', likes: 'all', orders: 'user', shifts: 'team', inventory: 'team', business: 'admin', venuedeals: 'admin', staff: 'admin', contracts: 'admin', ledger: 'admin' };
-const EXTRA = { posts: 'author_id', comments: 'author_id', likes: 'user_id', orders: 'buyer_id' };
+const COLS = ['settings', 'business', 'venues', 'venuedeals', 'events', 'posts', 'comments', 'likes', 'orders', 'staff', 'shifts', 'inventory', 'contracts', 'ledger', 'drops', 'reports'];
+const ACCESS = { settings: 'all', venues: 'all', events: 'all', posts: 'all', comments: 'all', likes: 'all', orders: 'user', shifts: 'team', inventory: 'team', business: 'admin', venuedeals: 'admin', staff: 'admin', contracts: 'admin', ledger: 'admin', drops: 'user', reports: 'user' };
+const EXTRA = { posts: 'author_id', comments: 'author_id', likes: 'user_id', orders: 'buyer_id', reports: 'user_id' };
 const S = {}; COLS.forEach(c => S[c] = []);
 const ME = { id: null, email: '', name: '', team: false, admin: false, write: false };
 const NAMES = {}, pending = {}, chain = {}, timers = {};
 const UI = { city: 'All', crowd: 'all', cat: 'All', payTab: 'payables', door: '', doorEv: '', staffEv: '', finEv: '', open: {}, siEmail: '', team: null };
-let DEMO = false, sb = null, CFG = null, MODE = 'loading', CH = null, FORM = null, CO = null, last = '';
+let DEMO = false, STORY = null, sb = null, CFG = null, MODE = 'loading', CH = null, FORM = null, CO = null, last = '';
 const canRead = c => { const a = ACCESS[c]; return a === 'all' || (a === 'user' && !!ME.id) || (a === 'team' && ME.team) || (a === 'admin' && ME.admin) };
 const ACTIVE = ['paid', 'rsvp', 'comp'];
 
 /* ---------- icons ---------- */
 const ic = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I = { feed: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), ticket: ic('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/>'), hq: ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'), info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), heart: ic('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'), chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'), share: ic('<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), minus: ic('<path d="M5 12h14"/>'), play: ic('<path d="M8 5v14l11-7z"/>'), flame: ic('<path d="M12 22c4 0 7-2.7 7-7 0-3.5-2.3-6-4-8 .2 2-1 3.5-2.2 3.5C11.6 10.5 12 7 9.5 3 9 7 5 9.5 5 15c0 4.3 3 7 7 7z"/>'), insta: ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'), link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), send: ic('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'), crowd: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>'), calplus: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>'), check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>') };
+const I = { feed: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), ticket: ic('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/>'), hq: ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'), info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), heart: ic('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'), chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'), share: ic('<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), minus: ic('<path d="M5 12h14"/>'), play: ic('<path d="M8 5v14l11-7z"/>'), flame: ic('<path d="M12 22c4 0 7-2.7 7-7 0-3.5-2.3-6-4-8 .2 2-1 3.5-2.2 3.5C11.6 10.5 12 7 9.5 3 9 7 5 9.5 5 15c0 4.3 3 7 7 7z"/>'), insta: ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'), link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), send: ic('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'), crowd: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>'), calplus: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>'), check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>'), camera: ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'), flag: ic('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'), badge: ic('<path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9L3.3 14.7l1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'), band: ic('<rect x="2" y="9" width="20" height="6" rx="2"/><path d="M17 9v6"/>'), qr: ic('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>') };
 
 /* ---------- dates and money ---------- */
 const TODAY = (() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()) })();
@@ -101,7 +101,7 @@ const poster = (e, cls = '') => `<div class="poster ${cls}${thumbUrl(e) ? ' has-
 const evMini = e => `<a class="evmini" href="#show-${esc(e.id)}"><span class="mthumb">${pic(e)}</span><span><b>${esc(e.artist)}</b><span class="sm mut">${esc(fd(e.date))} · ${esc(V(e.venue).name)}</span></span><span class="chip">${esc(cta(e))}</span></a>`;
 
 /* ---------- storage ---------- */
-const toRec = (t, r) => { const o = { ...(r.data || {}), id: r.id }; if (t === 'posts' || t === 'comments') o.by = r.author_id || null; if (t === 'likes') o.by = r.user_id || null; if (t === 'orders') o.buyer = r.buyer_id || null; return o };
+const toRec = (t, r) => { const o = { ...(r.data || {}), id: r.id }; if (t === 'posts' || t === 'comments') o.by = r.author_id || null; if (t === 'likes' || t === 'reports') o.by = r.user_id || null; if (t === 'orders') o.buyer = r.buyer_id || null; return o };
 const strip = rec => { const { id, by, buyer, ...data } = rec; return JSON.parse(JSON.stringify(data)) };
 function local(col, rec) { const a = S[col], i = a.findIndex(x => x.id === rec.id); if (i >= 0) a[i] = rec; else a.push(rec) }
 function failMsg(e) {
@@ -138,7 +138,7 @@ async function loadAll() {
     if (error) { console.warn(t, error.message); return }
     S[t] = (data || []).map(r => pending[t + '/' + r.id] || toRec(t, r));
   }));
-  resolveNames(); schedule();
+  resolveNames(); loadLevels(); syncGoing(); schedule();
 }
 function subscribe() {
   if (CH) sb.removeChannel(CH);
@@ -150,12 +150,12 @@ function subscribe() {
 function onChange(t, p) {
   if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id) { S[t] = S[t].filter(x => x.id !== id); schedule() } return }
   const r = p.new; if (!r || !r.id || pending[t + '/' + r.id]) return;
-  local(t, toRec(t, r)); if (t === 'posts' || t === 'comments' || t === 'likes') resolveNames(); schedule();
+  local(t, toRec(t, r)); if (t === 'posts' || t === 'comments' || t === 'likes') resolveNames(); if (t === 'orders') { syncGoing(); if (ME.team) loadLevels() } schedule();
 }
 let nameBusy = false;
 async function resolveNames() {
   if (!sb || nameBusy) return;
-  const ids = [...new Set([...S.posts.map(p => p.by), ...S.comments.map(c => c.by), ...S.likes.filter(l => String(l.postId).startsWith('go:')).map(l => l.by)].filter(id => id && !(id in NAMES)))];
+  const ids = [...new Set([...S.posts.map(p => p.by), ...S.comments.map(c => c.by), ...S.likes.filter(l => /^(go|crew):/.test(String(l.postId))).map(l => l.by)].filter(id => id && !(id in NAMES)))];
   if (!ids.length) return; nameBusy = true;
   try { const { data } = await sb.from('profiles').select('id,name').in('id', ids); ids.forEach(id => NAMES[id] = 'Member'); (data || []).forEach(p => NAMES[p.id] = p.name || 'Member') } catch (e) { }
   nameBusy = false; schedule();
@@ -190,7 +190,7 @@ function openForm(o) { FORM = o; const v = o.values || {};
 function readForm(f) { const o = {}; FORM.fields.forEach(x => { if (!x.n) return; const el = f.elements[x.n]; if (!el) return; o[x.n] = x.t === 'checkbox' ? el.checked : (x.t === 'number' || x.t === 'range') ? (el.value === '' ? null : +el.value) : el.value.trim() }); return o }
 const evList = none => [...(none ? [['', none]] : []), ...[...S.events].sort(byDate).map(e => [e.id, e.artist + ' · ' + fd(e.date)])];
 const evOpts = sel => [...S.events].sort(byDate).map(e => `<option value="${esc(e.id)}"${e.id === sel ? ' selected' : ''}>${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('');
-function drawQR(root) { if (typeof QRCode === 'undefined') return; root.querySelectorAll('.qr:empty').forEach(el => { try { new QRCode(el, { text: el.dataset.code, width: 112, height: 112, colorDark: '#0b0b0c', colorLight: '#ffffff' }) } catch (e) { } }) }
+function drawQR(root) { if (typeof QRCode === 'undefined') return; root.querySelectorAll('.qr:empty').forEach(el => { try { new QRCode(el, { text: el.dataset.code, width: +el.dataset.size || 112, height: +el.dataset.size || 112, colorDark: '#0b0b0c', colorLight: '#ffffff' }) } catch (e) { } }) }
 { const qs = document.createElement('script'); qs.src = QR_JS; qs.onload = () => { drawQR(main); drawQR(modalEl) }; document.head.append(qs) }
 const needSignIn = msg => { if (MODE !== 'live') { toast('Sign-in turns on once the site is connected.'); return true } if (!ME.id) { openSignin(msg); return true } return false };
 
@@ -236,15 +236,23 @@ function pollHTML(p) {
 function postHTML(p) {
   const ev = p.eventId && E(p.eventId), likes = S.likes.filter(l => l.postId === p.id), mine = !!ME.id && likes.some(l => l.by === ME.id);
   const cs = S.comments.filter(c => c.postId === p.id).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
-  return `<article class="paper post${p.brand ? ' brand' : ''}"><header>${avatar(p)}<div>${p.brand ? `<div class="sm mut">@manifesttexas · ${esc(ago(p.ts))}</div>` : `<b class="who">${esc(nameOf(p.by))}</b><div class="sm mut">${esc(ago(p.ts))}</div>`}</div>${ME.admin || (p.by && p.by === ME.id) ? `<button class="ib" data-act="delPost" data-id="${esc(p.id)}" aria-label="Delete post">${I.x}</button>` : ''}</header>
- <p class="ptext">${esc(p.text)}</p>${Array.isArray(p.poll) && p.poll.length > 1 ? pollHTML(p) : ''}${ev && (isPublic(ev) || ME.team) ? evMini(ev) : ''}
- <div class="acts">${LIVE() ? `<button class="ib${mine ? ' on' : ''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${mine}" aria-label="Fire">${I.flame}<span>${likes.length || ''}</span></button><button class="ib" data-act="cmts" data-id="${esc(p.id)}" aria-expanded="${!!UI.open[p.id]}" aria-label="Comments">${I.chat}<span>${cs.length || ''}</span></button>` : ''}${ev ? `<button class="ib" data-act="share" data-id="${esc(ev.id)}">${I.share}<span>Share</span></button>` : ''}</div>
- ${LIVE() && UI.open[p.id] ? `<div class="cmts">${cs.map(c => `<div class="cm"><b>${esc(nameOf(c.by))}</b> ${esc(c.text)}${ME.admin || (c.by && c.by === ME.id) ? ` <button class="ib" data-act="delCmt" data-id="${esc(c.id)}" aria-label="Delete comment">${I.x}</button>` : ''}</div>`).join('') || '<p class="sm mut">No comments yet.</p>'}${ME.id ? `<form class="row" data-form="cmt" data-id="${esc(p.id)}"><input id="c-${esc(p.id)}" name="text" maxlength="300" placeholder="Add a comment" aria-label="Add a comment" autocomplete="off"><button class="btn sm">Reply</button></form>` : `<button class="btn sm" data-act="signin">Sign in to comment</button>`}</div>` : ''}
+  const rep = ME.admin ? reportsFor(p.id).length : 0, iRep = !!ME.id && S.reports.some(r => r.id === p.id + '~' + ME.id), own = p.by && p.by === ME.id;
+  const ph = okPhoto(p.photo) ? `<button class="pphoto" data-act="photo" data-id="${esc(p.id)}" aria-label="Open photo"><img src="${esc(p.photo)}" alt="Photo from ${esc(p.brand ? 'Manifest Texas' : nameOf(p.by))}" loading="lazy" decoding="async"></button>` : '';
+  return `<article class="paper post${p.brand ? ' brand' : ''}"><header>${avatar(p)}<div>${p.brand ? `<div class="sm mut">@manifesttexas · ${esc(ago(p.ts))}</div>` : `<b class="who">${nameTag(p.by)}</b><div class="sm mut">${esc(ago(p.ts))}</div>`}</div>${ME.admin || own ? `<button class="ib" data-act="delPost" data-id="${esc(p.id)}" aria-label="Delete post">${I.x}</button>` : ''}</header>
+ ${rep ? `<div class="row wrap"><span class="chip s-low">Reported ${rep}×</span><button class="btn sm" data-act="clearReports" data-id="${esc(p.id)}">Clear reports</button></div>` : ''}
+ ${TAGS[p.tag] && p.tag ? `<span class="ptag">${esc(TAGS[p.tag])}</span>` : ''}${p.text ? `<p class="ptext">${esc(p.text)}</p>` : ''}${ph}${dropHTML(p)}${Array.isArray(p.poll) && p.poll.length > 1 ? pollHTML(p) : ''}${ev && (isPublic(ev) || ME.team) ? evMini(ev) : ''}
+ <div class="acts">${LIVE() ? `<button class="ib${mine ? ' on' : ''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${mine}" aria-label="Fire">${I.flame}<span>${likes.length || ''}</span></button><button class="ib" data-act="cmts" data-id="${esc(p.id)}" aria-expanded="${!!UI.open[p.id]}" aria-label="Comments">${I.chat}<span>${cs.length || ''}</span></button>` : ''}${ev ? `<button class="ib" data-act="share" data-id="${esc(ev.id)}">${I.share}<span>Share</span></button>` : ''}<span class="grow"></span>${ME.admin && p.by && !p.brand ? `<button class="ib" data-act="verify" data-id="${esc(p.by)}" aria-label="Give a badge">${I.badge}</button>` : ''}${LIVE() && ME.id && !own && !p.brand ? `<button class="ib" data-act="report" data-id="${esc(p.id)}" aria-label="${iRep ? 'Reported' : 'Report post'}"${iRep ? ' disabled' : ''}>${I.flag}</button>` : ''}</div>
+ ${LIVE() && UI.open[p.id] ? `<div class="cmts">${cs.map(cmtHTML).join('') || '<p class="sm mut">No comments yet.</p>'}${ME.id ? cmtForm(p.id) : `<button class="btn sm" data-act="signin">Sign in to comment</button>`}</div>` : ''}
  </article>` }
+const cmtHTML = c => `<div class="cm"><b>${nameTag(c.by)}</b> ${esc(c.text)}${ME.admin || (c.by && c.by === ME.id) ? ` <button class="ib" data-act="delCmt" data-id="${esc(c.id)}" aria-label="Delete comment">${I.x}</button>` : ''}</div>`;
+const cmtForm = id => `<form class="row" data-form="cmt" data-id="${esc(id)}"><input id="c-${esc(id)}" name="text" maxlength="300" placeholder="Add a comment" aria-label="Add a comment" autocomplete="off"><button class="btn sm">Reply</button></form>`;
 function composer(evId) {
-  const up = upcoming().filter(isPublic);
-  if (ME.id) return `<form class="paper compose" data-form="post"><textarea id="cmp" name="text" rows="2" maxlength="600" placeholder="${evId ? 'Carpools, set times, who you’re bringing' : 'Who’s pulling up this weekend?'}" aria-label="Write a post"></textarea>${ME.admin ? '<details><summary>Add a poll</summary><textarea id="cmppoll" name="poll" rows="3" placeholder="One option per line, 2 to 6 options" aria-label="Poll options"></textarea></details>' : ''}<div class="row"><select id="cmpev" name="eventId" aria-label="Tag a show"><option value="">Tag a show</option>${up.map(e => `<option value="${esc(e.id)}"${e.id === evId ? ' selected' : ''}>${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('')}</select>${ME.admin ? '<label class="tog"><input type="checkbox" id="cmpbrand" name="brand">As Manifest Texas</label>' : ''}<button class="btn pri">Post</button></div></form>`;
-  if (LIVE()) return `<div class="paper signin-card"><span>Join the crowd: post, react, vote on polls and keep your tickets in one place.</span><button class="btn pri" data-act="signin">Sign in</button></div>`;
+  const up = upcoming().filter(isPublic), ev = evId && E(evId), past = ev && days(ev.date) < 0, list = ev && !up.includes(ev) ? [ev, ...up] : up;
+  if (ME.id) return `<form class="paper compose" data-form="post"><textarea id="cmp" name="text" rows="2" maxlength="600" placeholder="${past ? 'How was it? Post your photos from the night' : evId ? 'Rides, pregames, set times, who you’re bringing' : 'Who’s pulling up this weekend?'}" aria-label="Write a post"></textarea>
+ ${PHOTO ? `<div class="pprev"><img src="${esc(PHOTO.url)}" alt="Photo to post"><button type="button" class="ib" data-act="unphoto" aria-label="Remove photo">${I.x}</button></div>` : ''}
+ ${ME.admin ? `<details><summary>Manifest Texas tools</summary><label class="tog"><input type="checkbox" id="cmpbrand" name="brand">Post as Manifest Texas</label><label><span>Poll options, one per line (2 to 6)</span><textarea id="cmppoll" name="poll" rows="3" placeholder="Austin&#10;Dallas"></textarea></label><div class="fg"><label><span>Members-only code</span><input id="cmpcode" name="dcode" maxlength="60" placeholder="Presale or RSVP code"></label><label><span>Where to use it</span><input id="cmplink" name="dlink" type="url" placeholder="https://"></label></div><p class="note">A code turns the post into a drop: everyone sees the post, only signed-in members see the code.</p></details>` : ''}
+ <div class="row"><select id="cmptag" name="tag" aria-label="What kind of post">${Object.entries(TAGS).map(([k, l]) => `<option value="${k}"${past && k === 'photos' ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><select id="cmpev" name="eventId" aria-label="Tag a show"><option value="">Tag a show</option>${list.map(e => `<option value="${esc(e.id)}"${e.id === evId ? ' selected' : ''}>${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('')}</select><label class="btn sm line photo-btn">${I.camera}<span>${PHOTO ? 'Change photo' : 'Photo'}</span><input type="file" name="photo" accept="image/*" data-photo="1" hidden></label><button class="btn pri">Post</button></div></form>`;
+  if (LIVE()) return `<div class="paper signin-card"><span>Join the crowd: post, react, vote on polls, roll with a crew and collect a wristband for every show.</span><button class="btn pri" data-act="signin">Sign in</button></div>`;
   return `<div class="paper signin-card"><span>Fan accounts open soon. Until then, show news lands here and on Instagram.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Instagram</a></div>` }
 const igCard = () => `<div class="card pad"><div class="ig">${I.insta}<div><h3>@manifesttexas</h3><p class="sm mut">Lineups, drops and recaps hit Instagram first. Tag us in your show pics.</p></div></div><a class="btn wide" href="${IG}" target="_blank" rel="noopener">Follow on Instagram</a></div>`;
 const billCard = () => `<form class="card pad bill" data-form="mix"><h3>Get on a bill</h3><p class="sm mut">DJs and artists: send us your mix. We pick openers and run DJ contests for upcoming shows.</p><div class="fg"><label><span>DJ or artist name</span><input id="mx-name" name="name" required autocomplete="nickname"></label><label><span>City</span><input id="mx-city" name="city" autocomplete="address-level2"></label><label><span>Instagram</span><input id="mx-ig" name="ig" placeholder="@yourname" autocapitalize="off"></label><label><span>Sound</span><select id="mx-sound" name="sound">${['Bass', 'Dubstep', 'Drum & bass', 'Techno', 'House', 'Hip-hop', 'Latin', 'Other'].map(s => `<option>${s}</option>`).join('')}</select></label><label class="full"><span>Mix or track link</span><input id="mx-link" name="link" type="url" required inputmode="url" placeholder="SoundCloud, Mixcloud or YouTube"></label></div><button class="btn pri wide">${I.send}Send my mix</button><p class="note">Opens your email app with everything filled in, addressed to ${MAIL}.</p></form>`;
@@ -253,21 +261,111 @@ const ticker = up => { const it = (e, h) => `<a href="#show-${esc(e.id)}"${h ? '
   return `<nav class="tick" aria-label="Upcoming shows"><div>${set(false)}${set(true).replace(/<a /g, '<a aria-hidden="true" ')}${up.length < 3 ? set(true).replace(/<a /g, '<a aria-hidden="true" ') + set(true).replace(/<a /g, '<a aria-hidden="true" ') : ''}</div></nav>` };
 function stageHTML(n) {
   const d = days(n.date), tag = d === 0 ? 'Tonight' : d === 1 ? 'Tomorrow' : 'Next up';
-  return `<section class="stage" aria-label="Next show"><a class="art" href="#show-${esc(n.id)}">${paste(n, true)}</a><div class="info"><span class="chip live">${tag} · ${esc(fd(n.date, { weekday: 'long' }))}</span>${n.sub ? `<span class="mut">${esc(n.sub)}</span>` : ''}<h1 class="bigname chrome">${esc(n.artist)}</h1>${n.title ? `<span class="psub">${esc(n.title)}</span>` : ''}<span class="pmeta">${esc(where(n))}${n.doors ? ' · Doors ' + esc(ft(n.doors)) : ''}</span>${countdown(n)}<div class="acts2">${ticketBtn(n)}${goingBtn(n)}<button class="btn line" data-act="share" data-id="${esc(n.id)}">${I.share}Share</button></div></div></section>` }
+  return `<section class="stage" aria-label="Next show"><a class="art" href="#show-${esc(n.id)}">${paste(n, true)}</a><div class="info"><span class="chip live">${tag} · ${esc(fd(n.date, { weekday: 'long' }))}</span>${n.sub ? `<span class="mut">${esc(n.sub)}</span>` : ''}<h1 class="bigname chrome">${esc(n.artist)}</h1>${n.title ? `<span class="psub">${esc(n.title)}</span>` : ''}<span class="pmeta">${esc(where(n))}${n.doors ? ' · Doors ' + esc(ft(n.doors)) : ''}</span>${countdown(n)}${goalHTML(n)}<div class="acts2">${ticketBtn(n)}${goingBtn(n)}<button class="btn line" data-act="share" data-id="${esc(n.id)}">${I.share}Share</button></div></div></section>` }
 function vFeed() {
   const up = upcoming().filter(isPublic), next = up[0];
-  const posts = [...S.posts].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const posts = wallPosts().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   return `${next ? stageHTML(next) : `<section class="stage"><div class="info"><h1 class="bigname chrome">New dates soon</h1><p class="mut">Follow <a href="${IG}" target="_blank" rel="noopener">@manifesttexas</a> for the next announcement.</p></div></section>`}
  ${up.length ? ticker(up) : ''}
  ${up.length > 1 ? `<section class="sec"><div class="sech"><div><h2>On the wall</h2><p class="mut">Every show coming up across Texas.</p></div><div class="row"><div class="wnav"><button class="ib" data-act="wall" data-v="-1" aria-label="Previous shows">${I.back}</button><button class="ib" data-act="wall" data-v="1" aria-label="More shows" style="transform:scaleX(-1)">${I.back}</button></div><a class="btn sm" href="#shows">All shows</a></div></div><div class="wall" id="wall" tabindex="0" aria-label="Upcoming show flyers">${up.slice(1).map(wcard).join('')}</div></section>` : ''}
  <section class="sec"><div class="sech"><div><h2>The crowd</h2><p class="mut">News from us, posts from you. React, comment and link up before the show.</p></div><a class="btn sm" href="#crowd">Open the crowd</a></div><div class="crowdgrid"><div class="notes">${composer('')}${posts.slice(0, 6).map(postHTML).join('')}</div><aside class="side2">${billCard()}${igCard()}</aside></div></section>
  ${footer()}` }
 function vCrowd() {
-  const up = upcoming().filter(isPublic); if (UI.crowd !== 'all' && !up.some(e => e.id === UI.crowd)) UI.crowd = 'all';
-  const posts = [...S.posts].filter(p => UI.crowd === 'all' || p.eventId === UI.crowd).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-  return `<div class="sech"><div><h1>The crowd</h1><p class="mut">Talk shows, find a ride, vote on what we book next. Be good to each other.</p></div></div>
- ${up.length ? `<div class="scroll chips" role="group" aria-label="Filter by show"><button class="chip${UI.crowd === 'all' ? ' on' : ''}" data-act="crowd" data-v="all">Everything</button>${up.map(e => `<button class="chip${UI.crowd === e.id ? ' on' : ''}" data-act="crowd" data-v="${esc(e.id)}">${esc(e.artist)}</button>`).join('')}</div>` : ''}
- <div class="crowdgrid"><div class="notes">${composer(UI.crowd === 'all' ? '' : UI.crowd)}${posts.map(postHTML).join('') || '<p class="paper empty">Nothing on the wall for this show yet. Start it off.</p>'}</div><aside class="side2">${billCard()}${igCard()}</aside></div>${footer()}` }
+  const up = upcoming().filter(isPublic), rp = ME.admin ? [...new Set(S.reports.map(r => r.postId))] : [];
+  if (UI.crowd === 'reported' ? !rp.length : UI.crowd !== 'all' && !up.some(e => e.id === UI.crowd)) UI.crowd = 'all';
+  const posts = wallPosts().filter(p => UI.crowd === 'all' || (UI.crowd === 'reported' ? rp.includes(p.id) : p.eventId === UI.crowd)).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  return `<div class="sech"><div><h1>The crowd</h1><p class="mut">Talk shows, find a ride, vote on what we book next. Be good to each other.</p></div>${LIVE() && ME.id ? `<a class="btn sm" href="#me">${I.band}Your wristband wall</a>` : ''}</div>
+ ${up.length || rp.length ? `<div class="scroll chips" role="group" aria-label="Filter by show"><button class="chip${UI.crowd === 'all' ? ' on' : ''}" data-act="crowd" data-v="all">Everything</button>${up.map(e => `<button class="chip${UI.crowd === e.id ? ' on' : ''}" data-act="crowd" data-v="${esc(e.id)}">${esc(e.artist)}</button>`).join('')}${rp.length ? `<button class="chip s-low${UI.crowd === 'reported' ? ' on' : ''}" data-act="crowd" data-v="reported">Reported · ${rp.length}</button>` : ''}</div>` : ''}
+ <div class="crowdgrid"><div class="notes">${UI.crowd === 'reported' ? '' : composer(UI.crowd === 'all' ? '' : UI.crowd)}${posts.map(postHTML).join('') || '<p class="paper empty">Nothing on the wall here yet. Start it off.</p>'}</div><aside class="side2">${LIVE() ? crewsCard() : ''}${rulesCard()}${billCard()}${igCard()}</aside></div>${footer()}` }
+
+/* ---------- community: badges, levels, crews, drops, goals ---------- */
+const TAGS = { '': 'Just talking', 'ride-offer': 'Offering a ride', 'ride-need': 'Need a ride', meetup: 'Meetup or pregame', photos: 'Photos from the night', lost: 'Lost and found' };
+const LEVELS = [['Day One', 10], ['Regular', 3], ['Rookie', 1]];
+const LV = {}; let PHOTO = null;
+const levelOf = n => LEVELS.find(([, m]) => n >= m) || null;
+const nextLevel = n => [...LEVELS].reverse().find(([, m]) => n < m) || null;
+const VER = () => (row('settings', 'crowd') || {}).verified || {};
+const lvlBadge = id => { const l = levelOf(LV[id] || 0); return l ? `<span class="lvl lv-${l[0].replace(/\W/g, '').toLowerCase()}">${esc(l[0])}</span>` : '' };
+const nameTag = id => { const v = VER()[id]; return `${esc(nameOf(id))}${v ? `<span class="vb" title="Verified ${esc(v)}">${I.check}${esc(v)}</span>` : ''}${lvlBadge(id)}` };
+const wallPosts = () => S.posts.filter(p => p.kind !== 'crew');
+const reportsFor = id => S.reports.filter(r => r.postId === id);
+const okPhoto = u => okUrl(u) || (DEMO && /^blob:/.test(String(u || '')));
+const crews = () => S.posts.filter(p => p.kind === 'crew');
+const crewIds = cid => [...new Set(S.likes.filter(l => l.postId === 'crew:' + cid).map(l => l.by).filter(Boolean))];
+const inCrew = cid => !!ME.id && S.likes.some(l => l.id === 'crew:' + cid + '~' + ME.id);
+const crewsGoing = e => { const g = new Set(goers(e.id).map(l => l.by)); return crews().map(c => [c, crewIds(c.id).filter(u => g.has(u)).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]) };
+function dropHTML(p) {
+  if (!p.drop) return ''; const d = row('drops', p.id);
+  if (ME.id && d) return `<div class="drop"><span class="sm">Members-only drop</span><b class="dcode">${esc(d.code)}</b><div class="row wrap"><button class="btn sm" data-act="copyCode" data-id="${esc(p.id)}">${I.link}Copy code</button>${okUrl(d.link) ? `<a class="btn sm pri" href="${esc(d.link)}" target="_blank" rel="noopener">Use it</a>` : ''}</div></div>`;
+  if (ME.id) return `<div class="drop"><span class="sm">Members-only drop</span><p class="sm">This drop has ended.</p></div>`;
+  if (LIVE()) return `<div class="drop locked"><span class="sm">Members-only drop</span><p>Crowd members get this first. Sign in to unlock it.</p><button class="btn sm pri" data-act="signin">Sign in to unlock</button></div>`;
+  return `<div class="drop locked"><span class="sm">Members-only drop</span><p>Crowd members get this first. Fan accounts open soon.</p></div>` }
+const goalHTML = e => { const n = num(e.goalN); if (!LIVE() || !n || days(e.date) < 0) return ''; const c = goers(e.id).length, hit = c >= n;
+  return `<div class="goal"><div class="hrow"><b>${hit ? 'Goal hit' : 'Crowd goal'}</b><span class="num sm">${c} of ${n} going</span></div><span class="bar"><i style="width:${Math.min(100, c / n * 100).toFixed(1)}%"></i></span>${e.goalText ? `<p class="sm">${hit ? 'We hit it: ' : `At ${n} going: `}${esc(e.goalText)}</p>` : ''}</div>` };
+const rulesCard = () => `<div class="card pad rules"><h3>House rules</h3><ul><li>Be good to each other.</li><li>Look out for your people: water, ear protection, a safe ride home.</li><li>No ticket resales here. Buy from the official link so you don't get scammed.</li><li>See something off? Report it and we'll handle it.</li></ul></div>`;
+function crewsCard() {
+  const top = crews().map(c => [c, crewIds(c.id).length]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<div class="card pad"><h3>Crews</h3><p class="sm mut">Roll with your people. Your crew shows up on every show you're going to.</p>${top.length ? `<div class="crewlist">${top.map(([c, n]) => `<a class="mini" href="#crew-${esc(c.id)}"><span class="cav">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><span class="sm mut">${n} member${n === 1 ? '' : 's'}</span></span></a>`).join('')}</div>` : ''}${ME.id ? crewForm() : `<button class="btn wide" data-act="signin">Sign in to start a crew</button>`}</div>` }
+const crewForm = () => `<form class="row" data-form="crew"><input id="crew-name" name="name" maxlength="40" required placeholder="Crew name" aria-label="Crew name"><button class="btn sm pri">Start</button></form>`;
+const syncKey = () => 'mtx-synced-' + ME.id;
+function syncGoing() {
+  if (!LIVE() || !ME.id) return; let done = []; try { done = JSON.parse(localStorage.getItem(syncKey()) || '[]') } catch (e) { }
+  S.orders.filter(o => o.buyer === ME.id && ACTIVE.includes(o.status)).forEach(o => { const e = E(o.eventId); if (!e || days(e.date) < 0 || done.includes(e.id)) return; done.push(e.id);
+    if (!amGoing(e.id)) put('likes', { id: 'go:' + e.id + '~' + ME.id, postId: 'go:' + e.id, by: ME.id, ts: new Date().toISOString() }) });
+  try { localStorage.setItem(syncKey(), JSON.stringify(done.slice(-200))) } catch (e) { } }
+async function loadLevels() { if (!sb) return; try { const { data, error } = await sb.rpc('crowd_levels'); if (error) return; Object.keys(LV).forEach(k => delete LV[k]); (data || []).forEach(r => LV[r.user_id] = +r.shows || 0); schedule() } catch (e) { } }
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try { const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url });
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', .82)) } finally { URL.revokeObjectURL(url) } }
+
+/* ---------- your crowd profile: wristband wall ---------- */
+const bandHTML = (e, i) => `<a class="band" href="#show-${esc(e.id)}" style="--h:${num(e.hue) || hash(e.id) % 360};--r:${[-1.6, .9, -.4, 1.4, -1.1][i % 5]}deg"><b>${esc(e.artist)}</b><small>${esc(fd(e.date))} · ${esc(cityOf(e) || V(e.venue).name)}</small></a>`;
+function vMe() {
+  if (!LIVE()) return `<h1>Your crowd profile</h1><div class="card empty"><p>Fan accounts open soon. You'll collect a wristband for every Manifest show you hit.</p></div>${footer()}`;
+  if (!ME.id) return `<h1>Your crowd profile</h1><div class="card empty"><p>Sign in to see your wristband wall, your crews and the shows you're going to.</p><p style="margin-top:12px"><button class="btn pri" data-act="signin">Sign in</button></p></div>${footer()}`;
+  const bands = [...new Set(S.orders.filter(o => o.buyer === ME.id && ACTIVE.includes(o.status) && num(o.checked) > 0).map(o => o.eventId))].map(E).filter(Boolean).sort(byDate).reverse();
+  const n = Math.max(LV[ME.id] || 0, bands.length), lv = levelOf(n), nx = nextLevel(n);
+  const going = upcoming().filter(e => isPublic(e) && amGoing(e.id)), mine = crews().filter(c => inCrew(c.id));
+  return `<div class="mehead"><div><p class="mut">Your crowd profile</p><h1 class="chrome">${esc(ME.name || 'You')}</h1><p class="row wrap">${lv ? lvlBadge(ME.id) || `<span class="lvl">${esc(lv[0])}</span>` : '<span class="lvl">New in the crowd</span>'}${VER()[ME.id] ? `<span class="vb">${I.check}${esc(VER()[ME.id])}</span>` : ''}<span class="sm mut">${n} show${n === 1 ? '' : 's'}${nx ? ` · ${nx[1] - n} more to ${esc(nx[0])}` : ''}</span></p>${nx ? `<span class="bar lvbar"><i style="width:${Math.min(100, n / nx[1] * 100).toFixed(1)}%"></i></span>` : ''}</div><div class="row wrap"><button class="btn sm" data-act="account">Edit name</button><button class="btn sm ghost" data-act="signout">Sign out</button></div></div>
+ <section class="sec"><div class="sech"><div><h2>Wristband wall</h2><p class="mut">Every show you get scanned into at the door adds a wristband.</p></div></div>${bands.length ? `<div class="bands">${bands.map(bandHTML).join('')}</div>` : '<p class="card empty">Your first wristband shows up here after your ticket or RSVP is scanned at the door.</p>'}</section>
+ <section class="sec"><div class="sech"><div><h2>Going next</h2></div><a class="btn sm" href="#shows">Find a show</a></div>${going.length ? `<div class="slist">${going.map(srow).join('')}</div>` : '<p class="card empty">Tap “I’m going” on a show and it lands here. Tickets and RSVPs you get here count automatically.</p>'}</section>
+ <section class="sec"><div class="sech"><div><h2>Your crews</h2><p class="mut">Start one and send the invite link to your people.</p></div></div>${mine.length ? `<div class="crewlist card pad">${mine.map(c => `<a class="mini" href="#crew-${esc(c.id)}"><span class="cav">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><span class="sm mut">${crewIds(c.id).length} members</span></span></a>`).join('')}</div>` : ''}<div class="card pad" style="margin-top:12px">${crewForm()}</div></section>
+ <section class="sec"><div class="sech"><div><h2>Levels</h2><p class="mut">Levels count shows you came to, not money spent.</p></div></div><div class="lvls">${[...LEVELS].reverse().map(([l, m]) => `<div class="card pad${lv && lv[0] === l ? ' cur' : ''}"><span class="lvl lv-${l.replace(/\W/g, '').toLowerCase()}">${l}</span><p class="sm">${m === 1 ? 'Your first Manifest show' : m + ' shows'}</p></div>`).join('')}</div><p class="note" style="margin-top:10px">Perks for Regulars and Day Ones get announced in the Crowd.</p></section>${footer()}` }
+
+/* ---------- crews ---------- */
+function vCrew(id) {
+  const c = row('posts', id); if (!c || c.kind !== 'crew') return `<a class="back" href="#crowd">${I.back} Crowd</a><p class="empty">That crew isn't around anymore.</p>`;
+  const ids = crewIds(id), me = inCrew(id), owner = c.by === ME.id, chat = S.comments.filter(m => m.postId === id).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  const shows = upcoming().filter(isPublic).map(e => [e, ids.filter(u => goers(e.id).some(l => l.by === u))]).filter(([, u]) => u.length);
+  return `<a class="back" href="#crowd">${I.back} Crowd</a>
+ <div class="mehead"><div><p class="mut">Crew</p><h1 class="chrome">${esc(c.name)}</h1><p class="sm mut">${ids.length} member${ids.length === 1 ? '' : 's'} · started by ${esc(nameOf(c.by))}</p></div><div class="row wrap">${LIVE() ? (me ? `<button class="btn sm" data-act="crewLeave" data-id="${esc(id)}">Leave crew</button>` : `<button class="btn pri" data-act="crewJoin" data-id="${esc(id)}">${I.crowd}Join this crew</button>`) : ''}<button class="btn sm" data-act="crewInvite" data-id="${esc(id)}">${I.link}Copy invite link</button>${owner || ME.admin ? `<button class="btn sm ghost" data-act="crewDel" data-id="${esc(id)}">Delete crew</button>` : ''}</div></div>
+ <section class="sec"><h2>Going next</h2>${shows.length ? `<div class="slist" style="margin-top:12px">${shows.map(([e, u]) => `<a class="srow" href="#show-${esc(e.id)}"><span class="dblk"><small>${esc(pd(e.date).toLocaleDateString('en-US', { month: 'short' }))}</small><b>${pd(e.date).getDate()}</b><small>${esc(pd(e.date).toLocaleDateString('en-US', { weekday: 'short' }))}</small></span>${paste(e)}<span class="sinfo"><b>${esc(e.artist)}</b><span class="sm mut">${esc(where(e))}</span></span><span class="sact row wrap"><span class="faces">${u.slice(0, 5).map(x => `<span>${esc(initials(nameOf(x)))}</span>`).join('')}</span><span class="sm mut">${u.length} from the crew</span></span></a>`).join('')}</div>` : '<p class="card empty" style="margin-top:12px">Nobody in the crew has said they’re going to a show yet.</p>'}</section>
+ <section class="sec"><h2>Members</h2><div class="card pad memlist" style="margin-top:12px">${ids.map(u => `<div>${nameTag(u)}</div>`).join('') || '<p class="mut">No members yet.</p>'}</div></section>
+ <section class="sec"><h2>Crew chat</h2><p class="mut">Anyone can read it; members can post.</p><div class="paper" style="margin-top:14px"><div class="cmts" style="border:0;margin:0;padding:0">${chat.map(cmtHTML).join('') || '<p class="sm mut">No messages yet. Say what’s up.</p>'}${me ? cmtForm(id) : ''}</div></div></section>${footer()}` }
+
+/* ---------- story card for Instagram ---------- */
+async function storyCard(e) {
+  const load = u => new Promise(r => { if (!u) return r(null); const i = new Image(); if (/^https?:/.test(u)) i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = u });
+  try { await Promise.all([document.fonts.load('900 120px "Big Shoulders Display"'), document.fonts.load('700 40px Archivo')]) } catch (er) { }
+  const [fl, logo] = await Promise.all([load(flyerUrl(e)), load(ASSET + 'img/logo-manifest-texas-sm.png')]);
+  const draw = flyer => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    x.fillStyle = '#210a0d'; x.fillRect(0, 0, 1080, 1920); const g = x.createRadialGradient(540, 0, 40, 540, 0, 1250); g.addColorStop(0, '#5a1f25'); g.addColorStop(1, 'rgba(33,10,13,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    if (logo) { const h = 104, w = logo.width * h / logo.height; x.drawImage(logo, 540 - w / 2, 84, w, h) }
+    let y = 270;
+    if (flyer) { const k = Math.min(800 / flyer.width, 960 / flyer.height), w = flyer.width * k, h = flyer.height * k; x.save(); x.translate(540, y + h / 2); x.rotate(-.025); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 60; x.shadowOffsetY = 28; x.fillStyle = '#000'; x.fillRect(-w / 2, -h / 2, w, h); x.shadowColor = 'transparent'; x.drawImage(flyer, -w / 2, -h / 2, w, h);
+      x.fillStyle = 'rgba(236,226,200,.72)'; [[-.3, -.13], [.3, .11]].forEach(([p, r]) => { x.save(); x.translate(w * p, -h / 2); x.rotate(r); x.fillRect(-64, -19, 128, 38); x.restore() }); x.restore(); y += h + 60 } else y += 200;
+    y = Math.min(Math.max(y + 130, 1100), 1420); x.textAlign = 'center';
+    const ch = x.createLinearGradient(0, y - 160, 0, y); [[0, '#ffffff'], [.36, '#e8e3de'], [.5, '#8f8781'], [.62, '#f4f0ec'], [1, '#bdb6b0']].forEach(([o, col]) => ch.addColorStop(o, col));
+    const fit = (t, size, font, maxW) => { let s = size; do { x.font = `${font} ${s}px ${font.includes('900') ? '"Big Shoulders Display", Impact, sans-serif' : 'Archivo, Arial, sans-serif'}`; s -= 4 } while (x.measureText(t).width > maxW && s > 24) };
+    fit("I'M GOING", 190, '900', 980); x.fillStyle = '#0a0204'; x.fillText("I'M GOING", 540, y + 6); x.fillStyle = ch; x.fillText("I'M GOING", 540, y);
+    fit(String(e.artist).toUpperCase(), 104, '900', 960); x.fillStyle = '#f2ede6'; x.fillText(String(e.artist).toUpperCase(), 540, y + 120);
+    fit(`${fd(e.date, { weekday: 'short' })} · ${where(e)}`, 44, '700', 960); x.fillStyle = '#c9b3b5'; x.fillText(`${fd(e.date, { weekday: 'short' })} · ${where(e)}`, 540, y + 190);
+    x.fillStyle = '#93a6ff'; x.fillRect(240, 1730, 600, 92); x.fillStyle = '#1a0709'; fit('manifesttexas.com', 46, '700', 560); x.fillText('manifesttexas.com', 540, 1792);
+    return c };
+  let c = draw(fl), url; try { url = c.toDataURL('image/png') } catch (er) { c = draw(null); url = c.toDataURL('image/png') }
+  return { c, url } }
 
 /* ---------- shows: the Texas route ---------- */
 const CITY = { Austin: [-97.74, 30.27, 'r'], Manchaca: [-97.83, 30.14, 'b'], 'Marble Falls': [-98.27, 30.58, 'l'], Dallas: [-96.8, 32.78, 'r'], 'Fort Worth': [-97.33, 32.75, 'l'], 'San Antonio': [-98.49, 29.42, 'l'], Houston: [-95.37, 29.76, 'r'] };
@@ -299,7 +397,9 @@ function vShow(id) {
   const free = tiers.length && tiers.every(t => !num(t.price));
   const ext = e.extUrl && okUrl(e.extUrl) && open ? `<a class="btn${tiers.length ? '' : ' pri'} wide" href="${esc(e.extUrl)}" target="_blank" rel="noopener">${I.ticket}${esc(extLabel(e))}</a>` : '';
   const map = v.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + v.address)}` : '';
-  const g = goers(e.id), posts = S.posts.filter(p => p.eventId === e.id).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const g = goers(e.id), all = wallPosts().filter(p => p.eventId === e.id).sort((a, b) => String(b.ts).localeCompare(String(a.ts))), cg = crewsGoing(e), pics = all.filter(p => okPhoto(p.photo));
+  const has = { rides: all.some(p => /^ride/.test(p.tag)), meetup: all.some(p => p.tag === 'meetup'), photos: pics.length > 0 }, tf = has[UI.thr] ? UI.thr : 'all';
+  const posts = all.filter(p => tf === 'all' || (tf === 'rides' ? /^ride/.test(p.tag) : tf === 'photos' ? okPhoto(p.photo) : p.tag === tf));
   return `<div class="hrow"><a class="back" href="#shows">${I.back} Shows</a>${ME.admin ? `<button class="btn sm" data-act="editEvent" data-id="${esc(e.id)}">Edit show</button>` : ''}</div>
  <div class="show"><div class="art">${paste(e, true)}</div><div>
  ${!isPublic(e) ? '<span class="chip s-draft">Draft. Only your team sees this page.</span>' : ''}
@@ -307,20 +407,24 @@ function vShow(id) {
  ${upc ? countdown(e) : ''}
  <dl class="facts"><div><dt>When</dt><dd>${esc(fd(e.date, { weekday: 'long' }))}${e.doors ? '<br>Doors ' + esc(ft(e.doors)) : ''}${e.ends ? ' – ' + esc(ft(e.ends)) : ''}</dd></div><div><dt>Where</dt><dd>${esc(v.name)}${v.address ? `<br><a class="sm mut" href="${esc(map)}" target="_blank" rel="noopener">${esc(v.address)}</a>` : v.city ? `<br><span class="sm mut">${esc(v.city)}</span>` : ''}</dd></div>${e.age ? `<div><dt>Ages</dt><dd>${esc(e.age)}</dd></div>` : ''}${e.genre ? `<div><dt>Sound</dt><dd>${esc(e.genre)}</dd></div>` : ''}</dl>
  <div class="card tix">${tiers.length && open ? `${tiers.map(t => { const n = st.tier[t.name] || 0, q = num(t.qty), left = q ? Math.max(0, q - n) : null; return `<div class="tier"><div><b>${esc(t.name)}</b>${left === 0 ? ' <span class="chip s-low">Sold out</span>' : left != null && left <= 25 ? ` <span class="sm mut">${left} left</span>` : ''}</div><b class="num">${num(t.price) ? money(t.price) : 'Free'}</b></div>` }).join('')}<button class="btn pri wide" data-act="checkout" data-id="${esc(e.id)}">${free ? 'RSVP free' : 'Get tickets'}</button>${ext}` : ext || `<b>${esc(cta(e))}</b>`}
- ${upc ? `<div class="row wrap"><a class="btn sm line grow" href="${esc(calUrl(e))}" target="_blank" rel="noopener">${I.calplus}Add to calendar</a><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button><button class="btn sm line grow" data-act="copyLink" data-id="${esc(e.id)}">${I.link}Copy link</button></div>` : `<div class="row wrap"><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button></div>`}</div>
- ${LIVE() && upc ? `<div class="going">${goingBtn(e)}${g.length ? `<span class="faces" aria-hidden="true">${g.slice(0, 5).map(l => `<span>${esc(initials(nameOf(l.by)))}</span>`).join('')}</span><span class="sm mut">${g.length} going${amGoing(e.id) ? ', including you' : ''}</span>` : '<span class="sm mut">Be the first to say you’re going.</span>'}</div>` : ''}
+ ${upc ? `<div class="row wrap"><a class="btn sm line grow" href="${esc(calUrl(e))}" target="_blank" rel="noopener">${I.calplus}Add to calendar</a><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button><button class="btn sm line grow" data-act="copyLink" data-id="${esc(e.id)}">${I.link}Copy link</button><button class="btn sm line grow" data-act="story" data-id="${esc(e.id)}">${I.insta}Story card</button></div>` : `<div class="row wrap"><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button></div>`}</div>
+ ${goalHTML(e)}
+ ${LIVE() && upc ? `<div class="going">${goingBtn(e)}${g.length ? `<span class="faces" aria-hidden="true">${g.slice(0, 5).map(l => `<span>${esc(initials(nameOf(l.by)))}</span>`).join('')}</span><span class="sm mut">${g.length} going${amGoing(e.id) ? ', including you' : ''}</span>` : '<span class="sm mut">Be the first to say you’re going.</span>'}</div>${cg.length ? `<div class="row wrap crewchips"><span class="sm mut">Crews going:</span>${cg.map(([c, n]) => `<a class="chip" href="#crew-${esc(c.id)}">${esc(c.name)} · ${n}</a>`).join('')}</div>` : ''}` : ''}
  ${okUrl(e.promo) ? `<button class="btn wide" data-act="promo" data-id="${esc(e.id)}">${I.play}Watch the ${upc ? 'promo' : 'recap'}</button>` : ''}
  ${(e.lineup || []).length ? `<h3>Lineup</h3><ul class="lineup">${e.lineup.map(x => `<li>${STAR}${esc(x)}</li>`).join('')}</ul>` : ''}
  ${e.about ? `<p>${esc(e.about)}</p>` : ''}
  </div></div>
- ${upc || posts.length ? `<section class="sec thread"><div class="sech"><div><h2>Talk about this show</h2><p class="mut">Carpools, set times, who's pulling up. Posts here also land in the crowd.</p></div></div><div class="notes">${upc ? composer(e.id) : ''}${posts.map(postHTML).join('')}</div></section>` : ''}${footer()}` }
+ ${upc || LIVE() || all.length ? `<section class="sec thread" id="talk"><div class="sech"><div><h2>${upc ? 'Talk about this show' : 'Recap wall'}</h2><p class="mut">${upc ? 'Rides, pregames, set times, who’s pulling up. Posts here also land in the Crowd.' : 'Post your photos and videos from the night. Tag your crew.'}</p>${e.host ? `<p class="row wrap" style="margin-top:8px"><span class="chip live">Hosted with ${esc(e.host)}</span></p>` : ''}</div></div>
+ ${!upc && pics.length ? `<div class="recap">${pics.slice(0, 12).map(p => `<button class="pphoto" data-act="photo" data-id="${esc(p.id)}" aria-label="Open photo"><img src="${esc(p.photo)}" alt="Photo from the night" loading="lazy"></button>`).join('')}</div>` : ''}
+ ${Object.values(has).some(Boolean) ? `<div class="scroll chips" role="group" aria-label="Filter posts" style="margin-bottom:16px">${[['all', 'Everything'], ['rides', 'Rides'], ['meetup', 'Meetups'], ['photos', 'Photos']].filter(([k]) => k === 'all' || has[k]).map(([k, l]) => `<button class="chip${tf === k ? ' on' : ''}" data-act="thr" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
+ <div class="notes">${LIVE() || upc ? composer(e.id) : ''}${posts.map(postHTML).join('')}</div></section>` : ''}${footer()}` }
 const stub = o => { const e = E(o.eventId) || { artist: 'Show', id: o.eventId || 'x' }; return `<div class="stub"><div class="sl"><span class="sm mut">${esc(LABEL[o.status] || o.status)}${o.checked ? ` · ${num(o.checked)} of ${num(o.qty)} checked in` : ''}</span><h3>${esc(e.artist)}</h3><div>${esc(fd(e.date))} · ${esc(V(e.venue).name)}</div><div><b>${num(o.qty)} × ${esc(o.tier)}</b></div><div class="sm mut">${num(o.total) ? money(o.total, 1) + ' paid' : 'Free'} · ${esc(o.name)}</div></div><div class="tear"><div class="qr" data-code="${esc(o.code)}"></div><span class="code">${esc(o.code)}</span></div></div>` };
 function vTickets() {
   if (!LIVE()) return `<h1>Tickets</h1><div class="card empty"><p>Each show page has the ticket link.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">See shows</a></p></div>${footer()}`;
   if (!ME.id) return `<h1>My tickets</h1><div class="card empty"><p>Sign in to see your tickets.</p><p style="margin-top:12px"><button class="btn pri" data-act="signin">Sign in</button></p></div>${footer()}`;
   const mine = S.orders.filter(o => o.buyer === ME.id && ACTIVE.includes(o.status)).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   const proc = S.orders.filter(o => o.buyer === ME.id && o.status === 'pending' && Date.now() - new Date(o.ts) < 35 * 60 * 1000).length;
-  return `<h1>My tickets</h1>${proc ? '<p class="mut">A payment is still processing. Your tickets appear here when it clears.</p>' : ''}${mine.length ? `<p class="mut">Show the code at the door. Staff scan it or type it in.</p><div class="stubs">${mine.map(stub).join('')}</div>` : `<div class="card empty"><p>No tickets yet. Free RSVPs and tickets bought here show up on this page.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">Find a show</a></p></div>`}${footer()}` }
+  return `<h1>My tickets</h1>${proc ? '<p class="mut">A payment is still processing. Your tickets appear here when it clears.</p>' : ''}${mine.length ? `<p class="mut">Show the code at the door. Staff scan it or type it in, and the show lands on your <a href="#me">wristband wall</a>.</p><div class="stubs">${mine.map(stub).join('')}</div>` : `<div class="card empty"><p>No tickets yet. Free RSVPs and tickets bought here show up on this page.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">Find a show</a></p></div>`}${footer()}` }
 function vAbout() {
   return `<div class="about"><p class="mut">About Manifest Texas</p><h1 class="lede chrome">Where sound, culture, and energy collide.</h1>
  <p>We book and promote live shows across Austin, Dallas, San Antonio, and Houston: bass, techno, hip-hop and Latin nights built with the artists, agencies, and venues behind them. Manifest Texas is led by a promoter and talent buyer with 25 years of Texas shows behind him.</p>
@@ -342,6 +446,7 @@ overview() {
   up.filter(e => days(e.date) <= 30).forEach(e => { const n = S.contracts.filter(c => c.eventId === e.id && c.status !== 'signed').length; if (n) al.push([`${e.artist}: ${n} contract${n > 1 ? 's' : ''} not signed`, '#hq-contracts']) });
   up.filter(e => days(e.date) <= 14).forEach(e => { const n = S.shifts.filter(s => s.eventId === e.id && !s.confirmed).length; if (n) al.push([`${e.artist}: ${n} shift${n > 1 ? 's' : ''} not confirmed`, '#hq-staff']) });
   S.ledger.filter(l => l.kind !== 'income' && l.status !== 'paid' && l.due && days(l.due) <= 14).forEach(l => al.push([`${money(l.amount)} to ${l.party || 'payee'} due ${fd(l.due)}`, '#hq-payments']));
+  const rpt = new Set(S.reports.map(r => r.postId)).size; if (ME.admin && rpt) al.unshift([`${rpt} post${rpt > 1 ? 's' : ''} reported in the Crowd`, '#crowd-reported']);
   let ready = '';
   if (next) { const s = stats(next), cf = s.shifts.filter(x => x.confirmed).length, cs = S.contracts.filter(c => c.eventId === next.id), sg = cs.filter(c => c.status === 'signed').length;
     const it = [['Tickets & RSVPs', `${s.issued}${s.cap ? ' of ' + s.cap : ''}`, s.cap ? s.issued / s.cap : null], ['Staff confirmed', `${cf} of ${s.shifts.length}`, s.shifts.length ? cf / s.shifts.length : 0], ['Contracts signed', `${sg} of ${cs.length}`, cs.length ? sg / cs.length : 0], ['Projected net', money(s.net), null]];
@@ -355,7 +460,7 @@ events() {
   const all = [...S.events].sort(byDate), up = all.filter(e => days(e.date) >= 0), past = all.filter(e => days(e.date) < 0).reverse();
   const rowH = e => { const s = stats(e); return `<div class="card erow"><a class="thumb" href="#show-${esc(e.id)}" aria-label="Open ${esc(e.artist)} page">${pic(e)}</a><div class="ebody"><div class="row wrap"><b class="et">${esc(e.artist)}</b>${chip(e.status)}</div><div class="sm mut">${esc(fd(e.date))}${e.doors ? ' · doors ' + esc(ft(e.doors)) : ''} · ${esc(V(e.venue).name)}${e.ext && !(e.tiers || []).length ? ' · tickets on ' + esc(e.ext) : ''}</div>
  ${(e.tiers || []).map(t => { const n = s.tier[t.name] || 0, q = num(t.qty); return `<div class="trow"><span>${esc(t.name)} <span class="mut">${num(t.price) ? money(t.price) : 'Free'}</span></span><span class="num">${n}${q ? ' / ' + q : ''} issued</span>${q ? `<span class="bar"><i style="width:${Math.min(100, n / q * 100).toFixed(1)}%"></i></span>` : ''}</div>` }).join('')}
- <div class="row wrap"><button class="btn sm" data-act="editEvent" data-id="${esc(e.id)}">Edit</button>${(e.tiers || []).length ? `<button class="btn sm" data-act="comp" data-id="${esc(e.id)}">Comp tickets</button>` : ''}<button class="btn sm" data-act="guests" data-id="${esc(e.id)}">Guest list · ${s.issued}</button></div></div></div>` };
+ <div class="row wrap"><button class="btn sm" data-act="editEvent" data-id="${esc(e.id)}">Edit</button>${(e.tiers || []).length ? `<button class="btn sm" data-act="comp" data-id="${esc(e.id)}">Comp tickets</button>` : ''}<button class="btn sm" data-act="guests" data-id="${esc(e.id)}">Guest list · ${s.issued}</button><button class="btn sm" data-act="crowdQR" data-id="${esc(e.id)}">${I.qr}Crowd QR</button></div></div></div>` };
   return `<div class="hrow"><h1>Shows & tickets</h1><button class="btn pri" data-act="newEvent">${I.plus}New show</button></div><p class="mut">Drafts stay off the public site until you set them to Announced or On sale. Add ticket tiers to sell or RSVP here; leave them empty and add an outside link to send fans to Posh, PartyPass or DICE.</p>
  ${up.map(rowH).join('') || '<p class="empty">No upcoming shows.</p>'}${past.length ? `<details><summary>Past shows (${past.length})</summary>${past.map(rowH).join('')}</details>` : ''}` },
 door() {
@@ -481,10 +586,10 @@ function openEvent(id) { const e = id ? E(id) : null;
     { t: 'html', html: `<span class="lbl">Flyer</span><div class="upl"><input type="file" id="f-upload" accept="image/*" aria-label="Upload flyer"><span id="f-upmsg" class="sm mut"></span></div>` },
     { n: 'flyer', l: 'Flyer image link', full: 1, ph: 'https://' }, { n: 'thumb', l: 'Small flyer link (optional)', full: 1, ph: 'https://' },
     { t: 'html', html: `<div class="tiers"><span class="lbl">Ticket tiers on Manifest</span><div class="thead"><span>Name</span><span>Price ($)</span><span>Quantity</span><span></span></div><div class="tlist">${(e ? e.tiers || [] : []).map(tierRow).join('')}</div><button type="button" class="btn sm" data-act="addTier">${I.plus}Add tier</button></div>` },
-    { n: 'lineup', l: 'Lineup, one per line', t: 'textarea', full: 1, rows: 4 }, { n: 'about', l: 'About', t: 'textarea', full: 1 }, { n: 'hue', l: 'Poster colour (used when there is no flyer)', t: 'range', full: 1 }],
+    { n: 'lineup', l: 'Lineup, one per line', t: 'textarea', full: 1, rows: 4 }, { n: 'about', l: 'About', t: 'textarea', full: 1 }, { n: 'host', l: 'Crowd thread hosted with', ph: 'EDM Prosperity Network' }, { n: 'goalN', l: 'Crowd goal (going count)', t: 'number' }, { n: 'goalText', l: 'What happens when the Crowd hits the goal', full: 1, ph: 'Set times drop early in the Crowd' }, { n: 'hue', l: 'Poster colour (used when there is no flyer)', t: 'range', full: 1 }],
     note: 'A tier priced 0 works as a free RSVP. Paid tiers need Stripe connected.',
     onSave: (x, f) => { const tiers = [...f.querySelectorAll('.tedit')].map(r => ({ name: r.querySelector('[name=tn]').value.trim(), price: num(r.querySelector('[name=tp]').value), qty: num(r.querySelector('[name=tq]').value) })).filter(t => t.name);
-      const rec = { ...(e || {}), ...x, id: e ? e.id : 'e' + uid(), cap: num(x.cap), hue: num(x.hue), tiers, lineup: String(x.lineup || '').split('\n').map(s => s.trim()).filter(Boolean) };
+      const rec = { ...(e || {}), ...x, id: e ? e.id : 'e' + uid(), cap: num(x.cap), goalN: num(x.goalN), hue: num(x.hue), tiers, lineup: String(x.lineup || '').split('\n').map(s => s.trim()).filter(Boolean) };
       ['extUrl', 'flyer', 'thumb'].forEach(k => { if (rec[k] && !okUrl(rec[k])) rec[k] = '' });
       put('events', rec); toast('Show saved') },
     del: e ? () => { del('events', e.id); if (location.hash === '#show-' + e.id) location.hash = '#hq-events' } : null }) }
@@ -528,11 +633,33 @@ close: () => closeModal(),
 formDel: (id, b) => { if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return } FORM && FORM.del && FORM.del(); closeModal(); toast('Deleted') },
 signin: () => openSignin(),
 promo: id => { const e = E(id); if (!e || !okUrl(e.promo)) return; openModal(`<div class="mh"><h2>${esc(e.artist)}</h2>${closeX}</div><video class="promo" src="${esc(e.promo)}"${okUrl(e.promoPoster) ? ` poster="${esc(e.promoPoster)}"` : ''} controls autoplay playsinline preload="metadata"></video>`) },
-account: () => { if (DEMO) { toast('Preview: accounts work on the live site.'); return } openAccount(false) },
-signout: async () => { closeModal(); await sb.auth.signOut(); toast('Signed out') },
+account: () => { if (DEMO) { toast('Preview: name changes work on the live site.'); return } openAccount(false) },
+signout: async () => { closeModal(); if (!sb) { toast('Preview: sign-out works on the live site.'); return } await sb.auth.signOut(); location.hash = '#feed'; toast('Signed out') },
 like: id => { if (needSignIn('Sign in to like posts.')) return; const k = id + '~' + ME.id, ex = S.likes.find(l => l.id === k); ex ? del('likes', k) : put('likes', { id: k, postId: id, by: ME.id, ts: new Date().toISOString() }) },
 cmts: id => { UI.open[id] = !UI.open[id]; schedule() },
-delPost: id => { del('posts', id) },
+delPost: id => { const p = row('posts', id); if (p && p.photoPath && sb) sb.storage.from('crowd').remove([p.photoPath]).catch(() => { }); if (p && p.drop && ME.admin) del('drops', id); del('posts', id) },
+report: id => { if (needSignIn('Sign in to report posts.')) return; const k = id + '~' + ME.id; if (S.reports.some(r => r.id === k)) return; put('reports', { id: k, postId: id, by: ME.id, ts: new Date().toISOString() }); toast('Reported. Thanks for looking out.') },
+clearReports: id => { reportsFor(id).forEach(r => del('reports', r.id)); toast('Reports cleared') },
+verify: uid0 => { if (!ME.admin) return; openForm({ title: 'Badge for ' + nameOf(uid0), values: { label: VER()[uid0] || '' }, fields: [{ n: 'label', l: 'Badge', t: 'select', o: [['', 'No badge'], ['Artist', 'Artist'], ['Partner', 'Partner'], ['Team', 'Manifest team']], full: 1 }], note: 'Badges show next to their name everywhere in the Crowd.',
+  onSave: x => { const s0 = row('settings', 'crowd') || { id: 'crowd' }, v = { ...(s0.verified || {}) }; if (x.label) v[uid0] = x.label; else delete v[uid0]; put('settings', { ...s0, id: 'crowd', verified: v }); toast(x.label ? 'Badge added' : 'Badge removed') } }) },
+copyCode: id => { const d = row('drops', id); if (d) copyText(d.code, 'Drop code') },
+photo: id => { const p = row('posts', id); if (p && okPhoto(p.photo)) openModal(`<div class="mh"><h2>${esc(p.brand ? 'Manifest Texas' : nameOf(p.by))}</h2>${closeX}</div><img class="flyerimg" src="${esc(p.photo)}" alt="Photo from the night">${p.text ? `<p>${esc(p.text)}</p>` : ''}`) },
+unphoto: () => { if (PHOTO) URL.revokeObjectURL(PHOTO.url); PHOTO = null; schedule() },
+thr: (id, b) => { UI.thr = b.dataset.v; schedule() },
+crewJoin: id => { if (needSignIn('Sign in to join a crew.')) return; put('likes', { id: 'crew:' + id + '~' + ME.id, postId: 'crew:' + id, by: ME.id, ts: new Date().toISOString() }); toast('You’re in the crew') },
+crewLeave: id => { del('likes', 'crew:' + id + '~' + ME.id) },
+crewInvite: id => copyText(SITE + '/#crew-' + id, 'Crew invite link'),
+crewDel: id => { const c = row('posts', id); if (!c) return; openModal(`<div class="mh"><h2>Delete ${esc(c.name)}?</h2>${closeX}</div><p>This removes the crew. Members keep their own posts.</p><div class="row end"><button class="btn" data-act="close">Keep it</button><button class="btn pri" data-act="crewDelYes" data-id="${esc(id)}">Delete crew</button></div>`) },
+crewDelYes: id => { closeModal(); del('posts', id); location.hash = '#crowd' },
+story: async id => { const e = E(id); if (!e) return; toast('Making your story card…'); let r; try { r = await storyCard(e) } catch (er) { toast("Couldn't make the card. Try again."); return }
+  const file = await new Promise(res => r.c.toBlob(b => res(b ? new File([b], `manifest-${e.id}-story.png`, { type: 'image/png' }) : null), 'image/png')); STORY = file;
+  const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  openModal(`<div class="mh"><h2>Your story card</h2>${closeX}</div><img class="storyimg" src="${r.url}" alt="I'm going: ${esc(e.artist)} story card"><p class="note">Post it to your Instagram story and tag @manifesttexas. On a phone you can also press and hold the picture to save it.</p><div class="row wrap end">${canShare ? `<button class="btn pri" data-act="storyShare">${I.share}Share</button>` : ''}<a class="btn${canShare ? '' : ' pri'}" href="${r.url}" download="manifest-${esc(e.id)}-story.png">Save image</a></div>`) },
+storyShare: async () => { try { await navigator.share({ files: [STORY], title: 'Manifest Texas' }) } catch (er) { } },
+crowdQR: id => { const e = E(id); if (!e) return; const u = SITE + '/#show-' + e.id;
+  openModal(`<div class="mh"><h2>Crowd QR: ${esc(e.artist)}</h2>${closeX}</div><p>Put this on the flyer, the bar and the door. It opens the show page: tickets, who's going and the show thread.</p><div class="qrwrap"><div class="qr qrbig" data-code="${esc(u)}" data-size="256"></div></div><p class="sm mut" style="text-align:center;overflow-wrap:anywhere">${esc(u)}</p><div class="row wrap end"><button class="btn" data-act="copyQRLink" data-id="${esc(e.id)}">${I.link}Copy link</button><a class="btn pri" id="qrsave" href="#" download="crowd-qr-${esc(e.id)}.png">Save QR</a></div>`);
+  drawQR(modalEl); setTimeout(() => { const cv = modalEl.querySelector('.qrbig canvas'), a = modalEl.querySelector('#qrsave'); if (cv && a) try { a.href = cv.toDataURL('image/png') } catch (er) { } }, 80) },
+copyQRLink: id => copyText(SITE + '/#show-' + id, 'Show link'),
 delCmt: id => { del('comments', id) },
 share: id => { const e = E(id); if (!e) return; const url = SITE + '/#show-' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
   if (navigator.share) navigator.share({ title: e.artist, text, url }).catch(() => { }); else copyText(`${text}. ${url}`, 'Share this show') },
@@ -540,7 +667,7 @@ city: (id, b) => { UI.city = UI.city === b.dataset.v && b.tagName !== 'BUTTON' ?
 crowd: (id, b) => { UI.crowd = b.dataset.v; schedule() },
 wall: (id, b) => { const w = document.getElementById('wall'); if (w) w.scrollBy({ left: +b.dataset.v * w.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
 copyLink: id => { const e = E(id); if (e) copyText(SITE + '/#show-' + e.id, 'Link to this show') },
-going: id => { if (needSignIn('Sign in to say you’re going.')) return; const k = 'go:' + id + '~' + ME.id, ex = S.likes.find(l => l.id === k); if (ex) { del('likes', k); return } put('likes', { id: k, postId: 'go:' + id, by: ME.id, ts: new Date().toISOString() }); toast('You’re going. See you there.') },
+going: id => { if (needSignIn('Sign in to say you’re going.')) return; const k = 'go:' + id + '~' + ME.id, ex = S.likes.find(l => l.id === k); if (ex) { del('likes', k); return } put('likes', { id: k, postId: 'go:' + id, by: ME.id, ts: new Date().toISOString() }); toast('You’re going. Grab a story card for Instagram on the show page.') },
 vote: (id, b) => { if (needSignIn('Sign in to vote.')) return; const k = id + '#vote~' + ME.id, pid = id + '#' + b.dataset.i, ex = S.likes.find(l => l.id === k); if (ex) del('likes', k); if (!ex || ex.postId !== pid) put('likes', { id: k, postId: pid, by: ME.id, ts: new Date().toISOString() }) },
 cat: (id, b) => { UI.cat = b.dataset.v; schedule() },
 payTab: (id, b) => { UI.payTab = b.dataset.v; schedule() },
@@ -594,8 +721,20 @@ function coDraw() {
   const L = modalEl.querySelector('#co-lines'), U = modalEl.querySelector('#co-sum'); if (!L || !U) return; L.innerHTML = lines; const tot = r2(sub + fee);
   U.innerHTML = `<div class="sum">${sub ? `<div><span>Tickets</span><span class="num">${money(sub, 1)}</span></div><div><span>Fees</span><span class="num">${money(fee, 1)}</span></div>` : ''}<div class="tot"><span>Total</span><span class="num">${money(tot, 1)}</span></div></div><button class="btn pri wide" id="co-go" style="margin-top:12px"${n ? '' : ' disabled'}>${n ? (paidSel ? 'Pay ' + money(tot, 1) + ' with Stripe' : `Reserve ${n} spot${n > 1 ? 's' : ''}`) : 'Choose tickets'}</button>` }
 const SUB = {
-post: f => { const t = f.elements.text.value.trim(); if (!t || !ME.id) return; const o = { id: 'p' + uid(), text: t.slice(0, 600), eventId: f.elements.eventId.value || '', by: ME.id, brand: !!(f.elements.brand && f.elements.brand.checked), ts: new Date().toISOString() };
-  const pl = f.elements.poll ? f.elements.poll.value.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 6) : []; if (pl.length > 1) o.poll = pl; f.reset(); put('posts', o) },
+post: async f => { const t = f.elements.text.value.trim(), file = PHOTO && PHOTO.file; if ((!t && !file) || !ME.id) return;
+  const o = { id: 'p' + uid(), text: t.slice(0, 600), eventId: f.elements.eventId.value || '', tag: f.elements.tag && TAGS[f.elements.tag.value] ? f.elements.tag.value : '', by: ME.id, brand: !!(f.elements.brand && f.elements.brand.checked), ts: new Date().toISOString() };
+  const pl = f.elements.poll ? f.elements.poll.value.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 6) : []; if (pl.length > 1) o.poll = pl;
+  const code = f.elements.dcode ? f.elements.dcode.value.trim().slice(0, 60) : '', link = f.elements.dlink ? f.elements.dlink.value.trim() : '';
+  if (code && !ME.admin) return; if (code) o.drop = true;
+  if (file) { const btn = f.querySelector('button.pri'); if (btn) { btn.disabled = true; btn.textContent = 'Uploading…' }
+    try { const blob = await shrink(file); if (!blob) throw new Error('shrink');
+      if (!sb) o.photo = URL.createObjectURL(blob);
+      else { const path = `${ME.id}/${o.id}.jpg`, { error } = await sb.storage.from('crowd').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (error) throw error; o.photo = sb.storage.from('crowd').getPublicUrl(path).data.publicUrl; o.photoPath = path } }
+    catch (er) { toast('That photo didn’t upload. Try a different one.'); if (btn) { btn.disabled = false; btn.textContent = 'Post' } return }
+    URL.revokeObjectURL(PHOTO.url); PHOTO = null }
+  f.reset(); put('posts', o); if (code) put('drops', { id: o.id, code, link: okUrl(link) ? link : '' }) },
+crew: f => { const n = f.elements.name.value.trim().slice(0, 40); if (!n || !ME.id) return; const id = 'c' + uid(), ts = new Date().toISOString(); f.reset();
+  put('posts', { id, kind: 'crew', name: n, text: '', by: ME.id, ts }); put('likes', { id: 'crew:' + id + '~' + ME.id, postId: 'crew:' + id, by: ME.id, ts }); location.hash = '#crew-' + id },
 mix: f => { const g = n => f.elements[n].value.trim(), name = g('name'), link = g('link'); if (!name || !link) return;
   const body = [`Name: ${name}`, `City: ${g('city') || '-'}`, `Instagram: ${g('ig') || '-'}`, `Sound: ${g('sound')}`, `Mix: ${link}`, '', 'Sent from manifesttexas.com'].join('\n'), subj = `Get on a bill: ${name}${g('city') ? ' (' + g('city') + ')' : ''}`;
   const href = `mailto:${MAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
@@ -625,23 +764,24 @@ checkout: async f => {
 
 /* ---------- render ---------- */
 const LEGACY = { top: 'feed', next: 'feed', upcoming: 'shows', past: 'shows', agency: 'about', contact: 'about' };
-function route() { let h = location.hash.slice(1) || 'feed'; if (LEGACY[h]) h = LEGACY[h]; if (h.startsWith('show-')) return ['show', h.slice(5)]; if (h === 'hq' || h.startsWith('hq-')) return ['hq', h.slice(3) || 'overview']; return [['feed', 'shows', 'crowd', 'tickets', 'about'].includes(h) ? h : 'feed'] }
+function route() { let h = location.hash.slice(1) || 'feed'; if (LEGACY[h]) h = LEGACY[h]; if (h.startsWith('show-')) return ['show', h.slice(5)]; if (h.startsWith('crew-')) return ['crew', h.slice(5)]; if (h.startsWith('crowd-')) return ['crowd', h.slice(6)]; if (h === 'hq' || h.startsWith('hq-')) return ['hq', h.slice(3) || 'overview']; return [['feed', 'shows', 'crowd', 'tickets', 'about', 'me'].includes(h) ? h : 'feed'] }
 function keep() { const a = document.activeElement, vals = {}; main.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => vals[el.id] = el.type === 'checkbox' ? el.checked : el.value); let ss = null, se = null; try { ss = a.selectionStart; se = a.selectionEnd } catch (e) { } return { vals, id: a && main.contains(a) ? a.id : null, ss, se } }
 function restore(k) { for (const [id, v] of Object.entries(k.vals)) { const el = document.getElementById(id); if (!el || !main.contains(el)) continue; if (el.type === 'checkbox') el.checked = v; else if (el.tagName !== 'SELECT' || (!el.dataset.chg && [...el.options].some(o => o.value === v))) el.value = v }
   if (k.id) { const el = document.getElementById(k.id); if (el && main.contains(el)) { el.focus({ preventScroll: true }); try { if (k.ss != null) el.setSelectionRange(k.ss, k.se) } catch (e) { } } } }
 function render() {
   const [v, arg] = route(), key = v + ':' + (arg || ''), same = key === last, k = same ? keep() : null;
+  if (!same && v === 'crowd') UI.crowd = arg || 'all'; if (!same && v === 'show') UI.thr = 'all';
   const nav = [['feed', 'Home', I.feed], ['shows', 'Shows', I.cal], ['crowd', 'Crowd', I.crowd], ['tickets', 'Tickets', I.ticket], ['about', 'About', I.info]];
   if (!LIVE()) nav.splice(3, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
   document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('');
   const m = document.getElementById('mode'); m.hidden = true;
   const nx = upcoming().filter(isPublic)[0], gt = document.getElementById('gettix');
   if (gt) { const ext = nx && !(nx.tiers || []).length && okUrl(nx.extUrl); gt.href = !nx ? '#shows' : ext ? nx.extUrl : '#show-' + nx.id; if (ext) { gt.target = '_blank'; gt.rel = 'noopener' } else { gt.removeAttribute('target') } gt.textContent = nx ? 'Get tickets' : 'Shows' }
-  document.getElementById('acct').innerHTML = MODE !== 'live' ? '' : ME.id ? `<button class="acct" data-act="account" aria-label="Your account">${esc(initials(ME.name || ME.email))}</button>` : `<button class="btn sm" data-act="signin">Sign in</button>`;
-  main.innerHTML = MODE === 'loading' ? '<p class="mut">Loading Manifest Texas…</p>' : v === 'feed' ? vFeed() : v === 'shows' ? vShows() : v === 'show' ? vShow(arg) : v === 'crowd' ? vCrowd() : v === 'tickets' ? vTickets() : v === 'about' ? vAbout() : vHQ(HQ[arg] ? arg : 'overview');
+  document.getElementById('acct').innerHTML = MODE !== 'live' ? '' : ME.id ? `<a class="acct" href="#me" aria-label="Your crowd profile"${v === 'me' ? ' aria-current="page"' : ''}>${esc(initials(ME.name || ME.email))}</a>` : `<button class="btn sm" data-act="signin">Sign in</button>`;
+  main.innerHTML = MODE === 'loading' ? '<p class="mut">Loading Manifest Texas…</p>' : v === 'feed' ? vFeed() : v === 'shows' ? vShows() : v === 'show' ? vShow(arg) : v === 'crowd' ? vCrowd() : v === 'me' ? vMe() : v === 'crew' ? vCrew(arg) : v === 'tickets' ? vTickets() : v === 'about' ? vAbout() : vHQ(HQ[arg] ? arg : 'overview');
   if (k) restore(k); else if (last) window.scrollTo(0, 0);
   if (!same) { const raw = location.hash.slice(1); if (['past', 'agency', 'contact'].includes(raw)) { const t = document.getElementById(raw); if (t) setTimeout(() => t.scrollIntoView(), 0) } }
-  const ev = v === 'show' && E(arg); document.title = ev ? `${ev.artist}${ev.title ? ' · ' + ev.title : ''} · ${fd(ev.date)} · Manifest Texas` : v === 'shows' ? 'Shows · Manifest Texas' : v === 'about' ? 'About · Manifest Texas' : v === 'crowd' ? 'The crowd · Manifest Texas' : v === 'tickets' ? (LIVE() ? 'My tickets · Manifest Texas' : 'Tickets · Manifest Texas') : v === 'hq' ? 'HQ · Manifest Texas' : 'Manifest Texas | Live shows in Austin, Dallas, San Antonio & Houston';
+  const ev = v === 'show' && E(arg); document.title = ev ? `${ev.artist}${ev.title ? ' · ' + ev.title : ''} · ${fd(ev.date)} · Manifest Texas` : v === 'shows' ? 'Shows · Manifest Texas' : v === 'about' ? 'About · Manifest Texas' : v === 'crowd' ? 'The crowd · Manifest Texas' : v === 'me' ? 'Your crowd profile · Manifest Texas' : v === 'crew' ? ((row('posts', arg) || {}).name || 'Crew') + ' · Manifest Texas' : v === 'tickets' ? (LIVE() ? 'My tickets · Manifest Texas' : 'Tickets · Manifest Texas') : v === 'hq' ? 'HQ · Manifest Texas' : 'Manifest Texas | Live shows in Austin, Dallas, San Antonio & Houston';
   last = key; drawQR(main) }
 let raf = 0; function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render() }) }
 
@@ -649,7 +789,7 @@ let raf = 0; function schedule() { if (!raf) raf = requestAnimationFrame(() => {
 document.addEventListener('click', e => { if (e.target === modalEl) { closeModal(); return } const b = e.target.closest('[data-act]'); if (!b) return; const fn = ACT[b.dataset.act]; if (!fn) return; if (b.tagName !== 'A') e.preventDefault(); fn(b.dataset.id, b, e) });
 document.addEventListener('submit', e => { const f = e.target, k = f.dataset && f.dataset.form; if (!k) return; e.preventDefault(); SUB[k] && SUB[k](f) });
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.inp === 'door') { UI.door = e.target.value; schedule() } });
-document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.chg; if (k) { UI[k] = e.target.value; schedule() } else if (e.target.id === 'f-upload') uploadFlyer(e.target.files && e.target.files[0]) });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.chg; if (k) { UI[k] = e.target.value; schedule() } else if (e.target.id === 'f-upload') uploadFlyer(e.target.files && e.target.files[0]); else if (e.target.dataset && e.target.dataset.photo) { const fl = e.target.files && e.target.files[0]; if (!fl) return; if (!/^image\//.test(fl.type)) { toast('Pick a photo.'); return } if (fl.size > 25 * 1024 * 1024) { toast('That photo is too big.'); return } if (PHOTO) URL.revokeObjectURL(PHOTO.url); PHOTO = { file: fl, url: URL.createObjectURL(fl) }; schedule() } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.hidden) closeModal(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })) } });
 window.addEventListener('hashchange', () => { if (/access_token|error_description/.test(location.hash)) return; closeModal(); render() });
 
@@ -670,7 +810,7 @@ async function paidReturn() {
     await sleep(2500) }
   toast('Your payment is still processing. Tickets appear under My tickets when it clears.') }
 async function boot() {
-  if (window.MTX_DEMO) { const j = window.MTX_DEMO; COLS.forEach(c => { if (j[c]) S[c] = j[c] }); Object.assign(NAMES, j.names || {}); DEMO = true; MODE = 'live'; ME.id = 'you'; ME.name = 'You'; ME.write = true; NAMES.you = 'You';
+  if (window.MTX_DEMO) { const j = window.MTX_DEMO; COLS.forEach(c => { if (j[c]) S[c] = j[c] }); Object.assign(NAMES, j.names || {}); Object.assign(LV, j.levels || {}); DEMO = true; MODE = 'live'; ME.id = 'you'; ME.name = 'You'; ME.write = true; NAMES.you = 'You';
     document.body.insertAdjacentHTML('afterbegin', '<div class="demo">Preview of the new site. Fan posts, votes and taps here are samples and stay on this screen.</div>'); render(); return }
   render();
   try { CFG = await (await fetch('/api/config', { cache: 'no-store' })).json() } catch (e) { CFG = null }
@@ -681,7 +821,7 @@ async function boot() {
   const { data } = await sb.auth.getSession(); await setSession(data && data.session);
   if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#feed');
   sb.auth.onAuthStateChange((evt, s) => { const id = s && s.user ? s.user.id : null; if (id === ME.id) return; setTimeout(async () => { await setSession(s); await loadAll(); subscribe(); schedule(); if (id && !ME.name) openAccount(true) }, 0) });
-  await loadAll(); subscribe(); schedule();
+  await loadAll(); subscribe(); schedule(); setInterval(loadLevels, 5 * 60 * 1000);
   paidReturn();
 }
 boot();
