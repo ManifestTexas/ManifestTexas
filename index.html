@@ -7,7 +7,7 @@
 <title>Manifest Texas | Live shows in Austin, Dallas, San Antonio &amp; Houston</title>
 <meta name="description" content="Manifest Texas books and promotes live shows across Texas. Next up: LIL TEXXAN’s Holla Gang Takeover, Thu Dec 3 at Vulcan Gas Co., Austin, free with RSVP. Then FIENDI on Dec 5 at Manchaca Springs Saloon, VIVA LATINO with BIG LECHE on Dec 18 in Marble Falls, and FABIAN MAZUR on Jan 29 at Vulcan Gas Co." />
 <link rel="canonical" href="https://manifesttexas.com/" />
-<meta name="theme-color" content="#0b0b0c" />
+<meta name="theme-color" content="#210a0d" />
 <meta name="color-scheme" content="dark" />
 
 <meta property="og:type" content="website" />
@@ -30,7 +30,7 @@
 <link rel="preload" href="/assets/fonts/big-shoulders-display.woff" as="font" type="font/woff" crossorigin />
 <link rel="preload" href="/assets/fonts/archivo.woff" as="font" type="font/woff" crossorigin />
 <!-- The app lives in /app. Bump ?v= when app.css or app.js changes. -->
-<link rel="stylesheet" href="/app/app.css?v=20261126b" />
+<link rel="stylesheet" href="/app/app.css?v=20261128a" />
 
 <!-- ============================================================
      STRUCTURED DATA: organization + every show (next and past).
@@ -335,16 +335,15 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#feed" aria-label="Manifest Texas home"><img src="/assets/img/logo-manifest-texas-sm.png" width="82" height="36" alt="Manifest Texas" onerror="this.outerHTML='&lt;span class=&quot;word&quot;&gt;MANIFEST TEXAS&lt;/span&gt;'"></a>
-  <span id="mode" class="chip" hidden></span>
-  <a class="btn sm pri hide-s" id="gettix" href="#shows">Get tickets</a>
-  <span id="acct"></span>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <a class="brand" href="#feed" aria-label="Manifest Texas home"><img src="/assets/img/logo-manifest-texas-sm.png" width="100" height="44" alt="Manifest Texas" onerror="this.outerHTML='&lt;span class=&quot;word&quot;&gt;MANIFEST TEXAS&lt;/span&gt;'"></a>
+  <div class="tr"><span id="mode" class="chip" hidden></span><a class="btn sm pri hide-s" id="gettix" href="#shows">Get tickets</a><span id="acct"></span></div>
 </header>
-<div class="shell"><nav class="nav" id="nav" aria-label="Main"></nav><main class="main" id="main"><p class="mut">Loading Manifest Texas…</p></main></div>
+<div class="shell"><main class="main" id="main"><p class="mut">Loading Manifest Texas…</p></main></div>
 <div id="modal" class="modal" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px">Manifest Texas needs JavaScript for the show listings. Show news lands on Instagram first: <a href="https://www.instagram.com/manifesttexas">@manifesttexas</a>. Booking: anthonyjones@manifesttexas.com</p></noscript>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="/app/app.js?v=20261126b"></script>
+<script type="module" src="/app/app.js?v=20261128a"></script>
 </body>
 </html>

@@ -18,14 +18,14 @@ const EXTRA = { posts: 'author_id', comments: 'author_id', likes: 'user_id', ord
 const S = {}; COLS.forEach(c => S[c] = []);
 const ME = { id: null, email: '', name: '', team: false, admin: false, write: false };
 const NAMES = {}, pending = {}, chain = {}, timers = {};
-const UI = { city: 'All', cat: 'All', payTab: 'payables', door: '', doorEv: '', staffEv: '', finEv: '', open: {}, siEmail: '', team: null };
-let sb = null, CFG = null, MODE = 'loading', CH = null, FORM = null, CO = null, last = '';
+const UI = { city: 'All', crowd: 'all', cat: 'All', payTab: 'payables', door: '', doorEv: '', staffEv: '', finEv: '', open: {}, siEmail: '', team: null };
+let DEMO = false, sb = null, CFG = null, MODE = 'loading', CH = null, FORM = null, CO = null, last = '';
 const canRead = c => { const a = ACCESS[c]; return a === 'all' || (a === 'user' && !!ME.id) || (a === 'team' && ME.team) || (a === 'admin' && ME.admin) };
 const ACTIVE = ['paid', 'rsvp', 'comp'];
 
 /* ---------- icons ---------- */
 const ic = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I = { feed: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), ticket: ic('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/>'), hq: ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'), info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), heart: ic('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'), chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'), share: ic('<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), minus: ic('<path d="M5 12h14"/>'), play: ic('<path d="M8 5v14l11-7z"/>') };
+const I = { feed: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), ticket: ic('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/>'), hq: ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'), info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), heart: ic('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'), chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'), share: ic('<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), back: ic('<path d="M15 5l-7 7 7 7"/>'), plus: ic('<path d="M12 5v14M5 12h14"/>'), minus: ic('<path d="M5 12h14"/>'), play: ic('<path d="M8 5v14l11-7z"/>'), flame: ic('<path d="M12 22c4 0 7-2.7 7-7 0-3.5-2.3-6-4-8 .2 2-1 3.5-2.2 3.5C11.6 10.5 12 7 9.5 3 9 7 5 9.5 5 15c0 4.3 3 7 7 7z"/>'), insta: ic('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'), link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), send: ic('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'), crowd: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>'), calplus: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>'), check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>') };
 
 /* ---------- dates and money ---------- */
 const TODAY = (() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()) })();
@@ -150,12 +150,12 @@ function subscribe() {
 function onChange(t, p) {
   if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id) { S[t] = S[t].filter(x => x.id !== id); schedule() } return }
   const r = p.new; if (!r || !r.id || pending[t + '/' + r.id]) return;
-  local(t, toRec(t, r)); if (t === 'posts' || t === 'comments') resolveNames(); schedule();
+  local(t, toRec(t, r)); if (t === 'posts' || t === 'comments' || t === 'likes') resolveNames(); schedule();
 }
 let nameBusy = false;
 async function resolveNames() {
   if (!sb || nameBusy) return;
-  const ids = [...new Set([...S.posts.map(p => p.by), ...S.comments.map(c => c.by)].filter(id => id && !(id in NAMES)))];
+  const ids = [...new Set([...S.posts.map(p => p.by), ...S.comments.map(c => c.by), ...S.likes.filter(l => String(l.postId).startsWith('go:')).map(l => l.by)].filter(id => id && !(id in NAMES)))];
   if (!ids.length) return; nameBusy = true;
   try { const { data } = await sb.from('profiles').select('id,name').in('id', ids); ids.forEach(id => NAMES[id] = 'Member'); (data || []).forEach(p => NAMES[p.id] = p.name || 'Member') } catch (e) { }
   nameBusy = false; schedule();
@@ -194,71 +194,141 @@ function drawQR(root) { if (typeof QRCode === 'undefined') return; root.querySel
 { const qs = document.createElement('script'); qs.src = QR_JS; qs.onload = () => { drawQR(main); drawQR(modalEl) }; document.head.append(qs) }
 const needSignIn = msg => { if (MODE !== 'live') { toast('Sign-in turns on once the site is connected.'); return true } if (!ME.id) { openSignin(msg); return true } return false };
 
-/* ---------- front end ---------- */
-const footer = () => `<footer class="foot"><img src="${ASSET}img/logo-manifest-texas-sm.png" alt="Manifest Texas" width="73" height="32" loading="lazy"><p>Live bass, techno and hip-hop across Austin, Dallas, San Antonio and Houston.</p><p class="row wrap"><a href="https://www.instagram.com/manifesttexas" target="_blank" rel="noopener">Instagram @manifesttexas</a><a href="mailto:anthonyjones@manifesttexas.com?subject=Manifest%20Texas%20inquiry">anthonyjones@manifesttexas.com</a><a href="#about">About & booking</a></p><p class="sm mut">© ${new Date().getFullYear()} The Standard Agent LLC d/b/a Manifest Texas</p></footer>`;
-const avatar = p => p.brand ? `<span class="av"><img src="${ASSET}favicon.svg" alt=""></span>` : `<span class="av">${esc(initials(nameOf(p.by)))}</span>`;
+/* ---------- front end: the wall ---------- */
+const SITE = 'https://manifesttexas.com', IG = 'https://www.instagram.com/manifesttexas', MAIL = 'anthonyjones@manifesttexas.com';
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg>';
+const goers = id => S.likes.filter(l => l.postId === 'go:' + id);
+const amGoing = id => !!ME.id && S.likes.some(l => l.id === 'go:' + id + '~' + ME.id);
+const extLabel = e => (/\bfree\b/i.test(e.about || '') ? 'RSVP free on ' : 'Tickets on ') + (e.ext || 'the ticket site');
+const cityOf = e => V(e.venue).city || '';
+const where = e => { const v = V(e.venue); return v.name + (v.city && !v.name.includes(v.city) ? ', ' + v.city : '') };
+window.__fb = el => { const e = E(el.dataset.ev), p = el.parentNode; if (p) { p.classList.add('noimg'); if (e) p.insertAdjacentHTML('beforeend', art(e)) } el.remove() };
+const paste = (e, big, eager) => { const u = big ? flyerUrl(e) : thumbUrl(e); return `<span class="paste${u ? '' : ' noimg'}">${u ? `<img src="${esc(u)}" alt="${esc(e.artist)} flyer"${big || eager ? '' : ' loading="lazy"'} decoding="async" data-ev="${esc(e.id)}" onerror="__fb(this)">` : art(e)}</span>` };
+const ticketBtn = (e, cls = 'pri') => { const t = e.tiers || [], open = days(e.date) >= 0 && ['announced', 'on-sale'].includes(e.status);
+  if (t.length && open) return `<a class="btn ${cls}" href="#show-${esc(e.id)}">${esc(cta(e))}</a>`;
+  if (open && e.extUrl && okUrl(e.extUrl)) return `<a class="btn ${cls}" href="${esc(e.extUrl)}" target="_blank" rel="noopener">${I.ticket}${esc(extLabel(e))}</a>`;
+  return `<span class="chip">${esc(cta(e))}</span>` };
+const goingBtn = e => { if (!LIVE() || days(e.date) < 0) return ''; const n = goers(e.id).length, me = amGoing(e.id);
+  return `<button class="btn${me ? ' on' : ''}" data-act="going" data-id="${esc(e.id)}" aria-pressed="${me}">${me ? I.check : I.flame}${me ? "You're going" : "I'm going"}${n ? ` · ${n}` : ''}</button>` };
+const addH = (t, h) => { const [a, b] = String(t).split(':').map(Number); return String((a + h) % 24).padStart(2, '0') + ':' + String(b || 0).padStart(2, '0') };
+function calUrl(e) {
+  const v = V(e.venue), d = String(e.date).replace(/-/g, ''); let dates;
+  if (e.doors) { const et = e.ends || addH(e.doors, 4), nd = pd(e.date); if (et <= e.doors) nd.setDate(nd.getDate() + 1); dates = `${d}T${e.doors.replace(':', '')}00/${iso(nd).replace(/-/g, '')}T${et.replace(':', '')}00` }
+  else { const nd = pd(e.date); nd.setDate(nd.getDate() + 1); dates = `${d}/${iso(nd).replace(/-/g, '')}` }
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.artist + (e.title ? ': ' + e.title : '')) + '&dates=' + dates + '&ctz=America/Chicago&location=' + encodeURIComponent([v.name, v.address].filter(Boolean).join(', ')) + '&details=' + encodeURIComponent((e.extUrl ? 'Tickets: ' + e.extUrl + '\n' : '') + SITE + '/#show-' + e.id) }
+
+/* countdown to doors, Texas time */
+const doorsAt = e => { const m = +String(e.date).slice(5, 7); return new Date(`${e.date}T${e.doors || '20:00'}:00${m > 3 && m < 11 ? '-05:00' : '-06:00'}`).getTime() };
+const cdParts = t => { let s = Math.max(0, Math.floor((t - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); return [d, h, m, s - m * 60] };
+const countdown = e => { const t = doorsAt(e); if (!(t > Date.now()) || days(e.date) > 90) return ''; const p = cdParts(t);
+  return `<div class="cd" data-cd="${t}" role="timer" aria-label="Time until doors">${['days', 'hrs', 'min', 'sec'].map((l, i) => `<span><b>${String(p[i]).padStart(2, '0')}</b><small>${l}</small></span>`).join('')}</div>` };
+setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { const p = cdParts(+el.dataset.cd); el.querySelectorAll('b').forEach((b, i) => b.textContent = String(p[i]).padStart(2, '0')) }), 1000);
+
+const footer = () => `<footer class="foot"><img src="${ASSET}img/logo-manifest-texas-sm.png" alt="Manifest Texas" width="128" height="56" loading="lazy"><p>Where sound, culture, and energy collide.</p><p class="sm mut with">Live bass, techno, hip-hop and Latin nights across Austin, Dallas, San Antonio and Houston.</p><p class="row wrap"><a href="${IG}" target="_blank" rel="noopener">Instagram @manifesttexas</a><a href="mailto:${MAIL}?subject=Manifest%20Texas%20inquiry">${MAIL}</a><a href="#crowd">The crowd</a><a href="#about">About & booking</a></p><p class="sm mut">© ${new Date().getFullYear()} The Standard Agent LLC d/b/a Manifest Texas</p></footer>`;
+
+/* ---------- the crowd ---------- */
+const avatar = p => p.brand ? `<span class="av logo"><img src="${ASSET}img/logo-manifest-texas-sm.png" alt="Manifest Texas" width="86" height="38"></span>` : `<span class="av">${esc(initials(nameOf(p.by)))}</span>`;
+function pollHTML(p) {
+  const opts = p.poll.slice(0, 6), votes = S.likes.filter(l => String(l.postId).startsWith(p.id + '#')), mine = ME.id && votes.find(l => l.by === ME.id);
+  const n = opts.map((o, i) => votes.filter(l => l.postId === p.id + '#' + i).length), tot = votes.length, show = !!mine || !LIVE();
+  return `<div class="poll" role="group" aria-label="Poll">${opts.map((o, i) => { const pct = tot ? Math.round(n[i] / tot * 100) : 0, me = mine && mine.postId === p.id + '#' + i;
+    return LIVE() ? `<button class="popt${me ? ' mine' : ''}" data-act="vote" data-id="${esc(p.id)}" data-i="${i}" aria-pressed="${!!me}"><i style="width:${show ? pct : 0}%"></i><span>${esc(o)}</span><span class="num">${show ? pct + '%' : ''}</span></button>` : `<div class="popt"><span>${esc(o)}</span></div>` }).join('')}<p class="sm mut">${LIVE() ? `${tot} vote${tot === 1 ? '' : 's'}${mine ? ' · tap your pick again to take it back' : ' · tap to vote'}` : 'Voting opens when fan sign-ins go live.'}</p></div>` }
 function postHTML(p) {
   const ev = p.eventId && E(p.eventId), likes = S.likes.filter(l => l.postId === p.id), mine = !!ME.id && likes.some(l => l.by === ME.id);
   const cs = S.comments.filter(c => c.postId === p.id).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
-  return `<article class="post"><header>${avatar(p)}<div><b>${esc(p.brand ? 'Manifest Texas' : nameOf(p.by))}</b>${p.brand ? ' <span class="sm mut">@manifesttexas</span>' : ''}<div class="sm mut">${esc(ago(p.ts))}</div></div>${ME.admin || (p.by && p.by === ME.id) ? `<button class="ib" data-act="delPost" data-id="${esc(p.id)}" aria-label="Delete post">${I.x}</button>` : ''}</header>
- <p class="ptext">${esc(p.text)}</p>${ev && (isPublic(ev) || ME.team) ? evMini(ev) : ''}
- <div class="acts">${LIVE() ? `<button class="ib${mine ? ' on' : ''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${mine}" aria-label="Like">${I.heart}<span>${likes.length || ''}</span></button><button class="ib" data-act="cmts" data-id="${esc(p.id)}" aria-expanded="${!!UI.open[p.id]}" aria-label="Comments">${I.chat}<span>${cs.length || ''}</span></button>` : ''}${ev ? `<button class="ib" data-act="share" data-id="${esc(ev.id)}">${I.share}<span>Share</span></button>` : ''}</div>
+  return `<article class="paper post${p.brand ? ' brand' : ''}"><header>${avatar(p)}<div>${p.brand ? `<div class="sm mut">@manifesttexas · ${esc(ago(p.ts))}</div>` : `<b class="who">${esc(nameOf(p.by))}</b><div class="sm mut">${esc(ago(p.ts))}</div>`}</div>${ME.admin || (p.by && p.by === ME.id) ? `<button class="ib" data-act="delPost" data-id="${esc(p.id)}" aria-label="Delete post">${I.x}</button>` : ''}</header>
+ <p class="ptext">${esc(p.text)}</p>${Array.isArray(p.poll) && p.poll.length > 1 ? pollHTML(p) : ''}${ev && (isPublic(ev) || ME.team) ? evMini(ev) : ''}
+ <div class="acts">${LIVE() ? `<button class="ib${mine ? ' on' : ''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${mine}" aria-label="Fire">${I.flame}<span>${likes.length || ''}</span></button><button class="ib" data-act="cmts" data-id="${esc(p.id)}" aria-expanded="${!!UI.open[p.id]}" aria-label="Comments">${I.chat}<span>${cs.length || ''}</span></button>` : ''}${ev ? `<button class="ib" data-act="share" data-id="${esc(ev.id)}">${I.share}<span>Share</span></button>` : ''}</div>
  ${LIVE() && UI.open[p.id] ? `<div class="cmts">${cs.map(c => `<div class="cm"><b>${esc(nameOf(c.by))}</b> ${esc(c.text)}${ME.admin || (c.by && c.by === ME.id) ? ` <button class="ib" data-act="delCmt" data-id="${esc(c.id)}" aria-label="Delete comment">${I.x}</button>` : ''}</div>`).join('') || '<p class="sm mut">No comments yet.</p>'}${ME.id ? `<form class="row" data-form="cmt" data-id="${esc(p.id)}"><input id="c-${esc(p.id)}" name="text" maxlength="300" placeholder="Add a comment" aria-label="Add a comment" autocomplete="off"><button class="btn sm">Reply</button></form>` : `<button class="btn sm" data-act="signin">Sign in to comment</button>`}</div>` : ''}
  </article>` }
-function heroHTML(n) {
-  const d = days(n.date), tag = d === 0 ? 'Tonight' : d === 1 ? 'Tomorrow' : 'Next up · in ' + d + ' days';
-  const meta = `${esc(fd(n.date))}${n.doors ? ' · Doors ' + esc(ft(n.doors)) : ''} · ${esc(V(n.venue).name)}`;
-  if (flyerUrl(n)) return `<a class="hero2" href="#show-${esc(n.id)}"><span class="hf">${art(n, 'live')}${img(flyerUrl(n), n.artist + ' flyer')}</span><span class="hd"><span class="chip">${tag}</span><span class="pname">${esc(n.artist)}</span>${n.title ? `<span class="psub">${esc(n.title)}</span>` : ''}<span class="pmeta">${meta}</span><span class="btn pri">${esc(cta(n))}</span></span></a>`;
-  return `<a class="hero" href="#show-${esc(n.id)}">${art(n, 'live')}<div class="pt"><span class="chip">${tag}</span><div class="pname">${esc(n.artist)}</div>${n.title ? `<div class="psub">${esc(n.title)}</div>` : ''}<div class="pmeta">${meta}</div><span class="btn pri">${esc(cta(n))}</span></div></a>` }
+function composer(evId) {
+  const up = upcoming().filter(isPublic);
+  if (ME.id) return `<form class="paper compose" data-form="post"><textarea id="cmp" name="text" rows="2" maxlength="600" placeholder="${evId ? 'Carpools, set times, who you’re bringing' : 'Who’s pulling up this weekend?'}" aria-label="Write a post"></textarea>${ME.admin ? '<details><summary>Add a poll</summary><textarea id="cmppoll" name="poll" rows="3" placeholder="One option per line, 2 to 6 options" aria-label="Poll options"></textarea></details>' : ''}<div class="row"><select id="cmpev" name="eventId" aria-label="Tag a show"><option value="">Tag a show</option>${up.map(e => `<option value="${esc(e.id)}"${e.id === evId ? ' selected' : ''}>${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('')}</select>${ME.admin ? '<label class="tog"><input type="checkbox" id="cmpbrand" name="brand">As Manifest Texas</label>' : ''}<button class="btn pri">Post</button></div></form>`;
+  if (LIVE()) return `<div class="paper signin-card"><span>Join the crowd: post, react, vote on polls and keep your tickets in one place.</span><button class="btn pri" data-act="signin">Sign in</button></div>`;
+  return `<div class="paper signin-card"><span>Fan accounts open soon. Until then, show news lands here and on Instagram.</span><a class="btn" href="${IG}" target="_blank" rel="noopener">Instagram</a></div>` }
+const igCard = () => `<div class="card pad"><div class="ig">${I.insta}<div><h3>@manifesttexas</h3><p class="sm mut">Lineups, drops and recaps hit Instagram first. Tag us in your show pics.</p></div></div><a class="btn wide" href="${IG}" target="_blank" rel="noopener">Follow on Instagram</a></div>`;
+const billCard = () => `<form class="card pad bill" data-form="mix"><h3>Get on a bill</h3><p class="sm mut">DJs and artists: send us your mix. We pick openers and run DJ contests for upcoming shows.</p><div class="fg"><label><span>DJ or artist name</span><input id="mx-name" name="name" required autocomplete="nickname"></label><label><span>City</span><input id="mx-city" name="city" autocomplete="address-level2"></label><label><span>Instagram</span><input id="mx-ig" name="ig" placeholder="@yourname" autocapitalize="off"></label><label><span>Sound</span><select id="mx-sound" name="sound">${['Bass', 'Dubstep', 'Drum & bass', 'Techno', 'House', 'Hip-hop', 'Latin', 'Other'].map(s => `<option>${s}</option>`).join('')}</select></label><label class="full"><span>Mix or track link</span><input id="mx-link" name="link" type="url" required inputmode="url" placeholder="SoundCloud, Mixcloud or YouTube"></label></div><button class="btn pri wide">${I.send}Send my mix</button><p class="note">Opens your email app with everything filled in, addressed to ${MAIL}.</p></form>`;
+const wcard = e => `<a class="wcard" href="#show-${esc(e.id)}">${paste(e, false, true)}<span class="wcap"><b>${esc(e.artist)}</b><span class="sm mut">${esc(fd(e.date))} · ${esc(where(e))}</span><span class="sm">${esc(cta(e))}</span></span></a>`;
+const ticker = up => { const it = (e, h) => `<a href="#show-${esc(e.id)}"${h ? ' tabindex="-1"' : ''}>${STAR}<span>${esc(fd(e.date, { weekday: 'short', month: 'short', day: 'numeric' }))} ${esc(e.artist)} · ${esc(cityOf(e) || V(e.venue).name)}</span></a>`; const set = h => up.map(e => it(e, h)).join('');
+  return `<nav class="tick" aria-label="Upcoming shows"><div>${set(false)}${set(true).replace(/<a /g, '<a aria-hidden="true" ')}${up.length < 3 ? set(true).replace(/<a /g, '<a aria-hidden="true" ') + set(true).replace(/<a /g, '<a aria-hidden="true" ') : ''}</div></nav>` };
+function stageHTML(n) {
+  const d = days(n.date), tag = d === 0 ? 'Tonight' : d === 1 ? 'Tomorrow' : 'Next up';
+  return `<section class="stage" aria-label="Next show"><a class="art" href="#show-${esc(n.id)}">${paste(n, true)}</a><div class="info"><span class="chip live">${tag} · ${esc(fd(n.date, { weekday: 'long' }))}</span>${n.sub ? `<span class="mut">${esc(n.sub)}</span>` : ''}<h1 class="bigname chrome">${esc(n.artist)}</h1>${n.title ? `<span class="psub">${esc(n.title)}</span>` : ''}<span class="pmeta">${esc(where(n))}${n.doors ? ' · Doors ' + esc(ft(n.doors)) : ''}</span>${countdown(n)}<div class="acts2">${ticketBtn(n)}${goingBtn(n)}<button class="btn line" data-act="share" data-id="${esc(n.id)}">${I.share}Share</button></div></div></section>` }
 function vFeed() {
   const up = upcoming().filter(isPublic), next = up[0];
   const posts = [...S.posts].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-  return `<div class="feedgrid"><div class="col">
- ${up.length ? `<div class="stories" aria-label="Upcoming shows">${up.map(e => `<a class="story" href="#show-${esc(e.id)}"><span class="ring"><span class="dot">${pic(e)}</span></span><span>${esc(e.artist)}</span></a>`).join('')}</div>` : ''}
- ${next ? heroHTML(next) : ''}
- ${ME.id ? `<form class="card compose" data-form="post"><textarea id="cmp" name="text" rows="2" maxlength="600" placeholder="Who's pulling up this weekend?" aria-label="Write a post"></textarea><div class="row"><select id="cmpev" name="eventId" aria-label="Tag a show"><option value="">Tag a show</option>${up.map(e => `<option value="${esc(e.id)}">${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('')}</select>${ME.admin ? '<label class="tog"><input type="checkbox" id="cmpbrand" name="brand">As Manifest Texas</label>' : ''}<button class="btn pri">Post</button></div></form>` : MODE === 'live' ? `<div class="card signin-card"><span>Join the Manifest Texas crowd: post, comment and keep your tickets in one place.</span><button class="btn pri" data-act="signin">Sign in</button></div>` : ''}
- <div class="card">${posts.length ? posts.map(postHTML).join('') : '<p class="empty">No posts yet.</p>'}</div>
- ${footer()}</div><aside class="rail"><div class="card pad"><h3>On the calendar</h3><div>${up.slice(0, 6).map(e => `<a class="mini" href="#show-${esc(e.id)}"><span class="mthumb">${pic(e)}</span><span><b>${esc(e.artist)}</b><span class="sm mut">${esc(fd(e.date))} · ${esc(V(e.venue).city || V(e.venue).name)}</span></span></a>`).join('') || '<p class="mut">New dates soon.</p>'}</div><a class="btn wide" href="#shows">All shows</a></div><p class="sm mut"><a href="https://www.instagram.com/manifesttexas" target="_blank" rel="noopener">Follow @manifesttexas</a> for announcements.</p></aside></div>` }
+  return `${next ? stageHTML(next) : `<section class="stage"><div class="info"><h1 class="bigname chrome">New dates soon</h1><p class="mut">Follow <a href="${IG}" target="_blank" rel="noopener">@manifesttexas</a> for the next announcement.</p></div></section>`}
+ ${up.length ? ticker(up) : ''}
+ ${up.length > 1 ? `<section class="sec"><div class="sech"><div><h2>On the wall</h2><p class="mut">Every show coming up across Texas.</p></div><div class="row"><div class="wnav"><button class="ib" data-act="wall" data-v="-1" aria-label="Previous shows">${I.back}</button><button class="ib" data-act="wall" data-v="1" aria-label="More shows" style="transform:scaleX(-1)">${I.back}</button></div><a class="btn sm" href="#shows">All shows</a></div></div><div class="wall" id="wall" tabindex="0" aria-label="Upcoming show flyers">${up.slice(1).map(wcard).join('')}</div></section>` : ''}
+ <section class="sec"><div class="sech"><div><h2>The crowd</h2><p class="mut">News from us, posts from you. React, comment and link up before the show.</p></div><a class="btn sm" href="#crowd">Open the crowd</a></div><div class="crowdgrid"><div class="notes">${composer('')}${posts.slice(0, 6).map(postHTML).join('')}</div><aside class="side2">${billCard()}${igCard()}</aside></div></section>
+ ${footer()}` }
+function vCrowd() {
+  const up = upcoming().filter(isPublic); if (UI.crowd !== 'all' && !up.some(e => e.id === UI.crowd)) UI.crowd = 'all';
+  const posts = [...S.posts].filter(p => UI.crowd === 'all' || p.eventId === UI.crowd).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  return `<div class="sech"><div><h1>The crowd</h1><p class="mut">Talk shows, find a ride, vote on what we book next. Be good to each other.</p></div></div>
+ ${up.length ? `<div class="scroll chips" role="group" aria-label="Filter by show"><button class="chip${UI.crowd === 'all' ? ' on' : ''}" data-act="crowd" data-v="all">Everything</button>${up.map(e => `<button class="chip${UI.crowd === e.id ? ' on' : ''}" data-act="crowd" data-v="${esc(e.id)}">${esc(e.artist)}</button>`).join('')}</div>` : ''}
+ <div class="crowdgrid"><div class="notes">${composer(UI.crowd === 'all' ? '' : UI.crowd)}${posts.map(postHTML).join('') || '<p class="paper empty">Nothing on the wall for this show yet. Start it off.</p>'}</div><aside class="side2">${billCard()}${igCard()}</aside></div>${footer()}` }
+
+/* ---------- shows: the Texas route ---------- */
+const CITY = { Austin: [-97.74, 30.27, 'r'], Manchaca: [-97.83, 30.14, 'b'], 'Marble Falls': [-98.27, 30.58, 'l'], Dallas: [-96.8, 32.78, 'r'], 'Fort Worth': [-97.33, 32.75, 'l'], 'San Antonio': [-98.49, 29.42, 'l'], Houston: [-95.37, 29.76, 'r'] };
+const TX = [[-103.04, 36.5], [-100, 36.5], [-100, 34.56], [-99.5, 34.41], [-99, 34.21], [-98.5, 34.13], [-98, 33.98], [-97.6, 33.9], [-97.15, 33.72], [-96.6, 33.85], [-96, 33.84], [-95.5, 33.88], [-95, 33.86], [-94.48, 33.64], [-94.04, 33.55], [-94.04, 33.02], [-94.04, 31.99], [-93.85, 31.6], [-93.55, 31.1], [-93.6, 30.5], [-93.72, 30.06], [-93.84, 29.69], [-94.5, 29.52], [-94.8, 29.3], [-95.3, 28.95], [-96, 28.62], [-96.6, 28.3], [-97, 28], [-97.2, 27.6], [-97.35, 27], [-97.4, 26.4], [-97.15, 25.96], [-97.5, 25.88], [-98, 26.06], [-98.6, 26.25], [-99.1, 26.45], [-99.45, 27], [-99.5, 27.5], [-99.9, 27.8], [-100.3, 28.3], [-100.6, 28.9], [-101, 29.35], [-101.4, 29.77], [-102, 29.8], [-102.4, 29.77], [-102.7, 29.7], [-103, 29], [-103.3, 28.98], [-103.8, 29.27], [-104.3, 29.55], [-104.7, 30], [-105, 30.65], [-105.6, 31.1], [-106.2, 31.5], [-106.5, 31.78], [-106.62, 32], [-103.06, 32]];
+const prj = (lo, la) => [Math.round((lo + 106.65) * 85.7), Math.round((36.6 - la) * 100)];
+function txMap(pub) {
+  const upC = new Set(pub.filter(e => days(e.date) >= 0).map(cityOf)), all = [...new Set(pub.map(cityOf))].filter(c => CITY[c]);
+  const land = 'M' + TX.map(p => prj(p[0], p[1]).join(' ')).join('L') + 'Z';
+  const dots = all.sort((a, b) => upC.has(a) - upC.has(b)).map(c => { const [x, y] = prj(CITY[c][0], CITY[c][1]), s = CITY[c][2], up = upC.has(c), n = pub.filter(e => cityOf(e) === c && days(e.date) >= 0).length;
+    const tx = s === 'r' ? `x="${x + 24}" y="${y + 12}"` : s === 'l' ? `x="${x - 24}" y="${y + 12}" text-anchor="end"` : `x="${x}" y="${y + 50}" text-anchor="middle"`;
+    return `<g class="cty${up ? '' : ' past'}${UI.city === c ? ' sel' : ''}"${up ? ` data-act="city" data-v="${esc(c)}" role="button" tabindex="0" aria-label="${esc(c)}: ${n} upcoming show${n === 1 ? '' : 's'}"` : ' aria-hidden="true"'}><circle cx="${x}" cy="${y}" r="${up ? 15 : 11}"/><text ${tx}>${esc(c)}</text></g>` }).join('');
+  return `<div class="txmap" aria-label="Map of Texas cities with shows"><svg viewBox="0 0 1127 1070" role="img" aria-label="Texas map"><path class="land" d="${land}"/>${dots}</svg></div>` }
+const srow = e => { const d = pd(e.date), n = LIVE() ? goers(e.id).length : 0;
+  return `<a class="srow" href="#show-${esc(e.id)}"><span class="dblk"><small>${d ? esc(d.toLocaleDateString('en-US', { month: 'short' })) : ''}</small><b>${d ? d.getDate() : '—'}</b><small>${d ? esc(d.toLocaleDateString('en-US', { weekday: 'short' })) : ''}</small></span>${paste(e)}<span class="sinfo"><b>${esc(e.artist)}</b>${e.title ? `<span>${esc(e.title)}</span>` : ''}<span class="sm mut">${esc(where(e))}${e.doors ? ' · Doors ' + esc(ft(e.doors)) : ''}${e.genre ? ' · ' + esc(e.genre) : ''}</span></span><span class="sact row wrap"><span class="chip">${esc(cta(e))}</span>${n ? `<span class="sm mut">${n} going</span>` : ''}</span></a>` };
+const pcard = e => `<a class="pcard" href="#show-${esc(e.id)}">${paste(e)}<span class="sm"><b>${esc(e.artist)}</b><br><span class="mut">${esc(fd(e.date))} · ${esc(cityOf(e) || V(e.venue).name)}</span>${okUrl(e.promo) ? '<br>Watch the recap' : ''}</span></a>`;
 function vShows() {
   const pub = S.events.filter(isPublic), up = pub.filter(e => days(e.date) >= 0).sort(byDate), past = pub.filter(e => days(e.date) < 0).sort(byDate).reverse();
-  const cities = ['All', ...new Set(up.map(e => V(e.venue).city).filter(Boolean))];
+  const cities = ['All', ...new Set(up.map(cityOf).filter(Boolean))];
   if (!cities.includes(UI.city)) UI.city = 'All';
-  const list = up.filter(e => UI.city === 'All' || V(e.venue).city === UI.city);
-  const card = e => `<a class="pcard" href="#show-${esc(e.id)}">${poster(e)}<div class="pc sm">${thumbUrl(e) ? `<b>${esc(e.artist)}</b><br><span class="mut">${esc(fd(e.date))} · ${esc(V(e.venue).name)}</span><br>` : ''}${esc(cta(e))}</div></a>`;
-  return `<h1>Shows</h1><p class="mut">Bass, techno and hip-hop across Texas.</p><div class="scroll chips">${cities.map(c => `<button class="chip${UI.city === c ? ' on' : ''}" data-act="city" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
- ${list.length ? `<div class="pgrid">${list.map(card).join('')}</div>` : '<p class="empty">Nothing on the calendar here yet.</p>'}
- ${past.length ? `<h2 id="past">Past shows</h2><div class="pgrid past">${past.map(card).join('')}</div>` : ''}${footer()}` }
+  const list = up.filter(e => UI.city === 'All' || cityOf(e) === UI.city);
+  return `<div class="showshead"><div><h1>Shows</h1><p class="mut">Bass, techno, hip-hop and Latin nights across Texas. Pick a city on the map or below.</p><div class="scroll chips" role="group" aria-label="Filter by city">${cities.map(c => `<button class="chip${UI.city === c ? ' on' : ''}" data-act="city" data-v="${esc(c)}">${esc(c === 'All' ? 'All cities' : c)}</button>`).join('')}</div></div>${txMap(pub)}</div>
+ ${list.length ? `<div class="slist">${list.map(srow).join('')}</div>` : '<p class="empty">Nothing on the calendar here yet.</p>'}
+ ${past.length ? `<section class="sec" id="past"><div class="sech"><div><h2>Past shows</h2><p class="mut">Thank you, Texas. Tap one for the recap.</p></div></div><div class="pastgrid">${past.map(pcard).join('')}</div></section>` : ''}${footer()}` }
+
+/* ---------- one show ---------- */
 function vShow(id) {
   const e = E(id); if (!e || (!isPublic(e) && !ME.team)) return `<a class="back" href="#shows">${I.back} Shows</a><p class="empty">That show isn't listed.</p>`;
-  const v = V(e.venue), st = stats(e), tiers = e.tiers || [], open = days(e.date) >= 0 && ['announced', 'on-sale'].includes(e.status);
+  const v = V(e.venue), st = stats(e), tiers = e.tiers || [], open = days(e.date) >= 0 && ['announced', 'on-sale'].includes(e.status), upc = days(e.date) >= 0;
   const free = tiers.length && tiers.every(t => !num(t.price));
-  const ext = e.extUrl && okUrl(e.extUrl) ? `<a class="btn${tiers.length && open ? '' : ' pri wide'}" href="${esc(e.extUrl)}" target="_blank" rel="noopener">${esc(e.ext ? 'Tickets on ' + e.ext : 'Get tickets')}</a>` : '';
+  const ext = e.extUrl && okUrl(e.extUrl) && open ? `<a class="btn${tiers.length ? '' : ' pri'} wide" href="${esc(e.extUrl)}" target="_blank" rel="noopener">${I.ticket}${esc(extLabel(e))}</a>` : '';
   const map = v.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + v.address)}` : '';
+  const g = goers(e.id), posts = S.posts.filter(p => p.eventId === e.id).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   return `<div class="hrow"><a class="back" href="#shows">${I.back} Shows</a>${ME.admin ? `<button class="btn sm" data-act="editEvent" data-id="${esc(e.id)}">Edit show</button>` : ''}</div>
- <div class="show"><div class="flyerwrap"><div class="poster big">${art(e, 'live')}</div>${flyerUrl(e) ? `<img class="flyerimg" src="${esc(flyerUrl(e))}" alt="${esc(e.artist)} flyer" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()">` : ''}</div><div>
+ <div class="show"><div class="art">${paste(e, true)}</div><div>
  ${!isPublic(e) ? '<span class="chip s-draft">Draft. Only your team sees this page.</span>' : ''}
- ${e.sub ? `<p class="mut">${esc(e.sub)}</p>` : ''}<h1>${esc(e.artist)}</h1>${e.title ? `<h3>${esc(e.title)}</h3>` : ''}
- <dl class="facts"><div><dt>When</dt><dd>${esc(fd(e.date, { weekday: 'long' }))}${e.doors ? '<br>Doors ' + esc(ft(e.doors)) : ''}${e.ends ? ' – ' + esc(ft(e.ends)) : ''}</dd></div><div><dt>Where</dt><dd>${esc(v.name)}${v.address ? `<br><a class="sm mut" href="${esc(map)}" target="_blank" rel="noopener">${esc(v.address)}</a>` : ''}</dd></div>${e.age ? `<div><dt>Ages</dt><dd>${esc(e.age)}</dd></div>` : ''}${e.genre ? `<div><dt>Sound</dt><dd>${esc(e.genre)}</dd></div>` : ''}</dl>
- <div class="card tix">${tiers.length && open ? `${tiers.map(t => { const n = st.tier[t.name] || 0, q = num(t.qty), left = q ? Math.max(0, q - n) : null; return `<div class="tier"><div><b>${esc(t.name)}</b>${left === 0 ? ' <span class="chip s-low">Sold out</span>' : left != null && left <= 25 ? ` <span class="sm mut">${left} left</span>` : ''}</div><b class="num">${num(t.price) ? money(t.price) : 'Free'}</b></div>` }).join('')}<button class="btn pri wide" data-act="checkout" data-id="${esc(e.id)}">${free ? 'RSVP free' : 'Get tickets'}</button>${ext}` : ext || `<b>${esc(cta(e))}</b>`}</div>
- ${okUrl(e.promo) ? `<button class="btn wide" data-act="promo" data-id="${esc(e.id)}">${I.play}Watch the ${days(e.date) < 0 ? 'recap' : 'promo'}</button>` : ''}
- ${(e.lineup || []).length ? `<h3>Lineup</h3><ul class="lineup">${e.lineup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+ ${e.sub ? `<p class="mut">${esc(e.sub)}</p>` : ''}<h1 class="chrome">${esc(e.artist)}</h1>${e.title ? `<h3 class="psub">${esc(e.title)}</h3>` : ''}
+ ${upc ? countdown(e) : ''}
+ <dl class="facts"><div><dt>When</dt><dd>${esc(fd(e.date, { weekday: 'long' }))}${e.doors ? '<br>Doors ' + esc(ft(e.doors)) : ''}${e.ends ? ' – ' + esc(ft(e.ends)) : ''}</dd></div><div><dt>Where</dt><dd>${esc(v.name)}${v.address ? `<br><a class="sm mut" href="${esc(map)}" target="_blank" rel="noopener">${esc(v.address)}</a>` : v.city ? `<br><span class="sm mut">${esc(v.city)}</span>` : ''}</dd></div>${e.age ? `<div><dt>Ages</dt><dd>${esc(e.age)}</dd></div>` : ''}${e.genre ? `<div><dt>Sound</dt><dd>${esc(e.genre)}</dd></div>` : ''}</dl>
+ <div class="card tix">${tiers.length && open ? `${tiers.map(t => { const n = st.tier[t.name] || 0, q = num(t.qty), left = q ? Math.max(0, q - n) : null; return `<div class="tier"><div><b>${esc(t.name)}</b>${left === 0 ? ' <span class="chip s-low">Sold out</span>' : left != null && left <= 25 ? ` <span class="sm mut">${left} left</span>` : ''}</div><b class="num">${num(t.price) ? money(t.price) : 'Free'}</b></div>` }).join('')}<button class="btn pri wide" data-act="checkout" data-id="${esc(e.id)}">${free ? 'RSVP free' : 'Get tickets'}</button>${ext}` : ext || `<b>${esc(cta(e))}</b>`}
+ ${upc ? `<div class="row wrap"><a class="btn sm line grow" href="${esc(calUrl(e))}" target="_blank" rel="noopener">${I.calplus}Add to calendar</a><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button><button class="btn sm line grow" data-act="copyLink" data-id="${esc(e.id)}">${I.link}Copy link</button></div>` : `<div class="row wrap"><button class="btn sm line grow" data-act="share" data-id="${esc(e.id)}">${I.share}Share</button></div>`}</div>
+ ${LIVE() && upc ? `<div class="going">${goingBtn(e)}${g.length ? `<span class="faces" aria-hidden="true">${g.slice(0, 5).map(l => `<span>${esc(initials(nameOf(l.by)))}</span>`).join('')}</span><span class="sm mut">${g.length} going${amGoing(e.id) ? ', including you' : ''}</span>` : '<span class="sm mut">Be the first to say you’re going.</span>'}</div>` : ''}
+ ${okUrl(e.promo) ? `<button class="btn wide" data-act="promo" data-id="${esc(e.id)}">${I.play}Watch the ${upc ? 'promo' : 'recap'}</button>` : ''}
+ ${(e.lineup || []).length ? `<h3>Lineup</h3><ul class="lineup">${e.lineup.map(x => `<li>${STAR}${esc(x)}</li>`).join('')}</ul>` : ''}
  ${e.about ? `<p>${esc(e.about)}</p>` : ''}
- </div></div>${footer()}` }
+ </div></div>
+ ${upc || posts.length ? `<section class="sec thread"><div class="sech"><div><h2>Talk about this show</h2><p class="mut">Carpools, set times, who's pulling up. Posts here also land in the crowd.</p></div></div><div class="notes">${upc ? composer(e.id) : ''}${posts.map(postHTML).join('')}</div></section>` : ''}${footer()}` }
 const stub = o => { const e = E(o.eventId) || { artist: 'Show', id: o.eventId || 'x' }; return `<div class="stub"><div class="sl"><span class="sm mut">${esc(LABEL[o.status] || o.status)}${o.checked ? ` · ${num(o.checked)} of ${num(o.qty)} checked in` : ''}</span><h3>${esc(e.artist)}</h3><div>${esc(fd(e.date))} · ${esc(V(e.venue).name)}</div><div><b>${num(o.qty)} × ${esc(o.tier)}</b></div><div class="sm mut">${num(o.total) ? money(o.total, 1) + ' paid' : 'Free'} · ${esc(o.name)}</div></div><div class="tear"><div class="qr" data-code="${esc(o.code)}"></div><span class="code">${esc(o.code)}</span></div></div>` };
 function vTickets() {
   if (!LIVE()) return `<h1>Tickets</h1><div class="card empty"><p>Each show page has the ticket link.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">See shows</a></p></div>${footer()}`;
-  if (!ME.id) return `<h1>My tickets</h1><div class="card empty"><p>Sign in to see your tickets.</p><p style="margin-top:12px"><button class="btn pri" data-act="signin">Sign in</button></p></div>`;
+  if (!ME.id) return `<h1>My tickets</h1><div class="card empty"><p>Sign in to see your tickets.</p><p style="margin-top:12px"><button class="btn pri" data-act="signin">Sign in</button></p></div>${footer()}`;
   const mine = S.orders.filter(o => o.buyer === ME.id && ACTIVE.includes(o.status)).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   const proc = S.orders.filter(o => o.buyer === ME.id && o.status === 'pending' && Date.now() - new Date(o.ts) < 35 * 60 * 1000).length;
-  return `<h1>My tickets</h1>${proc ? '<p class="mut">A payment is still processing. Your tickets appear here when it clears.</p>' : ''}${mine.length ? `<p class="mut">Show the code at the door. Staff scan it or type it in.</p><div class="stubs">${mine.map(stub).join('')}</div>` : `<div class="card empty"><p>No tickets yet.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">Find a show</a></p></div>`}` }
+  return `<h1>My tickets</h1>${proc ? '<p class="mut">A payment is still processing. Your tickets appear here when it clears.</p>' : ''}${mine.length ? `<p class="mut">Show the code at the door. Staff scan it or type it in.</p><div class="stubs">${mine.map(stub).join('')}</div>` : `<div class="card empty"><p>No tickets yet. Free RSVPs and tickets bought here show up on this page.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">Find a show</a></p></div>`}${footer()}` }
 function vAbout() {
-  return `<div class="about"><p class="mut">Where sound, culture, and energy collide.</p><h1>About Manifest Texas</h1>
- <p>We book and promote live shows across Austin, Dallas, San Antonio, and Houston: bass, techno, and hip-hop nights built with the artists, agencies, and venues behind them. Manifest Texas is led by a promoter and talent buyer with 25 years of Texas shows behind him.</p>
- <div class="roster" style="margin-top:16px"><div class="card pad"><h3>Bookings</h3><p>Touring and Texas artists. Send offers, holds, and routing.</p></div><div class="card pad"><h3>Venues and promoters</h3><p>We co-promote with venues and independent promoters across the state.</p></div><div class="card pad"><h3>Production</h3><p>We work with sound teams we trust, including HSD Sound Systems and Subculture Audio, and can connect you with them.</p></div></div>
- <h2 id="agency" style="margin-top:28px">The Standard Agent</h2><p>Our boutique booking agency: a small, hand-picked roster we book across Texas and the US.</p>
- <div class="roster" style="margin-top:12px"><div class="card pad"><p class="sm mut">Dubstep · Toronto</p><h3>TRYPT</h3><ul><li>New EP DUPPY out on Circus Records, the label founded by Flux Pavilion and Doctor P</li><li>Early co-sign from Skrillex, who backed his remix of “All I Ask of You”</li><li>Has shared bills with Nero, Zeds Dead, and Adventure Club</li></ul><div class="row wrap"><a class="btn sm" href="mailto:anthonyjones@manifesttexas.com?subject=Booking%20TRYPT">Book TRYPT</a><a class="btn sm" href="https://edm.com/music-releases/trypt-duppy-ep-circus-records/" target="_blank" rel="noopener">EDM.com feature</a></div></div>
- <div class="card pad"><p class="sm mut">Rap · Hip-hop and trap</p><h3>4Scythe</h3><ul><li>Three-volume Genesis of a Black Rose series, 2022 to 2025</li><li>Three more projects in 2025: The Divine Comedy, Inferno, Perception, and All I’ve Ever Known Is Detriment</li><li>New single “WAY TOO HIGH” out in 2026</li></ul><div class="row wrap"><a class="btn sm" href="mailto:anthonyjones@manifesttexas.com?subject=Booking%204Scythe">Book 4Scythe</a><a class="btn sm" href="https://soundcloud.com/scythe_music" target="_blank" rel="noopener">SoundCloud</a></div></div></div>
- <h2 id="contact" style="margin-top:28px">Contact</h2><p>Book a show, pitch an artist, or partner with us: <a href="mailto:anthonyjones@manifesttexas.com?subject=Manifest%20Texas%20inquiry">anthonyjones@manifesttexas.com</a>. Offers, holds, venue partnerships, sponsors, and production.</p><p>Show announcements land on Instagram first: <a href="https://www.instagram.com/manifesttexas" target="_blank" rel="noopener">@manifesttexas</a></p>${footer()}</div>` }
+  return `<div class="about"><p class="mut">About Manifest Texas</p><h1 class="lede chrome">Where sound, culture, and energy collide.</h1>
+ <p>We book and promote live shows across Austin, Dallas, San Antonio, and Houston: bass, techno, hip-hop and Latin nights built with the artists, agencies, and venues behind them. Manifest Texas is led by a promoter and talent buyer with 25 years of Texas shows behind him.</p>
+ <div class="roster" style="margin-top:20px"><div class="card pad"><h3>Bookings</h3><p>Touring and Texas artists. Send offers, holds, and routing.</p></div><div class="card pad"><h3>Venues and promoters</h3><p>We co-promote with venues and independent promoters across the state, including Colt Classic, EDM Prosperity Network, VIDAL and NiteLyfe Promotions.</p></div><div class="card pad"><h3>Production</h3><p>We work with sound teams we trust, including HSD Sound Systems and Subculture Audio, and can connect you with them.</p></div></div>
+ <h2 id="agency" class="sec">The Standard Agent</h2><p>Our boutique booking agency: a small, hand-picked roster we book across Texas and the US.</p>
+ <div class="roster" style="margin-top:12px"><div class="card pad"><p class="sm mut">Dubstep · Toronto</p><h3>TRYPT</h3><ul><li>New EP DUPPY out on Circus Records, the label founded by Flux Pavilion and Doctor P</li><li>Early co-sign from Skrillex, who backed his remix of “All I Ask of You”</li><li>Has shared bills with Nero, Zeds Dead, and Adventure Club</li></ul><div class="row wrap"><a class="btn sm pri" href="mailto:${MAIL}?subject=Booking%20TRYPT">Book TRYPT</a><a class="btn sm" href="https://edm.com/music-releases/trypt-duppy-ep-circus-records/" target="_blank" rel="noopener">EDM.com feature</a></div></div>
+ <div class="card pad"><p class="sm mut">Rap · Hip-hop and trap</p><h3>4Scythe</h3><ul><li>Three-volume Genesis of a Black Rose series, 2022 to 2025</li><li>Three more projects in 2025: The Divine Comedy, Inferno, Perception, and All I’ve Ever Known Is Detriment</li><li>New single “WAY TOO HIGH” out in 2026</li></ul><div class="row wrap"><a class="btn sm pri" href="mailto:${MAIL}?subject=Booking%204Scythe">Book 4Scythe</a><a class="btn sm" href="https://soundcloud.com/scythe_music" target="_blank" rel="noopener">SoundCloud</a></div></div></div>
+ <h2 id="contact" class="sec">Contact</h2><p>Book a show, pitch an artist, or partner with us: <a href="mailto:${MAIL}?subject=Manifest%20Texas%20inquiry">${MAIL}</a>. Offers, holds, venue partnerships, sponsors, and production.</p><p>Show announcements land on Instagram first: <a href="${IG}" target="_blank" rel="noopener">@manifesttexas</a></p>${footer()}</div>` }
 /* ---------- HQ ---------- */
 const TABS = [['overview', 'Overview'], ['events', 'Shows & tickets'], ['door', 'Door'], ['staff', 'Staffing'], ['inventory', 'Inventory'], ['contracts', 'Contracts'], ['payments', 'Payments'], ['finance', 'Finance'], ['venues', 'Venues'], ['settings', 'Settings']];
 const evName = id => { const e = E(id); return e ? e.artist : '—' };
@@ -458,15 +528,20 @@ close: () => closeModal(),
 formDel: (id, b) => { if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return } FORM && FORM.del && FORM.del(); closeModal(); toast('Deleted') },
 signin: () => openSignin(),
 promo: id => { const e = E(id); if (!e || !okUrl(e.promo)) return; openModal(`<div class="mh"><h2>${esc(e.artist)}</h2>${closeX}</div><video class="promo" src="${esc(e.promo)}"${okUrl(e.promoPoster) ? ` poster="${esc(e.promoPoster)}"` : ''} controls autoplay playsinline preload="metadata"></video>`) },
-account: () => openAccount(false),
+account: () => { if (DEMO) { toast('Preview: accounts work on the live site.'); return } openAccount(false) },
 signout: async () => { closeModal(); await sb.auth.signOut(); toast('Signed out') },
 like: id => { if (needSignIn('Sign in to like posts.')) return; const k = id + '~' + ME.id, ex = S.likes.find(l => l.id === k); ex ? del('likes', k) : put('likes', { id: k, postId: id, by: ME.id, ts: new Date().toISOString() }) },
 cmts: id => { UI.open[id] = !UI.open[id]; schedule() },
 delPost: id => { del('posts', id) },
 delCmt: id => { del('comments', id) },
-share: id => { const e = E(id); if (!e) return; const url = location.origin + '/#show-' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
+share: id => { const e = E(id); if (!e) return; const url = SITE + '/#show-' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
   if (navigator.share) navigator.share({ title: e.artist, text, url }).catch(() => { }); else copyText(`${text}. ${url}`, 'Share this show') },
-city: (id, b) => { UI.city = b.dataset.v; schedule() },
+city: (id, b) => { UI.city = UI.city === b.dataset.v && b.tagName !== 'BUTTON' ? 'All' : b.dataset.v; schedule() },
+crowd: (id, b) => { UI.crowd = b.dataset.v; schedule() },
+wall: (id, b) => { const w = document.getElementById('wall'); if (w) w.scrollBy({ left: +b.dataset.v * w.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
+copyLink: id => { const e = E(id); if (e) copyText(SITE + '/#show-' + e.id, 'Link to this show') },
+going: id => { if (needSignIn('Sign in to say you’re going.')) return; const k = 'go:' + id + '~' + ME.id, ex = S.likes.find(l => l.id === k); if (ex) { del('likes', k); return } put('likes', { id: k, postId: 'go:' + id, by: ME.id, ts: new Date().toISOString() }); toast('You’re going. See you there.') },
+vote: (id, b) => { if (needSignIn('Sign in to vote.')) return; const k = id + '#vote~' + ME.id, pid = id + '#' + b.dataset.i, ex = S.likes.find(l => l.id === k); if (ex) del('likes', k); if (!ex || ex.postId !== pid) put('likes', { id: k, postId: pid, by: ME.id, ts: new Date().toISOString() }) },
 cat: (id, b) => { UI.cat = b.dataset.v; schedule() },
 payTab: (id, b) => { UI.payTab = b.dataset.v; schedule() },
 checkout: id => { const e = E(id); if (!e) return; if (needSignIn('Sign in to get tickets. Your tickets live in your account.')) return; CO = { e, q: {} };
@@ -519,7 +594,13 @@ function coDraw() {
   const L = modalEl.querySelector('#co-lines'), U = modalEl.querySelector('#co-sum'); if (!L || !U) return; L.innerHTML = lines; const tot = r2(sub + fee);
   U.innerHTML = `<div class="sum">${sub ? `<div><span>Tickets</span><span class="num">${money(sub, 1)}</span></div><div><span>Fees</span><span class="num">${money(fee, 1)}</span></div>` : ''}<div class="tot"><span>Total</span><span class="num">${money(tot, 1)}</span></div></div><button class="btn pri wide" id="co-go" style="margin-top:12px"${n ? '' : ' disabled'}>${n ? (paidSel ? 'Pay ' + money(tot, 1) + ' with Stripe' : `Reserve ${n} spot${n > 1 ? 's' : ''}`) : 'Choose tickets'}</button>` }
 const SUB = {
-post: f => { const t = f.elements.text.value.trim(); if (!t || !ME.id) return; const o = { id: 'p' + uid(), text: t.slice(0, 600), eventId: f.elements.eventId.value || '', by: ME.id, brand: !!(f.elements.brand && f.elements.brand.checked), ts: new Date().toISOString() }; f.reset(); put('posts', o) },
+post: f => { const t = f.elements.text.value.trim(); if (!t || !ME.id) return; const o = { id: 'p' + uid(), text: t.slice(0, 600), eventId: f.elements.eventId.value || '', by: ME.id, brand: !!(f.elements.brand && f.elements.brand.checked), ts: new Date().toISOString() };
+  const pl = f.elements.poll ? f.elements.poll.value.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 6) : []; if (pl.length > 1) o.poll = pl; f.reset(); put('posts', o) },
+mix: f => { const g = n => f.elements[n].value.trim(), name = g('name'), link = g('link'); if (!name || !link) return;
+  const body = [`Name: ${name}`, `City: ${g('city') || '-'}`, `Instagram: ${g('ig') || '-'}`, `Sound: ${g('sound')}`, `Mix: ${link}`, '', 'Sent from manifesttexas.com'].join('\n'), subj = `Get on a bill: ${name}${g('city') ? ' (' + g('city') + ')' : ''}`;
+  const href = `mailto:${MAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  openModal(`<div class="mh"><h2>Almost there</h2>${closeX}</div><p>Your email app should open with this filled in. Hit send there. If nothing opened, copy it and email <b>${esc(MAIL)}</b>.</p><textarea id="doctext" class="doc" rows="8" readonly style="min-height:180px">${esc('Subject: ' + subj + '\n\n' + body)}</textarea><div class="row wrap end"><button type="button" class="btn" data-act="copyDoc">Copy message</button><a class="btn pri" href="${esc(href)}">${I.send}Open email</a></div>`);
+  try { location.href = href } catch (e) { } f.reset() },
 cmt: f => { const t = f.elements.text.value.trim(); if (!t || !ME.id) return; f.reset(); put('comments', { id: 'm' + uid(), postId: f.dataset.id, text: t.slice(0, 300), by: ME.id, ts: new Date().toISOString() }) },
 generic: async f => { if (!FORM) return; const r = await FORM.onSave(readForm(f), f); if (r !== false) closeModal() },
 signin: async f => { const email = f.elements.email.value.trim(); const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
@@ -544,23 +625,23 @@ checkout: async f => {
 
 /* ---------- render ---------- */
 const LEGACY = { top: 'feed', next: 'feed', upcoming: 'shows', past: 'shows', agency: 'about', contact: 'about' };
-function route() { let h = location.hash.slice(1) || 'feed'; if (LEGACY[h]) h = LEGACY[h]; if (h.startsWith('show-')) return ['show', h.slice(5)]; if (h === 'hq' || h.startsWith('hq-')) return ['hq', h.slice(3) || 'overview']; return [['feed', 'shows', 'tickets', 'about'].includes(h) ? h : 'feed'] }
+function route() { let h = location.hash.slice(1) || 'feed'; if (LEGACY[h]) h = LEGACY[h]; if (h.startsWith('show-')) return ['show', h.slice(5)]; if (h === 'hq' || h.startsWith('hq-')) return ['hq', h.slice(3) || 'overview']; return [['feed', 'shows', 'crowd', 'tickets', 'about'].includes(h) ? h : 'feed'] }
 function keep() { const a = document.activeElement, vals = {}; main.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => vals[el.id] = el.type === 'checkbox' ? el.checked : el.value); let ss = null, se = null; try { ss = a.selectionStart; se = a.selectionEnd } catch (e) { } return { vals, id: a && main.contains(a) ? a.id : null, ss, se } }
 function restore(k) { for (const [id, v] of Object.entries(k.vals)) { const el = document.getElementById(id); if (!el || !main.contains(el)) continue; if (el.type === 'checkbox') el.checked = v; else if (el.tagName !== 'SELECT' || (!el.dataset.chg && [...el.options].some(o => o.value === v))) el.value = v }
   if (k.id) { const el = document.getElementById(k.id); if (el && main.contains(el)) { el.focus({ preventScroll: true }); try { if (k.ss != null) el.setSelectionRange(k.ss, k.se) } catch (e) { } } } }
 function render() {
   const [v, arg] = route(), key = v + ':' + (arg || ''), same = key === last, k = same ? keep() : null;
-  const nav = [['feed', 'Feed', I.feed], ['shows', 'Shows', I.cal], ['tickets', 'Tickets', I.ticket], ['about', 'About', I.info]];
-  if (!LIVE()) nav.splice(2, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
-  document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('') + '<p class="navx sm mut">Where sound, culture, and energy collide.</p>';
+  const nav = [['feed', 'Home', I.feed], ['shows', 'Shows', I.cal], ['crowd', 'Crowd', I.crowd], ['tickets', 'Tickets', I.ticket], ['about', 'About', I.info]];
+  if (!LIVE()) nav.splice(3, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
+  document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('');
   const m = document.getElementById('mode'); m.hidden = true;
   const nx = upcoming().filter(isPublic)[0], gt = document.getElementById('gettix');
   if (gt) { const ext = nx && !(nx.tiers || []).length && okUrl(nx.extUrl); gt.href = !nx ? '#shows' : ext ? nx.extUrl : '#show-' + nx.id; if (ext) { gt.target = '_blank'; gt.rel = 'noopener' } else { gt.removeAttribute('target') } gt.textContent = nx ? 'Get tickets' : 'Shows' }
   document.getElementById('acct').innerHTML = MODE !== 'live' ? '' : ME.id ? `<button class="acct" data-act="account" aria-label="Your account">${esc(initials(ME.name || ME.email))}</button>` : `<button class="btn sm" data-act="signin">Sign in</button>`;
-  main.innerHTML = MODE === 'loading' ? '<p class="mut">Loading Manifest Texas…</p>' : v === 'feed' ? vFeed() : v === 'shows' ? vShows() : v === 'show' ? vShow(arg) : v === 'tickets' ? vTickets() : v === 'about' ? vAbout() : vHQ(HQ[arg] ? arg : 'overview');
+  main.innerHTML = MODE === 'loading' ? '<p class="mut">Loading Manifest Texas…</p>' : v === 'feed' ? vFeed() : v === 'shows' ? vShows() : v === 'show' ? vShow(arg) : v === 'crowd' ? vCrowd() : v === 'tickets' ? vTickets() : v === 'about' ? vAbout() : vHQ(HQ[arg] ? arg : 'overview');
   if (k) restore(k); else if (last) window.scrollTo(0, 0);
   if (!same) { const raw = location.hash.slice(1); if (['past', 'agency', 'contact'].includes(raw)) { const t = document.getElementById(raw); if (t) setTimeout(() => t.scrollIntoView(), 0) } }
-  const ev = v === 'show' && E(arg); document.title = ev ? `${ev.artist}${ev.title ? ' · ' + ev.title : ''} · ${fd(ev.date)} · Manifest Texas` : v === 'shows' ? 'Shows · Manifest Texas' : v === 'about' ? 'About · Manifest Texas' : v === 'tickets' ? (LIVE() ? 'My tickets · Manifest Texas' : 'Tickets · Manifest Texas') : v === 'hq' ? 'HQ · Manifest Texas' : 'Manifest Texas | Live shows in Austin, Dallas, San Antonio & Houston';
+  const ev = v === 'show' && E(arg); document.title = ev ? `${ev.artist}${ev.title ? ' · ' + ev.title : ''} · ${fd(ev.date)} · Manifest Texas` : v === 'shows' ? 'Shows · Manifest Texas' : v === 'about' ? 'About · Manifest Texas' : v === 'crowd' ? 'The crowd · Manifest Texas' : v === 'tickets' ? (LIVE() ? 'My tickets · Manifest Texas' : 'Tickets · Manifest Texas') : v === 'hq' ? 'HQ · Manifest Texas' : 'Manifest Texas | Live shows in Austin, Dallas, San Antonio & Houston';
   last = key; drawQR(main) }
 let raf = 0; function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render() }) }
 
@@ -569,7 +650,7 @@ document.addEventListener('click', e => { if (e.target === modalEl) { closeModal
 document.addEventListener('submit', e => { const f = e.target, k = f.dataset && f.dataset.form; if (!k) return; e.preventDefault(); SUB[k] && SUB[k](f) });
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.inp === 'door') { UI.door = e.target.value; schedule() } });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.chg; if (k) { UI[k] = e.target.value; schedule() } else if (e.target.id === 'f-upload') uploadFlyer(e.target.files && e.target.files[0]) });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.hidden) closeModal() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.hidden) closeModal(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })) } });
 window.addEventListener('hashchange', () => { if (/access_token|error_description/.test(location.hash)) return; closeModal(); render() });
 
 /* ---------- boot ---------- */
@@ -589,6 +670,8 @@ async function paidReturn() {
     await sleep(2500) }
   toast('Your payment is still processing. Tickets appear under My tickets when it clears.') }
 async function boot() {
+  if (window.MTX_DEMO) { const j = window.MTX_DEMO; COLS.forEach(c => { if (j[c]) S[c] = j[c] }); Object.assign(NAMES, j.names || {}); DEMO = true; MODE = 'live'; ME.id = 'you'; ME.name = 'You'; ME.write = true; NAMES.you = 'You';
+    document.body.insertAdjacentHTML('afterbegin', '<div class="demo">Preview of the new site. Fan posts, votes and taps here are samples and stay on this screen.</div>'); render(); return }
   render();
   try { CFG = await (await fetch('/api/config', { cache: 'no-store' })).json() } catch (e) { CFG = null }
   if (!CFG || !CFG.supabaseUrl || !CFG.supabaseAnonKey) return snapshot('public');
