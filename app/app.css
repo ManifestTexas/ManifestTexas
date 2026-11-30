@@ -503,3 +503,14 @@ box-shadow:inset 0 0 60px rgb(0 0 0/.55)}
 .muralimg{display:block;width:min(100%,380px);height:auto;margin:6px auto 0;border-radius:10px;box-shadow:0 16px 30px -14px rgb(0 0 0/.8)}
 #rcout>*+*{margin-top:12px}
 @media(max-width:600px){.wallbrick{padding:18px 10px 2px;margin-inline:-6px}.tagname{font-size:36px}}
+
+/* show page: tidy ticket actions, recap video */
+.tixacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tixacts .btn{width:100%;min-height:48px;padding:0 12px;gap:7px;white-space:normal;line-height:1.15;text-align:center}
+.tixacts .btn svg{flex:none}
+@media(min-width:1100px){.tixacts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.recapvid{padding:14px;border-radius:16px;background:var(--p1);border:1px solid var(--blue)}
+.recapvid>*+*{margin-top:10px}
+.recapvid video{display:block;width:100%;max-height:70vh;border-radius:10px;background:#000}
+.pcard .rc{display:inline-flex;align-items:center;gap:4px;margin-top:2px;color:var(--blue);font-weight:700}
+.pcard .rc svg{width:14px;height:14px}
