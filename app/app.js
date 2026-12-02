@@ -282,6 +282,7 @@ function vFeed() {
  ${up.length ? ticker(up) : ''}
  ${up.length > 1 ? `<section class="sec"><div class="sech"><div><h2>On the wall</h2><p class="mut">Every show coming up across Texas.</p></div><div class="row"><div class="wnav"><button class="ib" data-act="wall" data-v="-1" aria-label="Previous shows">${I.back}</button><button class="ib" data-act="wall" data-v="1" aria-label="More shows" style="transform:scaleX(-1)">${I.back}</button></div><a class="btn sm" href="#shows">All shows</a></div></div><div class="wall" id="wall" tabindex="0" aria-label="Upcoming show flyers">${up.slice(1).map(wcard).join('')}</div></section>` : ''}
  <section class="sec"><div class="sech"><div><h2>The crowd</h2><p class="mut">News from us, posts from you. React, comment and link up before the show.</p></div><div class="row wrap">${posts.length ? recapBtn('') : ''}<a class="btn sm" href="#crowd">Open the crowd</a></div></div><div class="crowdgrid"><div class="notes wallbrick">${composer('')}${posts.slice(0, 6).map(postHTML).join('')}</div><aside class="side2">${billCard()}${igCard()}</aside></div></section>
+ ${homePast()}
  ${footer()}` }
 function vCrowd() {
   const up = upcoming().filter(isPublic), rp = ME.admin ? [...new Set(S.reports.map(r => r.postId))] : [];
@@ -483,6 +484,25 @@ function txMap(pub) {
 const srow = e => { const d = pd(e.date), n = LIVE() ? goers(e.id).length : 0;
   return `<a class="srow" href="#show-${esc(e.id)}"><span class="dblk"><small>${d ? esc(d.toLocaleDateString('en-US', { month: 'short' })) : ''}</small><b>${d ? d.getDate() : '—'}</b><small>${d ? esc(d.toLocaleDateString('en-US', { weekday: 'short' })) : ''}</small></span>${paste(e)}<span class="sinfo"><b>${esc(e.artist)}</b>${e.title ? `<span>${esc(e.title)}</span>` : ''}<span class="sm mut">${esc(where(e))}${e.doors ? ' · Doors ' + esc(ft(e.doors)) : ''}${e.genre ? ' · ' + esc(e.genre) : ''}</span></span><span class="sact row wrap"><span class="chip">${esc(cta(e))}</span>${n ? `<span class="sm mut">${n} going</span>` : ''}</span></a>` };
 const pcard = e => `<a class="pcard" href="#show-${esc(e.id)}">${paste(e, false, false, 'past:' + e.id)}<span class="sm"><b>${esc(e.artist)}</b><br><span class="mut">${esc(fd(e.date))} · ${esc(cityOf(e) || V(e.venue).name)}</span>${isRecap(e) ? `<br><span class="rc">${I.play}Watch the recap</span>` : ''}</span></a>`;
+
+/* ---------- home: past shows, recaps and thank-yous at the bottom of the home page ----------
+   Each entry points at past shows by id (several ids = one tour run). kick is sprayed above the name,
+   say is the name in chrome, link is where Share sends people. Add a new entry to feature another show. */
+const HOME_PAST = [
+  { key: 'getter', ids: ['getter'], kick: 'Recap', say: 'Getter', share: 'Getter recap from The Far Out Lounge, Austin. Manifest Texas presents.', link: '/#show-getter' },
+  { key: 'token', ids: ['token-dal', 'token-atx'], kick: 'Thank You', say: 'Token', sub: 'I’m Leaving Soon Tour', share: 'Thank You Token. I’m Leaving Soon Tour, Dallas and Austin. Manifest Texas presents.', link: '/#past' },
+  { key: 'dnr', ids: ['dnr'], kick: 'Thank You', say: 'Angels & Demons', sub: 'Do Not Resurrect', share: 'Thank You Angels & Demons. Do Not Resurrect at Club Dada, Dallas. Manifest Texas presents.', link: '/#show-dnr' }
+];
+const homePastItems = () => HOME_PAST.map(h => ({ ...h, evs: h.ids.map(E).filter(e => e && isPublic(e) && days(e.date) < 0).sort(byDate) })).filter(h => h.evs.length);
+function hpCard(h) {
+  const r = h.evs.find(isRecap), recap = h.kick === 'Recap';
+  const media = r ? `<div class="hp-vid"><video src="${esc(r.promo)}"${okUrl(r.promoPoster) ? ` poster="${esc(r.promoPoster)}"` : ''} controls playsinline preload="none" aria-label="${esc(r.artist)} recap video, ${esc(where(r))}"></video></div>`
+    : `<div class="hp-fly${h.evs.length > 1 ? ' duo' : ''}">${h.evs.map(e => `<button class="flybtn" data-act="flyer" data-id="${esc(e.id)}" aria-label="Open the ${esc(e.artist)} flyer, ${esc(cityOf(e))}">${paste(e, false, false, 'home:' + e.id)}</button>`).join('')}</div>`;
+  const links = h.evs.map(e => `<a class="btn sm" href="#show-${esc(e.id)}">${esc(h.evs.length > 1 ? cityOf(e) || V(e.venue).name : 'Show page')}</a>`).join('');
+  return `<article class="card hp${r ? ' hp-wide' : ''}">${media}<div class="hp-txt"><span class="hp-kick${recap ? ' blue' : ''}">${esc(h.kick)}</span><h3 class="chrome hp-say">${esc(h.say)}</h3>${h.sub ? `<span class="psub">${esc(h.sub)}</span>` : ''}<p class="sm mut">${h.evs.map(e => `${esc(where(e))} · ${esc(fd(e.date))}`).join('<br>')}</p>
+ <div class="row wrap hp-acts"><button class="btn sm line" data-act="pastShare" data-id="${esc(h.key)}">${I.share}Share</button>${links}</div></div></article>` }
+const homePast = () => { const items = homePastItems(); if (!items.length) return '';
+  return `<section class="sec" id="homepast" aria-labelledby="hp-title"><div class="sech"><div><h2 id="hp-title">Past shows</h2><p class="mut">Thank you, Texas. Recaps and shout-outs from the last few nights.</p></div><a class="btn sm" href="#past">All past shows</a></div><div class="hpast">${items.map(hpCard).join('')}</div></section>` };
 function vShows() {
   const pub = S.events.filter(isPublic), up = pub.filter(e => days(e.date) >= 0).sort(byDate), past = pub.filter(e => days(e.date) < 0).sort(byDate).reverse();
   const cities = ['All', ...new Set(up.map(cityOf).filter(Boolean))];
@@ -783,6 +803,8 @@ copyQRLink: id => copyText(SITE + '/#show-' + id, 'Show link'),
 delCmt: id => { del('comments', id) },
 share: id => { const e = E(id); if (!e) return; const url = SITE + '/#show-' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
   if (navigator.share) navigator.share({ title: e.artist, text, url }).catch(() => { }); else copyText(`${text}. ${url}`, 'Share this show') },
+pastShare: k => { const h = HOME_PAST.find(x => x.key === k); if (!h) return; const url = SITE + h.link;
+  if (navigator.share) navigator.share({ title: `${h.kick} ${h.say}`, text: h.share, url }).catch(() => { }); else copyText(`${h.share} ${url}`, 'Share this') },
 city: (id, b) => { UI.city = UI.city === b.dataset.v && b.tagName !== 'BUTTON' ? 'All' : b.dataset.v; schedule() },
 crowd: (id, b) => { UI.crowd = b.dataset.v; schedule() },
 wall: (id, b) => { const w = document.getElementById('wall'); if (w) w.scrollBy({ left: +b.dataset.v * w.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
