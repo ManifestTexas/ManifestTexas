@@ -96,7 +96,7 @@ const thumbUrl = e => okUrl(e.thumb) ? e.thumb : okUrl(e.flyer) ? e.flyer : '';
 const flyerUrl = e => okUrl(e.flyer) ? e.flyer : okUrl(e.thumb) ? e.thumb : '';
 const img = (u, alt = '') => u ? `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.remove()">` : '';
 const pic = (e, cls = '') => art(e, cls) + img(thumbUrl(e), e.artist + ' flyer');
-const cta = e => { if (e.status === 'past' || days(e.date) < 0) return 'Past show'; if (e.status === 'sold-out') return 'Sold out'; const t = e.tiers || []; if (t.length) { const p = t.map(x => num(x.price)).filter(x => x > 0); return p.length ? 'Tickets from ' + money(Math.min(...p)) : 'RSVP free' } return e.ext ? 'Tickets on ' + e.ext : 'Tickets soon' };
+const cta = e => { if (e.status === 'past' || days(e.date) < 0) return 'Past show'; if (e.status === 'sold-out') return 'Sold out'; if (e.cta) return e.cta; const t = e.tiers || []; if (t.length) { const p = t.map(x => num(x.price)).filter(x => x > 0); return p.length ? 'Tickets from ' + money(Math.min(...p)) : 'RSVP free' } return e.ext ? 'Tickets on ' + e.ext : 'Tickets soon' };
 const poster = (e, cls = '') => `<div class="poster ${cls}${thumbUrl(e) ? ' has-img' : ''}">${pic(e)}<div class="pt"><div class="pname">${esc(e.artist)}</div><div class="pmeta">${esc(fd(e.date))} · ${esc(V(e.venue).name)}</div></div></div>`;
 const evMini = e => `<a class="evmini" href="#show-${esc(e.id)}"><span class="mthumb">${pic(e)}</span><span><b>${esc(e.artist)}</b><span class="sm mut">${esc(fd(e.date))} · ${esc(V(e.venue).name)}</span></span><span class="chip">${esc(cta(e))}</span></a>`;
 
