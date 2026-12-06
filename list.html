@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Email list · Manifest Texas</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#210a0d" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<style>
+@font-face{font-family:"Big Shoulders Display";src:url("/assets/fonts/big-shoulders-display.woff") format("woff");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/assets/fonts/archivo.woff") format("woff");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--bg:#210a0d;--p1:#2c0f13;--p2:#3a161b;--ln:#55262c;--ink:#f2ede6;--mut:#c9b3b5;--blue:#93a6ff;--blue2:#b8c5ff;--on:#1a0709;--red:#ff5b47;--hd:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+a{color:var(--blue2)}
+h1{font-family:var(--hd);font-weight:900;font-size:clamp(40px,9vw,64px);line-height:.95;margin:0 0 6px;text-transform:uppercase;letter-spacing:.01em}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:rgb(0 0 0/.25);color:inherit;font:inherit;font-size:16px}
+label.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+label.tog input{width:auto;min-height:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--ln);background:var(--p2);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.btn:disabled{opacity:.6}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.kpi b{display:block;font-family:var(--hd);font-size:44px;line-height:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:6px 0 14px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--p2);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.e{word-break:break-all;font-weight:600}
+.x{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:4px 8px}
+.err{color:var(--red);font-weight:700}
+.how{margin-top:22px}
+.how ol{padding-left:20px;margin:8px 0 0}
+@media(max-width:560px){thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--ln)}td{border:0;padding:2px 0}td.s,td.d{grid-column:1;color:var(--mut);font-size:14px;font-weight:400}td.r{grid-row:1;grid-column:2}}
+</style>
+</head>
+<body>
+<main>
+  <p class="sm mut"><a href="/">manifesttexas.com</a> · team only</p>
+  <h1>Fan email list</h1>
+  <p class="mut">Every RSVP and "Get on the list" sign-up from the site, ready for Mailchimp.</p>
+
+  <form id="gate" class="card" style="margin-top:18px">
+    <label for="key" class="sm mut">List passcode</label>
+    <div class="row" style="margin-top:6px"><input id="key" name="key" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" required style="flex:1;min-width:200px"><button class="btn pri" id="go">Open list</button></div>
+    <label class="tog" style="margin-top:10px"><input type="checkbox" id="remember" checked> Remember on this phone</label>
+    <p id="gerr" class="err" hidden></p>
+  </form>
+
+  <section id="view" hidden>
+    <div class="kpis">
+      <div class="card kpi"><b id="k-all">0</b><span class="sm mut">Unique emails</span></div>
+      <div class="card kpi"><b id="k-week">0</b><span class="sm mut">New this week</span></div>
+      <div class="card kpi"><b id="k-shows">0</b><span class="sm mut">Shows with RSVPs</span></div>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="csv">Download CSV for Mailchimp</button>
+      <button class="btn" id="copy">Copy emails</button>
+      <button class="btn sm" id="refresh">Refresh</button>
+      <button class="btn sm" id="lock">Lock</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by show" style="margin-top:16px"></div>
+    <p class="sm mut" id="showing"></p>
+    <div class="card" style="padding:4px 14px"><table><thead><tr><th>Email</th><th>Show</th><th>Signed up</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="card how">
+      <b>Send a blast in Mailchimp</b>
+      <ol class="sm mut">
+        <li>Tap <b>Download CSV for Mailchimp</b> (pick a show first to send to just that crowd).</li>
+        <li>In Mailchimp: Audience → Add contacts → Import contacts → Upload a file, and choose the CSV.</li>
+        <li>Match the "Email Address" column, tag them (for example the show name), and finish the import.</li>
+        <li>Make your email in Mailchimp and send it to that audience or tag. Mailchimp won’t double up anyone already in your audience and handles unsubscribes.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }, del: k => { try { localStorage.removeItem(k) } catch (e) { } } };
+  let KEY = store.get('mtx-list-key') || '', ROWS = [], NAMES = { list: 'Get on the list (site)' }, VIEW = 'all';
+
+  const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) };
+  const nameOf = id => NAMES[id] || id;
+
+  fetch('/public-snapshot.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+    (j.events || []).forEach(e => { const d = new Date(e.date + 'T12:00:00'); NAMES[e.id] = e.artist + (isNaN(d) ? '' : ' · ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) });
+    if (ROWS.length) draw();
+  }).catch(() => { });
+
+  async function call(body) {
+    const r = await fetch('/api/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: KEY, ...body }) });
+    let j = {}; try { j = await r.json() } catch (e) { }
+    if (!r.ok) { const er = new Error(j.error || 'Something went wrong. Try again.'); er.status = r.status; throw er }
+    return j;
+  }
+  async function load(body = {}) {
+    const j = await call(body); ROWS = j.rows || []; draw();
+  }
+
+  // One line per email (all shows), or per show when a show is picked.
+  function current() {
+    if (VIEW !== 'all') return ROWS.filter(r => r.show === VIEW).sort((a, b) => b.at.localeCompare(a.at)).map(r => ({ email: r.email, shows: [r.show], at: r.at, show: r.show }));
+    const by = new Map();
+    for (const r of ROWS) { const g = by.get(r.email) || { email: r.email, shows: [], at: r.at }; if (!g.shows.includes(r.show)) g.shows.push(r.show); if (r.at < g.at) g.at = r.at; by.set(r.email, g) }
+    return [...by.values()].sort((a, b) => b.at.localeCompare(a.at));
+  }
+
+  function draw() {
+    const uniq = new Set(ROWS.map(r => r.email)), wk = Date.now() - 7 * 864e5, first = new Map();
+    ROWS.forEach(r => { const t = Date.parse(r.at); if (!first.has(r.email) || t < first.get(r.email)) first.set(r.email, t) });
+    const shows = [...new Set(ROWS.map(r => r.show))];
+    $('k-all').textContent = uniq.size;
+    $('k-week').textContent = [...first.values()].filter(t => t >= wk).length;
+    $('k-shows').textContent = shows.filter(s => s !== 'list').length;
+    if (VIEW !== 'all' && !shows.includes(VIEW)) VIEW = 'all';
+    const count = s => ROWS.filter(r => r.show === s).length;
+    $('chips').innerHTML = `<button class="chip${VIEW === 'all' ? ' on' : ''}" data-v="all">Everyone · ${uniq.size}</button>` + shows.sort((a, b) => count(b) - count(a)).map(s => `<button class="chip${VIEW === s ? ' on' : ''}" data-v="${esc(s)}">${esc(nameOf(s))} · ${count(s)}</button>`).join('');
+    const list = current();
+    $('showing').textContent = list.length ? (VIEW === 'all' ? `${list.length} people, newest first.` : `${list.length} from ${nameOf(VIEW)}.`) : '';
+    $('rows').innerHTML = list.length ? list.map(r => `<tr><td class="e">${esc(r.email)}</td><td class="s">${esc(r.shows.map(nameOf).join(', '))}</td><td class="d">${esc(fmt(r.at))}</td><td class="r">${r.show ? `<button class="x" data-rm="${esc(r.email)}" data-show="${esc(r.show)}" aria-label="Remove ${esc(r.email)}">Remove</button>` : ''}</td></tr>`).join('')
+      : `<tr><td colspan="4" class="mut">No sign-ups yet. They show up here as soon as fans RSVP on the site.</td></tr>`;
+  }
+
+  function show(on) { $('gate').hidden = on; $('view').hidden = !on }
+
+  $('gate').addEventListener('submit', async e => {
+    e.preventDefault(); const btn = $('go'); btn.disabled = true; btn.textContent = 'Opening…'; $('gerr').hidden = true;
+    KEY = $('key').value.trim();
+    try { await load(); if ($('remember').checked) store.set('mtx-list-key', KEY); else store.del('mtx-list-key'); show(true) }
+    catch (er) { $('gerr').textContent = er.message; $('gerr').hidden = false }
+    btn.disabled = false; btn.textContent = 'Open list';
+  });
+  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; VIEW = b.dataset.v; draw() });
+  $('rows').addEventListener('click', async e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    if (!confirm(`Remove ${b.dataset.rm} from ${nameOf(b.dataset.show)}?`)) return;
+    b.disabled = true; try { await load({ remove: { email: b.dataset.rm, show: b.dataset.show } }) } catch (er) { alert(er.message); b.disabled = false }
+  });
+  $('refresh').addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; try { await load() } catch (er) { alert(er.message) } b.disabled = false });
+  $('lock').addEventListener('click', () => { store.del('mtx-list-key'); KEY = ''; ROWS = []; $('key').value = ''; show(false) });
+  $('copy').addEventListener('click', async e => {
+    const txt = [...new Set(current().map(r => r.email))].join('\n'); if (!txt) return;
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied' } catch (er) { prompt('Copy these emails:', txt.replace(/\n/g, ', ')) }
+    setTimeout(() => b.textContent = 'Copy emails', 1800);
+  });
+  $('csv').addEventListener('click', () => {
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = [['Email Address', 'Show', 'Signed Up'].map(q).join(',')].concat(current().map(r => [r.email, r.shows.map(nameOf).join('; '), fmt(r.at)].map(q).join(',')));
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'manifest-texas-emails-' + (VIEW === 'all' ? 'all' : VIEW) + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  if (KEY) { show(true); load().catch(er => { if (er.status === 401) { store.del('mtx-list-key'); KEY = ''; show(false) } else alert(er.message) }) }
+})();
+</script>
+</body>
+</html>
