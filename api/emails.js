@@ -1,15 +1,16 @@
 // The fan email list, behind the list passcode. Powers manifesttexas.com/list.
 import { list } from '@vercel/blob';
 import { env, json, fail } from '../lib/server.js';
-import { blobReady, allEmails, removeEmail, cleanEmail, cleanShow, keyOk, saveEmail } from '../lib/list.js';
+import { blobReady, allEmails, removeEmail, cleanEmail, cleanShow, keyOk, saveEmail, locked, noteFail } from '../lib/list.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function POST(req) {
   let b; try { b = await req.json() } catch { b = {} }
   b = b || {};
-  if (!keyOk(b.key)) { await sleep(1200); return fail('Wrong passcode.', 401) }
   if (!blobReady()) return fail('Email storage is not connected yet.', 503);
+  if (await locked(req).catch(() => false)) return fail('Too many wrong tries. Wait 15 minutes and try again.', 429);
+  if (!keyOk(b.key)) { await noteFail(req).catch(e => console.error('lockout note failed', e)); await sleep(800); return fail('Wrong passcode.', 401) }
   try {
     if (b.remove) {
       const email = cleanEmail(b.remove.email);
