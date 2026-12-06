@@ -566,3 +566,12 @@ box-shadow:inset 0 0 60px rgb(0 0 0/.55)}
 .rsvp-done{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;color:var(--blue2)}
 .rsvp-done svg{flex:none}
 .stage .info .rsvpbox{text-align:left}
+.rsvp .consent{font-size:12px;line-height:1.45}
+.rsvp .consent a{color:inherit}
+.rcode{max-width:220px;font-weight:700;letter-spacing:.12em}
+.rcode::placeholder{letter-spacing:0;font-weight:400}
+.freetix{display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:14px;background:var(--paper);color:#1d1112;border:2px dashed rgb(0 0 0/.25);text-align:left}
+.freetix .ft-k{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2b3fbf}
+.freetix .ft-a{font-family:var(--hd);font-size:34px;line-height:1;text-transform:uppercase}
+.freetix .ft-e{font-weight:700;word-break:break-all}
+.freetix .ft-n{margin-top:6px;font-size:14px}
