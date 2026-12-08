@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streaming guide · Manifest Texas Live</title>
+<meta name="description" content="How to go live on Manifest Texas Live: apply, get your stream key, set up OBS or your phone, get your mix into the stream, and go live. Step by step for first-timers.">
+<meta name="theme-color" content="#050607">
+<link rel="canonical" href="https://manifesttexaslive.com/guide">
+<link rel="icon" href="https://manifesttexaslive.com/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://manifesttexas.com/assets/img/favicon-512.png">
+<meta property="og:title" content="Streaming guide · Manifest Texas Live">
+<meta property="og:description" content="Step by step: from your first stream key to your first live set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#050607;--panel:#0e0f12;--panel2:#16181c;--line:#2a2d33;--line2:#3a3f46;--chrome:#e9edf1;--steel:#a3acb5;--muted:#737c85;--live:#ff2d55;--vip:#f0c766;--ok:#7ef0a8;--warn:#ffb547;
+  --display:"Big Shoulders Display","Arial Narrow","Helvetica Neue",sans-serif;--body:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--chrome);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block}
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(5,6,7,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.top .brand img{height:30px;width:auto}
+.top .brand b{font:800 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);padding-left:10px;border-left:1px solid var(--line2)}
+.top .grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--chrome);font-weight:700;text-decoration:none}
+.btn.primary{background:var(--chrome);color:#000;border-color:var(--chrome)}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1;margin:0}
+.hero{padding:40px 0 26px;border-bottom:1px solid var(--line);background:radial-gradient(1000px 360px at 50% -10%,rgba(233,237,241,.10),transparent 60%)}
+.kick{font:800 13px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--steel)}
+.hero h1{font-size:clamp(42px,9vw,84px);font-weight:900;margin-top:12px;background:linear-gradient(180deg,#fff 0%,#c3ccd4 48%,#6f7a84 60%,#eef3f7 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--steel);font-size:17px;max-width:640px;margin:14px 0 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;color:var(--steel);text-decoration:none}
+section.step{padding:30px 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;gap:14px;align-items:baseline;margin-bottom:12px}
+.num{flex:none;font:900 44px/.85 var(--display);color:var(--steel)}
+.sh h2{font-size:clamp(28px,5vw,38px)}
+.sh p{margin:6px 0 0;color:var(--steel)}
+p{margin:0 0 12px}
+.steel{color:var(--steel)}
+ol,ul{margin:0 0 12px;padding-left:22px}
+li{margin:0 0 9px}
+li b,p b{color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.card h3{font-size:22px;margin-bottom:10px}
+.tip{border-color:rgba(240,199,102,.45);background:linear-gradient(135deg,rgba(240,199,102,.10),rgba(240,199,102,.02) 60%),var(--panel)}
+.tip h3{color:var(--vip)}
+.warn{border-color:rgba(255,45,85,.5)}
+.warn h3{color:#ff8fa5}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);font-weight:800}
+td:first-child{color:var(--steel);width:42%}
+td b{color:#fff}
+code,.k{font:600 14px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#fff}
+.path{font-weight:700;color:#fff}
+.check{list-style:none;padding:0}
+.check li{position:relative;padding-left:28px}
+.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:4px;border:2px solid var(--steel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details summary{cursor:pointer;font-weight:800;color:#fff}
+details[open] summary{margin-bottom:8px}
+details p:last-child,details ul:last-child{margin-bottom:0}
+.two{display:grid;gap:14px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}.two .card{margin:0}}
+.foot{padding:30px 0 50px;color:var(--muted);font-size:13px}
+.foot a{color:var(--steel)}
+.only-print{display:none}
+@media print{
+  :root{color-scheme:light}
+  html,body{background:#fff;color:#111;font-size:11pt}
+  .top,.acts,.toc,.no-print{display:none!important}
+  .only-print{display:block}
+  .hero{background:none;border-bottom:2px solid #111;padding:0 0 14px}
+  .hero h1{background:none;color:#111;-webkit-text-fill-color:#111;font-size:40pt}
+  .hero p,.sh p,.steel,td:first-child{color:#444}
+  .kick{color:#555}
+  .num{color:#999}
+  li b,p b,td b,details summary,.path{color:#000}
+  h2,h3,.sh{break-after:avoid;page-break-after:avoid}
+  ol,ul{orphans:3;widows:3}
+  .card,details{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  .tip{background:#fff8e6;border-color:#d9b24a}.tip h3{color:#7a5a00}
+  .warn{border-color:#d33}.warn h3{color:#b00020}
+  code,.k{background:#f2f2f2;border-color:#ccc;color:#000}
+  th{color:#555}th,td{border-color:#ddd}
+  section.step{border-color:#ddd;padding:18px 0}
+  .sh h2{break-after:avoid}
+  details{display:block}details summary{list-style:none}
+  details>*{display:block}
+  .wrap{max-width:none;padding:0}
+  .foot{color:#555}
+  .pbar{display:flex!important;align-items:center;justify-content:space-between;background:#050607;color:#c9d1d8;border-radius:10px;padding:12px 18px;margin-bottom:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pbar img{height:34px;width:auto}
+  .pbar span{font:800 13pt/1 var(--display);letter-spacing:.16em;text-transform:uppercase}
+  .tip,.pbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://manifesttexaslive.com/"><img src="https://manifesttexaslive.com/assets/img/logo-manifest-texas-sm.png" width="69" height="30" alt="Manifest Texas"><b>Live</b></a>
+  <div class="grow"></div>
+  <a class="btn sm" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Texas-Live-Streaming-Guide.pdf">Download PDF</a>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="only-print pbar"><img src="https://manifesttexaslive.com/assets/img/logo-manifest-texas-sm.png" alt="Manifest Texas"><span>Live · Streaming guide</span></div>
+    <div class="kick">Streaming guide · DJs &amp; streamers</div>
+    <h1>Go live on<br>Manifest Texas Live</h1>
+    <p>Never streamed before? Start here. This walks you from applying, to getting your stream key, to setting up OBS or your phone, to pressing Go live. Give yourself about 30 minutes the first time, and do a test before your real set.</p>
+    <div class="acts">
+      <a class="btn primary" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Texas-Live-Streaming-Guide.pdf">Download the guide (PDF)</a>
+      <a class="btn" href="https://manifesttexaslive.com/studio?apply=1">Apply to stream</a>
+      <a class="btn" href="https://manifesttexaslive.com/studio">Open DJ Studio</a>
+    </div>
+    <ul class="toc">
+      <li><a href="#need">What you need</a></li>
+      <li><a href="#s1">1 · Apply</a></li>
+      <li><a href="#s2">2 · Payouts</a></li>
+      <li><a href="#s3">3 · Stream key</a></li>
+      <li><a href="#s4">4 · OBS</a></li>
+      <li><a href="#s5">5 · Your mix</a></li>
+      <li><a href="#s6">6 · Overlay</a></li>
+      <li><a href="#s7">7 · Go live</a></li>
+      <li><a href="#phone">Phone</a></li>
+      <li><a href="#venue">Venue crews</a></li>
+      <li><a href="#fix">Fixes</a></li>
+    </ul>
+    <p class="only-print" style="margin-top:12px">Online version: <b>manifesttexaslive.com/guide</b></p>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="step" id="need">
+  <div class="sh"><div><h2>What you need</h2><p>Check these off before your first stream.</p></div></div>
+  <ul class="check">
+    <li><b>A laptop or desktop</b> (Mac or Windows) with <b>OBS Studio</b> installed. It's free at <b>obsproject.com</b>. Or just a phone; see <a href="#phone">Streaming from your phone</a>.</li>
+    <li><b>Your DJ gear:</b> controller, mixer or CDJs, plus an audio interface if your mixer doesn't connect to the computer by USB.</li>
+    <li><b>A camera:</b> a webcam, or a camera with a capture card. A phone works too.</li>
+    <li><b>Good upload speed.</b> Run a test at <b>speedtest.net</b> and look at the <b>Upload</b> number. 10 Mbps or more: stream in 1080p. 6 to 10 Mbps: stream in 720p. Under 6: find a stronger connection first.</li>
+    <li><b>A network cable</b> into your router if you can. Wi-Fi drops are the number one cause of choppy streams.</li>
+    <li><b>Headphones</b>, so you can hear what fans hear.</li>
+  </ul>
+</section>
+
+<section class="step" id="s1">
+  <div class="sh"><div class="num">1</div><div><h2>Apply and get approved</h2><p>Every DJ gets their own channel and stream key.</p></div></div>
+  <ol>
+    <li>Go to <span class="path">manifesttexaslive.com/studio?apply=1</span>.</li>
+    <li>Fill in your <b>DJ name</b> and <b>handle</b>. Your handle becomes your channel link: <span class="path">manifesttexaslive.com/dj/yourhandle</span>.</li>
+    <li>Add your email and a password (8 characters or more). You'll log in with these.</li>
+    <li>Add your city, genres, Instagram and SoundCloud or Mixcloud. <b>Link a mix we can listen to.</b> It gets you approved faster.</li>
+    <li>Tick the box agreeing to only stream music you have the rights to play, then tap <b>Apply to stream</b>.</li>
+  </ol>
+  <p class="steel">Manifest Texas reviews new DJs, usually within a day or two. Log back in at <span class="path">manifesttexaslive.com/studio</span> to check. Once you're approved, your stream key shows up.</p>
+</section>
+
+<section class="step" id="s2">
+  <div class="sh"><div class="num">2</div><div><h2>Set up payouts</h2><p>Only needed to sell tickets or take tips.</p></div></div>
+  <ol>
+    <li>In DJ Studio, open <b>Payouts &amp; profile</b>.</li>
+    <li>Tap <b>Set up payouts with Stripe</b> and follow Stripe's steps. Have your bank details and ID ready.</li>
+    <li>When it says <b>Payouts are on</b>, you can sell tickets and get tips. Your share goes to your bank through Stripe on its normal schedule. Manifest Texas keeps the share shown when you applied.</li>
+  </ol>
+  <p class="steel">Free streams work without payouts. You can go live and build your crowd first.</p>
+</section>
+
+<section class="step" id="s3">
+  <div class="sh"><div class="num">3</div><div><h2>Get your stream key</h2><p>It's how OBS or your phone sends video to your channel.</p></div></div>
+  <ol>
+    <li>In DJ Studio, open <b>Stream setup</b>.</li>
+    <li>You'll see three things to copy:
+      <ul>
+        <li><b>Server</b>: goes in OBS.</li>
+        <li><b>Stream key</b>: goes in OBS. Tap <b>Copy</b> rather than typing it.</li>
+        <li><b>Phone apps (one URL)</b>: the server and key together, for phone apps.</li>
+      </ul>
+    </li>
+    <li>Your key stays the same for every stream, like a Twitch channel. Set OBS up once and you're done.</li>
+  </ol>
+  <div class="card warn"><h3>Keep your stream key secret</h3><p style="margin:0">Anyone with your key can stream to your channel. Don't post it, screenshot it or send it in a group chat. If it gets out, message Manifest Texas right away.</p></div>
+</section>
+
+<section class="step" id="s4">
+  <div class="sh"><div class="num">4</div><div><h2>Set up OBS</h2><p>One-time setup. Do it at home, not five minutes before your set.</p></div></div>
+  <h3 style="font-size:22px;margin:4px 0 8px">Connect OBS to your channel</h3>
+  <ol>
+    <li>Open OBS and go to <span class="path">Settings → Stream</span>.</li>
+    <li>Service: <b>Custom…</b></li>
+    <li>Paste the <b>Server</b> and the <b>Stream key</b> from Stream setup. Click <b>Apply</b>.</li>
+  </ol>
+  <h3 style="font-size:22px;margin:18px 0 8px">Quality settings</h3>
+  <p class="steel">In <span class="path">Settings → Output</span>, switch <b>Output Mode</b> to <b>Advanced</b> first. The keyframe setting only shows up in Advanced mode.</p>
+  <div class="card" style="padding:6px 14px">
+  <table>
+    <tr><th>Setting</th><th>1080p (10+ Mbps upload)</th><th>720p (6–10 Mbps)</th></tr>
+    <tr><td>Output → Streaming → <b>Video Encoder</b></td><td colspan="2">A hardware one if you have it (NVIDIA NVENC H.264, Apple VT H264 Hardware, or QuickSync H.264). Otherwise <b>x264</b>.</td></tr>
+    <tr><td>Output → Streaming → <b>Rate Control</b></td><td colspan="2"><b>CBR</b></td></tr>
+    <tr><td>Output → Streaming → <b>Bitrate</b></td><td><b>4500</b> Kbps</td><td><b>3000</b> Kbps</td></tr>
+    <tr><td>Output → Streaming → <b>Keyframe Interval</b></td><td colspan="2"><b>2</b> seconds</td></tr>
+    <tr><td>Output → Audio → <b>Track 1 Audio Bitrate</b></td><td colspan="2"><b>320</b></td></tr>
+    <tr><td>Video → <b>Base and Output Resolution</b></td><td><b>1920×1080</b></td><td>Base 1920×1080, Output <b>1280×720</b></td></tr>
+    <tr><td>Video → <b>Common FPS Values</b></td><td colspan="2"><b>30</b></td></tr>
+    <tr><td>Audio → <b>Sample Rate</b></td><td colspan="2"><b>48 kHz</b></td></tr>
+  </table>
+  </div>
+  <h3 style="font-size:22px;margin:18px 0 8px">Add your camera</h3>
+  <ol>
+    <li>In the <b>Sources</b> box at the bottom, click <b>+</b> → <b>Video Capture Device</b> and pick your webcam or capture card.</li>
+    <li>Drag the corners so it fills the screen. Make sure the room is lit and your hands and gear are in the shot.</li>
+  </ol>
+</section>
+
+<section class="step" id="s5">
+  <div class="sh"><div class="num">5</div><div><h2>Get your mix into the stream</h2><p>The most important step. Fans should hear exactly what your speakers play, not your room.</p></div></div>
+  <div class="two">
+    <div class="card"><h3>Controller or mixer by USB</h3>
+      <ol style="margin-bottom:0">
+        <li><b>Sources → + → Audio Input Capture.</b></li>
+        <li>Pick your controller, mixer or audio interface from the list.</li>
+        <li>Play a track and watch the meter move in OBS's <b>Audio Mixer</b>.</li>
+      </ol></div>
+    <div class="card"><h3>CDJs or a club mixer</h3>
+      <ol style="margin-bottom:0">
+        <li>Run a cable from the mixer's <b>Rec</b> or <b>Booth</b> out into an audio interface.</li>
+        <li><b>Sources → + → Audio Input Capture</b> and pick the interface.</li>
+        <li>Turning the booth knob changes the stream volume, so set it and leave it.</li>
+      </ol></div>
+  </div>
+  <p style="margin-top:14px"><b>If your controller doesn't show up:</b> capture the DJ app itself. On Windows use <b>Sources → + → Application Audio Capture</b>. On a Mac use <b>macOS Audio Capture</b>. Then pick rekordbox, Serato, Traktor or VirtualDJ.</p>
+  <div class="card tip"><h3>Sound checklist</h3>
+    <ul style="margin-bottom:0">
+      <li><b>Mute Mic/Aux and Desktop Audio</b> in the Audio Mixer (click the speaker icons). That keeps room noise, notifications and double audio out.</li>
+      <li><b>Levels:</b> loud parts should hit the yellow on the OBS meter and never the red. If it's red, turn the input down, not your speakers.</li>
+      <li><b>Want to talk on the mic?</b> Add it as its own source and keep it muted until you talk.</li>
+      <li><b>Video late or early?</b> In OBS go to <span class="path">Edit → Advanced Audio Properties</span> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until hand moves match the sound.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="step" id="s6">
+  <div class="sh"><div class="num">6</div><div><h2>Add tips and shoutouts to your video</h2><p>Optional, but fans love seeing their name pop up.</p></div></div>
+  <ol>
+    <li>Open your stream's control room in DJ Studio and tap <b>Copy OBS overlay link</b>.</li>
+    <li>In OBS: <b>Sources → + → Browser</b>. Paste the link, set width <b>1920</b> and height <b>1080</b>, and click OK.</li>
+    <li>Make sure the Browser source sits <b>above</b> your camera in the Sources list. The background is see-through, so it only shows alerts and the crowd count.</li>
+  </ol>
+</section>
+
+<section class="step" id="s7">
+  <div class="sh"><div class="num">7</div><div><h2>Go live</h2><p>The same steps every time.</p></div></div>
+  <ol>
+    <li>In DJ Studio, open <b>My streams</b> and pick one:
+      <ul>
+        <li><b>🔴 Go live now</b> makes a free stream right away, with tips on.</li>
+        <li><b>+ Schedule a stream</b> lets you set a time, poster and ticket price, plus VIP or pay-what-you-want options.</li>
+      </ul>
+    </li>
+    <li>Open the stream. That's your <b>control room</b>.</li>
+    <li>In OBS, click <b>Start Streaming</b>. Within a few seconds the control room should say <b>Receiving video</b>.</li>
+    <li>Tap <b>▶ Preview stream</b>. Only you see this. Check the picture and listen with headphones.</li>
+    <li>Press <b>🔴 Go live</b> and confirm. Fans with tickets see you right away.</li>
+    <li>Tap <b>Copy fan link</b> and post it to your Instagram story. Your channel link (<span class="path">manifesttexaslive.com/dj/yourhandle</span>) is great for your bio.</li>
+    <li>During the set, the control room shows who's in the <b>virtual crowd</b>, ticket sales and tips. Tap <b>📣</b> to send a fan a shoutout.</li>
+    <li>When you're done, press <b>■ End show</b> first, then click <b>Stop Streaming</b> in OBS.</li>
+  </ol>
+  <div class="card tip"><h3>Do a test run first</h3><p style="margin:0">Before your first real set, start streaming in OBS but <b>don't</b> press Go live. Use <b>▶ Preview stream</b> to check your picture, sound and sync. Fans can't see anything until you press Go live.</p></div>
+</section>
+
+<section class="step" id="phone">
+  <div class="sh"><div><h2>Streaming from your phone</h2><p>No laptop? Use the free <b>Larix Broadcaster</b> app (iPhone and Android).</p></div></div>
+  <ol>
+    <li>Install <b>Larix Broadcaster</b>.</li>
+    <li>In DJ Studio, under <b>Stream setup</b>, tap <b>Copy</b> next to <b>Phone apps (one URL)</b>.</li>
+    <li>In Larix open <span class="path">Settings → Connections → +</span>. Name it <b>Manifest Texas</b>, paste the URL, and save. Make sure it's the only connection switched on.</li>
+    <li>In <span class="path">Settings → Video</span>, pick <b>1920×1080</b> (or 1280×720 on weaker internet) and a <b>keyframe frequency of 2</b> seconds.</li>
+    <li>Turn the phone <b>sideways</b>, put it on a tripod and plug it into a charger. Turn on <b>Do Not Disturb</b>.</li>
+    <li>Tap the big record button in Larix. Then do the same as step 7: wait for <b>Receiving video</b>, preview, and press <b>Go live</b>.</li>
+  </ol>
+  <p class="steel"><b>About sound:</b> on its own, the phone mic records the room. For a clean mix, run your mixer's Rec or Booth out into the phone with an audio adapter made for phones, such as an iRig.</p>
+</section>
+
+<section class="step" id="venue">
+  <div class="sh"><div><h2>Venue crews: streaming a Manifest Texas show</h2><p>For the team streaming a live show from the venue.</p></div></div>
+  <ol>
+    <li>In the Control Room, open the show and make sure its stream is set to <b>Go live from OBS or a phone app</b>.</li>
+    <li>In the show's <b>Stream</b> card, tap <b>Show stream settings</b> and copy the <b>Server</b> and <b>Stream key</b> into OBS. Each show has its own key.</li>
+    <li><b>Audio:</b> take a feed from the DJ mixer's Booth or Rec out, or a send from front of house, into your audio interface. Never use a mic in the room.</li>
+    <li><b>Internet:</b> use a wired connection, and test the venue's upload speed during soundcheck.</li>
+    <li><b>Projector:</b> on the venue computer, tap <b>Open venue screen</b> and make it full screen. Approved <b>waves</b> and shoutouts pop up there.</li>
+    <li>Same go-live steps: Start Streaming → <b>Receiving video</b> → Preview → <b>Go live</b>. Then tap <b>✉️ Email fans: we're live</b>.</li>
+  </ol>
+</section>
+
+<section class="step" id="fix">
+  <div class="sh"><div><h2>Quick fixes</h2><p>Tap a problem to see the fix.</p></div></div>
+  <details><summary>The control room says “No video coming in”</summary>
+    <ul><li>Make sure OBS shows <b>Stop Streaming</b> (which means it's streaming) and the bottom bar shows a green square.</li><li>Paste the <b>Server</b> and <b>Stream key</b> again with the Copy buttons, so there are no extra spaces or missing characters.</li><li>On a phone, paste the full <b>Phone apps (one URL)</b> link, not just the key.</li></ul></details>
+  <details><summary>Fans see a waiting screen, but I'm streaming</summary>
+    <p>You haven't pressed <b>🔴 Go live</b> in the control room yet. Streaming from OBS alone only feeds your private preview.</p></details>
+  <details><summary>OBS says “Failed to connect to server”</summary>
+    <ul><li>Check that the Server field is exactly what Stream setup shows.</li><li>Some work and school networks block streaming. Try home internet or a phone hotspot.</li></ul></details>
+  <details><summary>The stream is choppy or keeps buffering</summary>
+    <ul><li>Look at the bottom of OBS. A yellow or red square, or "dropped frames," means your internet can't keep up.</li><li>Plug in a network cable, pause cloud backups and downloads, and keep others off the Wi-Fi.</li><li>Drop to the <b>720p</b> settings (3000 Kbps).</li><li>If OBS warns that encoding is overloaded, pick a hardware encoder or lower the resolution.</li></ul></details>
+  <details><summary>No sound, or fans hear the room</summary>
+    <ul><li>Check that <b>Audio Input Capture</b> is set to your controller, mixer or interface, and that its meter moves.</li><li>Unmute it in the Audio Mixer, and mute <b>Mic/Aux</b>.</li></ul></details>
+  <details><summary>Fans hear the music twice, or it echoes</summary>
+    <p>Two sources are capturing the same sound, usually <b>Desktop Audio</b> plus your controller. Mute one of them.</p></details>
+  <details><summary>The sound is distorted or crunchy</summary>
+    <p>The OBS meter is hitting red. Turn down the input (the booth knob, the interface gain, or the fader on the OBS source) until loud parts only reach the yellow.</p></details>
+  <details><summary>My video and music are out of sync</summary>
+    <p>Go to <span class="path">Edit → Advanced Audio Properties</span> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until it lines up.</p></details>
+  <details><summary>I can't sell tickets or get tips</summary>
+    <p>Finish <b>Payouts &amp; profile → Set up payouts with Stripe</b>. Paid tickets and tips switch on when it says <b>Payouts are on</b>.</p></details>
+  <details><summary>I forgot my DJ Studio password</summary>
+    <p>Message Manifest Texas and we'll send you a reset link.</p></details>
+</section>
+
+<section class="step" style="border-bottom:0">
+  <div class="two">
+    <div class="card"><h3>The rules</h3>
+      <ul style="margin-bottom:0">
+        <li>Only stream music you have the rights to play.</li>
+        <li>Keep your stream key private.</li>
+        <li>Test before your first real set.</li>
+        <li>Be good to the crowd. Chat is moderated.</li>
+      </ul></div>
+    <div class="card"><h3>Need help?</h3>
+      <p>Email <b>anthonyjones@manifesttexas.com</b> or DM <b>@manifesttexas</b> on Instagram. Include a screenshot of OBS or of the problem.</p>
+      <p class="no-print" style="margin:0"><a class="btn sm" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Texas-Live-Streaming-Guide.pdf">Download this guide (PDF)</a></p></div>
+  </div>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap">© Manifest Texas · <a href="https://manifesttexaslive.com/">More shows</a> · <a href="https://manifesttexaslive.com/studio">DJ Studio</a> · <a href="https://manifesttexaslive.com/studio?apply=1">Apply to stream</a></div></footer>
+</body>
+</html>
