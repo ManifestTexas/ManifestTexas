@@ -575,3 +575,20 @@ box-shadow:inset 0 0 60px rgb(0 0 0/.55)}
 .freetix .ft-a{font-family:var(--hd);font-size:34px;line-height:1;text-transform:uppercase}
 .freetix .ft-e{font-weight:700;word-break:break-all}
 .freetix .ft-n{margin-top:6px;font-size:14px}
+/* Manifest Texas Live: home band, crowd sidebar card, nav dot */
+.liveband{display:grid;gap:16px}
+@media(min-width:860px){.liveband{grid-template-columns:1.15fr 1fr}}
+.liveband .card{display:flex;flex-direction:column;align-items:flex-start}
+.liveband .card .row{margin-top:auto}
+.lb-watch{background:radial-gradient(520px 220px at 0% 0%,rgb(255 91 71/.20),transparent 70%),var(--p1)}
+.lb-dj{background:radial-gradient(520px 220px at 100% 0%,rgb(147 166 255/.16),transparent 70%),var(--p1)}
+.lb-k{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;font:800 12px/1.3 var(--bd);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.liveband h3{font:900 clamp(30px,4vw,42px)/.95 var(--hd);text-transform:uppercase;margin:0 0 10px}
+.liveband p.mut{margin:0 0 16px;max-width:46ch}
+.lb-side h3{font-size:24px;text-transform:uppercase;margin:0 0 6px}
+.lb-side p.sm{margin:0 0 12px}
+.lpill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:var(--red);color:#fff;font:800 11px/1 var(--bd);letter-spacing:.1em}
+.lpill::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:lblink 1.4s infinite}
+@keyframes lblink{50%{opacity:.25}}
+.ldot{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--red);vertical-align:2px;animation:lblink 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.lpill::before,.ldot{animation:none}}

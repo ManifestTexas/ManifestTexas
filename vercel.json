@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/live-shows",
+      "destination": "https://manifesttexaslive.com/api/public?a=shows"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
