@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/assets/docs/manifest-texas-live-tech-rider-2026-12.pdf",
+      "destination": "/assets/docs/manifest-texas-live-tech-rider-2026-12-v2.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-venue-packages-2026-12.pdf",
+      "destination": "/assets/docs/manifest-texas-live-venue-packages-2026-12-v2.pdf",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/live-shows",
