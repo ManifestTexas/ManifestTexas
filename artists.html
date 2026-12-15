@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For artists: how it works · Manifest Texas Live</title>
+<meta name="description" content="Playing a Manifest Texas show? How your set goes live to fans at home on the watch page, the Manifest Texas Live app and the VR venue, from booking to showtime to getting paid.">
+<meta name="theme-color" content="#050607">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Manifest Texas Live">
+<meta property="og:title" content="For artists: how it works · Manifest Texas Live">
+<meta property="og:description" content="Your set, live on the big LED wall in the VR venue, the watch page and the app. Here's how a show with Manifest Texas works.">
+<meta property="og:image" content="https://manifesttexas.com/assets/img/vr-demo-poster.jpg">
+<link rel="icon" href="https://manifesttexas.com/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;600;700;800&display=swap">
+<style>
+:root { --bg: #050607; --panel: #0e0f12; --panel2: #16181c; --line: #2a2d33; --line2: #3a3f46; --chrome: #e9edf1; --steel: #a3acb5; --muted: #737c85;
+  --display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif; --body: Archivo, 'Helvetica Neue', Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html, body { margin: 0; background: var(--bg); color: var(--chrome); font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--chrome); }
+h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: .98; margin: 0; text-wrap: balance; }
+p { text-wrap: pretty; margin: 0; }
+:focus-visible { outline: 2px solid var(--chrome); outline-offset: 3px; }
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(5,6,7,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand img { height: 30px; width: auto; display: block; }
+.brand b { font: 800 14px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 10px; border-left: 1px solid var(--line2); }
+.grow { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); font: 700 15px/1.2 var(--body); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--steel); }
+.btn.pri { background: linear-gradient(180deg, #f4f6f8, #b9c0c8); color: #07080a; border-color: transparent; }
+.btn.sm { min-height: 38px; padding: 7px 14px; font-size: 14px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+.hero { text-align: center; padding: 42px 0 10px; }
+.kick { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--steel); font: 800 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.hero h1 { font-size: clamp(46px, 12vw, 92px); margin-top: 14px; background: linear-gradient(180deg, #fff 0%, #c9cfd6 55%, #8b939c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--steel); max-width: 620px; margin: 16px auto 0; font-size: 17px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+.jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 2px 4px; justify-content: center; }
+.jump::-webkit-scrollbar { display: none; }
+.jump a { flex: none; font-size: 13.5px; color: var(--steel); text-decoration: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.jump a:hover { color: var(--chrome); border-color: var(--line2); }
+.vid { margin: 26px auto 0; max-width: 900px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line2); background: #000; aspect-ratio: 16/9; box-shadow: 0 30px 80px rgba(120,60,200,.18); }
+.vid video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.cap { color: var(--muted); font-size: 13px; margin-top: 10px; text-align: center; }
+section.sec { padding: 64px 0 0; }
+.sh { margin-bottom: 22px; }
+.sh h2 { font-size: clamp(34px, 7vw, 54px); }
+.sh p { color: var(--steel); margin-top: 8px; max-width: 640px; }
+.steps { display: grid; gap: 12px; counter-reset: s; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 16px; }
+.step .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 900 22px/1 var(--display); background: var(--panel2); border: 1px solid var(--line2); }
+.step h3 { font-size: 24px; }
+.step p { color: var(--steel); margin-top: 6px; }
+.step a.more { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 14.5px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card { padding: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 16px; }
+.card .ic { font-size: 26px; }
+.card h3 { font-size: 23px; margin-top: 8px; }
+.card p { color: var(--steel); margin-top: 6px; font-size: 15px; }
+.stages { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stage { padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); position: relative; overflow: hidden; }
+.stage::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+.stage b { display: block; font: 900 21px/1 var(--display); text-transform: uppercase; margin-top: 4px; }
+.stage small { display: block; color: var(--steel); margin-top: 6px; font-size: 13.5px; line-height: 1.4; }
+.stage.new { border-color: #6b4bb0; }
+.stage .tag { position: absolute; top: 12px; right: 12px; font: 800 10.5px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #e2c8ff; background: #2c1a4a; padding: 4px 7px; border-radius: 999px; }
+.need { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.need li { display: flex; gap: 10px; align-items: flex-start; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--steel); font-size: 15px; }
+.need li b { color: var(--chrome); }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 8px; }
+summary { cursor: pointer; padding: 16px 18px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--steel); font-size: 20px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { padding: 0 18px 16px; color: var(--steel); }
+.cta { margin: 64px 0 0; padding: 34px 20px; text-align: center; border-radius: 22px; border: 1px solid var(--line2); background: radial-gradient(120% 140% at 50% 0%, #1c1f25 0%, #0b0c0f 60%); }
+.cta h2 { font-size: clamp(34px, 7vw, 56px); }
+.cta p { color: var(--steel); margin: 10px auto 0; max-width: 520px; }
+footer { color: var(--muted); font-size: 13.5px; text-align: center; padding: 40px 18px calc(40px + env(safe-area-inset-bottom)); }
+footer a { color: var(--steel); }
+@media (max-width: 560px) { .hero { padding-top: 28px; } .step { grid-template-columns: 1fr; gap: 10px; } .lead { font-size: 16px; } .brand b { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://manifesttexaslive.com"><img src="https://manifesttexas.com/assets/img/logo-manifest-texas-sm.png" width="69" height="30" alt="Manifest Texas"><b>Live</b></a>
+  <div class="grow"></div>
+  <a class="btn sm" href="https://manifesttexaslive.com/vr">🥽 VR venue</a>
+</header>
+
+<main class="wrap">
+<section class="hero">
+  <span class="kick">For artists &amp; DJs</span>
+  <h1>Your set, live<br>everywhere</h1>
+  <p class="lead">Playing a Manifest Texas show? Your set goes out live to fans at home: on the watch page, in the Manifest Texas Live app and on the big LED wall inside our VR venue. Here's how it works, from booking to getting paid.</p>
+  <div class="row">
+    <a class="btn pri" href="#demo">▶ Watch the 50-second demo</a>
+    <a class="btn" href="https://manifesttexaslive.com/vr">🥽 Step inside the VR venue</a>
+  </div>
+  <nav class="jump" aria-label="On this page">
+    <a href="#steps">How it works</a><a href="#fans">What fans get</a><a href="#stages">The 5 stages</a><a href="#need">What you need</a><a href="#faq">Questions</a>
+  </nav>
+</section>
+
+<div id="demo" class="vid">
+  <video controls playsinline preload="metadata" poster="https://manifesttexas.com/assets/img/vr-demo-poster.jpg">
+    <source src="https://manifesttexas.com/assets/video/manifest-texas-live-vr-demo.mp4" type="video/mp4">
+  </video>
+</div>
+<p class="cap">Filmed inside the Manifest Texas Live VR venue on the Starlight Carnival stage. Sound on.</p>
+
+<section class="sec" id="steps">
+  <div class="sh"><h2>How it works</h2><p>Six steps from the booking to the bank.</p></div>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><h3>Get booked</h3><p>Anthony confirms your date, the venue and your terms. Your show gets its own page with virtual tickets or a free RSVP, and it goes on the Manifest Texas calendar.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>Set up your artist page</h3><p>Apply once in DJ Studio to get your own channel, stream key and artist page. If your show sells tickets or takes tips, connect payouts through Stripe so the money goes straight to your bank.</p><a class="more" href="https://manifesttexaslive.com/studio?apply=1">Open DJ Studio →</a></div></div>
+    <div class="step"><div class="n">3</div><div><h3>Promote it</h3><p>Share your show link everywhere. Fans who can't make it to the venue grab a virtual ticket in about a minute and can sign up to get an alert the moment you go live.</p></div></div>
+    <div class="step"><div class="n">4</div><div><h3>Run a practice session</h3><p>Before show night, go live in a private practice session from DJ Studio. Only people with your practice link can see it, so you can check your sound, camera and connection before the real thing. Works from OBS on a laptop or straight from your phone.</p><a class="more" href="https://manifesttexas.com/live-guide">Full setup guide →</a></div></div>
+    <div class="step"><div class="n">5</div><div><h3>Showtime</h3><p>Hit go live. Your set plays on the watch page, in the app and on the LED wall of every stage in the VR venue. Fans chat, tip, send shoutouts and react to your drops, and if the venue has a screen, the room sees the virtual crowd too.</p></div></div>
+    <div class="step"><div class="n">6</div><div><h3>Get paid</h3><p>Ticket sales and tips are paid out through Stripe on the terms agreed for your show.</p></div></div>
+  </div>
+</section>
+
+<section class="sec" id="fans">
+  <div class="sh"><h2>What your fans get</h2><p>A front-row seat from anywhere: phone, laptop, TV or VR headset.</p></div>
+  <div class="grid">
+    <div class="card"><div class="ic">📱</div><h3>The watch page</h3><p>Your set live with chat, tips and shoutouts. No app or account needed to buy a ticket.</p></div>
+    <div class="card"><div class="ic">🥽</div><h3>The VR venue</h3><p>Fans walk a full festival with a crowd around them and watch you on the big LED wall. Works on a phone, a computer or a Meta Quest.</p></div>
+    <div class="card"><div class="ic">🔥</div><h3>Every drop hits</h3><p>Lasers, flame cannons and fireworks fire on the drop while the crowd throws up reactions.</p></div>
+    <div class="card"><div class="ic">🎡</div><h3>Rides &amp; games</h3><p>On the Starlight Carnival stage, fans can ride the Ferris wheel and the Star Swinger, play pickleball and bean bag toss, and bead kandi.</p></div>
+    <div class="card"><div class="ic">👥</div><h3>Friends parties</h3><p>Fans send a link and their friends show up right next to them in the venue, with names over their heads.</p></div>
+    <div class="card"><div class="ic">📣</div><h3>Shoutouts from you</h3><p>Send a shoutout from the stage and it pops up on the big screen in the VR venue for everyone.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="stages">
+  <div class="sh"><h2>The 5 stages</h2><p>Fans pick a stage. Your set plays on the LED wall of all of them.</p></div>
+  <div class="stages">
+    <div class="stage" style="--c:#ff3a52"><b>Lone Star Mainstage</b><small>Fireworks, flame cannons and a giant longhorn</small></div>
+    <div class="stage" style="--c:#ffb14a"><b>Golden Hour</b><small>Sunset arches, gold streamers and flags</small></div>
+    <div class="stage" style="--c:#e0141c"><b>The Bass Pit</b><small>Red lasers, turning gears, heavy drops</small></div>
+    <div class="stage new" style="--c:linear-gradient(90deg,#ff4fc8,#55d8ff,#ffd84a,#7dff9e)"><span class="tag">New</span><b>Starlight Carnival</b><small>A Ferris wheel you can ride, a swing ride, glowing flowers and rainbow rings</small></div>
+    <div class="stage" style="--c:#c9cfd6"><b>The Club</b><small>A laser ceiling with beam fans over the floor</small></div>
+  </div>
+</section>
+
+<section class="sec" id="need">
+  <div class="sh"><h2>What you need</h2><p>The short version. The setup guide walks through every step.</p></div>
+  <ul class="need">
+    <li><span>💻</span><span><b>A laptop with OBS</b> (free), or just <b>your phone</b> with the Larix Broadcaster app</span></li>
+    <li><span>🎛</span><span><b>Your mix in the stream</b>: audio straight from your mixer, controller or DJ app</span></li>
+    <li><span>📷</span><span><b>A camera</b> on you. A webcam works; a mirrorless camera looks best</span></li>
+    <li><span>🌐</span><span><b>A solid upload</b>: wired internet if you can, and a speed test before the show</span></li>
+  </ul>
+  <div class="row" style="justify-content:flex-start"><a class="btn" href="https://manifesttexas.com/live-guide">📘 Read the setup guide</a><a class="btn" href="https://manifesttexaslive.com/guide.pdf">⬇ Guide as a PDF</a></div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="sh"><h2>Questions</h2></div>
+  <details><summary>Do my fans need a VR headset?</summary><p>No. The VR venue runs on any phone or computer. A Meta Quest makes it fully immersive, but it's optional. Fans can also just watch on the watch page or in the app.</p></details>
+  <details><summary>Who can see my practice session?</summary><p>Only people you send your practice link to. It's private, so you can test your sound and video with a friend as many times as you like before show night.</p></details>
+  <details><summary>Can I stream from my phone?</summary><p>Yes. Use the free Larix Broadcaster app on iPhone or Android with the server and stream key from DJ Studio. The setup guide shows exactly where to paste them.</p></details>
+  <details><summary>How do I get paid?</summary><p>Ticket and tip money is paid to your bank through Stripe, on the terms agreed for your show. Set up payouts once in DJ Studio.</p></details>
+  <details><summary>Can fans in the room see the online crowd?</summary><p>If the venue has a projector or screen, it can show the virtual crowd: waves, shoutouts and the number of fans watching from home.</p></details>
+</section>
+
+<section class="cta">
+  <h2>Ready to play?</h2>
+  <p>Get your channel set up, then run a practice session before your show.</p>
+  <div class="row">
+    <a class="btn pri" href="https://manifesttexaslive.com/studio?apply=1">Open DJ Studio</a>
+    <a class="btn" href="https://www.instagram.com/manifesttexas">DM @manifesttexas</a>
+  </div>
+</section>
+</main>
+
+<footer>© Manifest Texas · <a href="https://manifesttexas.com">manifesttexas.com</a> · <a href="https://manifesttexaslive.com">Manifest Texas Live</a> · <a href="https://manifesttexaslive.com/vr">VR venue</a> · <a href="https://manifesttexas.com/live-guide">Setup guide</a></footer>
+</body>
+</html>
