@@ -200,7 +200,7 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9
 const isRecap = e => !!(e && okUrl(e.promo) && (e.recap || /recap/i.test(String(e.promo))));
 const goers = id => S.likes.filter(l => l.postId === 'go:' + id);
 const amGoing = id => !!ME.id && S.likes.some(l => l.id === 'go:' + id + '~' + ME.id);
-const extLabel = e => (/\bfree\b/i.test(e.about || '') ? 'RSVP free on ' : 'Tickets on ') + (e.ext || 'the ticket site');
+const extLabel = e => e.extBtn ? String(e.extBtn) : (/\bfree\b/i.test(e.about || '') ? 'RSVP free on ' : 'Tickets on ') + (e.ext || 'the ticket site');
 const cityOf = e => V(e.venue).city || '';
 const where = e => { const v = V(e.venue); return v.name + (v.city && !v.name.includes(v.city) ? ', ' + v.city : '') };
 window.__fb = el => { const e = E(el.dataset.ev), p = el.parentNode; if (p) { p.classList.add('noimg'); if (e) p.insertAdjacentHTML('beforeend', art(e)) } el.remove() };
