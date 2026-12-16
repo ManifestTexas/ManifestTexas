@@ -1,0 +1,74 @@
+{
+  "_how": "Sponsors for the VR venue. 'default' applies to every show; 'shows' sets sponsors for one show by its slug (the part after /vr/ in the link). Anything left out falls back to the house brands. Each brand: name, sub (the product line), col (brand color), bg (background color), acc (accent), tag (a short slogan), logo (an image on this site, e.g. /assets/img/sponsors/brand.png). Slots: present (presenting sponsor: LED wall, marquee, photos), energy (DJ booth, cooler, brand rep, cocktail), vodka (bar front, bottle display, VIP), beer (draft handles), beer2 (second tap), water (hydration station), ear (earplug station). Also: cocktail (name of the signature drink), offer and offerUrl (what the brand rep's sample comes with). Festival grounds (Mainstage, Sunset, Bass Pit) also read a 'fest' object: tent (the main vendor spot, a takeover tent with a prize wheel; defaults to the presenting sponsor), fan, bandana, shades (the brand ambassadors' freebies: hand fans, bandanas, sunglasses), foam (LED foam sticks; defaults to the energy brand), cornhole (bean bag toss; defaults to the beer brand), pickle (the pickleball court), potty (the porta-potty wrap). Each takes the same brand fields plus offer and url (https only; tagged utm_source=manifesttexaslive so the sponsor sees the traffic). Also: vendors (taco, lemon, glow, merch: each name, sub, url), merchUrl (the real merch store), promoCode (a prize on the wheel).",
+  "default": {},
+  "shows": {},
+  "_example": {
+    "shows": {
+      "crizzly-vulcan": {
+        "present": {
+          "name": "Brand Name",
+          "sub": "Energy",
+          "col": "#1e4dd8",
+          "bg": "#0b1630",
+          "logo": "/assets/img/sponsors/brand.png"
+        },
+        "energy": {
+          "name": "Brand Name",
+          "sub": "Energy",
+          "col": "#1e4dd8",
+          "bg": "#0b1630"
+        },
+        "vodka": {
+          "name": "Vodka Brand",
+          "sub": "Vodka",
+          "col": "#e6e9ee",
+          "bg": "#141519"
+        },
+        "cocktail": "The Crizzly",
+        "offer": "Show code CRIZZLY at the bar: 2-for-1 all night",
+        "offerUrl": "https://example.com/offer",
+        "fest": {
+          "tent": {
+            "name": "Brand Name",
+            "col": "#1e4dd8",
+            "bg": "#0b1630",
+            "tag": "The takeover tent",
+            "offer": "Show this screen at the bar: free upgrade",
+            "url": "https://example.com/offer"
+          },
+          "fan": {
+            "name": "Fan Sponsor",
+            "col": "#ff8a3d",
+            "bg": "#1d1207",
+            "offer": "10% off with code FANS",
+            "url": "https://example.com/fans"
+          },
+          "cornhole": {
+            "name": "Beer Brand",
+            "col": "#f2b33d",
+            "bg": "#24170c"
+          },
+          "pickle": {
+            "name": "Court Sponsor",
+            "col": "#9be15d",
+            "bg": "#132310"
+          },
+          "potty": {
+            "name": "Sanitizer Brand",
+            "col": "#3fd6c6",
+            "bg": "#0d1a1a"
+          },
+          "vendors": {
+            "taco": {
+              "name": "Real Taco Truck",
+              "sub": "Order ahead",
+              "url": "https://example.com/menu"
+            }
+          },
+          "merchUrl": "https://example.com/merch",
+          "promoCode": "MANIFEST10"
+        }
+      }
+    }
+  }
+}
