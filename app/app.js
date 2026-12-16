@@ -963,8 +963,8 @@ function render() {
   const nav = [['feed', 'Home', I.feed], ['shows', 'Shows', I.cal], ['crowd', 'Crowd', I.crowd], ['tickets', 'Tickets', I.ticket], ['about', 'About', I.info]];
   if (!LIVE()) nav.splice(3, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
   nav.splice(3, 0, ['live', 'Live', I.live]);
-  nav.splice(4, 0, ['artists', 'Artists', I.mic]);
-  document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => n === 'live' ? `<a href="${LIVE_SITE}" ${NEWTAB} class="navlive" title="Manifest Texas Live">${i}<span>${l}${LIVENOW.live.length ? '<i class="ldot" aria-label="live now"></i>' : ''}</span></a>` : n === 'artists' ? `<a href="/artists" title="For artists: how it works">${i}<span>${l}</span></a>` : `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('');
+  nav.splice(4, 0, ['artists', 'Artists', I.mic], ['creators', 'Creators', I.camera]);
+  document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => n === 'live' ? `<a href="${LIVE_SITE}" ${NEWTAB} class="navlive" title="Manifest Texas Live">${i}<span>${l}${LIVENOW.live.length ? '<i class="ldot" aria-label="live now"></i>' : ''}</span></a>` : n === 'artists' ? `<a href="/artists" title="For artists: how it works">${i}<span>${l}</span></a>` : n === 'creators' ? `<a href="/creators" title="For content creators: how it works">${i}<span>${l}</span></a>` : `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('');
   const m = document.getElementById('mode'); m.hidden = true;
   const nx = upcoming().filter(isPublic)[0], gt = document.getElementById('gettix');
   if (gt) { const ext = nx && !(nx.tiers || []).length && okUrl(nx.extUrl); gt.href = !nx ? '#shows' : ext ? nx.extUrl : '#show-' + nx.id; if (ext) { gt.target = '_blank'; gt.rel = 'noopener' } else { gt.removeAttribute('target') } gt.textContent = nx ? (nx.code ? 'Free tickets' : nx.rsvp ? 'RSVP' : 'Get tickets') : 'Shows' }
