@@ -318,7 +318,8 @@ vec3 col = part == 0 ? uPal[int(iB.x)] : part == 1 ? uPal[int(iB.y)] : part == 2
 : part == 20 ? vec3(0.92, 0.88, 0.78) : part == 21 ? vec3(0.018, 0.014, 0.012) : part == 22 ? uPal[int(iD.x)] : vec3(0.1);
 bool seq = (part == 0 || part == 1) && bit(fl, 256.0);
 vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part == 6 ? 4.0 + 0.45 * flash : (part == 5 && flash > 0.02) ? 4.0 + 0.45 * flash : part == 7 ? 5.0 : part == 10 ? 6.0 : part == 11 ? 7.0 : part == 12 ? 8.0 : seq ? 9.0 : part == 13 ? 10.0 : part == 15 ? 11.0 : part == 16 ? 12.0 : part == 17 ? 13.0 : part == 19 ? 14.0 : (part >= 20 && part <= 22) ? 1.0 : 0.0;
-vC = col * ((part == 6 || part == 7 || part >= 11) ? 1.0 : 0.55 + 0.45 * smoothstep(0.0, 1.0, aP.y));
+float occ = mix(0.42, 1.0, smoothstep(0.05, 1.45, p.y - jump + drop));
+vC = col * ((part == 6 || part == 7 || part >= 11) ? 1.0 : (0.55 + 0.45 * smoothstep(0.0, 1.0, aP.y)) * occ);
 gl_Position = uP * uV * vec4(wp, 1.0);
 }`,MAIN_FS=`#version 300 es
 precision highp float;
@@ -415,7 +416,9 @@ vec3 F0 = mix(vec3(0.04), alb, metal), dif = alb * (1.0 - metal);
 float NV = max(dot(N, V), 1e-3);
 vec3 c = em;
 float up = N.y * 0.5 + 0.5;
-vec3 amb = mix(uGndA, uSkyA, up) + uLight * (0.35 + 0.4 * up) + uFill * uSkyA * 0.6;
+vec3 Lst = normalize(uWC - vW);
+float facing = uMat == 4 ? 0.2 + 1.25 * clamp(dot(N, Lst) * 0.5 + 0.5, 0.0, 1.0) * clamp(dot(N, Lst) * 0.5 + 0.5, 0.0, 1.0) : 1.0;
+vec3 amb = mix(uGndA, uSkyA, up) * (uMat == 4 ? 0.8 : 1.0) + uLight * (0.35 + 0.4 * up) * facing + uFill * uSkyA * 0.6;
 c += dif * amb + Fs(F0, NV) * mix(uGndA, uSkyA, up) * (1.0 - rough) * 0.5;
 vec3 Wn = normalize(cross(uWX, uWY)), toC = uWC - vW; float dW = length(toC); vec3 Lc = toC / dW;
 float area = 4.0 * length(uWX) * length(uWY), face = max(dot(-Lc, Wn), 0.0);
@@ -451,6 +454,7 @@ if (uDay > 0.0) c += light1(N, V, uSunD, uSunC * uDay, dif, F0, a, wrap);
 float dist = length(vW - uEye);
 vec3 vd = (vW - uEye) / dist, fogC = lin(uFog) * 1.6 + uWCol * 0.06 * pow(max(dot(vd, normalize(uWC - uEye)), 0.0), 6.0);
 if (uMat == 4) c += uWCol * 0.06 * pow(1.0 - NV, 4.0) * smoothstep(0.2, 1.0, dot(-V, Lc));
+if (uMat == 4 && int(vK + 0.5) < 4) c += (lin(uFog) * 2.2 + uLight * 0.35) * pow(1.0 - NV, 3.0) * 0.55 * (0.5 + 0.5 * up);
 c += dif * uFill * (uLight * 1.5 + uSkyA * 3.0);
 c = mix(c, fogC, clamp(smoothstep(uFogR.x, uFogR.y, dist) * 0.95 + (1.0 - exp(-dist * 0.012)) * 0.25, 0.0, 1.0));
 o = vec4(outc(c), 1.0);
