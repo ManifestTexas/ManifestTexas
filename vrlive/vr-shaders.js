@@ -314,9 +314,10 @@ vec3 col = part == 0 ? uPal[int(iB.x)] : part == 1 ? uPal[int(iB.y)] : part == 2
 : part == 8 ? mix(vec3(0.42, 0.3, 0.18), vec3(0.12, 0.1, 0.1), step(0.6, h1(seed * 6.1))) : part == 6 ? vec3(1.0) : part == 10 ? (bit(fl, 2048.0) ? vec3(0.95, 0.62, 0.14) : bit(fl, 4096.0) ? uCupB : vec3(0.78, 0.07, 0.08))
 : part == 11 ? uPal[40 + int(mod(floor(seed * 13.0) + floor(aP.y * 44.0) * 5.0, 6.0))] : part == 12 ? uPal[40 + int(mod(floor(seed * 7.0) + 2.0, 6.0))]
 : part == 13 ? vec3(0.93, 0.93, 0.95) : part == 14 ? vec3(0.9, 0.88, 0.82) : part == 15 ? vec3(1.0, 0.3, 0.06) * (0.3 + 0.7 * drag)
-: part == 16 ? uBott : part == 17 ? uCan : part == 18 ? vec3(0.32, 0.72, 0.12) : part == 19 ? vec3(0.78, 0.79, 0.82) : vec3(0.1);
+: part == 16 ? uBott : part == 17 ? uCan : part == 18 ? vec3(0.32, 0.72, 0.12) : part == 19 ? vec3(0.78, 0.79, 0.82)
+: part == 20 ? vec3(0.92, 0.88, 0.78) : part == 21 ? vec3(0.018, 0.014, 0.012) : part == 22 ? uPal[int(iD.x)] : vec3(0.1);
 bool seq = (part == 0 || part == 1) && bit(fl, 256.0);
-vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part == 6 ? 4.0 + 0.45 * flash : (part == 5 && flash > 0.02) ? 4.0 + 0.45 * flash : part == 7 ? 5.0 : part == 10 ? 6.0 : part == 11 ? 7.0 : part == 12 ? 8.0 : seq ? 9.0 : part == 13 ? 10.0 : part == 15 ? 11.0 : part == 16 ? 12.0 : part == 17 ? 13.0 : part == 19 ? 14.0 : 0.0;
+vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part == 6 ? 4.0 + 0.45 * flash : (part == 5 && flash > 0.02) ? 4.0 + 0.45 * flash : part == 7 ? 5.0 : part == 10 ? 6.0 : part == 11 ? 7.0 : part == 12 ? 8.0 : seq ? 9.0 : part == 13 ? 10.0 : part == 15 ? 11.0 : part == 16 ? 12.0 : part == 17 ? 13.0 : part == 19 ? 14.0 : (part >= 20 && part <= 22) ? 1.0 : 0.0;
 vC = col * ((part == 6 || part == 7 || part >= 11) ? 1.0 : 0.55 + 0.45 * smoothstep(0.0, 1.0, aP.y));
 gl_Position = uP * uV * vec4(wp, 1.0);
 }`,MAIN_FS=`#version 300 es
