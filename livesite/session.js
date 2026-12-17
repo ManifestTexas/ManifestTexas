@@ -78,6 +78,30 @@ function mark() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('player'); if (p) p.classList.remove('wmTheater') } });
 }
 
+// Motion flyers: a show listed here plays its video flyer in the flyer spot on the ticket page (muted, with a sound button),
+// and its still flyer is used for the share picture when the show has no poster uploaded.
+const MOTION = {
+  'zevitro-12-26': { video: 'https://manifesttexas.com/assets/video/flyer-zevitro-motion.mp4', still: 'https://manifesttexas.com/assets/img/flyer-zevitro-vr-mainstage.jpg' },
+};
+(() => {
+  const m = MOTION[slug]; if (!m) return;
+  const st = document.createElement('style');
+  st.textContent = `.poster.mf{position:relative;overflow:hidden;background:#000 center/cover no-repeat}.poster.mf>.ph{display:none}
+.poster.mf>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mfSnd{position:absolute;right:10px;bottom:10px;z-index:2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 13px;background:rgba(0,0,0,.6);color:#fff;font:800 13px/1 Archivo,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}`;
+  document.head.appendChild(st);
+  const put = () => {
+    const p = document.querySelector('#app .gate > .poster'); if (!p || p.querySelector('video')) return;
+    p.classList.add('mf'); p.style.backgroundImage = `url('${m.still}')`;
+    const v = document.createElement('video'); Object.assign(v, { src: m.video, poster: m.still, muted: true, autoplay: true, loop: true, playsInline: true, preload: 'metadata' });
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-label', 'Motion flyer');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mfSnd'; b.textContent = '🔈 Sound';
+    b.onclick = e => { e.preventDefault(); v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => { }) } b.textContent = v.muted ? '🔈 Sound' : '🔊 Sound on' };
+    p.append(v, b); v.play().catch(() => { });
+  };
+  const app = document.getElementById('app'); if (app) { new MutationObserver(put).observe(app, { childList: true, subtree: true }); put() }
+})();
+
 // Share menu for live show pages: a story picture for Instagram, plus Facebook, X, a text, the link and the phone's own share sheet.
 // The watch page's Share button opens it, and the ticket page gets a Share button too, so anyone who lands on the link can pass it on.
 (() => {
@@ -121,7 +145,7 @@ function mark() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
     const x = c.getContext('2d'), s = S.show || {}, st = status(), live = st === 'live';
     try { await Promise.race([Promise.all([document.fonts.load(`900 120px ${FONT}`), document.fonts.load(`700 40px ${BODY}`)]), new Promise(r => setTimeout(r, 1500))]) } catch { }
-    const [lg, po] = await Promise.all([img('/assets/vr-logo.png'), withPoster ? img(s.poster) : null]);
+    const [lg, po] = await Promise.all([img('/assets/vr-logo.png'), withPoster ? img(s.poster || (MOTION[slug] && MOTION[slug].still)) : null]);
     x.fillStyle = '#060608'; x.fillRect(0, 0, 1080, 1920);
     if (po) {
       // a soft, dark copy of the poster fills the background (drawn tiny and stretched, so it blurs on every phone), and the whole poster sits in a card

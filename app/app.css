@@ -125,6 +125,7 @@ button.chip{min-height:44px;padding:0 16px;font-size:14px}
 .paste{position:relative;display:inline-block;vertical-align:top;transform:rotate(var(--r,-1.2deg));line-height:0;isolation:isolate;filter:var(--ps)}
 .paste::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(118deg,transparent 30%,rgb(255 255 255/.1) 44%,transparent 60%)}
 .paste img{display:block;max-width:100%;height:auto}
+.paste video{display:block;max-width:100%;height:auto;aspect-ratio:4/5;background:#000;object-fit:cover}
 /* rolled poster: unrolls top to bottom the first time it's seen */
 @property --u{syntax:'<percentage>';inherits:true;initial-value:100%}
 .roll{--u:100%}
@@ -146,7 +147,7 @@ button.art:focus-visible .paste,.flybtn:focus-visible .paste{outline:3px solid v
 .viewer>*+*{margin-top:14px}
 .vart{text-align:center;padding:10px 4px 6px}
 .vart .paste{--r:0deg}
-.vart .paste img,.vart .paste.noimg>svg{max-height:min(68vh,760px);width:auto;max-width:100%}
+.vart .paste img,.vart .paste video,.vart .paste.noimg>svg{max-height:min(68vh,760px);width:auto;max-width:100%}
 .vinfo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .vinfo h2{font-size:clamp(40px,7vw,64px);line-height:.9;text-transform:uppercase}
 .vinfo .acts2{justify-content:center}
@@ -158,7 +159,7 @@ button.art:focus-visible .paste,.flybtn:focus-visible .paste{outline:3px solid v
 /* ---------- home hero ---------- */
 .stage{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(14px,3vw,28px) 0 8px}
 .stage .art{text-align:center;padding:14px 18px 0}
-.stage .paste img{max-height:min(74vh,640px);width:auto}
+.stage .paste img,.stage .paste video{max-height:min(74vh,640px);width:auto}
 .stage .info{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .chrome{background:linear-gradient(180deg,#fff 0%,#e8e3de 36%,#8f8781 50%,#f4f0ec 62%,#bdb6b0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgb(10 2 4/.75))}
 .bigname{font:900 clamp(54px,9vw,112px)/.86 var(--hd);text-transform:uppercase;overflow-wrap:anywhere;margin:0}
@@ -172,7 +173,7 @@ button.art:focus-visible .paste,.flybtn:focus-visible .paste{outline:3px solid v
 @media(max-width:760px){
 .stage{grid-template-columns:minmax(0,1fr);gap:18px;text-align:center}
 .stage .info{align-items:center}
-.stage .paste img{max-height:58vh}
+.stage .paste img,.stage .paste video{max-height:58vh}
 .acts2{justify-content:center}
 .cd>span{min-width:62px}.cd b{font-size:30px}
 }
@@ -283,7 +284,7 @@ button.art:focus-visible .paste,.flybtn:focus-visible .paste{outline:3px solid v
 /* ---------- one show ---------- */
 .show{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:start}
 .show>.art{text-align:center;padding:12px 18px 0}
-.show>.art .paste img{max-height:min(80vh,720px);width:auto}
+.show>.art .paste img,.show>.art .paste video{max-height:min(80vh,720px);width:auto}
 .show>div:last-child>*+*{margin-top:16px}
 @media(min-width:761px){.show>.art{position:sticky;top:92px}}
 @media(max-width:760px){.show{grid-template-columns:minmax(0,1fr);gap:22px}.show>.art .paste img{max-height:62vh}}
