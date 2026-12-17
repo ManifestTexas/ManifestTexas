@@ -278,3 +278,75 @@ function moblinFirst() {
 if (app) new MutationObserver(() => moblinFirst()).observe(app, { childList: true, subtree: true });
 new MutationObserver(() => { const t = document.getElementById('toast'); if (t && MOB_FIX.some(([a]) => t.textContent.includes(a))) mobText(t) }).observe(document.body, { childList: true, subtree: true, characterData: true });
 moblinFirst();
+
+/* ---------- Recording sessions: fans buy a ticket to watch an artist record unreleased music ---------- */
+const A2 = (a, body = {}) => api('/api/admin', { a, ...body }, { headers: { authorization: 'Bearer ' + store.get(DJ ? 'mtl:dj' : 'mtl:admin') } });
+function tomorrowAt8() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(Date.now() + 864e5)).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T20:00`;
+}
+async function newSession(b) {
+  busy(b, true);
+  try {
+    const r = await A2('save', { show: { title: 'Studio session', startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: false, published: false } });
+    await H({ a: 'session', id: r.show.id, on: true, clips: false, replay: false });
+    toast('Recording session made. Set the date, ticket price and flyer, then tick Published.');
+    location.hash = '#edit/' + r.show.id;
+  } catch (e) { toast(e.message, true); busy(b, false) }
+}
+let sessId = null, sessShow = null, sessCard = null, sessBusy = false;
+function sessCardHtml(s) {
+  const on = s.kind === 'session';
+  return `<h2 style='margin:0 0 4px'>🎙 Recording session</h2>
+    <p class='small steel' style='margin:0 0 8px'>Sell tickets to watch you record. Fans get a studio banner, the VR venue opens in the studio, and the music stays private.</p>
+    <form data-sess><label class='check'><input type='checkbox' name='on' ${on ? 'checked' : ''}><span>This is a recording session (unreleased music)</span></label>
+    <label class='check'><input type='checkbox' name='clips' ${on && s.noClips === false ? 'checked' : ''}><span>Let fans make clips</span></label>
+    <label class='check'><input type='checkbox' name='replay' ${s.replay ? 'checked' : ''}><span>Keep a replay after the session</span></label>
+    <button class='btn sm primary' style='margin-top:8px'>Save</button></form>`;
+}
+function sessionPlace() {
+  // the button on My streams / Shows
+  const anchor = document.getElementById('quickLive') || document.getElementById('practiceBtn');
+  if (anchor && !document.getElementById('sessBtn')) {
+    const b = document.createElement('button'); b.className = 'btn'; b.id = 'sessBtn'; b.textContent = '🎙 Recording session';
+    b.title = 'Sell tickets to watch you record unreleased music'; b.addEventListener('click', () => newSession(b)); anchor.after(b);
+  }
+  const m = /^#(show|edit)[/]([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if (!m || !sessShow || sessShow.id !== m[2]) { if (sessCard && sessCard.isConnected) sessCard.remove(); return }
+  if (m[1] === 'edit') {
+    const f = app.querySelector('form');
+    if (f && sessShow.kind === 'session' && !document.getElementById('sessNote')) {
+      const n = document.createElement('div'); n.id = 'sessNote'; n.className = 'card';
+      n.style.cssText = 'margin-bottom:12px;border-color:rgba(255,77,77,.45);background:rgba(255,59,59,.06)';
+      n.innerHTML = `<b>🎙 Recording session</b><p class='small steel' style='margin:4px 0 0'>Fans buy a ticket to watch you record. Set a ticket price, add a flyer and tick Published. Clips and replays are off unless you turn them on in the control room.</p>`;
+      f.before(n);
+    }
+    return;
+  }
+  const cr = document.getElementById('cr'); if (!cr) return;
+  if (!sessCard) {
+    sessCard = document.createElement('section'); sessCard.className = 'card'; sessCard.id = 'sesscard'; sessCard.style.marginTop = '14px';
+    sessCard.addEventListener('submit', async e => {
+      e.preventDefault(); if (sessBusy) return; sessBusy = true; const f = e.target, b = f.querySelector('button'); busy(b, true);
+      try {
+        const r = await H({ a: 'session', id: sessShow.id, on: f.on.checked, clips: f.clips.checked, replay: f.replay.checked });
+        sessShow = { ...sessShow, kind: r.kind, noClips: r.noClips, replay: r.replay }; sessCard.innerHTML = sessCardHtml(sessShow);
+        toast(sessShow.kind === 'session' ? 'Recording session on. Fans see the studio banner.' : 'Recording session off');
+      } catch (x) { toast(x.message, true); busy(b, false) } finally { sessBusy = false }
+    });
+  }
+  if (!sessCard.innerHTML) sessCard.innerHTML = sessCardHtml(sessShow);
+  if (!sessCard.isConnected) cr.after(sessCard);
+}
+async function sessionSync() {
+  const m = /^#(show|edit)[/]([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if (!m) { sessId = null; sessShow = null; if (sessCard) { sessCard.remove(); sessCard = null } sessionPlace(); return }
+  if (sessId !== m[2]) {
+    sessId = m[2]; sessShow = null; if (sessCard) { sessCard.remove(); sessCard = null }
+    try { const { shows } = await A2('shows'); if (sessId === m[2]) sessShow = shows.find(x => x.id === m[2]) || null } catch { }
+  }
+  sessionPlace();
+}
+if (app) new MutationObserver(() => sessionPlace()).observe(app, { childList: true, subtree: true });
+window.addEventListener('hashchange', () => sessionSync());
+sessionSync();
