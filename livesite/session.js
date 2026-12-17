@@ -84,7 +84,9 @@ function mark() {
   if (!slug) return;
   const S = { busy: false, file: null, url: '', show: null, kind: '' };
   const FONT = "'Big Shoulders Display', Impact, sans-serif", BODY = "Archivo, 'Helvetica Neue', Arial, sans-serif";
-  const link = via => { const u = new URL('/watch/' + encodeURIComponent(slug), location.origin); if (via) u.searchParams.set('via', via); return u.toString() };
+  // shared links go through manifesttexas.com/w/<show>, which gives Facebook, iMessage and the rest a preview card with the artist and flyer
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const link = via => { const u = new URL((local ? '/watch/' : 'https://manifesttexas.com/w/') + encodeURIComponent(slug), location.origin); if (via) u.searchParams.set('via', via); return u.toString() };
   const who = () => (S.show && (S.show.artist || S.show.title)) || 'This show';
   const whenTag = iso => {
     const d = new Date(iso); if (isNaN(d)) return 'SOON';

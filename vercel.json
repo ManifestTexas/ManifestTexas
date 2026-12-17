@@ -16,6 +16,10 @@
   ],
   "rewrites": [
     {
+      "source": "/w/:slug",
+      "destination": "/api/show-link?slug=:slug"
+    },
+    {
       "source": "/api/live-shows",
       "destination": "https://manifesttexaslive.com/api/public?a=shows"
     }
