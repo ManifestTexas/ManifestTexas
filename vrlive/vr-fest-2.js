@@ -144,7 +144,7 @@ body.fgame .spots,body.fgame .stgbar,body.fgame .hint,body.fgame .dock{display:n
 .td i .fic{width:20px;height:20px}
 .td span{min-width:0}
 .td b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.2}
-.td small{display:block;margin-top:2px;font-size:11.5px;line-height:1.25;color:var(--steel,#a3acb5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td small{display:block;margin-top:2px;font-size:11.5px;line-height:1.25;color:var(--steel,#a3acb5);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 `;function ensureUI(){if(F.ui)return;F.ui=!0;const st=document.createElement("style");st.textContent=CSS,document.head.appendChild(st);const q=s=>document.querySelector(s),hud2=q(".hud")||document.body,ctl=document.createElement("div");ctl.className="fctl",ctl.id="fctl",ctl.innerHTML=`<div class='fring' id='fRing'></div><div class='fAl' id='fAl'></div><button class='fA' id='fA' aria-label='Action'><span id='fAi'>${fic("hand")}</span><small id='fAt'>Action</small><em class='fk' id='fAk'>A</em></button>
     <button class='fX' id='fX' aria-label='Back'><span id='fXi'>${fic("x")}</span><small id='fXt'></small><em class='fk' id='fXk'>B</em></button>
     <button class='fR' id='fR' aria-label='React'>${fic("smile")}</button>
