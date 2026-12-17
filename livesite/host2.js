@@ -350,3 +350,74 @@ async function sessionSync() {
 if (app) new MutationObserver(() => sessionPlace()).observe(app, { childList: true, subtree: true });
 window.addEventListener('hashchange', () => sessionSync());
 sessionSync();
+
+/* ---------- 📀 Album for the Vinyl Room: the artist's cover, title and music links; it hangs on the VR Vinyl Room wall once the show ends ---------- */
+let albId = null, albCard = null, albData = null, albBusy = false, albArt = '';
+const ALB_LINKS = [['spotify', 'Spotify'], ['apple', 'Apple Music'], ['soundcloud', 'SoundCloud'], ['youtube', 'YouTube']];
+function albShrink(file) {
+  return new Promise((ok, no) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { const n = 800, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d');
+      const s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2;   // square crop from the middle, like a sleeve
+      x.drawImage(im, sx, sy, s, s, 0, 0, n, n); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.86)) };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('That image could not be read. Try a JPG or PNG.')) };
+    im.src = u;
+  });
+}
+function albHtml() {
+  const a = albData && albData.album, st = albData ? albData.status : '', L = (a && a.links) || {}, src = albArt || (a && a.art) || '';
+  const note = !a ? 'Add the album after the show and it goes up on the wall in the VR Vinyl Room, with links to listen. Big names bring fans back to the room.'
+    : st === 'ended' ? 'On the wall in the VR Vinyl Room now. Fans can dig the crates for these links.' : 'Saved. It goes up on the Vinyl Room wall when this show ends.';
+  return `<h2 style='margin:0 0 4px'>📀 Album for the Vinyl Room</h2>
+    <p class='small steel' style='margin:0 0 10px'>${note}</p>
+    <form data-alb style='display:grid;gap:10px'>
+      <div style='display:flex;gap:12px;align-items:center'>
+        <div style='width:96px;height:96px;border-radius:8px;border:1px dashed var(--line2);background:#000 center/cover no-repeat${src ? `;background-image:url("${src.replace(/"/g, '')}")` : ''};flex:none'></div>
+        <label class='btn sm' style='cursor:pointer'>${src ? 'Change cover' : 'Add album cover'}<input type='file' name='art' accept='image/*' hidden></label>
+      </div>
+      <label class='field'><span>Album title</span><input name='atitle' maxlength='80' value='${esc((a && a.title) || '')}' placeholder='e.g. the album or EP name'></label>
+      ${ALB_LINKS.map(([k, n]) => `<label class='field'><span>${n} link</span><input name='${k}' type='url' inputmode='url' value='${esc(L[k] || '')}' placeholder='https://'></label>`).join('')}
+      <div class='row'><button class='btn sm primary' type='submit'>Save album</button>${a ? `<button class='btn sm ghost' type='button' data-albdel>Remove</button>` : ''}</div>
+    </form>`;
+}
+function albPlace() {
+  const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash), cr = document.getElementById('cr');
+  if (!m || !cr || albId !== m[1] || !albData) { if (albCard && albCard.isConnected && (!m || albId !== m[1])) albCard.remove(); return }
+  if (!albCard) {
+    albCard = document.createElement('section'); albCard.className = 'card'; albCard.id = 'albcard'; albCard.style.marginTop = '14px';
+    albCard.addEventListener('change', async e => {
+      if (e.target.name !== 'art' || !e.target.files || !e.target.files[0]) return;
+      try { albArt = await albShrink(e.target.files[0]); const keep = albForm(); albCard.innerHTML = albHtml(); albFill(keep) } catch (x) { toast(x.message, true) }
+    });
+    albCard.addEventListener('click', async e => {
+      if (!e.target.closest('[data-albdel]') || albBusy) return; albBusy = true;
+      try { albData = await H({ a: 'album', id: albId, do: 'off' }); albArt = ''; albCard.innerHTML = albHtml(); toast('Album removed from the Vinyl Room') } catch (x) { toast(x.message, true) } finally { albBusy = false }
+    });
+    albCard.addEventListener('submit', async e => {
+      e.preventDefault(); if (albBusy) return; albBusy = true; const f = e.target, b = f.querySelector('button[type=submit]'); busy(b, true);
+      try {
+        const links = {}; for (const [k] of ALB_LINKS) links[k] = f[k].value.trim();
+        albData = await H({ a: 'album', id: albId, do: 'save', title: f.atitle.value.trim(), links, art: albArt || undefined });
+        albArt = ''; albCard.innerHTML = albHtml();
+        toast(albData.status === 'ended' ? 'Album is up in the Vinyl Room 📀' : 'Album saved. It goes up when the show ends.');
+      } catch (x) { toast(x.message, true); busy(b, false) } finally { albBusy = false }
+    });
+  }
+  if (!albCard.innerHTML) albCard.innerHTML = albHtml();
+  const after = document.getElementById('sesscard') || cr;
+  if (!albCard.isConnected || albCard.previousElementSibling !== after) after.after(albCard);
+}
+function albForm() { const f = albCard && albCard.querySelector('form'); if (!f) return null; const o = { title: f.atitle.value }; for (const [k] of ALB_LINKS) o[k] = f[k].value; return o }
+function albFill(o) { const f = albCard.querySelector('form'); if (!o || !f) return; f.atitle.value = o.title; for (const [k] of ALB_LINKS) f[k].value = o[k] }
+async function albSync() {
+  const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if (!m) { albId = null; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null } return }
+  if (albId !== m[1]) {
+    albId = m[1]; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null }
+    try { const r = await H({ a: 'album', id: m[1], do: 'get' }); if (albId === m[1]) albData = r } catch { }
+  }
+  albPlace();
+}
+if (app) new MutationObserver(() => albPlace()).observe(app, { childList: true, subtree: true });
+window.addEventListener('hashchange', () => albSync());
+albSync();
