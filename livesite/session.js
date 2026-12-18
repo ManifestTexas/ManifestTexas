@@ -88,7 +88,7 @@ const MOTION = {
   const st = document.createElement('style');
   st.textContent = `.poster.mf{position:relative;overflow:hidden;background:#000 center/cover no-repeat}.poster.mf>.ph{display:none}
 .poster.mf>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mfSnd{position:absolute;right:10px;bottom:10px;z-index:2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 13px;background:rgba(0,0,0,.6);color:#fff;font:800 13px/1 Archivo,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}`;
+.mfSnd{position:absolute;right:10px;top:10px;z-index:2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 13px;background:rgba(0,0,0,.6);color:#fff;font:800 13px/1 Archivo,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}`;
   document.head.appendChild(st);
   const put = () => {
     const p = document.querySelector('#app .gate > .poster'); if (!p || p.querySelector('video')) return;

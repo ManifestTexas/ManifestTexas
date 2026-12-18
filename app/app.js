@@ -207,7 +207,7 @@ window.__fb = el => { const e = E(el.dataset.ev), p = el.parentNode; if (p) { p.
 const ROLLED = new Set(), RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vidUrl = e => okUrl(e.video) ? e.video : '';
 const motion = (e, u, k) => `<video src="${esc(vidUrl(e))}"${u ? ` poster="${esc(u)}"` : ''} autoplay muted loop playsinline preload="metadata" aria-label="${esc(e.artist)} motion flyer"${String(k || '').startsWith('view:') ? ' controls' : ''}></video>`;
-const paste = (e, big, eager, k) => { const u = big ? flyerUrl(e) : thumbUrl(e), mv = big && !RM() && vidUrl(e), st = !k ? '' : RM() || ROLLED.has(k) ? ' roll' : ' roll rolled';
+const paste = (e, big, eager, k) => { const u = big ? flyerUrl(e) : thumbUrl(e), mv = (big || /^wall:/.test(k || '')) && !RM() && vidUrl(e), st = !k ? '' : RM() || ROLLED.has(k) ? ' roll' : ' roll rolled';
   return `<span class="paste${st}${u || mv ? '' : ' noimg'}"${k ? ` data-k="${esc(k)}"` : ''}>${mv ? motion(e, u, k) : u ? `<img src="${esc(u)}" alt="${esc(e.artist)} flyer"${big || eager ? '' : ' loading="lazy"'} decoding="async" data-ev="${esc(e.id)}" onerror="__fb(this)">` : art(e)}</span>` };
 const rollIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const el = en.target; ROLLED.add(el.dataset.k); el.classList.add('go'); rollIO.unobserve(el) }), { threshold: .35 }) : null;
 const rollAll = root => root.querySelectorAll('.roll.rolled:not(.go)').forEach(el => { if (rollIO) rollIO.observe(el); else { ROLLED.add(el.dataset.k); el.classList.remove('rolled') } });

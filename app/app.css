@@ -193,7 +193,7 @@ button.art:focus-visible .paste,.flybtn:focus-visible .paste{outline:3px solid v
 .wall::-webkit-scrollbar{display:none}
 .wcard{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;text-decoration:none;max-width:min(78vw,320px)}
 .wcard:nth-child(even) .paste{--r:1.3deg}
-.wcard .paste img,.wcard .paste.noimg>svg{height:min(360px,90vw);width:auto;max-width:none}
+.wcard .paste img,.wcard .paste video,.wcard .paste.noimg>svg{height:min(360px,90vw);width:auto;max-width:none}
 .wcard .paste.noimg{width:auto}
 .wcap{display:flex;flex-direction:column;gap:2px;padding:0 4px}
 .wcap b{font:900 24px/1 var(--hd);text-transform:uppercase}
