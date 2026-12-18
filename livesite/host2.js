@@ -477,3 +477,286 @@ async function albSync() {
 if (app) new MutationObserver(() => albPlace()).observe(app, { childList: true, subtree: true });
 window.addEventListener('hashchange', () => albSync());
 albSync();
+
+/* =====================================================================================================================
+   Control room helpers. Each part is wrapped on its own, so a problem in one can't stop the others or the code above.
+     1. Late-night start times (9:30 to 11:30 PM) under the prime-time picks, for club shows.
+     2. Deleting a show happens in a sheet in the page, from the edit form or straight from the Shows list. It names the
+        show, says how many tickets are out, and if the server says no, it says why. It never uses the browser's pop-up.
+     3. If the browser blocks its own "Are you sure?" pop-ups, the same question is asked in the page instead, so
+        Go live, End show and every other button that asks first can't silently do nothing.
+     4. Every form says what's wrong: the box gets a red outline and a plain note under it, and a list above the button
+        links to each one. A setting that is hidden can't block a save.
+   ===================================================================================================================== */
+
+/* ---------- 1. late-night start times ---------- */
+try {
+  (() => {
+    const LATE = ['21:30', '22:00', '22:30', '23:00', '23:30'];
+    const TZ = 'America/Chicago', p2 = n => String(n).padStart(2, '0');
+    const parts = ms => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    const txMs = local => { // Texas wall-clock time -> the real moment (daylight saving included)
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local || ''); if (!m) return NaN;
+      const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+      const off = t => { const q = parts(t); return Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour % 24, +q.minute) - Math.floor(t / 60000) * 60000 };
+      return wall - off(wall - off(wall));
+    };
+    const label = hm => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${p2(m)} ${h < 12 ? 'AM' : 'PM'}` };
+    let streams = null, forForm = null;
+    const load = () => streams || (streams = fetch('/api/schedule?a=slots', { cache: 'no-store' }).then(r => r.json()).then(d => (d && d.streams) || []).catch(() => []));
+    async function paint() {
+      const times = document.getElementById('slotTimes'), f = document.getElementById('ef'), day = document.querySelector('#slotDays button.on');
+      if (!times || !f || !f.startsLocal || !day) return;
+      if (f !== forForm) { forForm = f; streams = null }           // a fresh form: look up which times are taken again
+      // schedule.js calls anything after 9 PM "outside prime time", which reads like an error. Late night is fine.
+      const hint = document.getElementById('tzHint'), hm = (f.startsLocal.value || '').slice(11, 16);
+      if (hint && hm && (hm > '21:00' || hm < '02:01') && /Outside prime time/.test(hint.textContent)) hint.textContent = hint.textContent.replace(/Outside prime time \([^)]*\)/, '🌙 Late night');
+      const list = await load(), d = day.dataset.day, now = Date.now();
+      if (!times.isConnected) return;
+      const key = d + '|' + f.startsLocal.value + '|' + list.length;
+      let row = document.getElementById('lateSlots');
+      if (row && row.previousElementSibling === times && row.dataset.k === key) return;
+      if (!row) { row = document.createElement('div'); row.id = 'lateSlots'; row.className = 'chips'; row.style.cssText = 'margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)'; row.addEventListener('click', pick) }
+      row.dataset.k = key;
+      const btns = LATE.map(hm2 => {
+        const local = `${d}T${hm2}`, t = txMs(local);
+        if (!(t > now + 10 * 60000)) return '';
+        const taken = list.some(x => { const o = Date.parse(x); return o >= t - 15 * 60000 && o < t + 15 * 60000 });
+        return `<button type="button" data-late="${local}" class="${f.startsLocal.value === local ? 'on' : ''}" ${taken ? 'disabled style="opacity:.4;text-decoration:line-through"' : ''}>${label(hm2)}${taken ? ' · taken' : ''}</button>`;
+      }).join('');
+      row.innerHTML = btns ? `<small class="muted" style="flex-basis:100%;margin-bottom:2px">Late night, for club shows</small>${btns}` : '';
+      if (row.previousElementSibling !== times) times.after(row);
+    }
+    function pick(e) {
+      const b = e.target.closest('[data-late]'), f = document.getElementById('ef'); if (!b || b.disabled || !f) return;
+      f.startsLocal.value = b.dataset.late;
+      f.startsLocal.dispatchEvent(new Event('input', { bubbles: true }));   // schedule.js suggests the soundcheck, calendar.js moves the lineup
+      paint();
+    }
+    let q = 0;
+    new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; paint().catch(() => { }) }) }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true });
+  })();
+} catch (e) { console.error('[late slots]', e) }
+
+/* ---------- 2. delete a show from a sheet in the page ---------- */
+try {
+  (() => {
+    const tok = () => store.get(DJ ? 'mtl:dj' : 'mtl:admin');
+    const ADM = body => api('/api/admin', body, { headers: { authorization: 'Bearer ' + tok() } });
+    const whenLocal = v => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || ''); if (!m) return ''; return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]))) + ' CT' };
+    let sheet = null;
+    const done = () => { toast('Show deleted'); if (/^#edit\//.test(location.hash) || /^#show\//.test(location.hash)) location.hash = '#shows'; else window.dispatchEvent(new HashChangeEvent('hashchange')) };
+
+    async function askDelete(id, info) {
+      if (!id || (sheet && sheet.isConnected)) return;
+      let modal = null; try { ({ modal } = await import('./common.js')) } catch { }
+      if (!modal) {   // can't draw the sheet: fall back to the browser's own question
+        if (!window.confirm(`Delete ${info.name || 'this show'}? This can't be undone.`)) return;
+        try { await ADM({ a: 'remove', id }); done() } catch (e) { toast(`It wasn't deleted. ${e.message}`, true) }
+        return;
+      }
+      modal(`<h2 style="margin-right:30px">Delete <span id="dsName">${esc(info.name || 'this show')}</span>?</h2>
+        <p class="small steel" id="dsWhen" style="margin-top:4px">${esc(info.when || '')}</p>
+        <p class="small steel" id="dsFacts" style="margin:12px 0 0">Checking for tickets…</p>
+        <p class="small" style="margin:10px 0 0">It comes off the site right away and its watch link stops working. This can't be undone.</p>
+        <label class="check hidden" id="dsSure" style="margin-top:12px"><input type="checkbox" id="dsOk"> <span>I understand the people holding tickets lose this show</span></label>
+        <p class="err" id="dsErr" role="alert" style="margin-top:10px"></p>
+        <div style="display:grid;gap:8px;margin-top:6px">
+          <button class="btn block" type="button" id="dsGo" style="background:#e5484d;border-color:#e5484d;color:#fff">Delete this show</button>
+          <button class="btn ghost block" type="button" data-close>Keep it</button>
+        </div>`, {
+        onOpen: (sh, close) => {
+          sheet = sh;
+          const go = sh.querySelector('#dsGo'), err = sh.querySelector('#dsErr'), facts = sh.querySelector('#dsFacts'), sure = sh.querySelector('#dsSure'), ok = sh.querySelector('#dsOk');
+          ok.addEventListener('change', () => { go.disabled = !ok.checked });
+          go.addEventListener('click', async () => {
+            err.textContent = ''; busy(go, true, 'Deleting…');
+            try { await ADM({ a: 'remove', id }); close(); done() }
+            catch (e) { busy(go, false); err.textContent = e.status === 401 ? 'Your login timed out. Log in again, then delete it.' : `It wasn't deleted. ${e.message}` }
+          });
+          // what's riding on this show: is it live, and are tickets out?
+          ADM({ a: 'control', id }).then(d => {
+            if (!sh.isConnected || !d || !d.show) { facts.textContent = ''; return }
+            const s = d.show, n = (d.sales && +d.sales.tickets) || 0;
+            if (s.artist || s.title) sh.querySelector('#dsName').textContent = s.artist || s.title;
+            if (s.startsAt) sh.querySelector('#dsWhen').textContent = when(s.startsAt);
+            if (s.status === 'live') { facts.innerHTML = `<b style="color:#ffb3b9">This show is live right now.</b> End it in its control room first, then delete it.`; go.disabled = true; return }
+            if (n > 0) {
+              facts.innerHTML = `<b style="color:#ffb3b9">${n} ticket${n === 1 ? ' is' : 's are'} out for this show.</b> Deleting it doesn't refund or email anyone, and tickets already sold stay in Stripe.`;
+              sure.classList.remove('hidden'); go.disabled = !ok.checked; go.textContent = 'Delete it anyway';
+            } else facts.textContent = 'No tickets are out for this show.';
+          }).catch(() => { if (facts.isConnected) facts.textContent = '' });
+        }
+      });
+    }
+
+    // the Delete button on the edit form, and a Delete button on each row of the Shows list
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('#delBtn, [data-delshow]'); if (!t) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (t.id === 'delBtn') {
+        const f = document.getElementById('ef'), m = /^#edit\/(.+)$/.exec(location.hash), id = m && m[1] !== 'new' ? decodeURIComponent(m[1]) : '';
+        askDelete(id, { name: (f && f.artist && (f.artist.value.trim() || (f.title && f.title.value.trim()))) || '', when: f && f.startsLocal ? whenLocal(f.startsLocal.value) : '' });
+      } else askDelete(t.dataset.delshow, { name: t.dataset.name, when: t.dataset.when });
+    }, true);
+    function listButtons() {
+      if (document.body.hasAttribute('data-look')) return;          // view-only team members don't get it
+      for (const ed of document.querySelectorAll('#app [data-go^="#edit/"]')) {
+        const id = ed.dataset.go.slice(6), box = ed.parentElement;
+        if (!id || id === 'new' || !box || ed.closest('#cr') || ed.closest('form')) continue;      // rows in a list only, never inside a show's control room
+        if ([...box.querySelectorAll('[data-delshow]')].some(x => x.dataset.delshow === id)) continue;
+        const row = ed.closest('.item') || box.parentElement || box;
+        if (row.querySelector('.pill.live, .btn.live')) continue;     // end a live show before deleting it
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.style.color = 'var(--bad)'; b.textContent = 'Delete';
+        b.dataset.delshow = id;
+        b.dataset.name = ((row.querySelector('h3') || {}).textContent || '').trim();
+        b.dataset.when = ed.closest('.item') ? (((row.querySelector('.small.steel') || {}).textContent || '').split(' · ')[0] || '').trim() : '';
+        ed.after(b);
+      }
+    }
+    let q = 0;
+    new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; listButtons() }) }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    listButtons();
+  })();
+} catch (e) { console.error('[delete sheet]', e) }
+
+/* ---------- 3. "Are you sure?" still gets asked when the browser blocks its own pop-ups ---------- */
+try {
+  (() => {
+    if (window.__mtlConfirm) return; window.__mtlConfirm = 1;
+    const native = window.confirm;
+    let last = null, pass = null;
+    const sig = el => ({ el, id: el.id, tag: el.tagName, data: JSON.stringify({ ...el.dataset }), text: (el.textContent || '').trim().slice(0, 80) });
+    const again = s => s.el.isConnected ? s.el : (s.id && document.getElementById(s.id)) || [...document.querySelectorAll(s.tag)].find(x => JSON.stringify({ ...x.dataset }) === s.data && (x.textContent || '').trim().slice(0, 80) === s.text) || null;
+    document.addEventListener('click', e => { if (!e.isTrusted) return; const b = e.target.closest && e.target.closest('button, a, input, summary, [role=button]'); if (b) last = { s: sig(b), t: performance.now() } }, true);
+    async function askHere(msg, src) {
+      let modal = null; try { ({ modal } = await import('./common.js')) } catch { }
+      if (!modal) return;
+      modal(`<h2 style="margin-right:30px;white-space:pre-line;font-size:22px;line-height:1.2">${esc(msg)}</h2>
+        <div style="display:grid;gap:8px;margin-top:16px"><button class="btn primary block" type="button" id="cfYes">Yes</button><button class="btn ghost block" type="button" data-close>Cancel</button></div>`, {
+        onOpen: (sh, close) => sh.querySelector('#cfYes').addEventListener('click', () => {
+          close();
+          const el = src && again(src);
+          pass = { msg, until: performance.now() + (el ? 5000 : 30000) };
+          if (el) el.click(); else toast('Tap the button once more to finish.');
+        })
+      });
+    }
+    window.confirm = function (msg) {
+      msg = String(msg == null ? '' : msg);
+      if (pass && pass.msg === msg && performance.now() < pass.until) { pass = null; return true }   // already answered Yes in the page
+      const t0 = performance.now(); let r = false;
+      try { r = native.call(window, msg) } catch { r = false }
+      if (r || performance.now() - t0 > 300) return r;              // a person answered it
+      // "No" came back instantly: the browser never showed its pop-up. Ask in the page instead.
+      askHere(msg, last && performance.now() - last.t < 5000 ? last.s : null);
+      return false;
+    };
+  })();
+} catch (e) { console.error('[confirm]', e) }
+
+/* ---------- 4. every form says what's wrong, and where ---------- */
+try {
+  (() => {
+    if (window.__mtlFormHelp) return; window.__mtlFormHelp = 1;
+    const e2 = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const css = document.createElement('style');
+    css.textContent = `.fx-bad{outline:2px solid #ff5d6c!important;outline-offset:1px}
+.fx-msg{display:block;margin:6px 0 0;color:#ff9aa3;font:700 13px/1.35 Archivo,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:left}
+.fx-sum{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,93,108,.55);border-radius:12px;background:rgba(255,93,108,.12);color:#ffe1e4;font:600 14px/1.45 Archivo,system-ui,sans-serif;text-align:left}
+.fx-sum b{color:#fff}.fx-sum ul{margin:6px 0 0;padding-left:18px}.fx-sum li{margin:2px 0}
+.fx-sum button{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer;min-height:0}`;
+    document.head.appendChild(css);
+
+    const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const tidy = t => (t || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    function nameOf(el) {
+      const lab = (el.labels && el.labels[0]) || el.closest('label'), fld = el.closest('.field');
+      const sp = (lab && lab.querySelector('span')) || (fld && fld.querySelector('span'));
+      const t = tidy(sp ? sp.textContent : lab ? lab.textContent : '');
+      return (t || el.getAttribute('aria-label') || tidy(el.placeholder) || el.name || 'One of the boxes').slice(0, 60);
+    }
+    function say(el) {
+      const v = el.validity, ty = (el.type || '').toLowerCase(), num = ty === 'number' || ty === 'range', timey = /^(date|time|datetime-local|month|week)$/.test(ty);
+      if (v.valueMissing) return ty === 'checkbox' ? 'Tick this to continue.' : ty === 'radio' ? 'Pick one of these.' : el.tagName === 'SELECT' ? 'Pick one from the list.' : ty === 'file' ? 'Choose a file.' : timey ? 'Pick a date and time.' : 'This is required. Fill it in.';
+      if (v.typeMismatch) return ty === 'email' ? 'That email doesn’t look right. It needs an @ and an ending like .com.' : ty === 'url' ? 'A link has to start with https://' : 'That doesn’t look right.';
+      if (v.badInput) return num ? 'Numbers only here.' : timey ? 'Pick a full date and time.' : 'That doesn’t look right.';
+      if (v.rangeUnderflow) return timey ? `Has to be ${String(el.min).replace('T', ' ')} or later.` : `Has to be ${el.min} or more.`;
+      if (v.rangeOverflow) return timey ? `Has to be ${String(el.max).replace('T', ' ')} or earlier.` : `Has to be ${el.max} or less.`;
+      if (v.stepMismatch) { const s = +el.step; return ty === 'time' && s === 300 ? 'Use a time on a 5-minute mark, like 10:00 or 10:05.' : num && s === 1 ? 'Use a whole number.' : num && s === 0.01 ? 'Use dollars and cents, like 12.50.' : timey ? 'Use a time on the minute.' : el.validationMessage || 'That value isn’t allowed here.' }
+      if (v.tooLong) return `Too long. Keep it to ${el.maxLength} characters.`;
+      if (v.tooShort) return `Too short. It needs at least ${el.minLength} characters.`;
+      if (v.patternMismatch) return el.title || 'That isn’t in the format this box needs.';
+      return el.validationMessage || 'Check this one.';
+    }
+    const rowLike = host => !!host && /flex/.test(getComputedStyle(host).display) && !/^column/.test(getComputedStyle(host).flexDirection) && host.querySelectorAll(':scope > input, :scope > select, :scope > textarea, :scope > button, :scope > a').length > 1;
+    function mark(el, msg) {
+      el.classList.add('fx-bad'); el.setAttribute('aria-invalid', 'true');
+      let m = el.__fx;
+      if (!m || !m.isConnected) {
+        m = el.__fx = document.createElement('small'); m.className = 'fx-msg'; m.setAttribute('role', 'alert');
+        const ty = (el.type || '').toLowerCase(), lab = el.closest('label');
+        if ((ty === 'checkbox' || ty === 'radio') && lab) lab.after(m);
+        else if (rowLike(el.parentElement)) el.parentElement.after(m);
+        else el.after(m);
+      }
+      m.textContent = msg;
+    }
+    function unmark(el) { el.classList.remove('fx-bad'); el.removeAttribute('aria-invalid'); if (el.__fx) { el.__fx.remove(); el.__fx = null } }
+    const submitOf = form => (form.__fxBtn && form.__fxBtn.isConnected && form.__fxBtn.form === form ? form.__fxBtn : null) || form.querySelector('button:not([type=button]):not([type=reset]), input[type=submit]');
+    function summary(form, vis, hid) {
+      let s = form.__fxSum;
+      if (!s || !s.isConnected) {
+        s = form.__fxSum = document.createElement('div'); s.className = 'fx-sum'; s.setAttribute('role', 'alert');
+        s.addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; e.preventDefault(); const el = (form.__fxEls || [])[+b.dataset.fx]; if (el && el.isConnected) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { el.focus({ preventScroll: true }) } catch { } } });
+        const btn = submitOf(form), host = btn && btn.parentElement;
+        if (!btn || !form.contains(btn)) form.append(s); else if (rowLike(host)) host.before(s); else btn.before(s);
+      }
+      form.__fxEls = vis;
+      const n = vis.length + hid.length;
+      s.innerHTML = `<b>${n === 1 ? 'One thing to fix' : n + ' things to fix'} before this can go through:</b><ul>${vis.map((el, i) => `<li><button type="button" data-fx="${i}">${e2(nameOf(el))}</button>: ${e2(say(el))}</li>`).join('')}${hid.map(el => `<li>${e2(nameOf(el))} (a setting that's hidden right now): ${e2(say(el))}</li>`).join('')}</ul>`;
+    }
+    function render(form, els) {
+      // a time that carries seconds can't be typed away on a phone: drop the seconds
+      for (const el of els) if (el.type === 'datetime-local' && el.validity.stepMismatch && /T\d\d:\d\d:\d\d/.test(el.value)) el.value = el.value.slice(0, 16);
+      // a setting that's hidden can't be fixed by hand, so it can't be allowed to block: put it back to something valid
+      for (const el of els) {
+        if (el.validity.valid || shown(el) || /^(checkbox|radio|file)$/.test(el.type) || el.tagName === 'SELECT') continue;
+        const was = el.value; el.value = el.defaultValue; if (!el.validity.valid) el.value = ''; if (!el.validity.valid) el.value = was;
+      }
+      const left = els.filter(el => el.isConnected && !el.validity.valid);
+      if (!left.length) {   // nothing left to fix: the tap that got us here still counts
+        if (form.__fxSum) form.__fxSum.remove();
+        if (form.__fxRetry) return; form.__fxRetry = 1; setTimeout(() => { form.__fxRetry = 0 }, 1500);
+        const btn = submitOf(form);
+        try { if (form.requestSubmit) form.requestSubmit(btn || undefined); else if (btn) btn.click() } catch { try { form.requestSubmit() } catch { } }
+        return;
+      }
+      const vis = left.filter(shown), hid = left.filter(el => !shown(el));
+      for (const el of vis) mark(el, say(el));
+      summary(form, vis, hid);
+      const first = vis[0] || form.__fxSum;
+      if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (vis[0] && matchMedia('(pointer:fine)').matches) try { vis[0].focus({ preventScroll: true }) } catch { } }
+    }
+    let batch = null, raw = false;
+    function flush() {
+      const b = batch; batch = null; if (!b) return;
+      try { render(b.form, b.els) }
+      catch (err) { console.error('[form help]', err); try { raw = true; b.form.reportValidity() } catch { } finally { raw = false } }   // fall back to the browser's own bubble
+    }
+    document.addEventListener('invalid', e => {
+      const el = e.target; if (raw || !el || !el.form || !el.validity) return;
+      e.preventDefault();                       // our notes stay on screen; the browser's bubble disappears in a second on phones
+      if (!batch) { batch = { form: el.form, els: [] }; setTimeout(flush, 0) }
+      if (batch.form === el.form && !batch.els.includes(el)) batch.els.push(el);
+    }, true);
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, input[type=submit]'); if (b && b.form && b.type !== 'button' && b.type !== 'reset') b.form.__fxBtn = b }, true);
+    const clean = e => {
+      const f = e.target && e.target.form; if (!f) return;
+      for (const el of f.querySelectorAll('.fx-bad')) if (el.validity.valid) unmark(el);
+      if (f.__fxSum && f.__fxSum.isConnected && !f.querySelector('.fx-bad')) f.__fxSum.remove();
+    };
+    document.addEventListener('input', clean, true); document.addEventListener('change', clean, true);
+    document.addEventListener('submit', e => { const f = e.target; if (f && f.__fxSum) f.__fxSum.remove() }, true);
+  })();
+} catch (e) { console.error('[form help]', e) }
