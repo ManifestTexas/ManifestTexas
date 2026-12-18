@@ -378,7 +378,57 @@ function albHtml() {
       <label class='field'><span>Album title</span><input name='atitle' maxlength='80' value='${esc((a && a.title) || '')}' placeholder='e.g. the album or EP name'></label>
       ${ALB_LINKS.map(([k, n]) => `<label class='field'><span>${n} link</span><input name='${k}' type='url' inputmode='url' value='${esc(L[k] || '')}' placeholder='https://'></label>`).join('')}
       <div class='row'><button class='btn sm primary' type='submit'>Save album</button>${a ? `<button class='btn sm ghost' type='button' data-albdel>Remove</button>` : ''}</div>
-    </form>`;
+    </form>
+    <div style='margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)'>
+      <h3 style='margin:0 0 4px;font-size:17px'>🎶 Songs that play in the Vinyl Room</h3>
+      <p class='small steel' style='margin:0 0 10px'>Upload the album's songs. When a fan pulls your record and puts it on the turntables, they play right in the room, in this order.</p>
+      ${albTracksHtml()}
+      <label class='small' style='display:flex;gap:8px;align-items:flex-start;margin:10px 0'><input type='checkbox' data-albrights ${albRights ? 'checked' : ''} style='margin-top:3px'><span>I own this music or have the rights to share it here.</span></label>
+      <label class='btn sm' style='cursor:pointer'>＋ Add songs<input type='file' data-albsongs accept='audio/*,.mp3,.m4a,.wav,.aac,.flac' multiple hidden></label>
+      <span class='small muted' style='margin-left:8px'>MP3, M4A or WAV · up to 16 songs</span>
+    </div>`;
+}
+let albRights = false, albUp = {}, albPoll = null;
+function albTracksHtml() {
+  const list = (albData && albData.album && albData.album.tracks) || [];
+  if (!list.length) return `<p class='small muted' style='margin:0'>No songs yet.</p>`;
+  const mmss = d => d ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}` : '';
+  return `<ol style='margin:0;padding-left:20px;display:grid;gap:6px'>${list.map((t, i) => {
+    const st = albUp[t.id] != null ? `Uploading ${albUp[t.id]}%` : t.err ? '⚠️ Upload failed. Remove it and try again.' : t.ok ? `✓ Ready${t.dur ? ' · ' + mmss(t.dur) : ''}` : 'Processing…';
+    return `<li><div style='display:flex;gap:8px;align-items:center'><span style='flex:1;min-width:0'><b>${esc(t.t)}</b><br><span class='small ${t.err ? '' : 'steel'}'>${st}</span></span>
+      <button class='btn sm ghost' type='button' data-albmv='${t.id}' data-dir='-1' ${i ? '' : 'disabled'} aria-label='Move up'>↑</button><button class='btn sm ghost' type='button' data-albmv='${t.id}' data-dir='1' ${i < list.length - 1 ? '' : 'disabled'} aria-label='Move down'>↓</button><button class='btn sm ghost' type='button' data-albrm='${t.id}' aria-label='Remove song'>✕</button></div></li>` }).join('')}</ol>`;
+}
+function albRedraw() { if (!albCard) return; const keep = albForm(); albCard.innerHTML = albHtml(); albFill(keep) }
+function albPollOn() {
+  const list = (albData && albData.album && albData.album.tracks) || [], busyNow = list.some(t => !t.ok && !t.err) || Object.keys(albUp).length;
+  if (busyNow && !albPoll) albPoll = setInterval(async () => {
+    if (!albId || Object.keys(albUp).length) return;
+    try { const id = albId, r = await H({ a: 'album', id, do: 'get' }); if (albId === id) { albData = r; albRedraw() } } catch { }
+    const l2 = (albData && albData.album && albData.album.tracks) || []; if (!l2.some(t => !t.ok && !t.err)) { clearInterval(albPoll); albPoll = null }
+  }, 6000);
+}
+function albPut(url, file, tid) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest(); x.open('PUT', url);
+    x.upload.onprogress = e => { if (e.lengthComputable) { albUp[tid] = Math.round(e.loaded / e.total * 100); const li = albCard && albCard.querySelector(`[data-albrm='${tid}']`); if (li) albRedraw() } };
+    x.onload = () => x.status < 300 ? ok() : no(new Error('The upload stopped. Try again.'));
+    x.onerror = () => no(new Error('The upload stopped. Check your connection and try again.'));
+    x.send(file);
+  });
+}
+async function albSongs(files) {
+  if (!albRights) { toast('Tick the box to confirm you have the rights to this music.', true); return }
+  const id = albId;
+  for (const f of files) {
+    if (f.size > 500 * 1024 * 1024) { toast(`${f.name} is too big (500 MB max).`, true); continue }
+    try {
+      const r = await H({ a: 'album', id, do: 'track', name: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim(), rights: true });
+      if (albId !== id) return;
+      albData = { ...(albData || {}), album: r.album }; albUp[r.track.id] = 0; albRedraw();
+      await albPut(r.url, f, r.track.id); delete albUp[r.track.id]; albRedraw();
+    } catch (x) { toast(x.message, true); for (const k of Object.keys(albUp)) delete albUp[k]; albRedraw() }
+  }
+  toast('Songs uploaded. They finish processing in a minute or two.'); albPollOn();
 }
 function albPlace() {
   const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash), cr = document.getElementById('cr');
@@ -386,10 +436,16 @@ function albPlace() {
   if (!albCard) {
     albCard = document.createElement('section'); albCard.className = 'card'; albCard.id = 'albcard'; albCard.style.marginTop = '14px';
     albCard.addEventListener('change', async e => {
+      if (e.target.matches('[data-albrights]')) { albRights = e.target.checked; return }
+      if (e.target.matches('[data-albsongs]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; if (fs.length) albSongs(fs); return }
       if (e.target.name !== 'art' || !e.target.files || !e.target.files[0]) return;
       try { albArt = await albShrink(e.target.files[0]); const keep = albForm(); albCard.innerHTML = albHtml(); albFill(keep) } catch (x) { toast(x.message, true) }
     });
     albCard.addEventListener('click', async e => {
+      const mv = e.target.closest('[data-albmv]'), rm = e.target.closest('[data-albrm]');
+      if ((mv || rm) && !albBusy) { albBusy = true;
+        try { albData = await H(rm ? { a: 'album', id: albId, do: 'deltrack', tid: rm.dataset.albrm } : { a: 'album', id: albId, do: 'move', tid: mv.dataset.albmv, dir: +mv.dataset.dir }); albRedraw() } catch (x) { toast(x.message, true) } finally { albBusy = false }
+        return }
       if (!e.target.closest('[data-albdel]') || albBusy) return; albBusy = true;
       try { albData = await H({ a: 'album', id: albId, do: 'off' }); albArt = ''; albCard.innerHTML = albHtml(); toast('Album removed from the Vinyl Room') } catch (x) { toast(x.message, true) } finally { albBusy = false }
     });
@@ -414,7 +470,7 @@ async function albSync() {
   if (!m) { albId = null; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null } return }
   if (albId !== m[1]) {
     albId = m[1]; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null }
-    try { const r = await H({ a: 'album', id: m[1], do: 'get' }); if (albId === m[1]) albData = r } catch { }
+    try { const r = await H({ a: 'album', id: m[1], do: 'get' }); if (albId === m[1]) { albData = r; albPollOn() } } catch { }
   }
   albPlace();
 }
