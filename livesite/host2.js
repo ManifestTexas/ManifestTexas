@@ -351,8 +351,14 @@ if (app) new MutationObserver(() => sessionPlace()).observe(app, { childList: tr
 window.addEventListener('hashchange', () => sessionSync());
 sessionSync();
 
-/* ---------- 📀 Album for the Vinyl Room: the artist's cover, title and music links; it hangs on the VR Vinyl Room wall once the show ends ---------- */
-let albId = null, albCard = null, albData = null, albBusy = false, albArt = '';
+/* ---------- 📀 Record for the Vinyl Room: the artist's cover, title and music links; it hangs on the VR Vinyl Room wall once the show ends.
+   A record is a single or an album. Singles are saved as "Title - Single" (how music apps label them), which is what the Vinyl Room reads to file
+   them in the Singles section; everything else goes in Albums. ---------- */
+let albId = null, albCard = null, albData = null, albBusy = false, albArt = '', albKind = null;
+const ALB_SFX = /\s*[-–—·]\s*single\s*$/i;
+const albSaved = a => !a ? null : a.kind === 'single' || (a.kind !== 'album' && ALB_SFX.test(a.title || '')) ? 'single' : 'album';
+const albName = a => String((a && a.title) || '').replace(ALB_SFX, '');
+const albNow = () => albKind || albSaved(albData && albData.album) || 'album';
 const ALB_LINKS = [['spotify', 'Spotify'], ['apple', 'Apple Music'], ['soundcloud', 'SoundCloud'], ['youtube', 'YouTube']];
 function albShrink(file) {
   return new Promise((ok, no) => {
@@ -366,22 +372,31 @@ function albShrink(file) {
 }
 function albHtml() {
   const a = albData && albData.album, st = albData ? albData.status : '', L = (a && a.links) || {}, src = albArt || (a && a.art) || '';
-  const note = !a ? 'Add the album after the show and it goes up on the wall in the VR Vinyl Room, with links to listen. Big names bring fans back to the room.'
-    : st === 'ended' ? 'On the wall in the VR Vinyl Room now. Fans can dig the crates for these links.' : 'Saved. It goes up on the Vinyl Room wall when this show ends.';
-  return `<h2 style='margin:0 0 4px'>📀 Album for the Vinyl Room</h2>
+  const kind = albNow(), one = kind === 'single', W = one ? 'single' : 'album', Sec = one ? 'Singles' : 'Albums', was = albSaved(a), nt = (a && a.tracks ? a.tracks.length : 0);
+  const note = !a ? 'Add your record after the show and it goes up in the VR Vinyl Room, with links to listen. Singles and albums each get their own section there. Big names bring fans back to the room.'
+    : st === 'ended' ? `In the ${was === 'single' ? 'Singles' : 'Albums'} section of the VR Vinyl Room now. Fans can grab it from the ${was === 'single' ? 'Singles' : 'Albums'} crates and play it.` : `Saved. It goes up in the ${was === 'single' ? 'Singles' : 'Albums'} section of the Vinyl Room when this show ends.`;
+  const pick = (k, label) => `<button type='button' class='btn sm ${kind === k ? 'primary' : 'ghost'}' data-albkind='${k}' aria-pressed='${kind === k}'>${label}</button>`;
+  return `<h2 style='margin:0 0 4px'>📀 Your record for the Vinyl Room</h2>
     <p class='small steel' style='margin:0 0 10px'>${note}</p>
     <form data-alb style='display:grid;gap:10px'>
+      <div>
+        <div class='small' style='font-weight:700;margin:0 0 6px'>What is this record?</div>
+        <div role='group' aria-label='What is this record?' style='display:flex;gap:8px;flex-wrap:wrap'>${pick('album', '💿 Album or EP')}${pick('single', '🎵 Single')}</div>
+        <p class='small steel' style='margin:6px 0 0'>${one ? 'One song (add a B-side if you have one). It goes in the Singles section.' : 'A full record or an EP. It goes in the Albums section.'}</p>
+        ${a && was !== kind ? `<p class='small' data-albunsaved style='margin:6px 0 0;color:#f0c766'>Not saved yet. Tap Save ${W} to move it to the ${Sec} section.</p>` : ''}
+      </div>
       <div style='display:flex;gap:12px;align-items:center'>
         <div style='width:96px;height:96px;border-radius:8px;border:1px dashed var(--line2);background:#000 center/cover no-repeat${src ? `;background-image:url("${src.replace(/"/g, '')}")` : ''};flex:none'></div>
-        <label class='btn sm' style='cursor:pointer'>${src ? 'Change cover' : 'Add album cover'}<input type='file' name='art' accept='image/*' hidden></label>
+        <label class='btn sm' style='cursor:pointer'>${src ? 'Change cover' : `Add ${W} cover`}<input type='file' name='art' accept='image/*' hidden></label>
       </div>
-      <label class='field'><span>Album title</span><input name='atitle' maxlength='80' value='${esc((a && a.title) || '')}' placeholder='e.g. the album or EP name'></label>
+      <label class='field'><span>${one ? 'Single' : 'Album'} title</span><input name='atitle' type='text' maxlength='70' value='${esc(albName(a))}' placeholder='${one ? 'e.g. the song name' : 'e.g. the album or EP name'}'${one ? ' required' : ''}></label>
       ${ALB_LINKS.map(([k, n]) => `<label class='field'><span>${n} link</span><input name='${k}' type='url' inputmode='url' value='${esc(L[k] || '')}' placeholder='https://'></label>`).join('')}
-      <div class='row'><button class='btn sm primary' type='submit'>Save album</button>${a ? `<button class='btn sm ghost' type='button' data-albdel>Remove</button>` : ''}</div>
+      <div class='row'><button class='btn sm primary' type='submit'>Save ${W}</button>${a ? `<button class='btn sm ghost' type='button' data-albdel>Remove</button>` : ''}</div>
     </form>
     <div style='margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)'>
       <h3 style='margin:0 0 4px;font-size:17px'>🎶 Songs that play in the Vinyl Room</h3>
-      <p class='small steel' style='margin:0 0 10px'>Upload the album's songs. When a fan pulls your record and puts it on the turntables, they play right in the room, in this order.</p>
+      <p class='small steel' style='margin:0 0 10px'>${one ? 'Upload the single. When a fan grabs your record and puts it on a record player, it plays right in the room.' : "Upload the album's songs. When a fan grabs your record and puts it on a record player, they play right in the room, in this order."}</p>
+      ${one && nt > 2 ? `<p class='small' style='margin:0 0 10px;color:#f0c766'>A single usually has one or two songs. Have more? Switch this to Album or EP.</p>` : ''}
       ${albTracksHtml()}
       <label class='small' style='display:flex;gap:8px;align-items:flex-start;margin:10px 0'><input type='checkbox' data-albrights ${albRights ? 'checked' : ''} style='margin-top:3px'><span>I own this music or have the rights to share it here.</span></label>
       <label class='btn sm' style='cursor:pointer'>＋ Add songs<input type='file' data-albsongs accept='audio/*,.mp3,.m4a,.wav,.aac,.flac' multiple hidden></label>
@@ -442,20 +457,23 @@ function albPlace() {
       try { albArt = await albShrink(e.target.files[0]); const keep = albForm(); albCard.innerHTML = albHtml(); albFill(keep) } catch (x) { toast(x.message, true) }
     });
     albCard.addEventListener('click', async e => {
+      const kd = e.target.closest('[data-albkind]');
+      if (kd) { if (albNow() !== kd.dataset.albkind) { albKind = kd.dataset.albkind; albRedraw() } return }
       const mv = e.target.closest('[data-albmv]'), rm = e.target.closest('[data-albrm]');
       if ((mv || rm) && !albBusy) { albBusy = true;
         try { albData = await H(rm ? { a: 'album', id: albId, do: 'deltrack', tid: rm.dataset.albrm } : { a: 'album', id: albId, do: 'move', tid: mv.dataset.albmv, dir: +mv.dataset.dir }); albRedraw() } catch (x) { toast(x.message, true) } finally { albBusy = false }
         return }
       if (!e.target.closest('[data-albdel]') || albBusy) return; albBusy = true;
-      try { albData = await H({ a: 'album', id: albId, do: 'off' }); albArt = ''; albCard.innerHTML = albHtml(); toast('Album removed from the Vinyl Room') } catch (x) { toast(x.message, true) } finally { albBusy = false }
+      try { albData = await H({ a: 'album', id: albId, do: 'off' }); albArt = ''; albKind = null; albCard.innerHTML = albHtml(); toast('Removed from the Vinyl Room') } catch (x) { toast(x.message, true) } finally { albBusy = false }
     });
     albCard.addEventListener('submit', async e => {
       e.preventDefault(); if (albBusy) return; albBusy = true; const f = e.target, b = f.querySelector('button[type=submit]'); busy(b, true);
       try {
         const links = {}; for (const [k] of ALB_LINKS) links[k] = f[k].value.trim();
-        albData = await H({ a: 'album', id: albId, do: 'save', title: f.atitle.value.trim(), links, art: albArt || undefined });
-        albArt = ''; albCard.innerHTML = albHtml();
-        toast(albData.status === 'ended' ? 'Album is up in the Vinyl Room 📀' : 'Album saved. It goes up when the show ends.');
+        const kind = albNow(), name = f.atitle.value.trim().replace(ALB_SFX, '').trim(), What = kind === 'single' ? 'Single' : 'Album';
+        albData = await H({ a: 'album', id: albId, do: 'save', title: kind === 'single' && name ? name + ' - Single' : name, kind, links, art: albArt || undefined });
+        albArt = ''; albKind = null; albCard.innerHTML = albHtml();
+        toast(albData.status === 'ended' ? `${What} is up in the Vinyl Room 📀` : `${What} saved. It goes up when the show ends.`);
       } catch (x) { toast(x.message, true); busy(b, false) } finally { albBusy = false }
     });
   }
@@ -467,9 +485,9 @@ function albForm() { const f = albCard && albCard.querySelector('form'); if (!f)
 function albFill(o) { const f = albCard.querySelector('form'); if (!o || !f) return; f.atitle.value = o.title; for (const [k] of ALB_LINKS) f[k].value = o[k] }
 async function albSync() {
   const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash);
-  if (!m) { albId = null; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null } return }
+  if (!m) { albId = null; albData = null; albArt = ''; albKind = null; if (albCard) { albCard.remove(); albCard = null } return }
   if (albId !== m[1]) {
-    albId = m[1]; albData = null; albArt = ''; if (albCard) { albCard.remove(); albCard = null }
+    albId = m[1]; albData = null; albArt = ''; albKind = null; if (albCard) { albCard.remove(); albCard = null }
     try { const r = await H({ a: 'album', id: m[1], do: 'get' }); if (albId === m[1]) { albData = r; albPollOn() } } catch { }
   }
   albPlace();
