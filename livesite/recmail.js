@@ -113,9 +113,10 @@ function sync() {
   if (cur !== id) { cur = id; data = null; err = ''; render(); load() }
   const after = $('#xhost', app) || $('#vpshow', app) || $('#keepcard2', app) || $('#camcard', app) || $('#repcard', app) || cr;
   if (el.previousElementSibling !== after || el.parentNode !== after.parentNode) after.after(el);
-  if (!timer) timer = every(60000, () => { if (el.isConnected) return load() });
+  if (!timer) timer = every(60000, () => { if (el.isConnected && el.offsetParent) return load() });   // only while its tab is open
 }
 let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync() }) }).observe(app, { childList: true, subtree: true });
 window.addEventListener('hashchange', () => queueMicrotask(sync));
+window.addEventListener('mtl:crtab', () => { if (el && el.isConnected && el.offsetParent && cur) load() });   // fresh when you open its tab
 sync();

@@ -43,7 +43,7 @@ function nav(active) {
 app.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go } });
 window.addEventListener('hashchange', route);
 function route() {
-  clearInterval(timer); timer = null;
+  clearInterval(timer); timer = null; delete app.dataset.crtab;
   if (teardownPreview) { teardownPreview(); teardownPreview = null }
   const hash = location.hash.slice(1);
   if (DJ && hash.startsWith('reset=')) return resetView(decodeURIComponent(hash.slice(6)));
@@ -187,11 +187,24 @@ async function editView(id) {
   $('#delBtn') && $('#delBtn').addEventListener('click', async () => { if (!confirm('Delete this show? Tickets already sold stay in Stripe.')) return; try { await A('remove', { id: s.id }); showsCache = []; location.hash = '#shows' } catch (e) { toast(e.message, true) } });
 }
 
-/* ---------- control room ---------- */
+/* ---------- a show's control room ----------
+   Three tabs, so a phone shows one job at a time (in the code they're setup, live and after):
+   - Pre-show: links and screens, the stream, guest list codes, the recording session, creator cams, venue partner, ticket reports.
+   - Live: waves for the venue screen, chat, the virtual crowd, the VIP room, and Show extras (tip goal, now playing, merch).
+   - Post-show: sales and results, Keep the show (the replay), the Vinyl Room record, the recording email.
+   It opens on Pre-show before the show, Live while it's on and Post-show once it ends, until you pick a tab yourself.
+   Each part redraws only when its own content changes, so typing, scrolling and the stream preview are never interrupted.
+   Cards other scripts add under the control room are sorted into tabs by their id in app.css (anything new shows in Pre-show). */
+const CR_TABS = [['setup', 'Pre-show'], ['live', 'Live'], ['after', 'Post-show']];
+const crTabFor = st => st === 'live' ? 'live' : st === 'ended' ? 'after' : 'setup';
+const m0 = c => '$' + Math.round((c || 0) / 100).toLocaleString('en-US');
 async function controlView(id) {
   app.innerHTML = `${nav('shows')}<div id="cr"><div class="empty ld">Loading the control room…</div></div>`;
-  let data = null, streamInfo = null, lastH = '';
+  let data = null, streamInfo = null, lastH = '', built = false, tab = null, roomSeen = null;
   const photos = {};   // fans' wave photos already here: the server sends each one once
+  const drawn = {};    // what each part of the page showed last time
+  const TABKEY = 'mtl:crtab:' + id;
+  const picked = () => { try { return JSON.parse(sessionStorage.getItem(TABKEY) || 'null') } catch { return null } };
   const load = async () => {
     try {
       const body = { id, h: lastH, have: Object.keys(photos) };
@@ -205,86 +218,124 @@ async function controlView(id) {
     }
     catch (e) { if (!data) $('#cr').innerHTML = `<div class="empty">${esc(e.message)}</div>` }
   };
-  const paint = () => {
-    const s = data.show, sales = data.sales;
-    const site = location.origin, watchUrl = `${site}/watch/${s.slug}`, screenUrl = site + data.screenUrl;
-    const keepOpen = $$('details[open]', $('#cr')).map(d => d.id);
-    const focus = document.activeElement && document.activeElement.id;
-    const drafts = Object.fromEntries($$('#cr input[id], #cr textarea[id]').map(i => [i.id, i.value]));
+  // redraw one part only if what it shows changed (returns true when it did)
+  const part = (pid, html) => { if (drawn[pid] === html) return false; const el = document.getElementById(pid); if (!el) return false; drawn[pid] = html; el.innerHTML = html; return true };
+  const setTab = (t, byHand) => {
+    if (byHand) try { sessionStorage.setItem(TABKEY, JSON.stringify({ st: data.show.status, tab: t })) } catch { }
+    if (t === tab) return;
+    tab = t; app.dataset.crtab = t;
+    for (const b of $$('#crtabs [data-crtab]')) { const on = b.dataset.crtab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false') }
+    // the stream preview lives on Pre-show: leaving the tab stops it, so it never plays (or uses data) out of sight
+    if (t !== 'setup' && teardownPreview) { teardownPreview(); teardownPreview = null; const mini = $('#mini'); if (mini) { mini.innerHTML = ''; mini.classList.add('hidden') } }
+    window.dispatchEvent(new CustomEvent('mtl:crtab', { detail: t }));
+  };
+  // the parts that stay put while you're on this show: tabs, forms, the stream card
+  const build = () => {
     $('#cr').innerHTML = `
-      <div class="row" style="justify-content:space-between"><div><div class="row" style="gap:6px">${pill(s.status)}${data.streaming === true ? '<span class="pill ok">Receiving video</span>' : data.streaming === false ? '<span class="pill warn">No video coming in</span>' : ''}</div><h1 style="margin-top:8px">${esc(s.artist || s.title)}</h1><div class="small steel">${esc(s.when)}${s.venue ? ' · ' + esc(s.venue) : ''}</div></div>
-        <div class="row">${!canRun() ? '<span class="pill">View only</span>' : s.status !== 'live' ? `<button class="btn live" data-status="live">🔴 Go live</button>` : `<button class="btn" data-status="ended">■ End show</button>`}${s.status === 'ended' && canRun() ? '<button class="btn sm ghost" data-status="scheduled">Reset to scheduled</button>' : ''}</div></div>
-      <div class="kpis">
-        <div class="kpi"><b>${data.count}</b><span>In the virtual crowd</span></div>
-        <div class="kpi"><b>${data.peak}</b><span>Peak tonight</span></div>
-        <div class="kpi"><b>${data.cityCount || 0}</b><span>Cities</span></div>
-        <div class="kpi"><b>${sales.tickets}</b><span>Tickets sold${sales.vip ? ` · ${sales.vip} VIP` : ''}</span></div>
-        <div class="kpi"><b>${money(sales.gross)}</b><span>Ticket sales</span></div>
-        <div class="kpi"><b>${money(sales.tips)}</b><span>${sales.tipCount} tips</span></div>
-        ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest Texas cut</span></div>` : ''}
-      </div>
-      <div class="crlinks">
-        <a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>
-        <button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>
-        ${DJ ? '' : `<a class="btn sm" href="${esc(data.screenUrl)}" target="_blank">Open venue screen</a>
-        <button class="btn sm" data-copy="${esc(screenUrl)}" data-msg="Venue screen link copied. Open it on the projector computer.">Copy venue screen link</button>`}
-        <button class="btn sm" data-copy="${esc(site + data.overlayUrl)}" data-msg="Overlay link copied. In OBS: + Browser source, paste it, 1920 x 1080.">Copy OBS overlay link</button>
-        ${DJ ? '' : `<button class="btn sm" data-go="#email/live-${s.id}">✉️ Email fans: we're live</button>`}
-        <button class="btn sm ghost" data-go="#edit/${s.id}">Edit show</button>
-      </div>
-      <div class="panelgrid">
-        <div class="card">
-          <h2>Virtual crowd · ${data.count}</h2>
-          <p class="small steel" style="margin:-4px 0 10px">Everyone watching right now. Tap 📣 to send a fan a shoutout that pops up on their phone and on the venue screen.</p>
-          <button class="btn sm vip" id="allShout">📣 Shoutout to everyone watching</button>
-          <div class="scroll" style="margin-top:10px">${data.crowd.length ? data.crowd.map(p => `<div class="crowdrow"><span>${p.t === 'vip' ? '💎' : '🎟'}</span><div class="grow"><b>${esc(p.n)}</b> <span class="muted">${esc([p.city, p.region].filter(Boolean).join(', '))}</span>${p.screens > 1 ? ` <span class="muted">· ${p.screens} screens</span>` : ''}</div><button class="btn sm" data-shout="${esc(p.uk)}" data-name="${esc(p.n)}" data-city="${esc(p.city || '')}">📣</button></div>`).join('') : '<p class="muted">Nobody watching yet. When fans open the stream they show up here.</p>'}</div>
-          ${data.cities.length ? `<div class="sep"></div><div class="small steel">${data.cities.slice(0, 12).map(c => `${esc(c.label)} (${c.n})`).join(' · ')}</div>` : ''}
-        </div>
-        <div class="card">
+      <div id="crHead"></div>
+      <div class="crstats" id="crStats"></div>
+      <div class="crtabs" id="crtabs" role="tablist" aria-label="Control room">${CR_TABS.map(([k, l]) => `<button type="button" role="tab" data-crtab="${k}" aria-selected="false">${l}<i class="crbadge" data-badge="${k}"></i></button>`).join('')}</div>
+      <div class="crquick" data-tab="live" id="crQuick"></div>
+      <div class="panelgrid crgrid">
+        <div class="card" data-tab="live">
           <h2>Waves for the venue screen</h2>
           <p class="small steel" style="margin:-4px 0 10px">Approve a wave and it pops up big on the projector.</p>
-          <div class="scroll">${data.waves.filter(w => w.st === 'pending').map(w => `<div class="wavecard"><div class="ph" ${w.img ? `style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : '👋'}</div><div><b>${esc(w.n)}</b> ${w.t === 'vip' ? '<span class="pill vip">VIP</span>' : ''} <span class="muted small">${esc(w.city || '')}</span><div class="small" style="margin:4px 0 8px">${esc(w.msg || '')}</div><div class="row"><button class="btn sm primary" data-wave="${esc(w.id)}" data-ok="1">Put on screen</button><button class="btn sm" data-wave="${esc(w.id)}">Skip</button></div></div></div>`).join('') || '<p class="muted">No waves waiting.</p>'}
-          ${data.waves.filter(w => w.st === 'approved').length ? `<p class="small steel">On screen so far: ${data.waves.filter(w => w.st === 'approved').map(w => esc(w.n)).join(', ')}</p>` : ''}</div>
+          <div class="scroll" id="crWaves"></div>
+          <div id="crShown"></div>
         </div>
-        <div class="card">
+        <div class="card" data-tab="live">
+          <h2>Chat</h2>
+          <div class="row" style="margin-bottom:8px" id="crSlow"></div>
+          <div class="scroll" style="max-height:300px" id="crChat"></div>
+          <form id="hostChat" class="row" style="margin-top:10px"><input class="grow" type="text" id="hostMsg" maxlength="200" placeholder="Message the crowd as the host"><button class="btn sm primary">Send</button></form>
+        </div>
+        <div class="card" data-tab="live">
+          <h2 id="crCrowdH">Virtual crowd</h2>
+          <p class="small steel" style="margin:-4px 0 10px" id="crCrowdP"></p>
+          <button class="btn sm vip" id="allShout">📣 Shoutout to everyone watching</button>
+          <div class="scroll" style="margin-top:10px" id="crCrowd"></div>
+          <div id="crCities"></div>
+        </div>
+        <div class="card" data-tab="live">
+          <h2>💎 VIP meet &amp; greet</h2>
+          <p class="small steel" style="margin:-4px 0 10px">Paste a Zoom, Google Meet or FaceTime link. When you open the room, only VIP ticket holders get the Join button. To show the VIP fans at the venue, join the same call from the venue computer and put it on the projector.</p>
+          <label class="field"><input type="url" id="roomUrl" placeholder="https://zoom.us/j/…"></label>
+          <div id="crRoom"></div>
+        </div>
+        <div class="card" data-tab="setup">
+          <h2>Links &amp; screens</h2>
+          <div class="crlinks" id="crLinks"></div>
+        </div>
+        <div class="card" data-tab="setup">
           <h2>Stream</h2>
           <div id="streamBox"><button class="btn sm" id="loadStream">Show stream settings</button></div>
           <div class="sep"></div>
           <div class="row"><button class="btn sm" id="prevBtn">▶ Preview stream</button><span class="small muted">Only you see this. Use it to check before you go live.</span></div>
           <div class="minipl hidden" id="mini" style="margin-top:10px"></div>
         </div>
-        <div class="card">
-          <h2>💎 VIP meet &amp; greet</h2>
-          <p class="small steel" style="margin:-4px 0 10px">Paste a Zoom, Google Meet or FaceTime link. When you open the room, only VIP ticket holders get the Join button. To show the VIP fans at the venue, join the same call from the venue computer and put it on the projector.</p>
-          <label class="field"><input type="url" id="roomUrl" placeholder="https://zoom.us/j/…" value="${esc((s.vipRoom || {}).url || '')}"></label>
-          <div class="row"><button class="btn sm ${s.vipRoom && s.vipRoom.open ? '' : 'vip'}" id="roomBtn">${s.vipRoom && s.vipRoom.open ? 'Close the room' : 'Open the room'}</button>${s.vipRoom && s.vipRoom.open ? '<span class="pill vip">Room is open</span>' : ''}</div>
-          <p class="small muted" style="margin-top:8px">VIP sold: ${sales.vipsold}${s.vip && s.vip.cap ? ` of ${s.vip.cap}` : ''}</p>
-        </div>
-        <div class="card">
-          <h2>Chat</h2>
-          <div class="row" style="margin-bottom:8px"><span class="small steel">Slow mode</span>${[0, 3, 10, 30].map(n => `<button class="btn sm ${data.slow === n ? 'primary' : ''}" data-slow="${n}">${n ? n + 's' : 'Off'}</button>`).join('')}</div>
-          <div class="scroll" style="max-height:300px">${data.chat.slice(-40).map(m => m.b === 'sys' ? `<div class="msg sys">${esc(emotify(m.t))}</div>` : `<div class="crowdrow"><div class="grow small">${m.b === 'tip' ? `<b style="color:var(--vip)">${money(m.amt)}</b> ` : ''}<b style="color:${esc(m.c || '#fff')}">${esc(m.n)}</b>: ${esc(emotify(m.t))}</div>${m.uk && m.uk !== 'host' ? `<button class="btn sm ghost" data-del="${m.id}" title="Delete">🗑</button><button class="btn sm ghost" data-ban="${esc(m.uk)}" title="Mute this person">🚫</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet.</p>'}</div>
-          <form id="hostChat" class="row" style="margin-top:10px"><input class="grow" type="text" id="hostMsg" maxlength="200" placeholder="Message the crowd as the host"><button class="btn sm primary">Send</button></form>
-        </div>
-        <div class="card">
+        <div class="card" data-tab="setup">
           <h2>Guest list &amp; giveaways</h2>
           <p class="small steel" style="margin:-4px 0 10px">Make free GA or VIP codes. One-use codes for winners, or one code with many uses to post on socials.</p>
           <form id="codeForm"><div class="grid2"><label class="field"><span>Gives</span><select name="tier"><option value="vip">💎 VIP</option><option value="ga">🎟 Virtual ticket</option></select></label><label class="field"><span>Uses</span><input type="number" name="max" min="1" value="1" inputmode="numeric"></label></div>
             <div class="grid2"><label class="field"><span>For (note)</span><input type="text" name="label" maxlength="60" placeholder="IG giveaway winner"></label><label class="field"><span>Code (optional)</span><input type="text" name="code" maxlength="24" placeholder="Auto" autocapitalize="characters"></label></div>
             <button class="btn sm primary">Make code</button></form>
           <div class="sep"></div>
-          ${data.codes.map(c => `<div class="crowdrow"><div class="grow"><b>${esc(c.code)}</b> ${c.tier === 'vip' ? '<span class="pill vip">VIP</span>' : '<span class="pill">GA</span>'} <span class="muted small">${c.used}/${c.max} used${c.label ? ' · ' + esc(c.label) : ''}</span></div><button class="btn sm" data-copy="${esc(`${site}/watch/${s.slug}?code=${encodeURIComponent(c.code)}`)}" data-msg="Code link copied">Copy link</button><button class="btn sm ghost" data-rmcode="${esc(c.code)}">✕</button></div>`).join('') || '<p class="muted small">No codes yet.</p>'}
+          <div id="crCodes"></div>
         </div>
-        <div class="card">
-          <h2>Sales</h2>
-          <div class="scroll" style="max-height:260px">${sales.recent.map(x => `<div class="crowdrow small"><div class="grow">${x.kind === 'tip' ? '🔥 Tip' : x.tier === 'vip' ? (x.upgrade ? '💎 VIP upgrade' : '💎 VIP') : '🎟 Ticket'} · ${esc(x.name || '')} <span class="muted">${esc(x.email || '')}</span>${x.msg ? `<div class="muted">"${esc(x.msg)}"</div>` : ''}</div><b>${money(x.amount)}</b></div>`).join('') || '<p class="muted small">No sales yet.</p>'}</div>
+        <div class="card" data-tab="after">
+          <h2>Sales &amp; results</h2>
+          <div class="kpis" id="crResults"></div>
+          <div class="scroll" style="max-height:260px" id="crSales"></div>
           <div class="row" style="margin-top:10px"><button class="btn sm" id="syncSales">Check Stripe for missed sales</button>${DJ ? '' : '<button class="btn sm ghost" id="revokeBtn">Cancel a ticket</button>'}</div>
         </div>
       </div>`;
-    keepOpen.forEach(i => { const d = document.getElementById(i); if (d) d.open = true });
-    Object.entries(drafts).forEach(([k, v]) => { const el = document.getElementById(k); if (el && v && el.value !== v) el.value = v });
-    if (focus) { const el = document.getElementById(focus); if (el) el.focus() }
-    if (streamInfo) paintStream();
+  };
+  const paint = () => {
+    if (!built) { build(); built = true }
+    const s = data.show, sales = data.sales;
+    const site = location.origin, watchUrl = `${site}/watch/${s.slug}`, screenUrl = site + data.screenUrl;
+    const pending = data.waves.filter(w => w.st === 'pending'), shown = data.waves.filter(w => w.st === 'approved');
+    part('crHead', `<div class="row" style="justify-content:space-between"><div><div class="row" style="gap:6px">${pill(s.status)}${data.streaming === true ? '<span class="pill ok">Receiving video</span>' : data.streaming === false ? '<span class="pill warn">No video coming in</span>' : ''}</div><h1 style="margin-top:8px">${esc(s.artist || s.title)}</h1><div class="small steel">${esc(s.when)}${s.venue ? ' · ' + esc(s.venue) : ''}</div></div>
+        <div class="row">${!canRun() ? '<span class="pill">View only</span>' : s.status !== 'live' ? `<button class="btn live" data-status="live">🔴 Go live</button>` : `<button class="btn" data-status="ended">■ End show</button>`}${s.status === 'ended' && canRun() ? '<button class="btn sm ghost" data-status="scheduled">Reset to scheduled</button>' : ''}</div></div>`);
+    part('crStats', `<div><b>${data.count}</b><span>Watching</span></div><div><b>${sales.tickets}</b><span>Tickets</span></div><div><b>${m0(sales.gross)}</b><span>Sales</span></div><div><b>${m0(sales.tips)}</b><span>Tips</span></div>`);
+    const badge = $('#crtabs [data-badge="live"]'); if (badge) badge.textContent = pending.length ? String(pending.length) : '';
+    part('crQuick', `<button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>${DJ ? `<a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>` : `<button class="btn sm" data-go="#email/live-${s.id}">✉️ Email fans: we're live</button>`}`);
+    // live
+    part('crWaves', pending.map(w => `<div class="wavecard"><div class="ph" ${w.img ? `style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : '👋'}</div><div><b>${esc(w.n)}</b> ${w.t === 'vip' ? '<span class="pill vip">VIP</span>' : ''} <span class="muted small">${esc(w.city || '')}</span><div class="small" style="margin:4px 0 8px">${esc(w.msg || '')}</div><div class="row"><button class="btn sm primary" data-wave="${esc(w.id)}" data-ok="1">Put on screen</button><button class="btn sm" data-wave="${esc(w.id)}">Skip</button></div></div></div>`).join('') || '<p class="muted">No waves waiting.</p>');
+    part('crShown', shown.length ? `<p class="small steel">On screen so far: ${shown.map(w => esc(w.n)).join(', ')}</p>` : '');
+    part('crSlow', `<span class="small steel">Slow mode</span>${[0, 3, 10, 30].map(n => `<button class="btn sm ${data.slow === n ? 'primary' : ''}" data-slow="${n}">${n ? n + 's' : 'Off'}</button>`).join('')}`);
+    // chat keeps its place: the newest message stays in view unless you scrolled up to read
+    const chat = $('#crChat'), first = !drawn.crChat, atEnd = first || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 48;
+    if (part('crChat', data.chat.slice(-40).map(m => m.b === 'sys' ? `<div class="msg sys">${esc(emotify(m.t))}</div>` : `<div class="crowdrow"><div class="grow small">${m.b === 'tip' ? `<b style="color:var(--vip)">${money(m.amt)}</b> ` : ''}<b style="color:${esc(m.c || '#fff')}">${esc(m.n)}</b>: ${esc(emotify(m.t))}</div>${m.uk && m.uk !== 'host' ? `<button class="btn sm ghost" data-del="${m.id}" title="Delete">🗑</button><button class="btn sm ghost" data-ban="${esc(m.uk)}" title="Mute this person">🚫</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet.</p>') && atEnd) chat.scrollTop = chat.scrollHeight;
+    part('crCrowdH', `Virtual crowd · ${data.count}`);
+    part('crCrowdP', `Peak ${data.peak} · ${data.cityCount || 0} ${data.cityCount === 1 ? 'city' : 'cities'}. Tap 📣 to send a fan a shoutout that pops up on their phone and on the venue screen.`);
+    part('crCrowd', data.crowd.length ? data.crowd.map(p => `<div class="crowdrow"><span>${p.t === 'vip' ? '💎' : '🎟'}</span><div class="grow"><b>${esc(p.n)}</b> <span class="muted">${esc([p.city, p.region].filter(Boolean).join(', '))}</span>${p.screens > 1 ? ` <span class="muted">· ${p.screens} screens</span>` : ''}</div><button class="btn sm" data-shout="${esc(p.uk)}" data-name="${esc(p.n)}" data-city="${esc(p.city || '')}">📣</button></div>`).join('') : '<p class="muted">Nobody watching yet. When fans open the stream they show up here.</p>');
+    part('crCities', data.cities.length ? `<div class="sep"></div><div class="small steel">${data.cities.slice(0, 12).map(c => `${esc(c.label)} (${c.n})`).join(' · ')}</div>` : '');
+    const ru = $('#roomUrl'), srv = (s.vipRoom || {}).url || '';    // the room link follows the server unless you're editing it
+    if (ru && document.activeElement !== ru && (roomSeen === null || ru.value === roomSeen)) ru.value = srv;
+    roomSeen = srv;
+    part('crRoom', `<div class="row"><button class="btn sm ${s.vipRoom && s.vipRoom.open ? '' : 'vip'}" id="roomBtn">${s.vipRoom && s.vipRoom.open ? 'Close the room' : 'Open the room'}</button>${s.vipRoom && s.vipRoom.open ? '<span class="pill vip">Room is open</span>' : ''}</div>
+      <p class="small muted" style="margin-top:8px">VIP sold: ${sales.vipsold}${s.vip && s.vip.cap ? ` of ${s.vip.cap}` : ''}</p>`);
+    // setup
+    part('crLinks', `<a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>
+        <button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>
+        ${DJ ? '' : `<a class="btn sm" href="${esc(data.screenUrl)}" target="_blank">Open venue screen</a>
+        <button class="btn sm" data-copy="${esc(screenUrl)}" data-msg="Venue screen link copied. Open it on the projector computer.">Copy venue screen link</button>`}
+        <button class="btn sm" data-copy="${esc(site + data.overlayUrl)}" data-msg="Overlay link copied. In OBS: + Browser source, paste it, 1920 x 1080.">Copy OBS overlay link</button>
+        ${DJ ? '' : `<button class="btn sm" data-go="#email/live-${s.id}">✉️ Email fans: we're live</button>`}
+        <button class="btn sm ghost" data-go="#edit/${s.id}">Edit show</button>`);
+    part('crCodes', data.codes.map(c => `<div class="crowdrow"><div class="grow"><b>${esc(c.code)}</b> ${c.tier === 'vip' ? '<span class="pill vip">VIP</span>' : '<span class="pill">GA</span>'} <span class="muted small">${c.used}/${c.max} used${c.label ? ' · ' + esc(c.label) : ''}</span></div><button class="btn sm" data-copy="${esc(`${site}/watch/${s.slug}?code=${encodeURIComponent(c.code)}`)}" data-msg="Code link copied">Copy link</button><button class="btn sm ghost" data-rmcode="${esc(c.code)}">✕</button></div>`).join('') || '<p class="muted small">No codes yet.</p>');
+    // after the show
+    part('crResults', `<div class="kpi"><b>${data.peak}</b><span>Peak crowd</span></div>
+        <div class="kpi"><b>${data.cityCount || 0}</b><span>Cities</span></div>
+        <div class="kpi"><b>${sales.tickets}</b><span>Tickets sold${sales.vip ? ` · ${sales.vip} VIP` : ''}</span></div>
+        <div class="kpi"><b>${money(sales.gross)}</b><span>Ticket sales</span></div>
+        <div class="kpi"><b>${money(sales.tips)}</b><span>${sales.tipCount} tips</span></div>
+        ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest Texas cut</span></div>` : ''}`);
+    part('crSales', sales.recent.map(x => `<div class="crowdrow small"><div class="grow">${x.kind === 'tip' ? '🔥 Tip' : x.tier === 'vip' ? (x.upgrade ? '💎 VIP upgrade' : '💎 VIP') : '🎟 Ticket'} · ${esc(x.name || '')} <span class="muted">${esc(x.email || '')}</span>${x.msg ? `<div class="muted">"${esc(x.msg)}"</div>` : ''}</div><b>${money(x.amount)}</b></div>`).join('') || '<p class="muted small">No sales yet.</p>');
+    // which tab: the one you picked for this part of the show, or the one that fits where the show is
+    const pk = picked();
+    setTab(pk && pk.st === s.status && CR_TABS.some(([k]) => k === pk.tab) ? pk.tab : crTabFor(s.status));
   };
   const paintStream = () => {
     const si = streamInfo, box = $('#streamBox'); if (!box) return;
@@ -300,6 +351,8 @@ async function controlView(id) {
     else box.innerHTML = '<p class="muted small">No stream picked yet.</p><button class="btn sm" data-go="#edit/' + data.show.id + '">Pick a stream</button>';
   };
   $('#cr').addEventListener('click', async e => {
+    const tb = e.target.closest('[data-crtab]');
+    if (tb) { setTab(tb.dataset.crtab, true); const bar = $('#crtabs'); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' }); return }
     const t = e.target.closest('button'); if (!t) return;
     const s = data && data.show;
     try {
@@ -327,7 +380,7 @@ async function controlView(id) {
       if (t.dataset.ban) { if (!confirm('Mute this person in chat for this show?')) return; await A('chatban', { id, uk: t.dataset.ban }); toast('Muted'); return load() }
       if (t.id === 'roomBtn') { const open = !(s.vipRoom && s.vipRoom.open); busy(t, true); await A('room', { id, url: $('#roomUrl').value, open }); toast(open ? 'VIP room is open 💎' : 'VIP room closed'); return load() }
       if (t.dataset.rmcode) { if (!confirm('Delete this code? People who already used it keep their access.')) return; await A('code', { id, remove: t.dataset.rmcode }); return load() }
-      if (t.id === 'syncSales') { busy(t, true); const r = await A('syncsales', { id }); toast(`Checked Stripe: ${r.checked} sales for this show`); return load() }
+      if (t.id === 'syncSales') { busy(t, true); const r = await A('syncsales', { id }); toast(`Checked Stripe: ${r.checked} sales for this show`); await load(); return busy(t, false) }
       if (t.id === 'revokeBtn') { const em = prompt('Email on the ticket to cancel (refund it in Stripe too):'); if (!em) return; await A('revoke', { id, email: em }); toast('Ticket cancelled'); return load() }
     } catch (err) { toast(err.message, true); busy(t, false) }
   });
@@ -336,7 +389,7 @@ async function controlView(id) {
     const f = e.target, b = f.querySelector('button');
     try {
       if (f.id === 'hostChat') { const msg = $('#hostMsg').value.trim(); if (!msg) return; busy(b, true); await A('chatpost', { id, text: msg }); $('#hostMsg').value = ''; busy(b, false); return load() }
-      if (f.id === 'codeForm') { busy(b, true); const r = await A('code', { id, tier: f.tier.value, max: f.max.value, label: f.label.value, code: f.code.value }); copy(location.origin + r.link, `Code ${r.code.code} made. Link copied.`); return load() }
+      if (f.id === 'codeForm') { busy(b, true); const r = await A('code', { id, tier: f.tier.value, max: f.max.value, label: f.label.value, code: f.code.value }); copy(location.origin + r.link, `Code ${r.code.code} made. Link copied.`); f.reset(); busy(b, false); return load() }
     } catch (err) { toast(err.message, true); busy(b, false) }
   });
   function shoutModal(p) {
@@ -360,7 +413,7 @@ async function controlView(id) {
   }
   await load();
   // every 5 s on a good signal (every 15 s on a weak one), never two at once
-  timer = every(5000, () => { const typing = document.activeElement && document.activeElement.closest('#cr input, #cr textarea, #cr select'); if (!document.querySelector('.modal') && !typing) return load() });
+  timer = every(5000, load);   // forms and the preview are never redrawn, so this keeps going while you type
 }
 
 /* ---------- email & fans ---------- */

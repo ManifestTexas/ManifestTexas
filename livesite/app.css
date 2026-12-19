@@ -244,6 +244,27 @@ html.lite .empty.ld { animation: none; }
 .crlinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .crlinks .btn { width: 100%; text-align: center; }
 @media (min-width: 760px) { .crlinks { display: flex; flex-wrap: wrap; } .crlinks .btn { width: auto; } }
+/* control room: the numbers strip, the three tabs (Pre-show · Live · Post-show) and the quick row on Live */
+.crstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+.crstats > div { min-width: 0; padding: 10px 6px 9px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.crstats b { display: block; font: 900 clamp(19px, 5.6vw, 30px)/1 var(--display); white-space: nowrap; }
+.crstats span { display: block; margin-top: 5px; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }
+.crtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; scroll-margin-top: 72px; }
+.crtabs button { min-height: 42px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--steel); font: 800 14px/1.1 var(--body); cursor: pointer; }
+.crtabs button.on { background: var(--chrome); color: #08090b; }
+.crbadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--live); color: #fff; font: 800 11px/1 var(--body); font-style: normal; vertical-align: 1px; }
+.crbadge:empty { display: none; }
+.crquick { display: flex; gap: 8px; margin: 0 0 14px; }
+.crquick .btn { flex: 1; }
+.crgrid .kpis { margin: 0 0 12px; }
+.card > .crlinks { margin-bottom: 0; }
+/* only the open tab's cards show; cards other scripts add under the control room are sorted by id (new ones show in Pre-show) */
+#app[data-crtab='live'] #cr [data-tab]:not([data-tab='live']),
+#app[data-crtab='setup'] #cr [data-tab]:not([data-tab='setup']),
+#app[data-crtab='after'] #cr [data-tab]:not([data-tab='after']),
+#app[data-crtab='live'] > #cr ~ section:not(#xhost),
+#app[data-crtab='setup'] > #cr ~ :is(#xhost, #keepcard2, #albcard, #recmail),
+#app[data-crtab='after'] > #cr ~ section:not(#keepcard2):not(#albcard):not(#recmail) { display: none !important; }
 .panelgrid { display: grid; gap: 14px; }
 @media (min-width: 860px) { .panelgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .scroll { max-height: 420px; overflow: auto; }
