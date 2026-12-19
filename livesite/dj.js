@@ -1,7 +1,7 @@
 // An artist's public channel (/artist/handle, and the old /dj/handle): who they are, when they're live, their Spotify and
 // SoundCloud to play right here, and a follow button.
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
-import { $, api, esc, money, when, toast, busy, share, store } from './common.js';
+import { $, api, esc, money, when, toast, busy, share, store, every } from './common.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
@@ -122,4 +122,4 @@ function draw(d) {
 }
 
 load();
-setInterval(() => { if (!document.hidden && !document.activeElement.closest('form')) load() }, 45000);
+every(45000, () => { if (!(document.activeElement && document.activeElement.closest('form'))) return load() });

@@ -1,6 +1,6 @@
 // "Text me when it's live" on the watch page (before a show starts). Fans leave a mobile number and get one text when it goes live.
 // Shows only when text alerts are switched on (Twilio keys in Vercel, lib/sms.js) and the show hasn't started yet.
-import { api, esc, store } from './common.js';
+import { api, esc, store, every } from './common.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const KEY = 'mtl:text:' + slug;
@@ -83,8 +83,8 @@ async function start() {
   render(); place();
   new MutationObserver(() => place()).observe(document.getElementById('app'), { childList: true, subtree: true });
   // once the show goes live the sign-up is pointless: take it away
-  setInterval(async () => {
+  every(60000, async () => {
     try { const d = await api('/api/fan?a=live&slug=' + encodeURIComponent(slug)); if (!d.sms && card) { card.remove(); card = null } } catch { }
-  }, 60000);
+  });
 }
 start();

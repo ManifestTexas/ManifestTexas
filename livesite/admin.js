@@ -65,8 +65,8 @@ function route() {
 /* ---------- shows list ---------- */
 async function showsView() {
   app.innerHTML = DJ
-    ? `${nav('shows')}${payoutBanner()}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>${me.member ? esc(me.dj.name) + "'s streams" : 'My streams'}</h1>${canRun() ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn live" id="quickLive">🔴 Go live now</button><button class="btn primary" data-go="#edit/new">+ Schedule a stream</button><button class="btn" id="practiceBtn">Practice session</button></div>` : ''}</div>${me.member && !canRun() ? '<p class="small steel" style="margin:-4px 0 12px">You can watch every stream free and see sales. To run the shows, ask the artist to turn on <b>Run the shows</b> for you.</p>' : ''}<div class="list" id="list"><div class="empty">Loading…</div></div>`
-    : `${nav('shows')}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>Shows</h1><div class="row" style="gap:6px"><button class="btn" id="practiceBtn">Practice session</button><button class="btn primary" data-go="#edit/new">+ New show</button></div></div><div class="list" id="list"><div class="empty">Loading…</div></div>`;
+    ? `${nav('shows')}${payoutBanner()}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>${me.member ? esc(me.dj.name) + "'s streams" : 'My streams'}</h1>${canRun() ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn live" id="quickLive">🔴 Go live now</button><button class="btn primary" data-go="#edit/new">+ Schedule a stream</button><button class="btn" id="practiceBtn">Practice session</button></div>` : ''}</div>${me.member && !canRun() ? '<p class="small steel" style="margin:-4px 0 12px">You can watch every stream free and see sales. To run the shows, ask the artist to turn on <b>Run the shows</b> for you.</p>' : ''}<div class="list" id="list"><div class="empty ld">Loading…</div></div>`
+    : `${nav('shows')}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>Shows</h1><div class="row" style="gap:6px"><button class="btn" id="practiceBtn">Practice session</button><button class="btn primary" data-go="#edit/new">+ New show</button></div></div><div class="list" id="list"><div class="empty ld">Loading…</div></div>`;
   $('#practiceBtn') && $('#practiceBtn').addEventListener('click', practice);
   if (DJ && canRun()) $('#quickLive').addEventListener('click', async e => {
     busy(e.target, true);
@@ -189,7 +189,7 @@ async function editView(id) {
 
 /* ---------- control room ---------- */
 async function controlView(id) {
-  app.innerHTML = `${nav('shows')}<div id="cr"><div class="empty">Loading the control room…</div></div>`;
+  app.innerHTML = `${nav('shows')}<div id="cr"><div class="empty ld">Loading the control room…</div></div>`;
   let data = null, streamInfo = null, lastH = '';
   const photos = {};   // fans' wave photos already here: the server sends each one once
   const load = async () => {
@@ -223,7 +223,7 @@ async function controlView(id) {
         <div class="kpi"><b>${money(sales.tips)}</b><span>${sales.tipCount} tips</span></div>
         ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest Texas cut</span></div>` : ''}
       </div>
-      <div class="row" style="margin-bottom:14px">
+      <div class="crlinks">
         <a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>
         <button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>
         ${DJ ? '' : `<a class="btn sm" href="${esc(data.screenUrl)}" target="_blank">Open venue screen</a>

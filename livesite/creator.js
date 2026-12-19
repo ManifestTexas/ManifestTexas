@@ -2,7 +2,7 @@
 // Two ways to go live: right from this page with no app (This phone), or with a camera app (Moblin, Larix, or any RTMP app).
 // It saves them on this phone (and in the Manifest Live app), shows when they are live and how many are watching,
 // and gives them a fan link that credits ticket sales to them.
-import { $, $$, api, esc, toast, copy, share, store, busy } from '/assets/common.js';
+import { $, $$, api, esc, toast, copy, share, store, busy, every } from '/assets/common.js';
 import { mount, publishWhip, setBitrates } from '/assets/whep.js';
 
 const box = $('#cr');
@@ -550,6 +550,6 @@ function pickSaved() {
 }
 if (k || pickSaved()) {
   load(true);
-  setInterval(() => { if (!document.hidden && me) load() }, 8000);
+  every(8000, () => me && load());   // never two at once, and slower on a weak signal so the video upload gets the bandwidth
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) load() });
 }

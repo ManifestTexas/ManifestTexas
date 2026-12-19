@@ -1,7 +1,7 @@
 // Keep the show, on each show's control room page (/admin#show/ID): switch it on or off, set the price, see who kept it
 // and what it made, and download the full show yourself. Regular tickets get the replay free for 48 hours; VIP includes it.
 // Sits under the creator cams card the way creators.js sits under the reports, so admin.js does not change.
-import { $, api, esc, money, toast, store, busy } from './common.js';
+import { $, api, esc, money, toast, store, busy, every } from './common.js';
 
 const app = $('#app');
 const auth = () => ({ headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
@@ -12,7 +12,7 @@ let el = null, cur = null, data = null, saving = false, timer = null;
 
 function render() {
   if (!el) return;
-  if (!data) { el.innerHTML = `<h2>Keep the show</h2><div class='empty'>Loading…</div>`; return }
+  if (!data) { el.innerHTML = `<h2>Keep the show</h2><div class='empty ld'>Loading…</div>`; return }
   const d = data;
   const warn = !d.payments ? 'Card payments are off, so Keep the show is not on sale.'
     : !d.recorded ? 'Only shows streamed through Mux have a recording to keep.'
@@ -91,7 +91,7 @@ function sync() {
   if (cur !== id) { cur = id; data = null; render(); load() }
   const after = $('#camcard', app) || $('#repcard', app) || cr;
   if (el.previousElementSibling !== after || el.parentNode !== after.parentNode) after.after(el);
-  if (!timer) timer = setInterval(() => { if (!document.hidden && el.isConnected) load() }, 30000);
+  if (!timer) timer = every(30000, () => { if (el.isConnected) return load() });
 }
 let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync() }) }).observe(app, { childList: true, subtree: true });

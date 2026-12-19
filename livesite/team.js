@@ -81,7 +81,7 @@ export async function artistTeam({ app, token, nav, artist, fee = 20 }) {
 
 /* ---------- a manager's or agent's view ---------- */
 export async function memberTeam({ app, token, nav, setToken }) {
-  app.innerHTML = `${nav}<div id="tv"><div class="empty">Loading…</div></div>`;
+  app.innerHTML = `${nav}<div id="tv"><div class="empty ld">Loading…</div></div>`;
   let r;
   try { r = await T(token, 'mine') } catch (e) { $('#tv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const me = r.me, e = r.earnings, p = me.payouts;

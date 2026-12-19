@@ -9,3 +9,9 @@ fonts are edited here and go live with a push to `main`, no live-site deploy nee
 - Files without `?v=` (the ones a script imports, like common.js) are checked again on every visit, as before.
 - `host2.js`, `session.js` and the VR files are never pinned, so edits to them reach everyone right away.
 - `fonts/`: the two brand fonts (Archivo and Big Shoulders Display, latin, variable), so pages don't wait on Google's servers.
+  Each comes as a small `-basic2` file (English letters, punctuation, ©, arrows used on the site), preloaded on every page, and a full
+  `-latin` file that a phone only downloads when a page shows accented letters. The older `-basic` files stay for phones that still
+  have an older page saved; they can go after a few weeks.
+- `pages/`: every page of the live site (home, app, control room, studio, watch, artist, venue screen, creator cam, pass, practice,
+  book, how-to-buy, sample, speed, terms, privacy, venue, sponsor, report, clip, delete-account). The live site's vercel.json points
+  each route here. Loading placeholders use `class='empty ld'` (a soft shine, still on a weak signal).

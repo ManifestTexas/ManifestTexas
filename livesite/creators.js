@@ -66,7 +66,7 @@ function listHtml() {
 }
 function render() {
   if (!el) return;
-  if (!data) { el.innerHTML = `<h2>Creator cams</h2><div class='empty'>Loading…</div>`; return }
+  if (!data) { el.innerHTML = `<h2>Creator cams</h2><div class='empty ld'>Loading…</div>`; return }
   el.innerHTML = `<h2 style='margin:0'>Creator cams</h2>
     <p class='steel small' style='margin:6px 0 0'>Invite creators to film the show from their phone. Ticket holders can switch to their camera in the app, and each creator gets a fan link that tracks the tickets they sell.</p>
     ${data.muxReady ? '' : `<p class='err'>Mux is not connected, so creators can't set up a camera yet.</p>`}

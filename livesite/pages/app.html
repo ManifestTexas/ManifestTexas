@@ -19,7 +19,7 @@
 <meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=505d1a136c'>
+<link rel='stylesheet' href='/assets/app.css?v=c945fdd258'>
 <link rel='modulepreload' href='/assets/common.js'>
 <style>
 #install, #tickets { scroll-margin-top: 70px; }
@@ -73,6 +73,7 @@
 .hrow::-webkit-scrollbar { display: none; }
 .hrow > * { scroll-snap-align: start; }
 .hrow > .empty, .hrow > .skel { grid-column: 1 / -1; }
+.hrow:has(> .empty) { grid-auto-columns: 100%; }
 @media (min-width: 760px) { .hrow { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; } }
 .livealert { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--live); background: linear-gradient(90deg, rgba(255,45,85,.22), rgba(255,45,85,.05)); animation: up .3s var(--ease); }
 .livealert .grow { flex: 1; min-width: 0; }

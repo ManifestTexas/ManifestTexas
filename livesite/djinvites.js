@@ -1,7 +1,7 @@
 // DJ invites, in the control room's DJs tab (/admin#djs): invite a DJ by email to sign up in the app and book a show.
 // Their link approves them as soon as they sign up, and their new stream opens with the date, title and venue you set here.
 // Sits inside the DJs tab the way reports.js sits under a show, so admin.js does not change.
-import { $, $$, api, esc, toast, copy, share, store } from './common.js';
+import { $, $$, api, esc, toast, copy, share, store, every } from './common.js';
 
 const app = $('#app');
 const auth = () => ({ headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
@@ -49,7 +49,7 @@ function listHtml() {
 function render() {
   el.innerHTML = `<h2 style='margin:0'>Invite an artist to book a show</h2>
     <p class='small steel' style='margin:6px 0 0'>They get a link to sign up in the app. Signing up through it approves them right away, and their stream opens with your date, title and venue filled in.</p>
-    <div class='dilist' id='dilist'>${data ? listHtml() : `<div class='empty'>Loading…</div>`}</div>
+    <div class='dilist' id='dilist'>${data ? listHtml() : `<div class='empty ld'>Loading…</div>`}</div>
     <form id='diform' class='diform'>
       <h3>New invite</h3>
       <div class='grid2'><label class='field'><span>Artist name</span><input type='text' name='name' maxlength='40' required></label>
@@ -128,5 +128,5 @@ let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync() }) }).observe(app, { childList: true, subtree: true });
 window.addEventListener('hashchange', () => queueMicrotask(sync));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && el && el.isConnected) load() });
-setInterval(() => { if (!document.hidden && el && el.isConnected) load() }, 30000);
+every(30000, () => { if (el && el.isConnected) return load() });
 sync();

@@ -3,7 +3,7 @@
 // The artist and team get the MP4; fans get a link to their own ticket, where they can watch and download it.
 // If Resend's daily limit cuts a send short, the status line says when the rest go out (lib/recmail.js sends them).
 // Sits under the other show cards (after host2.js's card), so admin.js does not change.
-import { $, api, esc, toast, store, busy } from './common.js';
+import { $, api, esc, toast, store, busy, every } from './common.js';
 
 const app = $('#app');
 const STUDIO = location.pathname.startsWith('/studio');
@@ -38,7 +38,7 @@ document.head.appendChild(css);
 
 function render() {
   if (!el) return;
-  if (!data) { el.innerHTML = `<h2 style='margin:0'>Recording email</h2>${err ? `<p class='err'>${esc(err)}</p>` : `<div class='empty'>Loading…</div>`}`; return }
+  if (!data) { el.innerHTML = `<h2 style='margin:0'>Recording email</h2>${err ? `<p class='err'>${esc(err)}</p>` : `<div class='empty ld'>Loading…</div>`}`; return }
   const d = data, c = d.conf, n = d.counts, lock = d.edit ? '' : 'disabled';
   const row = (k, title, sub, count) => `<label class='rmg${c[k] ? '' : ' off'}'><input type='checkbox' data-k='${k}' ${c[k] ? 'checked' : ''} ${lock}><span>${title}<small>${sub}</small></span><b>${count}</b></label>`;
   const groups = [
@@ -113,7 +113,7 @@ function sync() {
   if (cur !== id) { cur = id; data = null; err = ''; render(); load() }
   const after = $('#xhost', app) || $('#vpshow', app) || $('#keepcard2', app) || $('#camcard', app) || $('#repcard', app) || cr;
   if (el.previousElementSibling !== after || el.parentNode !== after.parentNode) after.after(el);
-  if (!timer) timer = setInterval(() => { if (!document.hidden && el.isConnected) load() }, 60000);
+  if (!timer) timer = every(60000, () => { if (el.isConnected) return load() });
 }
 let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync() }) }).observe(app, { childList: true, subtree: true });

@@ -1,6 +1,6 @@
 // The private ticket count page at /report?k=KEY, for an agent, manager or artist.
 // Only this show's numbers. Refreshes every minute.
-import { $, api, esc } from '/assets/common.js';
+import { $, api, esc, every } from '/assets/common.js';
 
 const k = new URLSearchParams(location.search).get('k') || '';
 const box = $('#rep');
@@ -35,5 +35,5 @@ async function load() {
   catch (e) { if (!last || e.status === 404) box.innerHTML = `<div class='empty'>${esc(e.message)}</div>` }
 }
 load();
-setInterval(() => { if (!document.hidden) load() }, 60000);
+every(60000, load);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });

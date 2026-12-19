@@ -51,7 +51,7 @@ function personHtml(p) {
 }
 function render() {
   if (!el) return;
-  if (!data) { el.innerHTML = `<h2>Ticket count reports</h2><div class='empty'>Loading…</div>`; return }
+  if (!data) { el.innerHTML = `<h2>Ticket count reports</h2><div class='empty ld'>Loading…</div>`; return }
   const st = data.stats || {}, people = data.people || [];
   el.innerHTML = `<div class='rptop'><div><h2 style='margin:0'>Ticket count reports</h2>
       <p class='steel small' style='margin:6px 0 0'>Give an agent, manager or artist a private page with this show&#39;s virtual ticket count. They only see this show&#39;s numbers: no buyer names, no payouts, no settings.</p></div></div>
