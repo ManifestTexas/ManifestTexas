@@ -40,7 +40,7 @@ async function loadDjs() {
     const { djs = [] } = await api('/api/studio?a=djs');
     $('#djSec').hidden = !djs.length;
     $('#djList').innerHTML = djs.map(d => `<a class="djchip" href="/artist/${encodeURIComponent(d.handle)}">
-      <div class="avatar ${d.live ? 'live' : ''}" style="${d.avatar ? `background-image:url('${esc(d.avatar)}')` : ''}">${d.avatar ? '' : esc((d.name || '?')[0])}</div>
+      <div class="avatar ${d.live ? 'live' : ''}">${d.avatar ? `<img src="${esc(d.avatar)}" alt="" loading="lazy" decoding="async">` : esc((d.name || '?')[0])}</div>
       <b>${esc(d.name)}</b>${d.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${esc(d.city || d.genres || '')}</span>`}</a>`).join('');
   } catch { }
 }

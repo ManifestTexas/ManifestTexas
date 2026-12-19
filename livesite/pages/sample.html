@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Sample show · Manifest Texas Live</title>
+<meta name='description' content='Walk through a live show on Manifest Texas Live: the fan view, the crowd at home on the venue screen, VIP meet and greets, creator cams, replays, and how the money splits between the artist, their manager and their agent.'>
+<meta name='theme-color' content='#050607'>
+<meta name='robots' content='noindex'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Texas Live'>
+<meta property='og:title' content='Sample show · Manifest Texas Live'>
+<meta property='og:description' content='See a live show on Manifest Texas Live from every side, and how the money splits between the artist, their manager and their agent.'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share-dj-studio.jpg'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=505d1a136c'>
+<link rel='modulepreload' href='/assets/common.js'>
+<style>
+.smp { max-width: 1120px; margin: 0 auto; padding: 0 14px 80px; }
+.smp .hero { text-align: center; padding: 26px 0 4px; background: none; border-bottom: 0; overflow: visible; }
+.hero h1 { font-size: clamp(46px, 13vw, 96px); margin: 12px 0 0; overflow-wrap: anywhere; }
+.hero .lead { margin: 12px auto 0; max-width: 620px; color: var(--steel); font-size: 16px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 20px auto 0; max-width: 780px; }
+@media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 8px; text-align: center; min-width: 0; }
+.stat b { display: block; font: 900 clamp(28px, 8vw, 38px)/1 var(--display); white-space: nowrap; }
+.stat span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+.stat.live b { color: var(--live); }
+.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.jump a { text-decoration: none; }
+.blk { margin-top: 54px; scroll-margin-top: 70px; }
+.bh { text-align: center; max-width: 700px; margin: 0 auto 18px; }
+.bh .k { font: 800 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
+.bh h2 { font-size: clamp(32px, 9vw, 56px); margin: 10px 0; }
+.bh p { color: var(--steel); margin: 0; font-size: 15.5px; }
+.card h3 { font-size: 22px; margin: 0 0 10px; }
+
+/* the fan view */
+.fan { display: grid; gap: 12px; }
+.fan > *, .crowdg > *, .after > *, .cols > *, .teamg > *, .crs > *, .steps3 > * { min-width: 0; }
+@media (min-width: 900px) { .fan { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
+.stagebox { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; border: 1px solid var(--line); }
+.stagebox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stagebox .tag { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.stagebox .camlbl { position: absolute; top: 10px; right: 10px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.stagebox .who { position: absolute; left: 12px; bottom: 10px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.stagebox .who b { font: 900 clamp(22px, 5vw, 42px)/1 var(--display); text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 18px rgba(0,0,0,.85); overflow-wrap: anywhere; }
+.stagebox .pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 12px; background: rgba(10,8,2,.85); border: 1px solid rgba(240,199,102,.6); color: var(--vip); font: 800 18px/1.2 var(--display); text-align: center; opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; max-width: 86%; }
+.stagebox .pop.on { opacity: 1; transform: translate(-50%, -58%); }
+.stagebox .snd { position: absolute; z-index: 3; right: 10px; top: 44px; min-width: 40px; min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(8,9,11,.7); color: #fff; font: 800 15px/1 var(--body); cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.stagebox .snd.big { right: auto; left: 50%; top: 64%; transform: translate(-50%, -50%); padding: 12px 18px; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
+.goal { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.goal .row { justify-content: space-between; font-size: 13px; }
+.goal .row b { color: var(--vip); }
+.gbar { height: 8px; border-radius: 99px; background: var(--panel3); overflow: hidden; margin-top: 6px; }
+.gbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f0c766, #ff8f5a); transition: width .5s var(--ease); }
+.camrow { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+.camrow::-webkit-scrollbar { display: none; }
+.cam { flex: 0 0 auto; width: 108px; aspect-ratio: 4/3; border-radius: 10px; border: 1px solid var(--line); position: relative; overflow: hidden; background: #08070b; padding: 0; }
+.cam canvas, .cr .prev canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cam span { position: absolute; left: 5px; right: 5px; bottom: 5px; z-index: 1; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: rgba(0,0,0,.6); padding: 2px 5px; border-radius: 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam.on { border-color: var(--chrome); box-shadow: 0 0 0 1px var(--chrome); }
+.chatbox { height: 250px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+@media (min-width: 900px) { .chatbox { height: 318px; } }
+.chatbox .msgs { flex: 1; }
+.chatbox form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+.chatbox input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel2); }
+.try { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.try .btn { padding: 10px 6px; font-size: 14px; text-align: center; line-height: 1.15; }
+.fine.c { text-align: center; margin-top: 8px; }
+
+/* the venue screen */
+.venue { max-width: 900px; margin: 0 auto; }
+.proj { position: relative; container-type: inline-size; aspect-ratio: 16/9; border-radius: 10px; border: 6px solid #1b1d21; background: radial-gradient(120% 90% at 50% 0%, #1c1030 0%, #07060a 60%); box-shadow: 0 0 70px rgba(150,90,255,.2), 0 24px 60px rgba(0,0,0,.6); overflow: hidden; display: flex; flex-direction: column; padding: 3.2% 4%; }
+.proj .ptop { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+.proj .ptop b { font: 900 3.6cqw/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+.proj .ptop span { font: 800 2.6cqw/1 var(--body); padding: .8cqw 1.6cqw; border-radius: 99px; background: rgba(255,45,85,.18); color: #ff8fa6; white-space: nowrap; }
+.wave { flex: 1; display: flex; align-items: center; justify-content: center; gap: 3cqw; transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.wave.out { opacity: 0; transform: scale(.96); }
+.wave .ava { flex: none; width: 17cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 900 8cqw/1 var(--display); color: #000; box-shadow: 0 0 0 .6cqw rgba(255,255,255,.85), 0 0 5cqw rgba(240,199,102,.35); }
+.wave .wt { min-width: 0; }
+.wave .wt small { display: block; font: 800 2.4cqw/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--vip); }
+.wave .wt b { display: block; font: 900 6.4cqw/1 var(--display); text-transform: uppercase; margin-top: 1cqw; overflow-wrap: anywhere; }
+.wave .wt em { display: block; font-style: normal; font-size: 3.2cqw; color: var(--chrome); margin-top: 1.2cqw; }
+.wave.you .ava { box-shadow: 0 0 0 .6cqw var(--ok), 0 0 6cqw rgba(126,240,168,.45); }
+.pbot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3cqw; align-items: end; }
+.pbot .vg small { display: block; font: 800 2.2cqw/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }
+.pbot .vg .gbar { height: 1.6cqw; margin-top: 1cqw; }
+.pbot .tick { font: 700 2.8cqw/1.3 var(--body); color: var(--chrome); text-align: right; transition: opacity .3s; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pbot .tick.out { opacity: 0; }
+.heads { height: 46px; margin: -18px auto 0; max-width: 900px; position: relative; background: radial-gradient(circle at 12px 30px, #000 13px, transparent 14px) 0 0 / 26px 46px repeat-x, radial-gradient(circle at 13px 36px, #000 15px, transparent 16px) 9px 4px / 30px 46px repeat-x; filter: drop-shadow(0 -2px 6px rgba(150,90,255,.35)); }
+
+/* the virtual crowd */
+.crowdg { display: grid; gap: 12px; }
+@media (min-width: 900px) { .crowdg { grid-template-columns: 1.2fr 1fr; } }
+.crow { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 14px; padding: 5px 0; }
+.crow span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow b { text-align: right; font: 800 16px/1 var(--display); }
+.cbar { height: 10px; border-radius: 99px; background: var(--panel3); overflow: hidden; }
+.cbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8ecbff, #c7a6ff); transition: width .8s var(--ease); }
+.more { margin: 8px 0 0; font-size: 13px; color: var(--steel); text-align: center; }
+.join { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); animation: up .35s var(--ease); }
+.join:last-child { border-bottom: 0; }
+.join .ava { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 900 16px/1 var(--display); color: #000; }
+.join .grow { flex: 1; min-width: 0; font-size: 14px; }
+.join .grow small { display: block; color: var(--steel); font-size: 12.5px; }
+@keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* VIP */
+.call { max-width: 760px; margin: 0 auto; background: #0b0c0f; border: 1px solid rgba(240,199,102,.45); border-radius: var(--r); padding: 10px; }
+.call .ctop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--steel); }
+.callg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tile { position: relative; aspect-ratio: 4/3; border-radius: 10px; background: var(--g); display: grid; place-items: center; overflow: hidden; transition: box-shadow .3s; }
+.tile.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.tile .sil { position: absolute; left: 50%; bottom: 0; width: 46%; height: 80%; transform: translateX(-50%); transform-origin: 50% 100%; }
+.tile .sil::before { content: ''; position: absolute; left: 50%; top: 6%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.5); }
+.tile .sil::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44%; border-radius: 50% 50% 0 0 / 80% 80% 0 0; background: rgba(0,0,0,.5); }
+.tile.talk .sil { animation: nod 1.1s ease-in-out infinite; }
+.tile.big { box-shadow: inset 0 0 0 1px rgba(240,199,102,.6); }
+.tile.big.talk { box-shadow: inset 0 0 0 3px var(--ok); }
+@keyframes nod { 50% { transform: translateX(-50%) rotate(-3deg) translateY(-2%); } }
+@media (prefers-reduced-motion: reduce) { .tile.talk .sil { animation: none; } }
+.tile .nm { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); font-size: 11px; font-weight: 800; background: rgba(0,0,0,.6); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.talk { box-shadow: inset 0 0 0 3px var(--ok); }
+
+/* creators */
+.crs { display: grid; gap: 10px; }
+@media (min-width: 760px) { .crs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cr .prev { position: relative; aspect-ratio: 16/10; border-radius: 10px; overflow: hidden; background: #08070b; margin-bottom: 10px; }
+.cr .prev .pill { position: absolute; top: 8px; left: 8px; z-index: 1; }
+.cr h3 { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+.cr .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.cr .nums div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.cr .nums b { display: block; font: 900 24px/1 var(--display); }
+.cr .nums span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
+
+/* after the show */
+.after { display: grid; gap: 12px; }
+@media (min-width: 900px) { .after { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.rp { position: relative; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, #2a0f2a, #0b0c10 60%), #000; display: grid; place-items: center; margin-bottom: 10px; }
+.rp .play { width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; display: grid; place-items: center; font-size: 22px; padding-left: 4px; }
+.rp .prog { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+.rp .prog i { display: block; height: 100%; width: 35%; background: var(--live); animation: prog 26s linear infinite; }
+@keyframes prog { from { width: 0; } to { width: 100%; } }
+.ch { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ch:last-child { border-bottom: 0; }
+.ch b { flex: none; width: 46px; font: 800 15px/1.2 var(--display); color: var(--steel); }
+.keepc { border-color: rgba(240,199,102,.5); background: linear-gradient(160deg, rgba(240,199,102,.12), rgba(240,199,102,0) 55%), var(--panel); }
+.keepc .price { font: 900 54px/1 var(--display); color: var(--vip); }
+.keepc ul { margin: 10px 0; padding-left: 18px; color: var(--steel); }
+.keepc ul li { margin: 4px 0; }
+
+/* the money */
+.cols { display: grid; gap: 14px; }
+@media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.money .line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.money .line:last-of-type { border-bottom: 0; }
+.money .line b { font: 800 21px/1 var(--display); white-space: nowrap; }
+.money .line.you b { color: var(--ok); }
+.money .line.team b { color: var(--vip); }
+.money .bar3 { display: flex; height: 12px; border-radius: 99px; overflow: hidden; margin: 10px 0 4px; background: var(--panel3); }
+.money .bar3 i { display: block; height: 100%; transition: width .4s var(--ease); }
+.money .brk { font-size: 12.5px; color: var(--steel); margin: -2px 0 4px; }
+
+/* the team */
+.teamg { display: grid; gap: 12px; }
+@media (min-width: 900px) { .teamg { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+.dash .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; }
+.dash .kpi b { font-size: 30px; }
+.dash .kpi.cut b { color: var(--vip); }
+.sale { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; animation: up .35s var(--ease); }
+.sale:last-child { border-bottom: 0; }
+.perks { margin: 0; padding-left: 18px; }
+.perks li { margin: 8px 0; color: var(--steel); }
+.perks li b { color: var(--chrome); }
+
+/* going live */
+.steps3 { display: grid; gap: 10px; }
+@media (min-width: 760px) { .steps3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.st { text-align: center; }
+.st .n { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center; background: var(--vip); color: var(--vip-ink); font: 900 22px/1 var(--display); }
+.st p { color: var(--steel); margin: 6px 0 0; font-size: 14.5px; }
+.endcard { display: block; text-align: center; border-color: rgba(240,199,102,.55); background: linear-gradient(160deg, rgba(240,199,102,.14), rgba(240,199,102,0) 60%), var(--panel); padding: 24px 16px; }
+.endcard h2 { font-size: clamp(30px, 8vw, 50px); overflow-wrap: anywhere; }
+.endcard p { color: var(--steel); margin: 10px auto 16px; max-width: 520px; }
+/* headings break into even lines (no lone word on the last line), paragraphs avoid one-word orphans */
+.smp h1, .smp h2, .smp h3 { text-wrap: balance; }
+.smp p { text-wrap: pretty; }
+/* phones: every button and link at least 44px tall, Apple's minimum for a thumb */
+@media (max-width: 600px) { .smp .btn.sm { min-height: 44px; } }
+.endcard .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.endcard .acts .btn { flex: 1 1 200px; max-width: 260px; }
+@media (max-width: 600px) { .endcard .acts .btn { flex-basis: 100%; max-width: none; } }
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'></div>
+  <a class='btn sm ghost' href='/'>Shows</a>
+</header>
+<main class='smp' id='app'>
+
+  <section class='hero'>
+    <span class='pill vip'>Sample show · made-up fans</span>
+    <h1 id='h'>Your artist, live</h1>
+    <p class='lead'>Play the room, and sell the rest of the world a ticket. This is a night on Manifest Texas Live for <b class='aname'>Your artist</b>, the fans at home, the crowd in the room, and the team behind it. Tap around: everything moves.</p>
+    <div class='stats' aria-live='off'>
+      <div class='stat live'><b id='sWatch'>0</b><span>Watching from home</span></div>
+      <div class='stat'><b id='sCities'>0</b><span>Cities tuned in</span></div>
+      <div class='stat'><b id='sTix'>0</b><span>Virtual tickets</span></div>
+      <div class='stat'><b id='sMoney'>$0</b><span>Sales so far</span></div>
+    </div>
+    <nav class='jump' aria-label='Jump to'>
+      <a class='btn sm' href='#fan'>Fan view</a><a class='btn sm' href='#room'>The room</a><a class='btn sm' href='#vip'>VIP</a><a class='btn sm' href='#numbers'>The money</a><a class='btn sm' href='#team'>The team</a>
+    </nav>
+  </section>
+
+  <section class='blk' id='fan'>
+    <div class='bh'><div class='k'>01 · The fan view</div><h2>A front-row seat on every phone</h2>
+      <p>Fans buy a virtual ticket and watch in the app. They chat, tip, switch camera angles and send a wave to the screen in the room. Try it: tap a camera, send a tip or a wave.</p></div>
+    <div class='fan'>
+      <div>
+        <div class='stagebox' id='stage' aria-label='Sample stream'>
+          <canvas id='cv' width='960' height='540'></canvas>
+          <div class='tag'><span class='pill live'>Live</span><span class='pill count' id='watching'>👥 0 watching</span></div>
+          <span class='pill camlbl' id='camlbl'>Main stage</span>
+          <div class='pop' id='pop'></div>
+          <button class='snd big' id='snd' type='button' aria-label='Turn the sound on' aria-pressed='false'>🔊 Sound on · the drop hits in 16s</button>
+          <div class='who'><b id='stageName' class='aname'>Your artist</b><span class='pill vip' id='np'>Opening set</span></div>
+        </div>
+        <div class='camrow' role='group' aria-label='Camera angles'>
+          <button class='cam on' type='button' data-cam='stage'><span>Main stage</span></button>
+          <button class='cam' type='button' data-cam='crowd'><span>Crowd cam</span></button>
+          <button class='cam' type='button' data-cam='front'><span>Front row</span></button>
+          <button class='cam' type='button' data-cam='back'><span>Backstage</span></button>
+          <button class='cam' type='button' data-cam='creator'><span>@kayla.films</span></button>
+        </div>
+        <div class='goal'><div class='row'><span id='goalName'>🎯 Encore goal</span><span><b id='goalHave'>$0</b> of <span id='goalNeed'>$300</span></span></div><div class='gbar'><i id='goalBar'></i></div></div>
+      </div>
+      <div>
+        <div class='chatbox'><div class='msgs' id='msgs' aria-live='polite'></div>
+          <form id='say'><input name='t' maxlength='80' placeholder='Say something to the crowd' autocomplete='off' aria-label='Chat message'><button class='btn sm primary'>Send</button></form></div>
+        <div class='try'><button class='btn' type='button' id='aWave'>👋 Send a wave</button><button class='btn vip' type='button' id='aTip'>🔥 Tip $5</button><button class='btn' type='button' id='aVip'>💎 Go VIP</button></div>
+        <p class='fine c'>Nothing here charges a card. It's a demo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class='blk' id='room'>
+    <div class='bh'><div class='k'>02 · The room</div><h2>The crowd at home shows up in the room</h2>
+      <p>The venue screen runs on the projector. Waves, tips and shoutouts from fans at home pop up live, so the people in the room feel the online crowd too.</p></div>
+    <div class='venue'>
+      <div class='proj' aria-label='Venue screen'>
+        <div class='ptop'><b>Manifest Texas Live</b><span id='vcount'>0 watching from home</span></div>
+        <div class='wave' id='vwave'><div class='ava' id='vwAva'>B</div><div class='wt'><small id='vwCity'>Waving from El Paso</small><b id='vwName'>Bri</b><em id='vwMsg'>LET'S GO!</em></div></div>
+        <div class='pbot'><div class='vg'><small id='vgName'>🎯 Encore goal</small><div class='gbar'><i id='vgBar'></i></div></div><div class='tick' id='vtick'>Tips and shoutouts show up here</div></div>
+      </div>
+      <div class='heads' aria-hidden='true'></div>
+    </div>
+  </section>
+
+  <section class='blk' id='crowd'>
+    <div class='bh'><div class='k'>03 · The virtual crowd</div><h2>See exactly who is out there</h2>
+      <p>The artist sees everyone watching and where they are watching from, and can send any fan a shoutout that pops up full-screen on their phone. Tap 📣 to try it.</p></div>
+    <div class='crowdg'>
+      <div class='card'><h3>Watching from</h3><div id='cities'></div><p class='more' id='moreCities'></p></div>
+      <div class='card'><h3>Just joined</h3><div id='joins'></div></div>
+    </div>
+  </section>
+
+  <section class='blk' id='vip'>
+    <div class='bh'><div class='k'>04 · VIP</div><h2>VIPs meet the artist face to face</h2>
+      <p>VIP tickets come with a gold badge in chat and a video meet &amp; greet with <b class='aname'>Your artist</b>. Only VIPs get the button, and the call can go up on the venue screen.</p></div>
+    <div class='call'>
+      <div class='ctop'><span class='pill vip'>💎 VIP room</span><span id='callT'>Live · 0:00</span></div>
+      <div class='callg' id='callg'></div>
+    </div>
+  </section>
+
+  <section class='blk' id='cams'>
+    <div class='bh'><div class='k'>05 · Creator cams</div><h2>Creators film it, and sell it</h2>
+      <p>Hire content creators to film from the crowd on their phones. Fans switch to their angle, and each creator gets their own link that tracks the tickets they sell.</p></div>
+    <div class='crs' id='crs'></div>
+  </section>
+
+  <section class='blk' id='after'>
+    <div class='bh'><div class='k'>06 · After the show</div><h2>The show keeps selling</h2>
+      <p>Every ticket gets the replay free for 48 hours, with the setlist as chapters. After that, fans pay to keep the show for good. VIPs keep it free.</p></div>
+    <div class='after'>
+      <div class='card'><div class='rp'><div class='play' aria-hidden='true'>▶</div><div class='prog'><i></i></div></div><h3>Replay chapters</h3><div id='chapters'></div></div>
+      <div class='card keepc'><span class='pill vip'>Keep the show</span><div class='price' id='kPrice' style='margin-top:10px'>$8</div>
+        <ul><li>The replay in the app, for good</li><li>Every crowd cam angle</li><li>The full show to download</li></ul>
+        <p class='small' style='margin:0'><b id='kCount'>50</b> fans kept it · <b id='kTotal' style='color:var(--vip)'>$400</b> after the lights went off</p></div>
+    </div>
+  </section>
+
+  <section class='blk' id='numbers'>
+    <div class='bh'><div class='k'>07 · The money</div><h2>Where every dollar goes</h2>
+      <p>Change the numbers to fit <b class='aname'>Your artist</b>. The split happens on every sale, automatically.</p></div>
+    <div class='cols'>
+      <form class='card' id='calc' autocomplete='off'>
+        <h3>The numbers</h3>
+        <label class='field'><span>Artist</span><input type='text' name='artist' maxlength='40' placeholder='Artist name'></label>
+        <div class='grid2'><label class='field'><span>Ticket ($)</span><input type='number' name='ga' min='0' step='1' value='10' inputmode='decimal'></label>
+        <label class='field'><span>Tickets sold</span><input type='number' name='gan' min='0' step='1' value='600' inputmode='numeric'></label></div>
+        <div class='grid2'><label class='field'><span>VIP ($)</span><input type='number' name='vip' min='0' step='1' value='35' inputmode='decimal'></label>
+        <label class='field'><span>VIP sold</span><input type='number' name='vipn' min='0' step='1' value='40' inputmode='numeric'></label></div>
+        <div class='grid2'><label class='field'><span>Keep the show ($)</span><input type='number' name='keep' min='0' step='1' value='8' inputmode='decimal'></label>
+        <label class='field'><span>Fans who keep it</span><input type='number' name='keepn' min='0' step='1' value='50' inputmode='numeric'></label></div>
+        <label class='field'><span>Tips from fans ($)</span><input type='number' name='tips' min='0' step='10' value='750' inputmode='decimal'></label>
+        <div class='grid2'><label class='field'><span>Manager cut (%)</span><input type='number' name='mgr' min='0' max='50' step='0.5' value='15' inputmode='decimal'></label>
+        <label class='field'><span>Agent cut (%)</span><input type='number' name='agt' min='0' max='50' step='0.5' value='10' inputmode='decimal'></label></div>
+        <p class='fine' style='margin:0'>Cuts are a % of the artist's share of tickets, VIP and Keep the show (up to 50% together), the same way the real split works. Tips go straight to the artist.</p>
+      </form>
+      <div class='card money' id='money'></div>
+    </div>
+  </section>
+
+  <section class='blk' id='team'>
+    <div class='bh'><div class='k'>08 · The team</div><h2>Managers and agents watch it all live</h2>
+      <p>Everyone on <b class='aname'>Your artist</b>'s team gets their own login and sees the sales as they happen.</p></div>
+    <div class='teamg'>
+      <div class='card dash'><div class='row' style='justify-content:space-between'><h3 style='margin:0'>Live sales</h3><span class='pill live'>Live</span></div>
+        <div class='kpis'><div class='kpi'><b id='dTix'>0</b><span>Tickets</span></div><div class='kpi'><b id='dVip'>0</b><span>VIP</span></div><div class='kpi'><b id='dGross'>$0</b><span>Fans paid</span></div><div class='kpi cut'><b id='dCut'>$0</b><span>Manager's cut</span></div></div>
+        <div class='goal' style='margin:0 0 8px'><div class='row'><span>🔗 Manager's sales link</span><span><b id='dLink'>0</b> tickets</span></div></div>
+        <div id='sales'></div></div>
+      <div class='card'><h3>What the team gets</h3>
+        <ul class='perks'>
+          <li><b>Their own login.</b> Managers and agents sign in to the Artist Studio with their own email and password.</li>
+          <li><b>Every stream free.</b> A VIP ticket to each of the artist's shows, one tap.</li>
+          <li><b>Live sales.</b> Tickets, VIP and tips as they come in, show by show.</li>
+          <li><b>Their own sales link.</b> Fans who buy through it are counted for them.</li>
+          <li><b>Their cut, paid automatically.</b> A set % of the artist's share of each ticket goes to their own bank through Stripe when the sale clears. Tips always go straight to the artist.</li>
+          <li><b>Run the shows</b> if the artist allows it: go live, run chat and the crowd, send shoutouts.</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section class='blk' id='how'>
+    <div class='bh'><div class='k'>09 · Going live</div><h2>Three steps to the first show</h2></div>
+    <div class='steps3'>
+      <div class='card st'><div class='n'>1</div><h3>Apply</h3><p>Two minutes in the Artist Studio. Manifest Texas approves, then the artist adds their team.</p></div>
+      <div class='card st'><div class='n'>2</div><h3>Pick a date</h3><p>Book an open night and a soundcheck on the calendar, and set the ticket and VIP prices.</p></div>
+      <div class='card st'><div class='n'>3</div><h3>Go live</h3><p>Stream from OBS, a phone, or the Manifest Texas crew. Everyone's share goes to their bank through Stripe.</p></div>
+    </div>
+  </section>
+
+  <section class='blk'>
+    <div class='card endcard'><h2><span class='aname'>Your artist</span> on Manifest Texas Live</h2>
+      <p>Sell the show to everyone who couldn't be in the room, and keep selling it after.</p>
+      <div class='acts'><a class='btn primary' href='/studio?apply=1'>Apply as an artist</a><a class='btn' href='/book#book'>Book a stream</a><button class='btn ghost' type='button' id='sendPitch'>Send this pitch ↗</button></div></div>
+  </section>
+</main>
+<script type='module' src='/assets/sample.js?v=166e8c6314'></script>
+</body>
+</html>

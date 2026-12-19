@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Delete my data · Manifest Texas Live</title>
+<meta name='description' content='Ask Manifest Texas Live to delete your tickets, chat messages, account and the rest of your data.'>
+<meta name='theme-color' content='#050607'>
+<meta name='robots' content='noindex'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=505d1a136c'>
+<link rel='modulepreload' href='/assets/common.js'>
+<style>
+.legal { max-width: 640px; margin: 0 auto; padding: 18px 18px 80px; color: var(--chrome); }
+.legal h1 { font-size: 40px; margin: 8px 0 8px; }
+.legal p, .legal li { font-size: 15.5px; line-height: 1.6; color: var(--steel); }
+.legal b { color: var(--chrome); }
+.legal a { color: var(--chrome); }
+.legal .card { margin: 16px 0; }
+.legal .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.legal .foot2 { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.legal ul.res li::marker { color: var(--ok); }
+.legal ul.todo li::marker { color: var(--vip); }
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'></div>
+  <a class='btn sm ghost' href='/'>Shows</a>
+</header>
+<main class='legal' id='app'>
+<h1>Delete my data</h1>
+<p>Enter the email you used for tickets, Manifest Pass, an artist account, a manager or agent login, a creator cam or our email list. We delete what's tied to it:</p>
+<ul>
+  <li>Your virtual tickets and kept shows</li>
+  <li>Your chat and squad messages, and your waves to the venue screen</li>
+  <li>Your artist account, team login or creator cam</li>
+  <li>Your email list sign-up and Manifest Pass record</li>
+  <li>Your name and email on purchase records. The amounts and dates stay, because tax rules require them.</li>
+</ul>
+<p>This can't be undone. Cancel an active Manifest Pass first.</p>
+<form class='card' id='f' novalidate>
+  <label class='field'><span>Your email</span><input type='email' name='email' autocomplete='email' inputmode='email' required placeholder='you@example.com'></label>
+  <label class='trap' aria-hidden='true'>Leave this empty<input type='text' name='website' tabindex='-1' autocomplete='off'></label>
+  <button class='btn live block' type='submit'>Delete my data</button>
+</form>
+<p class='small'>Prefer email? Write to <a href='mailto:anthonyjones@manifesttexas.com?subject=Delete%20my%20data'>anthonyjones@manifesttexas.com</a> from the address you used.</p>
+<div class='foot2'><a href='/privacy'>Privacy policy</a><a href='/terms'>Terms of use</a><a href='/'>Shows</a></div>
+</main>
+<script type='module' src='/assets/delete.js?v=d9cfe58af6'></script>
+</body>
+</html>

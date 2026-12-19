@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Book a stream · Manifest Texas Live</title>
+<meta name='description' content='Stream your venue with Manifest Texas Live. Packages from $400 a night, what your venue needs, and a booking form.'>
+<meta name='theme-color' content='#050607'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/apple-touch-icon.png'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Texas Live'>
+<meta property='og:title' content='Book a stream · Manifest Texas Live'>
+<meta property='og:description' content='Sell your show to a second crowd online. Packages from $400 a night.'>
+<meta property='og:url' content='https://manifesttexaslive.com/book'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta name='twitter:card' content='summary_large_image'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<link rel='manifest' href='/manifest.webmanifest'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black'>
+<meta name='apple-mobile-web-app-title' content='Manifest Live'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=505d1a136c'>
+<link rel='modulepreload' href='/assets/common.js'>
+<style>
+#pk, #needs, #book { scroll-margin-top: 64px; }
+.bhero { padding: 40px 0 22px; text-align: center; border-bottom: 1px solid var(--line); background: radial-gradient(900px 340px at 50% -20%, rgba(240,199,102,.14), transparent 60%); }
+.bhero .kick, .bk .kick { display: inline-block; font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); }
+.bhero h1 { font-size: clamp(44px, 9vw, 88px); font-weight: 900; margin: 12px 0 0; background: linear-gradient(180deg, #fff 0%, #c3ccd4 48%, #6f7a84 60%, #eef3f7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bhero p { max-width: 640px; margin: 12px auto 0; color: var(--steel); font-size: 16px; }
+.bhero .row { justify-content: center; margin-top: 18px; }
+.bk { padding: 30px 0 6px; }
+.bk > .wrap > h2, .bk h2.t { font-size: clamp(30px, 5vw, 42px); margin: 8px 0 6px; text-align: center; }
+.bk .sub { text-align: center; color: var(--steel); max-width: 640px; margin: 0 auto 18px; }
+.pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 1040px; margin: 0 auto; }
+@media (max-width: 900px) { .pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pkgs { grid-template-columns: minmax(0, 1fr); } }
+.pkc { position: relative; display: block; cursor: pointer; padding: 16px 16px 14px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel); transition: border-color .15s, box-shadow .15s, transform .15s var(--ease); }
+.pkc:hover { border-color: var(--steel); }
+.pkc input { position: absolute; opacity: 0; pointer-events: none; }
+.pkc.on { border-color: var(--vip); box-shadow: 0 0 0 1px var(--vip), 0 14px 40px rgba(240,199,102,.12); background: linear-gradient(160deg, rgba(240,199,102,.10), rgba(240,199,102,0) 55%), var(--panel); }
+.pkc .nm { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 800 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--steel); }
+.pkc .pill { letter-spacing: .06em; font-size: 10.5px; padding: 4px 8px; }
+.pkc b { display: block; font: 900 44px/1 var(--display); color: var(--chrome); margin: 10px 0 2px; }
+.pkc b small { font: 800 14px/1 var(--body); color: var(--steel); letter-spacing: .02em; margin-left: 3px; }
+.pkc .per { color: var(--muted); font-size: 13px; }
+.pkc ul { list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 7px; font-size: 14px; color: var(--steel); }
+.pkc li { padding-left: 18px; position: relative; }
+.pkc li::before { content: ''; position: absolute; left: 1px; top: 7px; width: 8px; height: 8px; border-radius: 2px; background: var(--vip); }
+.pkc .tick { position: absolute; right: 16px; top: 46px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-size: 13px; font-weight: 900; color: transparent; }
+.pkc.on .tick { background: var(--vip); border-color: var(--vip); color: var(--vip-ink); }
+.pkc:focus-within { outline: 2px solid var(--chrome); outline-offset: 2px; }
+.pnote { max-width: 760px; margin: 14px auto 0; text-align: center; }
+.needs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; max-width: 1040px; margin: 0 auto; }
+@media (max-width: 760px) { .needs { grid-template-columns: minmax(0, 1fr); } }
+.need { padding: 18px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel); }
+.need.gold { border-color: rgba(240,199,102,.55); background: linear-gradient(160deg, rgba(240,199,102,.09), rgba(240,199,102,0) 50%), var(--panel); }
+.need h3 { font-size: 24px; }
+.need .for { margin: 6px 0 12px; font-size: 13px; color: var(--steel); }
+.need ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: n; }
+.need li { position: relative; padding-left: 38px; font-size: 14.5px; color: var(--steel); counter-increment: n; }
+.need li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--panel3); color: var(--chrome); font: 800 13px/1 var(--body); }
+.need.gold li::before { background: var(--vip); color: var(--vip-ink); }
+.need li b { display: block; color: var(--chrome); font-size: 15px; margin-bottom: 1px; }
+.need .tip { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px dashed var(--line2); font-size: 13.5px; color: var(--steel); }
+.brings { max-width: 1040px; margin: 12px auto 0; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.02); font-size: 14px; color: var(--steel); text-align: center; }
+.brings b { color: var(--chrome); }
+.fgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; max-width: 1040px; margin: 0 auto; align-items: start; }
+@media (max-width: 900px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
+.fcard { padding: 18px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel); }
+.fcard + .fcard { margin-top: 12px; }
+.fcard h3 { font-size: 22px; margin: 0 0 12px; }
+.g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+@media (max-width: 560px) { .g3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .g3 > .field:first-child { grid-column: 1 / -1; } }
+input[type=date], input[type=time], input[type=tel] { width: 100%; min-height: 46px; padding: 11px 14px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: #0a0b0d; color: var(--chrome); font-size: 16px; display: block; -webkit-appearance: none; appearance: none; }
+input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: left; }
+input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-calendar-picker-indicator { filter: invert(.8); }
+.ticks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 14px; }
+@media (max-width: 560px) { .ticks { grid-template-columns: minmax(0, 1fr); } }
+.ticks .check { margin: 4px 0 8px; }
+.check .amt { margin-left: auto; color: var(--chrome); font-weight: 800; white-space: nowrap; padding-left: 8px; }
+.check.off { opacity: .45; }
+.est { position: sticky; top: 70px; padding: 18px; border-radius: 16px; border: 1px solid var(--vip); background: linear-gradient(160deg, rgba(240,199,102,.12), rgba(240,199,102,0) 60%), var(--panel); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+@media (max-width: 900px) { .est { position: static; } }
+.est .kick { display: block; }
+.est .pn { font: 900 26px/1 var(--display); text-transform: uppercase; margin: 8px 0 12px; }
+.est .ln { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--steel); }
+.est .ln span:last-child { color: var(--chrome); font-weight: 700; white-space: nowrap; }
+.est .tot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 12px 0 4px; }
+.est .tot span { font: 800 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+.est .tot b { font: 900 46px/1 var(--display); color: var(--vip); }
+.est .plus { font-size: 14px; color: var(--chrome); }
+.est .fine { margin: 10px 0 0; }
+.est .btn { margin-top: 14px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.done { max-width: 640px; margin: 0 auto; text-align: center; padding: 30px 20px; border-radius: 18px; border: 1px solid var(--vip); background: linear-gradient(160deg, rgba(240,199,102,.12), rgba(240,199,102,0) 60%), var(--panel); }
+.done .big { font-size: 46px; }
+.done h2 { font-size: clamp(34px, 6vw, 48px); margin: 8px 0 6px; }
+.done p { color: var(--steel); }
+.done .sum { position: static; text-align: left; margin: 16px auto 0; max-width: 440px; box-shadow: none; }
+.done .row { justify-content: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'></div>
+  <a class='btn sm ghost' href='#needs'>What you need</a>
+  <a class='btn sm' href='#book'>Book</a>
+</header>
+
+<section class='bhero'>
+  <div class='wrap'>
+    <span class='kick'>For venues &amp; promoters</span>
+    <h1>Book a stream</h1>
+    <p>Sell your show to a second crowd online. Fans buy virtual tickets, watch live on their phones and TVs, tip the artist and show up on your projector. Pick a package, check what your venue needs, and send the form. Anthony gets back to you with your quote.</p>
+    <div class='row'><a class='btn primary' href='#book'>Fill out the form</a><a class='btn' href='https://manifesttexas.com/assets/docs/manifest-texas-live-tech-rider-2026-12-v2.pdf' target='_blank' rel='noopener'>Tech rider (PDF)</a></div>
+  </div>
+</section>
+
+<main>
+<form id='bf' novalidate>
+<section class='bk' id='pk'>
+  <div class='wrap'>
+    <h2>Packages &amp; prices</h2>
+    <p class='sub'>Prices are per night in the Austin area. Tap one to start your request.</p>
+    <div class='pkgs' role='radiogroup' aria-label='Package'>
+      <label class='pkc on' data-pkg='now'><input type='radio' name='pkg' value='now' checked>
+        <span class='nm'>Stream Now <span class='pill vip'>Available now</span></span><b>$400</b><span class='per'>per night · your gear, our operator</span>
+        <ul><li>We run the stream on your camera and sound</li><li>Tickets, virtual crowd and the venue screen</li><li>1 operator, up to 6 hours on site</li></ul><span class='tick'>✓</span></label>
+      <label class='pkc' data-pkg='club'><input type='radio' name='pkg' value='club'>
+        <span class='nm'>Club Cam</span><b>$750</b><span class='per'>per night · we bring the rig</span>
+        <ul><li>1 pro camera on the DJ, plus a wide angle</li><li>Clean audio from the DJ mixer</li><li>1 operator, up to 6 hours on site</li></ul><span class='tick'>✓</span></label>
+      <label class='pkc' data-pkg='main'><input type='radio' name='pkg' value='main'>
+        <span class='nm'>Main Room</span><b>$1,750</b><span class='per'>per night · we bring the rig</span>
+        <ul><li>3 cameras with live switching</li><li>Mixer feed plus a crowd mic</li><li>2 crew, up to 8 hours · your logo or a sponsor&#39;s on the stream</li></ul><span class='tick'>✓</span></label>
+      <label class='pkc' data-pkg='big'><input type='radio' name='pkg' value='big'>
+        <span class='nm'>Big Room</span><b>$3,500<small>+</small></b><span class='per'>per night · we bring the rig</span>
+        <ul><li>4 to 6 cameras with a director</li><li>Sponsor graphics and a hosted VIP meet &amp; greet</li><li>3 to 4 crew, up to 10 hours · highlight clip in 72 hours</li></ul><span class='tick'>✓</span></label>
+      <label class='pkc' data-pkg='share'><input type='radio' name='pkg' value='share'>
+        <span class='nm'>Revenue share</span><b>$0<small>upfront</small></b><span class='per'>for big rooms &amp; big promotions</span>
+        <ul><li>We bring the rig and the crew</li><li>We keep 40% of virtual ticket and VIP sales</li><li>$1,000 minimum, settled after the show</li></ul><span class='tick'>✓</span></label>
+      <label class='pkc' data-pkg='self'><input type='radio' name='pkg' value='self'>
+        <span class='nm'>You stream it <span class='pill vip'>Available now</span></span><b>20%</b><span class='per'>platform fee · your gear, your crew</span>
+        <ul><li>Your team runs the cameras and the stream</li><li>We run tickets, the virtual crowd and the venue screen</li><li>A soundcheck with Manifest Texas before doors</li></ul><span class='tick'>✓</span></label>
+    </div>
+    <p class='fine pnote'>Flat packages add a 20% platform fee on virtual ticket and VIP sales. Tips go to the artist. A second night at the same venue is 20% off. More than 60 miles from Austin adds travel. These are estimates: Anthony confirms your final quote.</p>
+  </div>
+</section>
+
+<section class='bk' id='needs'>
+  <div class='wrap'>
+    <span class='kick' style='display:block;text-align:center'>Before you book</span>
+    <h2 class='t'>What your venue needs</h2>
+    <p class='sub'>Stream Now runs on your venue&#39;s own camera and sound, so we can go live without waiting on new gear.</p>
+    <div class='needs'>
+      <div class='need gold'>
+        <h3>Stream Now &amp; You stream it</h3>
+        <p class='for'>Your venue has these ready at the stream table:</p>
+        <ol>
+          <li><b>A camera</b>One camera with clean HDMI out on a tripod and wall power, aimed at the booth. Or a feed from your house video or VJ system.</li>
+          <li><b>A capture card</b>An HDMI-to-USB capture card that brings the camera into the computer.</li>
+          <li><b>A stream computer</b>A laptop or desktop that runs OBS Studio (free), with the capture card and audio plugged in.</li>
+          <li><b>A USB audio interface</b>A 2-input interface for the mixer feed, or a mixer that sends its audio over USB.</li>
+          <li><b>Long enough cables</b>HDMI from the camera to the computer, or HDMI-over-network extenders for long runs.</li>
+        </ol>
+        <p class='tip'>No camera yet? Say so in the form. A phone angle can carry a one-camera night.</p>
+      </div>
+      <div class='need'>
+        <h3>Every stream</h3>
+        <p class='for'>Every package, including when we bring the rig:</p>
+        <ol>
+          <li><b>Wired internet</b>A network cable at the stream table with 10 Mbps upload or more (20 is better). Not the guest Wi-Fi, no login page.</li>
+          <li><b>A sound feed</b>A stereo feed from the DJ mixer&#39;s Booth or Rec out, or a front-of-house send. Your sound engineer at our soundcheck.</li>
+          <li><b>Power and a table</b>A dedicated outlet and a table at front of house with a clear view of the booth.</li>
+          <li><b>Light on the DJ</b>Light on the DJ&#39;s face, and no strobes or lasers aimed into the camera.</li>
+          <li><b>Load-in and paperwork</b>Access 2 to 3 hours before doors, every act&#39;s OK to stream (best in the offer), and signs at the door that the night is filmed.</li>
+        </ol>
+        <p class='tip'>Optional: a projector or TV with HDMI for the venue screen, showing the virtual crowd, tips and shoutouts.</p>
+      </div>
+    </div>
+    <p class='brings'><b>What Manifest Texas brings to every stream:</b> the show page and virtual tickets, the virtual crowd and venue screen, a soundcheck before doors, an email blast to our fans, and a sales report after the show.</p>
+  </div>
+</section>
+
+<section class='bk' id='book'>
+  <div class='wrap'>
+    <span class='kick' style='display:block;text-align:center'>Booking request</span>
+    <h2 class='t'>Book Manifest Texas Live</h2>
+    <p class='sub'>Takes about two minutes. Nothing is charged here.</p>
+    <div class='fgrid'>
+      <div>
+        <div class='fcard'>
+          <h3>Your night</h3>
+          <div class='g3'>
+            <label class='field'><span>Show date</span><input type='date' name='date' required></label>
+            <label class='field'><span>Stream starts</span><input type='time' name='start' value='20:00'></label>
+            <label class='field'><span>Ends</span><input type='time' name='end' value='00:00'></label>
+          </div>
+          <div class='g2'>
+            <label class='field'><span>Venue</span><input type='text' name='venue' maxlength='100' autocomplete='organization' required></label>
+            <label class='field'><span>City</span><input type='text' name='city' maxlength='80' placeholder='Austin, TX'></label>
+          </div>
+          <div class='g3'>
+            <label class='field'><span>Nights</span><select name='nights'><option value='1'>1 night</option><option value='2'>2 nights</option><option value='3'>3 nights</option><option value='4'>4 nights</option><option value='5'>5 nights</option></select></label>
+            <label class='field'><span>Expected crowd</span><input type='number' name='cap' min='0' max='100000' inputmode='numeric' placeholder='300'></label>
+            <label class='field'><span>Door ticket price</span><input type='text' name='tix' maxlength='40' placeholder='$25'></label>
+          </div>
+          <label class='field'><span>Acts on the bill</span><textarea name='acts' maxlength='600' rows='2' placeholder='Headliner, support, set times if you have them'></textarea></label>
+          <label class='check'><input type='checkbox' name='far'><span>The venue is more than 60 miles from Austin (travel is quoted)</span></label>
+        </div>
+
+        <div class='fcard'>
+          <h3>Your venue has</h3>
+          <div class='ticks'>
+            <label class='check'><input type='checkbox' name='has' value='net'><span>Wired internet at the stream spot</span></label>
+            <label class='check'><input type='checkbox' name='has' value='audio'><span>A feed from the DJ mixer or FOH</span></label>
+            <label class='check'><input type='checkbox' name='has' value='cam'><span>A camera or house video feed</span></label>
+            <label class='check'><input type='checkbox' name='has' value='iface'><span>A USB audio interface</span></label>
+            <label class='check'><input type='checkbox' name='has' value='pc'><span>A computer for the stream</span></label>
+            <label class='check'><input type='checkbox' name='has' value='screen'><span>A projector or TV for the venue screen</span></label>
+          </div>
+        </div>
+
+        <div class='fcard'>
+          <h3>Add-ons</h3>
+          <label class='check'><input type='checkbox' name='addons' value='recap'><span>Highlight clip for socials</span><span class='amt'>+$300</span></label>
+          <label class='check'><input type='checkbox' name='addons' value='sponsor'><span>Sponsor graphics on the stream, venue screen and email</span><span class='amt'>+$150</span></label>
+          <label class='check' data-rig><input type='checkbox' name='addons' value='cam'><span>Extra camera with an operator <small class='muted' data-rignote>(Club Cam, Main Room, Big Room)</small></span><span class='amt'>+$350/night</span></label>
+        </div>
+
+        <div class='fcard'>
+          <h3>About you</h3>
+          <div class='g2'>
+            <label class='field'><span>Your name</span><input type='text' name='name' maxlength='80' autocomplete='name' required></label>
+            <label class='field'><span>You are the</span><select name='role'><option value='venue'>Venue</option><option value='promoter'>Promoter</option><option value='artist'>Artist or manager</option><option value='other'>Other</option></select></label>
+          </div>
+          <div class='g2'>
+            <label class='field'><span>Email</span><input type='email' name='email' maxlength='120' autocomplete='email' required></label>
+            <label class='field'><span>Phone</span><input type='tel' name='phone' maxlength='30' autocomplete='tel' placeholder='Optional'></label>
+          </div>
+          <label class='field'><span>Anything else</span><textarea name='notes' maxlength='1500' rows='3' placeholder='Camera spots, house rules, the promotion plan, questions'></textarea></label>
+          <label class='hp' aria-hidden='true'>Leave this empty <input type='text' name='website' tabindex='-1' autocomplete='off'></label>
+        </div>
+      </div>
+
+      <aside class='est' id='est' aria-live='polite'>
+        <span class='kick'>Your estimate</span>
+        <div class='pn' id='estName'>Stream Now</div>
+        <div id='estLines'><div class='ln'><span>Stream Now</span><span>$400</span></div></div>
+        <div class='tot'><span>Upfront</span><b id='estTotal'>$400</b></div>
+        <div class='plus' id='estPlus'>plus a 20% platform fee on virtual sales</div>
+        <p class='fine' id='estTravel' hidden>Plus travel, quoted.</p>
+        <p class='fine'>An estimate, not a bill. Anthony confirms the final quote. Tips go to the artist.</p>
+        <button class='btn primary block' type='submit' id='send'>Send booking request</button>
+        <p class='err' id='err' role='alert'></p>
+        <p class='fine'>Or email <a href='mailto:anthonyjones@manifesttexas.com?subject=Stream%20my%20venue'>anthonyjones@manifesttexas.com</a></p>
+      </aside>
+    </div>
+  </div>
+</section>
+</form>
+
+<section class='bk' id='done' hidden>
+  <div class='wrap'>
+    <div class='done'>
+      <div class='big'>📩</div>
+      <h2>Request sent</h2>
+      <p id='doneMsg'>Anthony has your request and will get back to you with your quote.</p>
+      <div class='est sum' id='doneEst'></div>
+      <div class='row'><a class='btn' href='https://manifesttexas.com/assets/docs/manifest-texas-live-tech-rider-2026-12-v2.pdf' target='_blank' rel='noopener'>Tech rider (PDF)</a><a class='btn' href='/book'>Send another</a><a class='btn ghost' href='/'>Watch shows</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class='foot'><div class='wrap'>© Manifest Texas · <a href='/'>Manifest Texas Live</a> · <a href='https://manifesttexas.com'>manifesttexas.com</a> · <a href='https://manifesttexas.com/assets/docs/manifest-texas-live-venue-packages-2026-12-v2.pdf'>Packages (PDF)</a> · <a href='mailto:anthonyjones@manifesttexas.com'>anthonyjones@manifesttexas.com</a></div></footer>
+<script type='module' src='/assets/book.js?v=c6c6331cfe'></script>
+<script type='module' src='/assets/app-mode.js?v=9df1db92d7'></script>
+</body>
+</html>
