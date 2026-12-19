@@ -79,11 +79,41 @@
       ]
     },
     {
-      "source": "/livesite/(.*)",
+      "source": "/livesite/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/livesite/((?!fonts/).*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ]
+    },
+    {
+      "source": "/livesite/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

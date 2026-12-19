@@ -1,0 +1,99 @@
+import { $, toast, busy } from './common.js';
+
+// The venue internet check (/speed): measures the delay to the site and how fast this network can send data up,
+// which is what a live stream needs. A show stream sends about 2.6 Mbps (720p video plus sound), and with headroom
+// for the room filling up, 5 Mbps of upload is the safe floor. Random bytes are sent so nothing compresses them.
+const STREAM = 2.6, SAFE = 5, GOOD = 10, PER_CAM = 4;
+const CHUNK = 1024 * 1024, ROUNDS = 4, PARALLEL = 2, ROUND_MAX = 20000;
+let result = null;
+
+const ms = () => performance.now();
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 };
+function bytes(n) {
+  const b = new Uint8Array(n);
+  for (let i = 0; i < n; i += 65536) crypto.getRandomValues(b.subarray(i, Math.min(n, i + 65536)));
+  return b;
+}
+async function call(url, opts) {
+  let r;
+  try { r = await fetch(url, { cache: 'no-store', ...opts }) }
+  catch (e) { if (e && e.name === 'AbortError') throw e; throw new Error('No connection. Check this phone is on the network you want to test.') }
+  if (r.status === 429) throw new Error('Too many checks from this network. Try again in ten minutes.');
+  if (!r.ok) throw new Error('The check could not finish. Try again in a minute.');
+  return r.json();
+}
+
+function gauge(mbps, tone) {
+  const f = Math.min(1, Math.max(0, mbps) / 25);
+  $('#arc').setAttribute('stroke-dashoffset', String(75 - 75 * f));
+  $('#g').className = 'gauge' + (tone ? ' ' + tone : '');
+  $('#up').textContent = mbps >= 100 ? Math.round(mbps) : mbps.toFixed(1);
+}
+function verdict(tone, title, text) {
+  const v = $('#v'); v.className = 'verdict' + (tone ? ' ' + tone : '');
+  v.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+}
+const toneOf = up => up >= GOOD ? 'good' : up >= SAFE ? 'ok' : up >= 3 ? 'low' : 'bad';
+
+async function ping() {
+  const times = [];
+  for (let i = 0; i < 6; i++) { const t = ms(); await call('/api/speed?a=ping&r=' + Math.random()); times.push(ms() - t) }
+  const t = times.slice(1);
+  const jitter = t.slice(1).reduce((n, x, i) => n + Math.abs(x - t[i]), 0) / Math.max(1, t.length - 1);
+  return { ping: median(t), jitter };
+}
+async function upload(onRound) {
+  const body = bytes(CHUNK), warm = bytes(256 * 1024);
+  await call('/api/speed', { method: 'POST', body: warm, headers: { 'content-type': 'application/octet-stream' } });
+  const speeds = [];
+  for (let r = 0; r < ROUNDS; r++) {
+    const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), ROUND_MAX), t = ms();
+    try {
+      await Promise.all(Array.from({ length: PARALLEL }, () => call('/api/speed', { method: 'POST', body, signal: ctl.signal, headers: { 'content-type': 'application/octet-stream' } })));
+    } catch (e) {
+      if (e && e.name === 'AbortError') { speeds.push(CHUNK * PARALLEL * 8 / ROUND_MAX / 1000 / 2); onRound(median(speeds)); break }
+      throw e;
+    } finally { clearTimeout(stop) }
+    speeds.push(CHUNK * PARALLEL * 8 / (ms() - t) / 1000);
+    onRound(median(speeds));
+  }
+  return median(speeds.length > 2 ? speeds.slice(1) : speeds);
+}
+
+async function run(btn) {
+  busy(btn, true, 'Checking…'); $('#share').hidden = true; result = null;
+  gauge(0); $('#ping').textContent = '–'; $('#jit').textContent = '–';
+  verdict('', 'Checking the delay…', 'Hold on a few seconds. Keep this screen open.');
+  try {
+    const p = await ping();
+    $('#ping').textContent = Math.round(p.ping);
+    $('#jit').textContent = p.jitter < 15 ? 'Steady' : p.jitter < 40 ? 'Some wobble' : 'Shaky';
+    verdict('', 'Checking the upload…', 'Sending test data the way a live stream would.');
+    const up = await upload(v => gauge(v, toneOf(v)));
+    const tone = toneOf(up), cams = Math.max(1, Math.floor(up / PER_CAM));
+    gauge(up, tone);
+    const shaky = p.jitter >= 40 ? ' The connection is also shaky, so a cable or hotspot would help.' : '';
+    const T = {
+      good: ['Good to go', `Plenty for an HD stream, with room for ${cams > 10 ? 'more than 10' : 'about ' + cams} cameras on this network at once.${shaky}`],
+      ok: ['Good for one stream', `Enough for one HD stream from a phone or laptop (it needs about ${STREAM} Mbps). A full crew setup with several cameras needs ${GOOD} Mbps. Keep other devices off this network during the show.${shaky}`],
+      low: ['Tight', `Streaming may stutter. Plug in with a cable or use a hotspot, or stream at a lower quality. It needs ${SAFE} Mbps to be safe.`],
+      bad: ['Not enough to stream', `Switch to a cable or a phone hotspot and run this again. A show needs at least ${SAFE} Mbps of upload.`]
+    }[tone];
+    verdict(tone, T[0], T[1]);
+    result = { up, ping: Math.round(p.ping), title: T[0] };
+    $('#share').hidden = false;
+  } catch (e) {
+    gauge(0, 'bad'); verdict('bad', 'The check stopped', e.message || 'Try again in a minute.');
+  } finally { busy(btn, false); btn.textContent = result ? 'Run it again' : 'Run the check' }
+}
+
+$('#go').addEventListener('click', e => run(e.currentTarget));
+$('#share').addEventListener('click', async () => {
+  if (!result) return;
+  const text = `Venue internet check: ${result.up.toFixed(1)} Mbps upload, ${result.ping} ms delay. ${result.title}.`;
+  const url = location.origin + '/speed';
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Venue internet check', text, url }); return }
+    await navigator.clipboard.writeText(`${text} ${url}`); toast('Result copied. Paste it in a text or email.');
+  } catch (e) { if (e && e.name !== 'AbortError') toast('Couldn’t open sharing here.', true) }
+});

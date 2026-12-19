@@ -1,0 +1,137 @@
+// Turns any stream source into a player: Mux (built in), YouTube, Twitch, Kick, Vimeo, Facebook, or a raw HLS/MP4 link.
+// Every player gets the Manifest Texas logo in the corner like a TV network bug, and can be sent to a TV: AirPlay from Safari, Chromecast from Chrome.
+export function embedFor(url, host = (typeof location !== 'undefined' ? location.hostname : 'localhost')) {
+  let u;
+  try { u = new URL(url) } catch { return null }
+  if (u.protocol !== 'https:') return null;
+  const h = u.hostname.replace(/^(www|m)[.]/, '');
+  const path = u.pathname.replace(/[/]+$/, '');
+  if (/[.]m3u8$/i.test(path)) return { type: 'hls', src: url };
+  if (/[.](mp4|webm|mov)$/i.test(path)) return { type: 'video', src: url };
+  if (h === 'youtu.be') return yt(path.slice(1));
+  if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    if (u.searchParams.get('v')) return yt(u.searchParams.get('v'));
+    const m = /^[/](?:live|embed|shorts)[/]([A-Za-z0-9_-]{6,})/.exec(path);
+    if (m) return yt(m[1]);
+    return null;
+  }
+  if (h === 'twitch.tv' || h === 'player.twitch.tv') {
+    if (h === 'player.twitch.tv') { u.searchParams.set('parent', host); return { type: 'iframe', src: u.toString() } }
+    const v = /^[/]videos[/]([0-9]+)/.exec(path);
+    if (v) return { type: 'iframe', src: `https://player.twitch.tv/?video=${v[1]}&parent=${encodeURIComponent(host)}&autoplay=true` };
+    const ch = path.split('/')[1];
+    return ch ? { type: 'iframe', src: `https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${encodeURIComponent(host)}&autoplay=true` } : null;
+  }
+  if (h === 'kick.com' || h === 'player.kick.com') { const ch = path.split('/').filter(Boolean).pop(); return ch ? { type: 'iframe', src: `https://player.kick.com/${encodeURIComponent(ch)}?autoplay=true` } : null }
+  if (h === 'vimeo.com' || h === 'player.vimeo.com') {
+    const ev = /[/]event[/]([0-9]+)/.exec(path);
+    if (ev) return { type: 'iframe', src: `https://vimeo.com/event/${ev[1]}/embed` };
+    const id = /[/](?:video[/])?([0-9]+)(?:[/]([0-9a-f]+))?/.exec(path);
+    if (id) return { type: 'iframe', src: `https://player.vimeo.com/video/${id[1]}?autoplay=1${id[2] ? '&h=' + id[2] : ''}` };
+    return null;
+  }
+  if (h === 'facebook.com' || h === 'fb.watch') return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true` };
+  return { type: 'iframe', src: url };
+  function yt(id) { return /^[A-Za-z0-9_-]{6,20}$/.test(id || '') ? { type: 'iframe', src: `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1` } : null }
+}
+
+const loaded = {};
+function loadScript(src) {
+  if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('The video player couldn’t load. Check your signal, then tap Try again.')) }; document.head.appendChild(s) });
+  return loaded[src];
+}
+// Google’s cast script: once it’s on the page, Mux Player shows a Chromecast button whenever a TV is on the same Wi-Fi.
+// It only helps in Chrome, and the player never waits long for it.
+const CAST = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+// The cast library is big, so it only loads in Chrome on Wi-Fi or a strong signal, and the stream never waits for it.
+function castLater() {
+  try {
+    const c = navigator.connection || {};
+    if (!window.chrome || /iPhone|iPad|iPod/.test(navigator.userAgent) || c.saveData || c.type === 'cellular' || /2g|3g/.test(c.effectiveType || '')) return;
+    setTimeout(() => loadScript(CAST).catch(() => {}), 1500);
+  } catch { }
+}
+// Mux Player, pinned to one version so phones keep it cached instead of fetching it again
+const MUXP = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3.14.1/dist/mux-player.js';
+const weak = () => { try { const c = navigator.connection || {}; return !!(c.saveData || /2g|3g/.test(c.effectiveType || '') || document.documentElement.classList.contains('lite')) } catch { return false } };
+
+// The Manifest Texas Live bug: the logo sits in the bottom-right corner like a TV network's, with a LIVE or REPLAY tag
+// under it and a light sweep across the chrome every few seconds. It fades in when the stream starts.
+const LOGO = '/assets/img/logo-manifest-texas-bug.png';
+const BUG_CSS = `.mtl-bug{position:absolute;right:max(3%,12px);bottom:max(10%,50px);z-index:4;width:clamp(78px,17%,230px);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;opacity:0;transform:scale(.92);animation:mtlIn .9s .4s cubic-bezier(.2,.8,.2,1) forwards}
+.mtl-bug .lg{position:relative;width:100%;aspect-ratio:400/164;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 2px 8px rgba(0,0,0,.55))}
+.mtl-bug .lg img{width:100%;height:100%;display:block}
+.mtl-bug .sh{position:absolute;inset:0;-webkit-mask:url(${LOGO}) center/100% 100% no-repeat;mask:url(${LOGO}) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:mtlShine 10s 2s ease-in-out infinite}
+.mtl-bug .tg{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:#e0102f;color:#fff;font:800 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mtl-bug .tg i{width:5px;height:5px;border-radius:50%;background:#fff;animation:mtlDot 1.6s ease-in-out infinite}
+.mtl-bug.replay .tg{background:rgba(20,22,26,.78);color:#e9edf1}
+.mtl-bug.replay .tg i{display:none}
+@keyframes mtlIn{to{opacity:.9;transform:none}}
+@keyframes mtlShine{0%,78%{background-position:120% 0}100%{background-position:-20% 0}}
+@keyframes mtlDot{50%{opacity:.25}}
+@media (min-width:700px){.mtl-bug .tg{font-size:12px;padding:4px 9px}.mtl-bug .tg i{width:6px;height:6px}}
+@media (prefers-reduced-motion:reduce){.mtl-bug{animation:none;opacity:.9;transform:none}.mtl-bug .sh,.mtl-bug .tg i{animation:none}}`;
+function addBug(box, live) {
+  if (!document.getElementById('mtlBugCss')) { const st = document.createElement('style'); st.id = 'mtlBugCss'; st.textContent = BUG_CSS; document.head.appendChild(st) }
+  if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+  const b = document.createElement('div');
+  b.className = 'mtl-bug' + (live ? '' : ' replay'); b.setAttribute('aria-hidden', 'true');
+  const lg = document.createElement('div'); lg.className = 'lg';
+  const img = document.createElement('img'); img.src = LOGO; img.alt = '';
+  const sh = document.createElement('span'); sh.className = 'sh';
+  lg.append(img, sh);
+  const tg = document.createElement('span'); tg.className = 'tg';
+  tg.append(document.createElement('i'), live ? 'Live' : 'Replay');
+  b.append(lg, tg); box.appendChild(b);
+  return b;
+}
+
+/* Put the right player into `box`. Returns a function that tears it down. */
+export async function mountPlayer(box, src, { title = '', poster = '', accent = '#e9edf1' } = {}) {
+  box.querySelectorAll('iframe,video,mux-player,.waitcard,.blocker,.mtl-bug').forEach(n => n.remove());
+  if (src.kind === 'mux') {
+    await loadScript(MUXP); castLater();
+    const p = document.createElement('mux-player');
+    // no bigger picture than the player can show (a phone never pulls 1080p into a small screen), and 720p at most on a weak signal
+    p.setAttribute('cap-rendition-to-player-size', '');
+    if (weak()) p.setAttribute('max-auto-resolution', '720p');
+    p.setAttribute('playback-id', src.playbackId);
+    p.setAttribute('stream-type', src.live ? 'live' : 'on-demand');
+    if (src.token) p.setAttribute('playback-token', src.token);
+    if (src.thumb) p.setAttribute('thumbnail-token', src.thumb);
+    if (src.story) p.setAttribute('storyboard-token', src.story);
+    p.setAttribute('autoplay', 'muted');
+    p.setAttribute('accent-color', accent);
+    p.setAttribute('metadata-video-title', title);
+    p.setAttribute('playsinline', '');
+    box.appendChild(p);
+    const bug = addBug(box, src.live);
+    return () => { p.remove(); bug.remove() };
+  }
+  if (src.kind === 'link') {
+    const e = embedFor(src.url);
+    if (!e) throw new Error('This stream link is not supported.');
+    if (e.type === 'iframe') {
+      const f = document.createElement('iframe');
+      f.src = e.src; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.title = title || 'Live stream';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.appendChild(f);
+      const bug = addBug(box, src.live !== false);
+      return () => { f.remove(); bug.remove() };
+    }
+    const v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true; if (poster) v.poster = poster;
+    v.setAttribute('x-webkit-airplay', 'allow');  // AirPlay button in Safari's own controls
+    box.appendChild(v);
+    const bug = addBug(box, src.live !== false);
+    if (e.type === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) {
+      await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js');
+      const hls = new window.Hls({ lowLatencyMode: true });
+      hls.loadSource(e.src); hls.attachMedia(v);
+      return () => { hls.destroy(); v.remove(); bug.remove() };
+    }
+    v.src = e.src;
+    return () => { v.pause(); v.remove(); bug.remove() };
+  }
+  throw new Error(src.reason || 'The stream is not connected yet.');
+}

@@ -1,0 +1,475 @@
+import { $, $$, api, esc, money, when, untilParts, toast, modal, busy, store, deviceId, EMOTES, emotify, shrinkImage, share, copy, every } from './common.js';
+import { mountPlayer } from './player.js';
+
+const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
+const PK = 'mtl:pass:' + slug;
+const app = $('#app');
+const qs = new URLSearchParams(location.search);
+let show = null;
+let ticket = store.get(PK);              // { pass, tier, name }
+let hostTok = store.get('mtl:admin');     // logged-in host can watch and chat as the host
+const dev = deviceId();
+const S = { status: null, rendered: null, teardown: null, lastChat: 0, seen: new Set(), timers: [], tab: 'chat', shoutQ: [], shouting: false, seat: 'ok', vipRoom: null, count: 0 };
+
+const liveApi = (a, extra = {}) => api('/api/live', { a, slug, pass: ticket && ticket.pass, device: dev, ...extra }, { headers: hostTok && !ticket ? { 'x-admin': hostTok } : {} });
+const myName = () => store.get('mtl:name:' + slug) || (ticket && (ticket.name || '').split(' ')[0]) || (isHost() ? 'Manifest Texas' : 'Fan');
+const showCity = () => store.get('mtl:city', true) !== false;
+const isHost = () => !!hostTok && !ticket;
+const isVip = () => (ticket && ticket.tier === 'vip') || isHost();
+const priceLabel = () => show.free ? 'Free' : show.ga.nyp ? `Pay what you want · from ${money(Math.max(show.ga.price, 100))}` : money(show.ga.price);
+
+function savePass(r) {
+  ticket = { pass: r.pass, tier: r.tier, name: r.name || '' };
+  store.set(PK, ticket);
+}
+function cleanUrl() { history.replaceState(null, '', location.pathname) }
+
+async function init() {
+  if (!slug) { app.innerHTML = '<div class="empty" style="margin:40px 16px">No show picked. <a href="/">See all shows</a></div>'; return }
+  try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}${hostTok ? '&preview=1&t=' + Date.now() : ''}`)).show }
+  catch (e) { app.innerHTML = `<div class="empty" style="margin:40px 16px">${esc(e.message)} <a href="/">See all shows</a></div>`; return }
+  document.title = `${show.artist || show.title} · Manifest Texas Live`;
+  $('#topTitle').textContent = show.artist || show.title;
+
+  if (qs.get('pass')) { const p = qs.get('pass'); ticket = { pass: p, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(p.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ticket.tier = o.t; ticket.name = o.n } catch { } store.set(PK, ticket) }
+  const paid = qs.get('paid'), tip = qs.get('tip'), code = qs.get('code');
+  if (paid || tip || qs.get('pass') || code) cleanUrl();
+  if (paid) {
+    app.innerHTML = '<div class="empty" style="margin:40px 16px">Locking in your ticket…</div>';
+    for (let i = 0; i < 4; i++) {
+      try { savePass(await api('/api/public', { a: 'claim', slug, session: paid })); toast(ticket.tier === 'vip' ? "You're VIP. Welcome in 💎" : "You're in! Welcome to the virtual crowd 🎟"); break }
+      catch (e) { if (e.status === 402 && i < 3) { await new Promise(r => setTimeout(r, 2500)); continue } toast(e.message, true); break }
+    }
+  }
+  if (ticket || hostTok) enterStage(); else renderGate();
+  if (tip && ticket) api('/api/public', { a: 'tipclaim', slug, session: tip }).then(r => toast(`Tip sent: ${money(r.amount)}. It's in the chat 🔥`)).catch(e => toast(e.message, true));
+  if (code && !ticket) codeModal(code);
+}
+
+/* ============ the gate: buy, free access, codes ============ */
+function renderGate(note = '') {
+  stopTimers();
+  let tier = 'ga';
+  const v = show.vip;
+  const statusPill = show.status === 'live' ? `<span class="pill live">Live</span> <span class="pill count">👥 ${show.watching} watching</span>` : show.status === 'ended' ? (show.replay ? '<span class="pill">Replay</span>' : '<span class="pill">Ended</span>') : `<span class="pill count">${esc(when(show.startsAt))}</span>`;
+  app.innerHTML = `<div class="gate">
+    <div class="poster" ${show.poster ? `style="background-image:url('${esc(show.poster)}')"` : ''}>${show.poster ? '' : `<div class="ph">${esc(show.artist || show.title)}</div>`}</div>
+    <div>
+      <div class="row">${statusPill}${v ? '<span class="pill vip">VIP available</span>' : ''}</div>
+      <h1 style="margin-top:12px">${esc(show.artist || show.title)}</h1>
+      <p class="lead">${esc([show.title && show.title !== show.artist ? show.title : '', show.venue, show.city].filter(Boolean).join(' · '))}<br>${esc(when(show.startsAt))}</p>
+      <div id="gateCd"></div>
+      ${note ? `<p class="err" style="margin-top:12px">${esc(note)}</p>` : ''}
+      ${show.status === 'ended' && !show.replay ? '<div class="card" style="margin-top:18px">This show is over. <a href="/#follow">Follow</a> so you hear about the next one.</div>' : `
+      <div class="tiers">
+        <button class="tier on" data-tier="ga"><span class="nm">Virtual ticket</span><span class="price">${esc(priceLabel())}</span><span class="perks">Watch live on your phone · chat · join the virtual crowd · wave to the venue screen</span></button>
+        ${v ? `<button class="tier vipt" data-tier="vip"><span class="nm">💎 VIP virtual ticket</span><span class="price">${money(v.price)}</span><span class="perks">${esc(v.perks || 'Everything in the virtual ticket, plus a VIP badge, the virtual meet & greet with the artist, and priority on the venue screen.')}</span>${v.cap ? `<span class="left pill ${v.left ? 'vip' : 'bad'}">${v.left ? v.left + ' left' : 'Sold out'}</span>` : ''}</button>` : ''}
+      </div>
+      <form id="buy" class="card">
+        <div class="grid2">
+          <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" maxlength="30" required></label>
+          <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
+        </div>
+        <label class="field ${show.ga.nyp ? '' : 'hidden'}" id="nypField"><span>Your price (USD)</span><input type="number" name="amount" min="${Math.max(show.ga.price, 100) / 100}" step="1" value="${Math.max(show.ga.price, 100) / 100}" inputmode="decimal"></label>
+        <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts and drops from Manifest Texas</span></label>
+        <button class="btn primary block" id="buyBtn" type="submit"></button>
+        <p class="err" id="buyErr"></p>
+        <div class="row" style="justify-content:space-between"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a guest-list code?</button></div>
+        <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. Promo codes work at checkout. Each ticket plays on one screen at a time. ${show.free ? 'Free access is for people on the Manifest Texas email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
+      </form>`}
+      ${aboutHtml()}
+    </div>
+  </div>`;
+  const cd = $('#gateCd');
+  const tick = () => { const p = untilParts(show.startsAt); cd.innerHTML = p && show.status === 'scheduled' ? `<div class="count-down" style="justify-content:flex-start">${cdHtml(p)}</div>` : '' };
+  tick(); S.timers.push(setInterval(tick, 1000));
+  const form = $('#buy');
+  if (!form) return;
+  const btn = $('#buyBtn');
+  const label = () => {
+    if (tier === 'vip') btn.textContent = `Get VIP · ${money(v.price)}`;
+    else if (show.free) btn.textContent = 'Get free access';
+    else if (show.ga.nyp) btn.textContent = 'Get my ticket';
+    else btn.textContent = `Get my ticket · ${money(show.ga.price)}`;
+    $('#nypField').classList.toggle('hidden', !(tier === 'ga' && show.ga.nyp));
+    if (!show.payments && !(tier === 'ga' && show.free)) { btn.disabled = true; $('#buyErr').textContent = 'Ticket sales open soon.' } else { btn.disabled = false; $('#buyErr').textContent = '' }
+  };
+  label();
+  $$('.tier').forEach(b => b.addEventListener('click', () => { if (b.querySelector('.pill.bad')) return; tier = b.dataset.tier; $$('.tier').forEach(x => x.classList.toggle('on', x === b)); label() }));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#buyErr').textContent = '';
+    busy(btn, true);
+    try {
+      if (tier === 'ga' && show.free) {
+        savePass(await api('/api/public', { a: 'rsvp', slug, email: form.email.value, name: form.name.value, optin: true }));
+        store.set('mtl:name:' + slug, form.name.value.trim().split(' ')[0]);
+        toast("You're in! 🎟"); enterStage(); return;
+      }
+      const r = await api('/api/public', { a: 'checkout', slug, tier, email: form.email.value, name: form.name.value, optin: form.optin.checked, amount: show.ga.nyp && tier === 'ga' ? Math.round(+form.amount.value * 100) : undefined });
+      store.set('mtl:name:' + slug, form.name.value.trim().split(' ')[0]);
+      location.href = r.url;
+    } catch (err) { $('#buyErr').textContent = err.message; busy(btn, false) }
+  });
+  $('#haveTicket').addEventListener('click', restoreModal);
+  $('#haveCode').addEventListener('click', () => codeModal(''));
+}
+
+function aboutHtml(where = '') {
+  if (!show.about && !(show.lineup || []).length) return '';
+  return `<div class="about ${where}" ${where ? '' : 'style="padding-left:0;padding-right:0"'}>${show.lineup.length ? `<h3>Lineup</h3><ul>${show.lineup.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${show.about ? `<h3>About</h3><p style="white-space:pre-line;margin:0">${esc(show.about)}</p>` : ''}</div>`;
+}
+const cdHtml = p => `${p.d ? `<div><b>${p.d}</b><span>days</span></div>` : ''}<div><b>${p.h}</b><span>hrs</span></div><div><b>${String(p.m).padStart(2, '0')}</b><span>min</span></div><div><b>${String(p.s).padStart(2, '0')}</b><span>sec</span></div>`;
+
+function restoreModal() {
+  modal(`<h3>Find my ticket</h3><p class="steel">Enter the email you used. Your ticket opens on this device.</p>
+    <form id="rf"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label><button class="btn primary block">Open my ticket</button><p class="err"></p></form>`, {
+    onOpen: (m, close) => m.querySelector('#rf').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
+      try { savePass(await api('/api/public', { a: 'restore', slug, email: f.email.value })); close(); toast('Ticket found. Enjoy the show!'); enterStage() }
+      catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
+    })
+  });
+}
+function codeModal(code) {
+  modal(`<h3>Guest-list code</h3><p class="steel">Got a code from Manifest Texas or the artist? Enter it here.</p>
+    <form id="cf"><label class="field"><span>Code</span><input type="text" name="code" value="${esc(code)}" autocapitalize="characters" required></label>
+    <div class="grid2"><label class="field"><span>First name</span><input type="text" name="name" maxlength="30" required></label><label class="field"><span>Email</span><input type="email" name="email" required></label></div>
+    <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts from Manifest Texas</span></label>
+    <button class="btn primary block">Unlock</button><p class="err"></p></form>`, {
+    onOpen: (m, close) => m.querySelector('#cf').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
+      try { savePass(await api('/api/public', { a: 'redeem', slug, code: f.code.value, email: f.email.value, name: f.name.value, optin: f.optin.checked })); store.set('mtl:name:' + slug, f.name.value.trim().split(' ')[0]); close(); toast(ticket.tier === 'vip' ? "VIP unlocked 💎" : "You're on the list 🎟"); enterStage() }
+      catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
+    })
+  });
+}
+
+/* ============ the stage: player, chat, crowd, VIP ============ */
+function enterStage() {
+  stopTimers();
+  const v = show.vip;
+  app.innerHTML = `<div class="watch on">
+    <section class="stage">
+      <div class="player" id="player"></div>
+      <div id="vipBanner"></div>
+      <div class="infobar">
+        <div class="row"><span id="stPill"></span><span class="pill count" id="cnt">👥 –</span>${isVip() && !isHost() ? '<span class="pill vip">💎 VIP</span>' : ''}${isHost() ? '<span class="pill">Host view</span>' : ''}</div>
+        <div><h1 id="stTitle">${esc(show.artist || show.title)}</h1><div class="sub" id="stSub">${esc(subLine())}</div></div>
+        <div class="actions"${isHost() ? ' style="flex-wrap:wrap"' : ''}>
+          ${show.tips && !isHost() ? '<button class="btn" id="tipBtn">🔥 Tip</button>' : ''}
+          ${show.waves && !isHost() ? '<button class="btn" id="waveBtn">👋 Wave to the venue</button>' : ''}
+          ${isHost() ? '<button class="btn" id="editShowBtn">✏️ Edit show</button>' : ''}
+          <button class="btn" id="shareBtn">↗ Share</button>
+          ${v && !isVip() ? '<button class="btn vip" id="upBtn">💎 Go VIP</button>' : ''}
+          ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button>' : ''}
+        </div>
+      </div>
+      ${aboutHtml('desk')}
+    </section>
+    <aside class="side">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="chat">Chat</button>
+        <button data-tab="crowd">Crowd <span class="n" id="crowdN">–</span></button>
+        ${v || isHost() ? '<button data-tab="vip">VIP</button>' : ''}
+      </div>
+      <div class="pane" id="pane-chat">
+        <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
+          <div class="msgs" id="msgs" aria-live="polite"><div class="msg sys">Welcome to the virtual crowd. Be cool, have fun. 🤠</div></div>
+          <button class="btn sm primary newpill hidden" id="newPill">New messages ↓</button>
+        </div>
+        <div class="composer">
+          <div class="me"><span>Chatting as <b id="meName"></b></span><button id="editMe">Change name / city</button></div>
+          <div class="emotes">${Object.entries(EMOTES).map(([k, e]) => `<button type="button" data-emote=":${k}:" title=":${k}:">${e}</button>`).join('')}</div>
+          <form id="chatForm"><input type="text" id="chatIn" maxlength="200" placeholder="Send a message" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="submit">Chat</button></form>
+        </div>
+      </div>
+      <div class="pane hidden" id="pane-crowd"><div class="crowdpane" id="crowdBody"><p class="muted">Counting the crowd…</p></div></div>
+      <div class="pane hidden" id="pane-vip"><div class="crowdpane" id="vipBody"></div></div>
+    </aside>
+    ${aboutHtml('mob')}
+  </div>`;
+  $('#meName').textContent = myName();
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $('#chatForm').addEventListener('submit', sendChat);
+  $$('[data-emote]').forEach(b => b.addEventListener('click', () => { const i = $('#chatIn'); i.value = (i.value + ' ' + b.dataset.emote).trim() + ' '; i.focus() }));
+  $('#editMe').addEventListener('click', meModal);
+  $('#shareBtn').addEventListener('click', () => share(`${show.artist || show.title} live on Manifest Texas`, `${location.origin}/watch/${slug}`));
+  $('#editShowBtn') && $('#editShowBtn').addEventListener('click', editThisShow);
+  $('#tipBtn') && $('#tipBtn').addEventListener('click', tipModal);
+  $('#waveBtn') && $('#waveBtn').addEventListener('click', waveModal);
+  $('#upBtn') && $('#upBtn').addEventListener('click', upgrade);
+  $('#linkBtn') && $('#linkBtn').addEventListener('click', linkModal);
+  const msgs = $('#msgs');
+  msgs.addEventListener('scroll', () => { if (nearBottom()) $('#newPill').classList.add('hidden') });
+  $('#newPill').addEventListener('click', () => { msgs.scrollTop = msgs.scrollHeight; $('#newPill').classList.add('hidden') });
+  renderVip();
+  setStatus(show.status);
+  beat(); pollChat();
+  // the crowd heartbeat keeps its beat even on a weak signal (so you stay in the count); chat and the crowd list slow down there
+  S.timers.push(every(15000, beat, 1));
+  S.timers.push(every(3000, pollChat));
+  S.timers.push(every(15000, () => { if (S.tab === 'crowd') return loadCrowd() }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { beat(); pollChat() } });
+}
+function stopTimers() { S.timers.forEach(clearInterval); S.timers = [] }
+const subLine = () => [show.title && show.title !== show.artist ? show.title : '', [show.venue, show.city].filter(Boolean).join(', '), when(show.startsAt)].filter(Boolean).join(' · ');
+
+/* ---------- host: edit the show right here (date, time, title, price, soundcheck) ---------- */
+async function editThisShow() {
+  const b = $('#editShowBtn'); busy(b, true);
+  try {
+    const m = await import('./djbook.js');
+    await m.editShow({ slug, onSaved: async () => {
+      try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}&preview=1&t=${Date.now()}`)).show } catch { return }
+      document.title = `${show.artist || show.title} · Manifest Texas Live`;
+      $('#topTitle').textContent = show.artist || show.title;
+      const h = $('#stTitle'), sb = $('#stSub'); if (h) h.textContent = show.artist || show.title; if (sb) sb.textContent = subLine();
+      S.rendered = null; setStatus(show.status);
+    } });
+  } catch (e) { toast(e.message, true) }
+  busy(b, false);
+}
+
+function setTab(t) {
+  S.tab = t;
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.pane').forEach(p => p.classList.toggle('hidden', p.id !== 'pane-' + t));
+  if (t === 'crowd') loadCrowd();
+  if (t === 'vip') renderVip();
+  if (t === 'chat') { const m = $('#msgs'); m.scrollTop = m.scrollHeight }
+}
+
+function setStatus(st) {
+  const pill = $('#stPill');
+  if (pill) pill.outerHTML = `<span id="stPill" class="pill ${st === 'live' ? 'live' : ''}">${st === 'live' ? 'Live' : st === 'ended' ? (show.replay ? 'Replay' : 'Ended') : 'Starting soon'}</span>`;
+  if (S.rendered === st && S.seat === 'ok') return;
+  S.status = st; show.status = st;
+  renderPlayer();
+}
+
+async function renderPlayer() {
+  const box = $('#player'); if (!box) return;
+  if (S.teardown) { try { S.teardown() } catch { } S.teardown = null }
+  box.innerHTML = '';
+  S.rendered = S.status;
+  const pk = $('#peekBtn'); if (pk && !(S.status === 'scheduled' && !S.peek && isHost())) pk.remove();
+  if (S.seat === 'taken') return seatBlock();
+  if (S.status === 'scheduled' && !isHost()) return waitCard(box);
+  if (S.status === 'scheduled' && !S.peek) return hostWait(box);
+  if (S.status === 'ended' && !show.replay && !isHost()) { box.innerHTML = `<div class="waitcard" ${bg()}><div><h2>That's a wrap</h2><p>Thanks for being in the virtual crowd tonight.</p></div></div>`; return }
+  box.innerHTML = `<div class="waitcard" ${bg()}><div><h2>Connecting…</h2></div></div>`;
+  try {
+    const src = await liveApi('play');
+    if (src.kind === 'wait') return waitCard(box);
+    if (src.kind === 'none') { box.innerHTML = `<div class="waitcard" ${bg()}><div><h2>Stand by</h2><p>${esc(src.reason || 'The stream will start here.')}</p></div></div>`; return }
+    S.teardown = await mountPlayer(box, src, { title: show.artist || show.title, poster: show.poster });
+  } catch (e) {
+    if (e.data && e.data.seat === 'taken') { S.seat = 'taken'; return seatBlock() }
+    box.innerHTML = `<div class="waitcard" ${bg()}><div><h2>Stand by</h2><p>${esc(e.message)}</p><button class="btn" style="margin-top:12px" id="retryPl">Try again</button></div></div>`;
+    $('#retryPl').addEventListener('click', renderPlayer);
+  }
+}
+const bg = () => show.poster ? `style="background-image:url('${esc(show.poster)}')"` : '';
+function waitCard(box) {
+  box.innerHTML = `<div class="waitcard" ${bg()}><div><span class="pill count">You're in 🎟</span><h2 style="margin-top:12px">The stream starts here</h2><p>${esc(when(show.startsAt))} · Pre-show chat is open</p><div class="count-down" id="cd"></div></div></div>`;
+  const tick = () => { const el = $('#cd'); if (!el) return; const p = untilParts(show.startsAt); el.innerHTML = p ? cdHtml(p) : '<div><b>Any</b><span>minute</span></div>' };
+  tick(); S.timers.push(setInterval(tick, 1000));
+}
+// what the host sees before the show starts: when it is, and a way to check the stream early (soundcheck)
+// (the Check button sits with Edit show under the player: on a phone the 16:9 player has no room for it)
+function hostWait(box) {
+  box.innerHTML = `<div class="waitcard" ${bg()}><div><h2>Not live yet</h2><p>${esc(when(show.startsAt))}. When ${esc(show.artist || 'the artist')} starts streaming, it plays here.</p><div class="count-down" id="cd"></div></div></div>`;
+  const tick = () => { const el = $('#cd'); if (!el) return; const p = untilParts(show.startsAt); el.innerHTML = p ? cdHtml(p) : '<div><b>Any</b><span>minute</span></div>' };
+  tick(); S.timers.push(setInterval(tick, 1000));
+  const ed = $('#editShowBtn');
+  if (ed && !$('#peekBtn')) {
+    ed.insertAdjacentHTML('afterend', '<button class="btn" id="peekBtn">▶ Check stream</button>');
+    $('#peekBtn').addEventListener('click', () => { S.peek = true; renderPlayer() });
+  }
+}
+function seatBlock() {
+  const box = $('#player');
+  if (S.teardown) { try { S.teardown() } catch { } S.teardown = null }
+  box.innerHTML = `<div class="blocker"><div><h2>Playing on another screen</h2><p class="steel">Your ticket is open on a different phone or computer. Each ticket plays on one screen at a time.</p><button class="btn primary" id="takeBtn" style="margin-top:12px">Watch here instead</button></div></div>`;
+  S.rendered = 'blocked';
+  $('#takeBtn').addEventListener('click', async () => { await beat(true); if (S.seat === 'ok') renderPlayer() });
+}
+
+async function beat(takeover) {
+  try {
+    const r = await liveApi('beat', { name: myName(), city: showCity(), takeover: takeover === true });
+    S.count = r.count;
+    $('#cnt').textContent = `👥 ${r.count} in the virtual crowd`;
+    $('#topCount').textContent = `👥 ${r.count}`; $('#topCount').classList.remove('hidden');
+    $('#crowdN').textContent = r.count;
+    if (r.seat === 'revoked') { S.seat = 'taken'; $('#player').innerHTML = '<div class="blocker"><div><h2>Ticket refunded</h2><p class="steel">This ticket was cancelled.</p></div></div>'; return }
+    if (r.seat === 'taken' && S.seat !== 'taken') { S.seat = 'taken'; seatBlock() }
+    else if (r.seat === 'ok' && S.seat === 'taken') { S.seat = 'ok'; S.rendered = null }
+    if (r.status !== S.status || S.rendered === null) setStatus(r.status);
+    const roomChanged = (r.vipRoom || null) !== S.vipRoom || r.vipRoomOpen !== S.vipRoomOpen;
+    S.vipRoom = r.vipRoom || null; S.vipRoomOpen = r.vipRoomOpen;
+    if (roomChanged) { renderVip(); if (S.vipRoom && isVip()) toast('💎 The VIP room is open!') }
+    for (const m of r.inbox || []) S.shoutQ.push(m);
+    nextShout();
+  } catch (e) {
+    if (e.status === 401) { store.del(PK); ticket = null; if (hostTok) { store.del('mtl:admin'); hostTok = null } renderGate('Your ticket needs to be opened again.') }
+  }
+}
+
+/* ---------- chat ---------- */
+const nearBottom = () => { const m = $('#msgs'); return !m || m.scrollHeight - m.scrollTop - m.clientHeight < 80 };
+async function pollChat() {
+  try {
+    const r = await liveApi('chat', { since: S.lastChat });
+    addMsgs(r.msgs || []);
+    for (const id of r.del || []) { const el = document.querySelector(`.msg[data-id="${id}"]`); if (el) el.remove() }
+  } catch { }
+}
+function addMsgs(list) {
+  const box = $('#msgs'); if (!box) return;
+  const stick = nearBottom();
+  let added = 0;
+  for (const m of list) {
+    if (S.seen.has(m.id)) continue;
+    S.seen.add(m.id); S.lastChat = Math.max(S.lastChat, m.id); added++;
+    const d = document.createElement('div');
+    d.dataset.id = m.id;
+    if (m.b === 'sys') { d.className = 'msg sys'; d.textContent = emotify(m.t) }
+    else if (m.b === 'tip') {
+      d.className = 'msg tip';
+      d.innerHTML = `<span class="amt">${money(m.amt)}</span><span class="who" style="color:${esc(m.c)}">${esc(m.n)}</span> tipped${m.t ? ': ' : '!'}<span class="tx"></span>`;
+      d.querySelector('.tx').textContent = emotify(m.t || '');
+    } else {
+      d.className = 'msg' + (m.n === myName() ? ' mine' : '');
+      const badge = m.b === 'host' ? '<span class="bd host">HOST</span>' : m.b === 'vip' ? '<span class="bd vip">💎 VIP</span>' : '';
+      d.innerHTML = `${badge}<span class="who" style="color:${esc(m.c || '#e9edf1')}">${esc(m.n)}</span>: <span class="tx"></span>`;
+      d.querySelector('.tx').textContent = emotify(m.t);
+    }
+    box.appendChild(d);
+  }
+  while (box.children.length > 250) box.firstElementChild.remove();
+  if (!added) return;
+  if (stick) box.scrollTop = box.scrollHeight; else $('#newPill').classList.remove('hidden');
+}
+async function sendChat(e) {
+  e.preventDefault();
+  const i = $('#chatIn'), text = i.value.trim();
+  if (!text) return;
+  i.value = '';
+  try { const r = await liveApi('send', { text, name: myName() }); addMsgs([r.msg]); const m = $('#msgs'); m.scrollTop = m.scrollHeight }
+  catch (err) { i.value = text; toast(err.message, true) }
+}
+function meModal() {
+  modal(`<h3>You in the crowd</h3><form id="mf"><label class="field"><span>Name in chat & crowd</span><input type="text" name="name" maxlength="30" value="${esc(myName())}" required></label>
+    <label class="check"><input type="checkbox" name="city" ${showCity() ? 'checked' : ''}> <span>Show my city on the crowd map and venue screen (city only, never your exact location)</span></label>
+    <button class="btn primary block">Save</button></form>`, {
+    onOpen: (m, close) => m.querySelector('#mf').addEventListener('submit', e => { e.preventDefault(); store.set('mtl:name:' + slug, e.target.name.value.trim().slice(0, 30)); store.set('mtl:city', e.target.city.checked); $('#meName').textContent = myName(); close(); beat() })
+  });
+}
+
+/* ---------- the virtual crowd ---------- */
+async function loadCrowd() {
+  try {
+    const c = await liveApi('crowd');
+    const max = Math.max(1, ...c.cities.map(x => x.n));
+    $('#crowdBody').innerHTML = `<div class="bignum">${c.count}<small>in the virtual crowd${c.cityCount ? ` · from ${c.cityCount} ${c.cityCount === 1 ? 'city' : 'cities'}` : ''}</small></div>
+      <p class="muted small" style="margin:10px 0 0">Peak tonight: ${c.peak}${c.vip ? ` · 💎 ${c.vip} VIP` : ''}</p>
+      ${c.cities.length ? `<div class="bars">${c.cities.slice(0, 10).map(x => `<div class="bar"><i style="width:${Math.round(x.n / max * 100)}%"></i><span>${esc(x.label)}</span><span>${x.n}</span></div>`).join('')}</div>` : '<div style="height:16px"></div>'}
+      <h3 style="font-size:18px;margin:0 0 10px">Who's here</h3>
+      <div class="faces">${c.names.map(p => `<span class="face ${p.t === 'vip' ? 'vip' : ''}"><i style="background:${p.t === 'vip' ? 'var(--vip)' : 'var(--steel)'}">${esc((p.n || '?')[0].toUpperCase())}</i>${esc(p.n)}${p.city ? ` <span class="c">· ${esc(p.city)}</span>` : ''}</span>`).join('') || '<span class="muted">Just you so far. Share the link!</span>'}</div>
+      <p class="fine" style="margin-top:16px">Cities come from your connection and are shown city-level only. Turn yours off under "Change name / city".</p>`;
+  } catch (e) { $('#crowdBody').innerHTML = `<p class="muted">${esc(e.message)}</p>` }
+}
+
+/* ---------- VIP ---------- */
+function renderVip() {
+  const body = $('#vipBody'), banner = $('#vipBanner');
+  if (banner) banner.innerHTML = S.vipRoom && isVip() ? `<div class="vipbanner"><span style="font-size:22px">💎</span><div class="grow"><b>VIP meet &amp; greet is open</b><div class="small steel">Tap to join the artist live.</div></div><a class="btn vip sm" href="${esc(S.vipRoom)}" target="_blank" rel="noopener">Join</a></div>` : '';
+  if (!body) return;
+  if (isVip()) {
+    body.innerHTML = `<span class="pill vip">💎 ${isHost() ? 'Host' : 'You are VIP'}</span><h2 style="font-size:30px;margin:12px 0 6px">Virtual meet &amp; greet</h2>
+      ${S.vipRoom ? `<p class="steel">The room is open now. Say hi to the artist face to face.</p><a class="btn vip block" href="${esc(S.vipRoom)}" target="_blank" rel="noopener">Join the VIP room</a><p class="fine" style="margin-top:10px">Opens in a new tab. Allow camera and mic so they can see you. You might show up on the screen at the venue!</p>`
+        : `<p class="steel">The host opens the room during the show. When it opens you'll get a pop-up here, so keep this page open.</p>`}
+      ${show.vip && show.vip.perks ? `<div class="sep"></div><p class="small steel" style="white-space:pre-line">${esc(show.vip.perks)}</p>` : ''}`;
+  } else if (show.vip) {
+    body.innerHTML = `<h2 style="font-size:30px;margin:0 0 6px">Go VIP 💎</h2><p class="steel">${esc(show.vip.perks || 'VIP badge in chat, the virtual meet & greet with the artist, and priority on the venue screen.')}</p>
+      <button class="btn vip block" id="upBtn2">Upgrade to VIP</button>${S.vipRoomOpen ? '<p class="small" style="margin-top:10px;color:var(--vip)">The VIP room is open right now.</p>' : ''}`;
+    $('#upBtn2').addEventListener('click', upgrade);
+  }
+}
+async function upgrade() {
+  if (!ticket) return;
+  if (!confirm(`Upgrade to VIP for ${money(Math.max(50, show.vip.price - (show.ga.price || 0)))}?`)) return;
+  try { const r = await api('/api/public', { a: 'checkout', slug, tier: 'upgrade', pass: ticket.pass, optin: true }); location.href = r.url }
+  catch (e) { toast(e.message, true) }
+}
+
+/* ---------- shoutouts from the stage ---------- */
+function nextShout() {
+  if (S.shouting || !S.shoutQ.length) return;
+  const m = S.shoutQ.shift();
+  S.shouting = true;
+  try { navigator.vibrate && navigator.vibrate([120, 60, 120]) } catch { }
+  const d = document.createElement('div');
+  d.className = 'shout';
+  d.innerHTML = `<div class="inner"><div class="burst">📣</div><div class="kicker">Shoutout from the stage</div><h2></h2><div class="from"></div><button class="btn primary">🙌 Love it</button></div>`;
+  d.querySelector('h2').textContent = emotify(m.msg);
+  d.querySelector('.from').textContent = '— ' + (m.from || 'Manifest Texas');
+  const done = () => { d.remove(); S.shouting = false; setTimeout(nextShout, 400) };
+  d.querySelector('button').addEventListener('click', done);
+  document.body.appendChild(d);
+  setTimeout(() => { if (d.isConnected) done() }, 15000);
+}
+
+/* ---------- tips, waves, links ---------- */
+function tipModal() {
+  let amt = 1000;
+  modal(`<h3>Tip the artist 🔥</h3><p class="steel">Your tip pops up in chat and on the screen at the venue.</p>
+    <div class="chips">${[500, 1000, 2000, 5000].map(a => `<button type="button" data-amt="${a}" class="${a === amt ? 'on' : ''}">${money(a)}</button>`).join('')}<button type="button" data-amt="custom">Other</button></div>
+    <form id="tf"><label class="field hidden" id="customAmt"><span>Amount (USD)</span><input type="number" name="custom" min="1" max="500" step="1" inputmode="decimal"></label>
+    <label class="field"><span>Message (optional)</span><input type="text" name="msg" maxlength="140" placeholder="Play the drop!"></label>
+    <button class="btn vip block">Send tip</button><p class="err"></p></form>`, {
+    onOpen: (m) => {
+      m.querySelectorAll('[data-amt]').forEach(b => b.addEventListener('click', () => {
+        m.querySelectorAll('[data-amt]').forEach(x => x.classList.toggle('on', x === b));
+        const custom = b.dataset.amt === 'custom'; m.querySelector('#customAmt').classList.toggle('hidden', !custom);
+        if (!custom) amt = +b.dataset.amt; else m.querySelector('[name=custom]').focus();
+      }));
+      m.querySelector('#tf').addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target, b = f.querySelector('button');
+        const a = !f.querySelector('#customAmt').classList.contains('hidden') ? Math.round(+f.custom.value * 100) : amt;
+        busy(b, true);
+        try { const r = await api('/api/public', { a: 'tip', slug, pass: ticket.pass, amount: a, msg: f.msg.value, name: myName() }); location.href = r.url }
+        catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
+      });
+    }
+  });
+}
+function waveModal() {
+  let photo = '';
+  modal(`<h3>Wave to the venue 👋</h3><p class="steel">Send a selfie and a quick message. When the host approves it, it pops up on the big screen at the show.</p>
+    <label class="wavepic" id="wp"><span>📸<br>Tap to add a selfie</span><input type="file" accept="image/*" hidden></label>
+    <form id="wf"><label class="field"><span>Message</span><input type="text" name="msg" maxlength="100" placeholder="Hey from El Paso! Wish I was there"></label>
+    <button class="btn primary block">Send my wave</button><p class="err"></p><p class="fine">Keep it friendly. Photos are only shown on the venue screen and are deleted after 3 days.</p></form>`, {
+    onOpen: (m, close) => {
+      const wp = m.querySelector('#wp'), inp = wp.querySelector('input');
+      inp.addEventListener('change', async () => {
+        try { photo = await shrinkImage(inp.files[0]); wp.style.backgroundImage = `url('${photo}')`; wp.querySelector('span').textContent = '' }
+        catch (err) { m.querySelector('.err').textContent = err.message }
+      });
+      m.querySelector('#wf').addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
+        try { await liveApi('wave', { msg: f.msg.value, photo, name: myName(), city: showCity() }); close(); toast('Wave sent! Watch for it on the venue screen 👋') }
+        catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
+      });
+    }
+  });
+}
+function linkModal() {
+  const url = `${location.origin}/watch/${slug}?pass=${encodeURIComponent(ticket.pass)}`;
+  modal(`<h3>Your ticket link</h3><p class="steel">Open this link to watch on another phone, tablet or TV browser. It's your ticket, so don't post it. One screen plays at a time.</p>
+    <div class="copybox"><code>${esc(url)}</code><button class="btn sm" id="cpy">Copy</button></div>`, { onOpen: m => m.querySelector('#cpy').addEventListener('click', () => copy(url, 'Ticket link copied')) });
+}
+
+init();
