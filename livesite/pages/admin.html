@@ -9,9 +9,9 @@
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' href='https://manifesttexas.com/assets/img/favicon-512.png'>
 <link rel='manifest' href='/manifest.webmanifest'>
-<link rel='preload' href='/assets/fonts/archivo-latin.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-latin.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=78949c0b3f'>
+<link rel='preload' href='/assets/fonts/archivo-basic.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-basic.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=7052b64994'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/player.js'>
 <link rel='modulepreload' href='/assets/team.js'>
@@ -26,19 +26,29 @@
 </header>
 <main id='app' class='adm'><div class='empty'>Loading…</div></main>
 <script type='module' src='/assets/admin.js?v=4457680681'></script>
-<script type='module' src='/assets/schedule.js?v=a652d89473'></script>
-<script type='module' src='/assets/calendar.js?v=4ed85ffd65'></script>
+<script type='module-later' src='/assets/schedule.js?v=a652d89473'></script>
+<script type='module-later' src='/assets/calendar.js?v=4ed85ffd65'></script>
 <script type='module' src='/assets/app-mode.js?v=9df1db92d7'></script>
-<script type='module' src='/assets/bookings.js?v=3f01ad96ff'></script>
-<script type='module' src='/assets/reports.js?v=a1dc299ca0'></script>
-<script type='module' src='/assets/creators.js?v=3c89ca8ba3'></script>
-<script type='module' src='/assets/djinvites.js?v=2b9811c60a'></script>
-<script type='module' src='/assets/keepcard.js?v=a072b35ca4'></script>
-<script type='module' src='/assets/venues.js?v=2a31e7658a'></script>
+<script type='module-later' src='/assets/bookings.js?v=3f01ad96ff'></script>
+<script type='module-later' src='/assets/reports.js?v=a1dc299ca0'></script>
+<script type='module-later' src='/assets/creators.js?v=3c89ca8ba3'></script>
+<script type='module-later' src='/assets/djinvites.js?v=2b9811c60a'></script>
+<script type='module-later' src='/assets/keepcard.js?v=a072b35ca4'></script>
+<script type='module-later' src='/assets/venues.js?v=2a31e7658a'></script>
 <script type='module' src='/assets/host2.js'></script>
-<script type='module' src='/assets/setup2.js?v=331b2517ee'></script>
-<script type='module' src='/assets/tipfee.js?v=39e29744aa'></script>
-<script type='module' src='/assets/recmail.js?v=b2e1462f4f'></script>
-<script type='module' src='/assets/links.js?v=ba5648320c'></script>
+<script type='module-later' src='/assets/setup2.js?v=331b2517ee'></script>
+<script type='module-later' src='/assets/tipfee.js?v=39e29744aa'></script>
+<script type='module-later' src='/assets/recmail.js?v=b2e1462f4f'></script>
+<script type='module-later' src='/assets/links.js?v=ba5648320c'></script>
+<script type='module'>
+// The extra tools (calendar, bookings, reports, venues...) load once the main screen is up, so on a weak signal you can log in and
+// see your shows first. Then the page gives them a nudge so each one catches up with what's already on screen.
+const app = document.getElementById('app'); let started = false;
+const go = () => { if (started) return; started = true; obs.disconnect(); clearTimeout(t);
+  Promise.all([...document.querySelectorAll("script[type='module-later']")].map(s => import(s.src).catch(e => console.error(e))))
+    .then(() => { const c = document.createComment(''); app.appendChild(c); setTimeout(() => c.remove(), 0) }) };
+const obs = new MutationObserver(go); obs.observe(app, { childList: true }); const t = setTimeout(go, 2500);
+if (!/Loading/.test(app.textContent)) setTimeout(go, 0);   // the main screen is already up
+</script>
 </body>
 </html>
