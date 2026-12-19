@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Manifest Texas Live · Texas shows, live on your phone</title>
+<meta name='description' content='Watch Manifest Texas shows and artist recording sessions live from anywhere. Virtual tickets, live chat, VIP meet &amp; greets, and shoutouts from the stage.'>
+<meta name='theme-color' content='#050607'>
+<link rel='manifest' href='/manifest.webmanifest'>
+<meta name='mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black'>
+<meta name='apple-mobile-web-app-title' content='Manifest Live'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/mtl-app-180.png'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Texas Live'>
+<meta property='og:title' content='Manifest Texas Live'>
+<meta property='og:description' content='Texas shows, live on your phone. Join the virtual crowd.'>
+<meta property='og:url' content='https://manifesttexaslive.com/'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<meta property='og:image:type' content='image/jpeg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest Texas Live logo'>
+<meta name='twitter:card' content='summary_large_image'>
+<meta name='twitter:title' content='Manifest Texas Live'>
+<meta name='twitter:description' content='Texas shows, live on your phone. Join the virtual crowd.'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<link rel='preload' href='/assets/fonts/archivo-latin.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-latin.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=78949c0b3f'>
+<link rel='modulepreload' href='/assets/common.js'>
+<style>
+/* home: one clean flow (hero → shows → ways in → recording sessions → alerts) */
+.hero.slim { padding: 54px 0 36px; text-align: center; }
+.hero.slim .wrap { display: flex; flex-direction: column; align-items: center; }
+.hero.slim h1 { margin-top: 16px; }
+.hero.slim p { margin: 14px auto 0; text-align: center; }
+.hero .cta2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.hero .sub2 { margin-top: 10px; }
+#shows, #sessions, #follow, #ways { scroll-margin-top: 64px; }
+.sec-h { text-align: center; margin: 0 auto 18px; max-width: 680px; }
+.sec-h .kick { display: inline-block; font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.sec-h h2 { font-size: clamp(30px, 5.5vw, 46px); font-weight: 900; margin: 8px 0 0; }
+.sec-h p { margin: 8px 0 0; color: var(--steel); }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .ways { grid-template-columns: minmax(0, 1fr); } }
+.way { display: flex; flex-direction: column; padding: 22px 20px 20px; border-radius: 18px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0) 60%), var(--panel); text-decoration: none; transition: border-color .15s, transform .15s var(--ease); }
+.way:hover { border-color: var(--steel); transform: translateY(-2px); }
+.way .tag { font: 800 11.5px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.way h3 { font: 900 30px/1.05 var(--display); color: var(--chrome); margin: 10px 0 8px; }
+.way p { color: var(--steel); font-size: 15px; margin: 0; flex: 1; }
+.way .go { margin-top: 16px; font-weight: 800; font-size: 14px; color: var(--chrome); }
+.way .go small { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); }
+.sess { position: relative; overflow: hidden; padding: 38px 20px 30px; border-radius: 22px; border: 1px solid rgba(255,77,77,.32); background: radial-gradient(900px 340px at 50% -20%, rgba(255,59,59,.16), transparent 60%), linear-gradient(180deg, #120a0a, #08090b); text-align: center; }
+.sess .kick { display: inline-flex; align-items: center; gap: 8px; font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #ff6b6b; }
+.sess .kick i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: sessP 1.6s ease-in-out infinite; }
+@keyframes sessP { 50% { opacity: .35 } }
+.sess h2 { font-size: clamp(36px, 7vw, 62px); font-weight: 900; margin: 12px 0 0; background: linear-gradient(180deg, #fff 0%, #c3ccd4 48%, #6f7a84 60%, #eef3f7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sess .intro { max-width: 640px; margin: 12px auto 0; color: var(--steel); font-size: 16px; }
+.sgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px auto 0; max-width: 1100px; text-align: left; }
+@media (max-width: 980px) { .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+.sgrid > div { padding: 16px 16px 15px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(10,11,13,.75); }
+.sgrid .ic { font-size: 22px; line-height: 1; }
+.sgrid b { display: block; margin: 9px 0 3px; font-size: 15.5px; color: var(--chrome); }
+.sgrid span { display: block; font-size: 14px; color: var(--steel); }
+.sess .how { max-width: 700px; margin: 18px auto 0; color: var(--muted); font-size: 14px; }
+.sess .how b { color: var(--chrome); }
+.sess .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.alerts { text-align: center; padding: 30px 20px; border-radius: 22px; border: 1px solid var(--line2); background: var(--panel); }
+.alerts .follow { max-width: 620px; margin: 16px auto 0; text-align: left; }
+.alerts .fine { max-width: 620px; margin: 12px auto 0; }
+#liveSec > h2, #shows > h2, #pastSec > h2, #djSec > h2 { justify-content: center; text-align: center; }
+.foot .wrap { text-align: center; }
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'></div>
+  <a class='btn sm ghost' href='/artists'>Artists</a>
+  <a class='btn sm ghost' href='/book'>Venues</a>
+  <a class='btn sm' href='#follow'>Get alerts</a>
+</header>
+
+<section class='hero slim'>
+  <div class='wrap'>
+    <span class='pill count' id='liveCount'>Texas shows · on your phone</span>
+    <h1>Join the<br>virtual crowd</h1>
+    <p>Watch the show live from anywhere: chat with the crowd, wave to the room, and catch a shoutout from the stage.</p>
+    <div class='cta2'><a class='btn primary' href='#shows'>See upcoming shows</a><a class='btn' href='/vr'>🥽 Enter the VR venue</a></div>
+    <span class='small muted sub2'>On your phone, computer or Meta Quest</span>
+  </div>
+</section>
+
+<main class='wrap'>
+  <section class='section' id='liveSec' hidden><h2><span class='pill live'>Live</span> Happening now</h2><div class='shows' id='liveShows'></div></section>
+  <section class='section' id='shows'><h2>Upcoming streams</h2><div class='shows' id='upShows'><div class='empty'>Loading shows…</div></div></section>
+  <section class='section' id='pastSec' hidden><h2>Replays &amp; past shows</h2><div class='shows' id='pastShows'></div></section>
+  <section class='section' id='djSec' hidden><h2>Artists streaming on Manifest Texas</h2><div class='djrow' id='djList'></div></section>
+
+  <section class='section' id='ways'>
+    <div class='sec-h'><span class='kick'>Bring your crowd</span><h2>Built for the whole scene</h2></div>
+    <div class='ways'>
+      <a class='way' href='/artists'><span class='tag'>Artists</span><h3>Stream your shows</h3><p>Your own channel. Sell virtual tickets to shows and recording sessions, take tips, and get paid straight to your bank. Your team gets its own login.</p><span class='go'>How it works →<small>Rappers, singers, DJs, bands, comedians</small></span></a>
+      <a class='way' href='/creators'><span class='tag'>Creators</span><h3>Make the show your content</h3><p>Film from the crowd with a creator cam, or host a listening party in the VR venue. Tickets sold through your link are credited to you.</p><span class='go'>How it works →<small>Phone-only setup</small></span></a>
+      <a class='way' href='/book'><span class='tag'>Venues &amp; promoters</span><h3>Stream your venue</h3><p>Sell your show to a second crowd online. We run the stream and the tickets, and put the online crowd on your projector.</p><span class='go'>See packages →<small>From $400 a night</small></span></a>
+    </div>
+  </section>
+
+  <section class='section' id='sessions'>
+    <div class='sess'>
+      <span class='kick'><i></i>New · Recording sessions</span>
+      <h2>Get paid to record</h2>
+      <p class='intro'>Artists can now sell tickets to their recording sessions. Fans pay to watch unreleased music get made, live from your studio, and step inside our virtual studio to hear it first.</p>
+      <div class='sgrid'>
+        <div><span class='ic'>💵</span><b>Earn from studio time</b><span>Set your price, add a VIP tier, and take tips while you work.</span></div>
+        <div><span class='ic'>🥽</span><b>A virtual studio</b><span>Fans watch on any screen, or walk into the VR studio under the ON AIR sign.</span></div>
+        <div><span class='ic'>💬</span><b>Fans in the room</b><span>Live chat and shoutouts. Hear what fans think before a track drops.</span></div>
+        <div><span class='ic'>🔒</span><b>Your music stays private</b><span>No clips or replays unless you allow them. Each viewer's name is on the video, so a leak traces to a ticket.</span></div>
+      </div>
+      <p class='how'><b>How it works:</b> tap <b>🎙 Recording session</b> in your Artist Studio, set a price and date, and go live from your phone. We handle tickets, the crowd and payouts.</p>
+      <div class='acts'><a class='btn primary' href='/studio?apply=1'>Start selling your sessions</a><a class='btn' href='/vr?stage=studio&amp;session=1'>🎙 Peek inside the studio</a></div>
+    </div>
+  </section>
+
+  <section class='section' id='follow'>
+    <div class='alerts'>
+      <div class='sec-h' style='margin-bottom:0'><span class='kick'>Never miss a set</span><h2>Get an alert when we go live</h2><p>New shows, ticket drops and go-live alerts, straight to your inbox.</p></div>
+      <form class='follow' id='followForm'>
+        <label class='field'><span>First name</span><input type='text' name='name' autocomplete='given-name' maxlength='30'></label>
+        <label class='field'><span>Email</span><input type='email' name='email' autocomplete='email' required></label>
+        <button class='btn primary' type='submit'>Follow</button>
+      </form>
+      <p class='fine'>By signing up you agree to get emails from Manifest Texas. We don't sell or share your info. Unsubscribe anytime. <a href='/privacy'>Privacy policy</a></p>
+    </div>
+  </section>
+</main>
+<footer class='foot'><div class='wrap'>© Manifest Texas · <a href='https://manifesttexas.com'>manifesttexas.com</a> · <a href='/how-to-buy'>How to get a ticket</a> · <a href='/vr'>VR venue</a> · <a href='/artists'>For artists</a> · <a href='/studio'>Artist Studio</a> · <a href='/guide'>Streaming guide</a> · <a href='/book'>Book a stream</a> · <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href='/delete-account'>Delete my data</a></div></footer>
+<script type='module' src='/assets/home.js?v=538e81730e'></script>
+<script type='module' src='/assets/app-mode.js?v=9df1db92d7'></script>
+</body>
+</html>

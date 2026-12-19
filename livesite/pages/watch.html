@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Watch live · Manifest Texas Live</title>
+<meta name='theme-color' content='#050607'>
+<link rel='manifest' href='/manifest.webmanifest'>
+<meta name='mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black'>
+<meta name='apple-mobile-web-app-title' content='Manifest Live'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<meta name='description' content='Grab a virtual ticket and watch Manifest Texas shows live from anywhere: chat, VIP meet and greets and shoutouts from the stage.'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/mtl-app-180.png'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Texas Live'>
+<meta property='og:title' content='Watch live · Manifest Texas Live'>
+<meta property='og:description' content='Grab a virtual ticket and watch the show live from anywhere.'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<meta property='og:image:type' content='image/jpeg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest Texas Live logo'>
+<meta name='twitter:card' content='summary_large_image'>
+<meta name='twitter:title' content='Watch live · Manifest Texas Live'>
+<meta name='twitter:description' content='Grab a virtual ticket and watch the show live from anywhere.'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
+<link rel='preload' href='/assets/fonts/archivo-latin.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-latin.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=78949c0b3f'>
+<link rel='modulepreload' href='/assets/alerts.js'>
+<link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/player.js'>
+<link rel='modulepreload' href='/assets/safety.js'>
+<link rel='modulepreload' href='/assets/whep.js'>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'><div class='title' id='topTitle'></div></div>
+  <span class='pill count hidden' id='topCount'>👥 0</span>
+  <a class='btn sm ghost' id='vrBtn' href='/vr' title='Watch this show in the VR venue'>🥽 VR</a>
+</header>
+<main id='app'><div class='empty' style='margin:40px 16px'>Loading…</div></main>
+<script>(function(){var s=location.pathname.split('/')[2]||new URLSearchParams(location.search).get('show');if(s)document.getElementById('vrBtn').href='/vr/'+encodeURIComponent(decodeURIComponent(s))})()</script>
+<script type='module' src='/assets/watch.js?v=e3efb31c71'></script>
+<script type='module' src='/assets/lineup.js?v=a5218c3f1e'></script>
+<script type='module' src='/assets/app-mode.js?v=9df1db92d7'></script>
+<script type='module' src='/assets/cams.js?v=4f9a5714f8'></script>
+<script type='module' src='/assets/keep.js?v=a2238aea2e'></script>
+<script type='module' src='/assets/live2.js?v=f52c1f1bf0'></script>
+<script type='module' src='/assets/textme.js?v=1376f0fddf'></script>
+<script type='module' src='/assets/session.js'></script>
+</body>
+</html>

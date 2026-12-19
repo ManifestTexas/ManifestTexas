@@ -194,7 +194,9 @@ async function controlView(id) {
   const photos = {};   // fans' wave photos already here: the server sends each one once
   const load = async () => {
     try {
-      const r = await A('control', { id, h: lastH, have: Object.keys(photos) });
+      const body = { id, h: lastH, have: Object.keys(photos) };
+      // the light poll (api/control.js); the full one in api/admin.js if this deploy doesn't have it yet
+      const r = await api('/api/control', body, { headers: { authorization: 'Bearer ' + token }, timeout: 15000 }).catch(e => { if (e.status === 404) return A('control', body); if (e.status === 401) logout(); throw e });
       if (r.same && data) return;             // nothing changed since the last look: no download, no redraw
       lastH = r.h || '';
       for (const w of r.waves || []) { if (w.img) photos[w.id] = w.img; else if (w.kept) w.img = photos[w.id] || '' }
