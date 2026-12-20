@@ -331,6 +331,7 @@ uniform vec3 uWC, uWX, uWY, uWCol;
 uniform vec3 uSpP[12], uSpD[12], uSpC[12]; uniform int uSpN; uniform vec2 uSpA;
 uniform vec3 uSkyA, uGndA, uSunD, uSunC;
 uniform vec3 uPtP[8], uPtC[8]; uniform int uPtN;
+uniform vec4 uSunH; uniform vec3 uSunHC, uSunHF;
 out vec4 o;
 ${GOUT}
 ${GNOISE}
@@ -452,6 +453,37 @@ vec2 t = fract(vec2(an.x > an.z ? vW.z : vW.x, vW.y) / 1.2) - 0.5; float dd = ab
 alb *= mix(1.0, 0.45, gr); em += vec3(1.0, 0.62, 0.22) * gr * step(0.3, dd) * step(dd, 0.42) * 0.16;
 }
 }
+if (uMat == 14) {
+vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(fn, V) < 0.0) fn = -fn; N = normalize(mix(N, fn, 0.5));
+float s = vT.x, y = vW.y + 2.6 * vnoise(vec2(s * 0.02, vW.y * 0.012)) + (vW.x - vW.z) * 0.012;
+vec3 sc = mix(vec3(0.5, 0.2, 0.13), vec3(0.72, 0.34, 0.17), smoothstep(6.5, 8.5, y));
+sc = mix(sc, vec3(0.8, 0.5, 0.37), smoothstep(23.0, 25.0, y));
+sc = mix(sc, vec3(0.86, 0.72, 0.55), smoothstep(35.0, 37.5, y));
+sc = mix(sc, vec3(0.62, 0.27, 0.16), smoothstep(52.0, 54.0, y));
+float L = (y + 1.1 * vnoise(vec2(s * 0.045, y * 0.35))) / 2.1, lf = fract(L), aa = fwidth(L), bed = (1.0 - smoothstep(0.0, 0.06 + aa * 2.0, min(lf, 1.0 - lf))) * (1.0 - smoothstep(0.3, 0.8, aa));
+sc *= (0.86 + 0.22 * hash2(vec2(floor(L), 5.0))) * (1.0 - 0.12 * bed);
+float cs = hash2(vec2(floor(L), 9.0)) > 0.5 ? 0.45 : -0.45, cq = (y + s * cs) / 0.42, cb = fract(cq), ca = fwidth(cq);
+sc *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 0.12 + ca, min(cb, 1.0 - cb))) * (1.0 - smoothstep(0.3, 0.7, ca)) * smoothstep(8.0, 9.5, y) * (1.0 - smoothstep(21.5, 23.0, y));
+float streak = smoothstep(0.46, 0.76, vnoise(vec2(s * 0.5, y * 0.03))) * (1.0 - smoothstep(0.35, 0.7, abs(N.y))), gr = fbm(vec2(s * 0.9, vW.y * 1.3));
+sc *= (1.0 - 0.55 * streak) * (0.8 + 0.36 * gr);
+sc = mix(sc, vec3(0.7, 0.5, 0.36) * (0.85 + 0.25 * gr), smoothstep(0.55, 0.85, N.y) * 0.55);
+alb = albc(uCol * sc) * (1.0 - clamp(vT.y * 0.06, 0.0, 0.45)); rough = 0.9; metal = 0.0;
+if (uSunH.w > 0.0) {
+float sl = 30.0 + 10.0 * vnoise(vec2(s * 0.025, 1.7)) + 4.0 * vnoise(vec2(s * 0.11, 9.0));
+em += alb * (uSunHC * smoothstep(sl - 1.2, sl + 1.2, vW.y) * clamp(dot(N, uSunH.xyz) * 1.3, 0.0, 1.0) + uSunHF * 0.05 * max(dot(N, normalize(vec3(uSunH.x, 0.35, uSunH.z))), 0.0)) * uSunH.w;
+}
+}
+if (uMat == 15) {
+float lam = vT.y * 7.0, lf = fract(lam), li = floor(lam), aa = fwidth(lam);
+float grain = fbm(vec2(vT.x * 0.45 + li * 5.1, lf * 1.5 + li * 2.3)), seam = (1.0 - smoothstep(0.0, 0.07 + aa * 1.5, min(lf, 1.0 - lf))) * (1.0 - smoothstep(0.4, 1.0, aa));
+alb *= (0.8 + 0.3 * hash2(vec2(li, 2.0))) * (0.78 + 0.42 * grain) * (1.0 - 0.3 * seam); rough = 0.55; metal = 0.0;
+}
+if (uMat == 16) {
+vec3 an = abs(N); vec2 q = an.y > 0.6 ? vW.xz : vec2(an.x > an.z ? vW.z : vW.x, vW.y);
+vec2 e = (0.5 - abs(fract(q / vec2(2.4, 1.2)) - 0.5)) * vec2(2.4, 1.2); float seam = 1.0 - smoothstep(0.0, 0.015 + fwidth(q.x) * 1.5, min(e.x, e.y));
+float p = fbm(q * 0.9), run = vnoise(vec2(q.x * 2.2, q.y * 0.3)), bl = smoothstep(0.55, 0.8, fbm(q * 0.35 + 4.0));
+alb *= (0.6 + 0.5 * p) * (0.75 + 0.35 * run) * (1.0 + 0.35 * bl) * (1.0 - 0.45 * seam); rough = 0.8; metal = 0.1;
+}
 if (uMat == 6) {
 float pz = vW.z / 0.15, row = floor(pz), gp = smoothstep(0.0, 0.07, min(fract(pz), 1.0 - fract(pz)));
 float grain = fbm(vec2(vW.x * 2.2 + row * 7.3, fract(pz) * 3.0)) ;
@@ -498,6 +530,10 @@ alb *= (0.75 + 0.35 * fbm(q * 0.35)) * (1.0 - seam * 0.5); rough = 0.36 + 0.12 *
 vec2 g = abs(fract(q / 1.2) - 0.5); float gap = 1.0 - smoothstep(0.0, 0.02, min(g.x, g.y)), pud = smoothstep(0.56, 0.66, fbm(q * 0.13 + 11.0));
 alb *= (0.7 + 0.35 * hash2(floor(q / 1.2))) * (0.85 + 0.3 * fbm(q * 1.7)) * (1.0 - gap * 0.6) * mix(1.0, 0.5, pud);
 rough = mix(0.58, 0.06, pud) + gap * 0.3; wet = pud;
+} else if (uFloorK > 7.5) {
+vec2 pc = q * 3.0, pf = fract(pc) - 0.5; float ph = hash2(floor(pc)), fa = 1.0 - smoothstep(0.25, 0.6, fwidth(pc.x));
+float peb = step(0.9, ph) * (1.0 - smoothstep(0.12, 0.28, length(pf + vec2(ph - 0.95, 0.95 - ph) * 2.0))) * fa;
+alb *= mix(0.9, 0.74 + 0.34 * fbm(q * 0.7), fa) * (0.86 + 0.2 * vnoise(q * 0.05)) * mix(1.0, 0.55 + (ph - 0.9) * 5.0, peb); rough = 0.93;
 } else if (uFloorK > 6.5) {
 vec2 g = q / 2.4, f = fract(g); float chk = mod(floor(g.x) + floor(g.y), 2.0), vn = abs(fbm(q * 0.45 + floor(g) * 3.1) - 0.5), vein = 1.0 - smoothstep(0.0, 0.035, vn);
 float jt = 1.0 - smoothstep(0.0, 0.006, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
@@ -555,6 +591,7 @@ c += light1(N, V, Lv * inversesqrt(d2), uPtC[i] * clamp(1.0 - d2 / 220.0, 0.0, 1
 if (uDay > 0.0) c += light1(N, V, uSunD, uSunC * uDay, dif, F0, a, wrap);
 float dist = length(vW - uEye);
 vec3 vd = (vW - uEye) / dist, fogC = lin(uFog) * 1.6 + uWCol * 0.06 * pow(max(dot(vd, normalize(uWC - uEye)), 0.0), 6.0);
+if (uSunH.w > 0.0) { float sw = smoothstep(-0.5, 1.0, dot(normalize(vd.xz + vec2(1e-4)), normalize(uSunH.xz))); fogC = mix(fogC, uSunHF, sw * sw * uSunH.w); }
 if (uMat == 4) c += uWCol * 0.06 * pow(1.0 - NV, 4.0) * smoothstep(0.2, 1.0, dot(-V, Lc));
 if (uMat == 4 && int(vK + 0.5) < 4) c += (lin(uFog) * 2.2 + uLight * 0.35) * pow(1.0 - NV, 3.0) * 0.55 * (0.5 + 0.5 * up);
 c += dif * uFill * (uLight * 1.5 + uSkyA * 3.0);
@@ -595,6 +632,25 @@ ${GNOISE}
 float hs(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 43758.5453); }
 void main(){
 vec3 d = normalize(vD); float h = d.y; vec3 c;
+if (uSky == 4) {
+vec3 sd = normalize(vec3(0.601, 0.061, -0.797)); float mu = max(dot(d, sd), 0.0);
+float w = smoothstep(-0.5, 1.0, dot(normalize(d.xz + vec2(1e-4)), normalize(sd.xz))), w2 = w * w;
+vec3 hor = mix(vec3(0.1, 0.08, 0.16), vec3(1.55, 0.5, 0.14), w2);
+c = mix(hor, mix(vec3(0.2, 0.09, 0.17), vec3(0.62, 0.2, 0.2), w), smoothstep(0.0, 0.12, h));
+c = mix(c, vec3(0.045, 0.035, 0.12), smoothstep(0.08, 0.4, h));
+c = mix(c, vec3(0.006, 0.008, 0.03), smoothstep(0.32, 0.9, h));
+c += vec3(1.5, 0.55, 0.16) * pow(mu, 7.0) * 0.6 + vec3(3.2, 1.4, 0.5) * pow(mu, 110.0) * 0.7 + vec3(34.0, 19.0, 8.0) * smoothstep(0.99935, 0.99965, mu);
+if (h > 0.0) {
+vec2 uv = d.xz / (h + 0.1) * vec2(0.7, 2.4) + vec2(uT * 0.004, 0.0);
+float cl = smoothstep(0.52, 0.82, fbm(uv)) * smoothstep(0.03, 0.14, h) * (1.0 - smoothstep(0.5, 0.85, h));
+c = mix(c, mix(vec3(0.06, 0.035, 0.08), vec3(2.0, 0.7, 0.32), clamp(w2 * 0.85 + pow(mu, 3.0), 0.0, 1.0)), cl * 0.8);
+float st = hs(floor(d * 520.0));
+c += step(0.9982, st) * smoothstep(0.3, 0.75, h) * (1.0 - 0.8 * w) * (0.6 + 0.4 * sin(uT * 2.0 + st * 60.0)) * vec3(1.0, 1.05, 1.25);
+float vv = dot(d, normalize(vec3(0.736, 0.358, -0.575)));
+c += vec3(5.0, 4.6, 4.0) * smoothstep(0.999993, 0.999998, vv) + vec3(0.2, 0.17, 0.15) * pow(max(vv, 0.0), 3000.0);
+} else c = hor * 0.85;
+o = vec4(outc(c), 1.0); return;
+}
 if (uSky == 2) {
 vec3 sd = normalize(vec3(0.5, 0.07, -0.86)); float mu = max(dot(d, sd), 0.0);
 c = mix(vec3(1.7, 0.66, 0.28), vec3(0.95, 0.38, 0.42), smoothstep(0.0, 0.16, h));
