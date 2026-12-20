@@ -54,7 +54,7 @@ void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vT = a
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT;
 layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; layout(location=6) in vec4 iD;
 uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe; uniform vec3 uPal[64];
-uniform vec3 uBott, uCan, uCupB;
+uniform vec3 uBott, uCan, uCupB, uPad;
 uniform vec4 uMov[16]; uniform int uMovN;
 out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
 float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
@@ -65,7 +65,7 @@ void main(){
 int bone = int(aT.x + 0.5), part = int(aT.y + 0.5);
 float seed = iA.z, fl = iD.w, H = iD.y, Wd = iD.z;
 int mode = int(iC.z + 0.0001); float ph = fract(iC.z + 0.0001);
-bool dj = bit(fl, 16.0), phone = bit(fl, 2.0), dance = mode == 0 || mode == 3, walk = mode == 1 || mode == 2 || mode == 11 || mode == 23;
+bool dj = bit(fl, 16.0), phone = bit(fl, 2.0), dance = mode == 0 || mode == 3, walk = mode == 1 || mode == 2 || mode == 11 || mode == 23 || mode == 44;
 bool smoke = bit(fl, 1024.0); float sx = mod(uTime + seed * 10.0, 7.0), drag = smoke ? smoothstep(0.15, 0.5, sx) * smoothstep(1.5, 1.15, sx) : 0.0;
 bool cup = mode == 2 || mode == 3 || (mode == 8 && ph < 0.55) || mode == 31 || mode == 32 || mode == 33 || mode == 34 || mode == 36 || (mode == 35 && ph >= 0.5);
 bool flowM = mode >= 18 && mode <= 21; float fk = mode == 18 ? 0.0 : mode == 19 ? 1.0 : mode == 21 ? 2.0 : 3.0;
@@ -88,6 +88,7 @@ if (part == 16) show = show && (mode == 32 || (mode == 37 && ph > 0.5));
 if (part == 17) show = show && (mode == 34 || mode == 38 || (mode == 39 && ph > 0.5));
 if (part == 18) show = show && mode == 33;
 if (part == 19) show = show && mode == 35;
+if (part == 23 || part == 24) show = show && mode >= 40 && mode <= 44;
 float b = uBeat * 3.14159 + (h1(seed * 2.3) - 0.5) * 0.6;
 float sq = 0.5 + 0.5 * cos(2.0 * b);
 bool groove = dance && !dj;
@@ -108,6 +109,7 @@ float drop = sq * min(0.12, energy * 0.75) + (dj ? 0.04 * sq : 0.0) + ((mode >= 
 float jx = fract(bp);
 float jump = mode == 0 ? uDrop * step(0.5, h1(seed * 4.1)) * (0.6 + 0.4 * uHype) * 4.0 * jx * (1.0 - jx) * 0.18 + hop : 0.0;
 if (mode == 15) drop = 0.07 * sq; else if (flowM) drop = flowBob(uBeat); else if (mode == 16 || mode == 17 || mode == 22 || mode >= 24) drop = 0.0;
+if (mode >= 40 && mode <= 43) drop = mode == 43 ? 0.05 : 0.085;
 float L = 0.42 * H, th = acos(clamp(1.0 - drop / (2.0 * L), -1.0, 1.0));
 float lean = dance ? 0.04 + 0.08 * sq * (0.3 + uHype) + (dj ? 0.22 : 0.0) : 0.03;
 float sway = dance ? 0.05 * sin(b * 0.5 + seed) * (0.4 + uHype) : 0.0, twist = dance ? 0.14 * sin(b * 0.5 + seed * 3.0) * (0.3 + uHype) : 0.0;
@@ -134,6 +136,7 @@ vec2 dl = 2.0 * L - L * (cos(hipA) + cos(hipA + kneeA)); drop = min(dl.x, dl.y) 
 float m = h1(seed * 5.3);
 vec2 uL = vec2(0.1 + 0.1 * sin(b + seed), -0.12), uR = vec2(0.1 + 0.1 * sin(b + seed + 1.6), 0.12);
 vec3 fL = vec3(0.25, 0.0, 0.0), fR = vec3(0.25, 0.0, 0.0);
+float wr = 0.0;
 if (!dance) { uL = vec2(0.05, -0.1); uR = vec2(0.05, 0.1); fL = fR = vec3(0.2, 0.0, 0.0); }
 if (groove) { float aw = 0.5 + 0.5 * uHype;
 uL = vec2(0.22 + 0.1 * kA * aw + 0.1 * sideW * ws, -0.16 - 0.04 * kB); uR = vec2(0.22 + 0.1 * kA2 * aw - 0.1 * sideW * ws, 0.16 + 0.04 * kB);
@@ -161,6 +164,7 @@ uL = vec2(-0.35 * sin(w), -0.08); uR = vec2(0.35 * sin(w), 0.08); fL = fR = vec3
 if (mode == 2) { uL = vec2(0.45, -0.08); fL = vec3(1.25, 0.0, 0.0); }
 if (mode == 11) { uL = vec2(1.15, -0.02); uR = vec2(1.15, 0.02); fL = fR = vec3(0.35, 0.0, 0.0); lean = 0.08; }
 if (mode == 23) { uL = vec2(-0.42, 0.16); uR = vec2(-0.42, -0.16); fL = vec3(-1.25, 1.25, 0.0); fR = vec3(-1.25, -1.25, 0.0); lean = 0.1; nod = 0.32; }
+if (mode == 44) { uR = vec2(0.45, 0.62); fR = vec3(1.15, -0.25, 0.0); wr = 1.0; uL = vec2(0.5, -0.2); fL = vec3(1.05, -0.5, 0.0); lean = 0.14; nod = 0.06; }
 }
 else if (mode == 4) {
 float k = max(0.0, sin(uTime * 5.0 + seed * 3.0)), k2 = max(0.0, sin(uTime * 5.0 + seed * 3.0 + 2.2));
@@ -271,6 +275,19 @@ uR = mix(mix(vec2(0.1, 0.1), vec2(0.55, 0.05), k1), vec2(0.72, -0.02), k2); fR =
 uL = vec2(0.35 * k, -0.15); fL = vec3(0.4, 0.0, 0.0); lean = 0.42 * k; nod = 0.25 * k;
 }
 }
+else if (mode >= 40 && mode <= 43) {
+vec2 r0 = vec2(0.45, 0.62); vec3 q0 = vec3(1.15, -0.25, 0.0);
+uR = r0; fR = q0; wr = 1.0; uL = vec2(0.5, -0.2); fL = vec3(1.05, -0.5, 0.0); lean = 0.15; nod = 0.08; look = 0.0; sway = 0.0; twist = 0.0;
+if (mode >= 41) {
+float a1 = smoothstep(0.0, 0.38, ph), a2 = smoothstep(0.38, 0.5, ph), a3 = smoothstep(0.5, 0.74, ph), a4 = smoothstep(0.74, 1.0, ph);
+vec2 r1 = vec2(0.25, 1.05), r2 = vec2(0.95, 0.75), r3 = vec2(1.7, 0.1); vec3 q1 = vec3(0.55, -0.3, 0.0), q2 = vec3(0.25, 0.1, 0.0), q3 = vec3(1.3, 1.0, 0.0); float w1 = -0.62, w2 = 0.0, w3 = 0.5, c1 = 0.7, c2 = 0.15, c3 = 0.9;
+if (mode == 42) { r1 = vec2(0.7, -0.48); q1 = vec3(1.35, 1.25, 0.0); w1 = 0.6; r2 = vec2(0.85, 0.12); q2 = vec3(0.45, 0.45, 0.0); w2 = 0.12; r3 = vec2(1.4, 1.1); q3 = vec3(0.2, -0.2, 0.0); w3 = -0.38; c1 = 0.9; c3 = 0.5; }
+if (mode == 43) { r1 = vec2(-0.8, 0.24); q1 = vec3(0.2, 0.0, 0.0); w1 = -0.35; r2 = vec2(0.22, 0.18); q2 = vec3(0.25, 0.0, 0.0); r3 = vec2(1.55, 0.06); q3 = vec3(0.7, 0.35, 0.0); w3 = 0.3; c1 = 0.1; c2 = 0.0; c3 = 0.6;
+uL = mix(vec2(0.85, -0.05), vec2(0.45, -0.2), a2); fL = mix(vec3(0.55, 0.0, 0.0), vec3(1.05, -0.5, 0.0), a3); }
+uR = mix(mix(mix(mix(r0, r1, a1), r2, a2), r3, a3), r0, a4); fR = mix(mix(mix(mix(q0, q1, a1), q2, a2), q3, a3), q0, a4);
+twist = mix(mix(mix(mix(0.0, w1, a1), w2, a2), w3, a3), 0.0, a4); lean = 0.15 + 0.06 * a2 * (1.0 - a4); wr = mix(mix(mix(mix(1.0, c1, a1), c2, a2), c3, a3), 1.0, a4);
+}
+}
 if (waving && (dance || mode == 7 || mode == 9 || mode == 12 || mode == 14 || mode == 27 || mode == 28)) { uR = vec2(0.25, 2.5); fR = vec3(0.3, 0.0, 0.5 * sin(uTime * 11.0)); }
 if (!dance && !walk && mode != 10) lean += 0.012 * sin(uTime * 1.55 + seed * 5.0);
 if (walk && mode != 23) twist = -0.07 * sin(w);
@@ -291,6 +308,7 @@ if (bone >= 3 && bone <= 6) {
 bool left = bone <= 4; float side = left ? -1.0 : 1.0;
 vec2 up = left ? uL : uR; vec3 fo = left ? fL : fR;
 vec3 sh = vec3(side * 0.19 * Wd, 1.41 * H, 0.0), el = vec3(side * 0.2 * Wd, 1.13 * H, 0.0);
+if (part == 23 || part == 24) { vec3 fist = vec3(0.2 * Wd, 0.79 * H, -0.01 * sc.z); mat3 Wr = rX(wr); p = fist + Wr * (p - fist); n = Wr * n; }
 if (bone == 4 || bone == 6) { mat3 F = rZ(fo.z) * rY(fo.y) * rX(fo.x); p = el + F * (p - el); n = F * n; }
 mat3 U = rZ(up.y) * rX(up.x); p = sh + U * (p - sh); n = U * n;
 }
@@ -315,9 +333,9 @@ vec3 col = part == 0 ? uPal[int(iB.x)] : part == 1 ? uPal[int(iB.y)] : part == 2
 : part == 11 ? uPal[40 + int(mod(floor(seed * 13.0) + floor(aP.y * 44.0) * 5.0, 6.0))] : part == 12 ? uPal[40 + int(mod(floor(seed * 7.0) + 2.0, 6.0))]
 : part == 13 ? vec3(0.93, 0.93, 0.95) : part == 14 ? vec3(0.9, 0.88, 0.82) : part == 15 ? vec3(1.0, 0.3, 0.06) * (0.3 + 0.7 * drag)
 : part == 16 ? uBott : part == 17 ? uCan : part == 18 ? vec3(0.32, 0.72, 0.12) : part == 19 ? vec3(0.78, 0.79, 0.82)
-: part == 20 ? vec3(0.92, 0.88, 0.78) : part == 21 ? vec3(0.018, 0.014, 0.012) : part == 22 ? uPal[int(iD.x)] : vec3(0.1);
+: part == 23 ? uPad : part == 20 ? vec3(0.92, 0.88, 0.78) : part == 21 ? vec3(0.018, 0.014, 0.012) : part == 22 ? uPal[int(iD.x)] : vec3(0.1);
 bool seq = (part == 0 || part == 1) && bit(fl, 256.0);
-vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part == 6 ? 4.0 + 0.45 * flash : (part == 5 && flash > 0.02) ? 4.0 + 0.45 * flash : part == 7 ? 5.0 : part == 10 ? 6.0 : part == 11 ? 7.0 : part == 12 ? 8.0 : seq ? 9.0 : part == 13 ? 10.0 : part == 15 ? 11.0 : part == 16 ? 12.0 : part == 17 ? 13.0 : part == 19 ? 14.0 : (part >= 20 && part <= 22) ? 1.0 : 0.0;
+vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part == 6 ? 4.0 + 0.45 * flash : (part == 5 && flash > 0.02) ? 4.0 + 0.45 * flash : part == 7 ? 5.0 : part == 10 ? 6.0 : part == 11 ? 7.0 : part == 12 ? 8.0 : seq ? 9.0 : part == 13 ? 10.0 : part == 15 ? 11.0 : part == 16 ? 12.0 : part == 17 ? 13.0 : part == 19 ? 14.0 : part == 23 ? 15.0 : (part >= 20 && part <= 22) ? 1.0 : 0.0;
 float occ = mix(0.42, 1.0, smoothstep(0.05, 1.45, p.y - jump + drop));
 vC = col * ((part == 6 || part == 7 || part >= 11) ? 1.0 : (0.55 + 0.45 * smoothstep(0.0, 1.0, aP.y)) * occ);
 gl_Position = uP * uV * vec4(wp, 1.0);
@@ -437,6 +455,7 @@ if (k == 11) { em = lin(uCol * vC) * 16.0; alb *= 0.2; }
 if (k == 12) { rough = 0.06; wrap = 0.3; em = lin(uCol * vC) * 0.04; }
 if (k == 13) { rough = 0.28; metal = 0.7; }
 if (k == 14) { rough = 0.2; metal = 1.0; }
+if (k == 15) { rough = 0.32; wrap = 0.3; em = lin(uCol * vC) * 0.3; }
 }
 if (uMat == 5) {
 vec2 q = vec2(abs(vN.x) > 0.5 ? vW.z : vW.x, vW.y) / vec2(0.23, 0.075); float row = floor(q.y); q.x += mod(row, 2.0) * 0.5;
