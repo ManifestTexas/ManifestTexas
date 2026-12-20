@@ -47,6 +47,7 @@ const photo = w => `/api/screen?a=photo&slug=${encodeURIComponent(slug)}&k=${enc
 function spotlight(ev) {
   if (ev.type === 'ask' || ev.type === 'win') ev = ev.type === 'ask'
     ? { ...ev, type: 'shout', head: `✋ ${ev.name}${ev.city ? ' in ' + ev.city : ''} asks`, icon: '✋', from: 'Production lesson' }
+    : ev.c ? { ...ev, type: 'shout', head: `🏆 ${ev.name} wins`, icon: '🏆', msg: ev.live ? ev.c : `"${ev.msg}" · ${ev.c}`, from: 'Competition winner' }
     : { ...ev, type: 'shout', head: `🏆 ${ev.msg}`, icon: '🏆', msg: `by ${ev.name}`, from: 'Flip night winner' };
   const card = ev.type === 'wave'
     ? `<div class="spot"><div class="ph" ${ev.photo ? `style="background-image:url('${photo(ev.wave)}')"` : ''}>${ev.photo ? '' : '👋'}</div><div class="cap"><b>${esc(ev.name)} says hi! 👋${ev.t === 'vip' ? ' 💎' : ''}</b><span>${esc(ev.city ? 'Watching from ' + ev.city : 'Watching from home')}</span>${ev.msg ? `<q></q>` : ''}</div></div>`
@@ -70,8 +71,8 @@ function eventLine(ev) {
   if (ev.type === 'shout') return { cls: '', html: `📣 Shoutout to <b>${esc(ev.name || 'you')}</b>${ev.city ? ' in ' + esc(ev.city) : ''}` };
   if (ev.type === 'wave') return { cls: '', html: `👋 <b>${esc(ev.name)}</b> waved${ev.city ? ' from ' + esc(ev.city) : ''}` };
   if (ev.type === 'ask') return { cls: '', html: `✋ <b>${esc(ev.name)}</b>${ev.city ? ' in ' + esc(ev.city) : ''} asks${ev.msg ? ': ' + esc(ev.msg) : ''}` };
-  if (ev.type === 'flip') return { cls: '', html: `🔥 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
-  if (ev.type === 'win') return { cls: 'tip', html: `🏆 <b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
+  if (ev.type === 'flip') return { cls: '', html: ev.c ? (ev.live ? `🎧 On now: <b>${esc(ev.name)}</b>` : `🎧 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}`) : `🔥 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
+  if (ev.type === 'win') return { cls: 'tip', html: ev.c ? `🏆 <b>${esc(ev.name)}</b> wins ${esc(ev.c)}` : `🏆 <b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
   return null;
 }
 function paintFeed() {
@@ -118,8 +119,8 @@ function alertHtml(ev) {
   if (ev.type === 'shout') return `<div class="big">📣 Shoutout to ${esc(ev.name || 'you')}</div><q></q>`;
   if (ev.type === 'vip') return `<div class="big">💎 ${esc(ev.name)} just went VIP</div>`;
   if (ev.type === 'ask') return `<div class="big">✋ ${esc(ev.name)} asks</div>${ev.msg ? '<q></q>' : ''}`;
-  if (ev.type === 'flip') return `<div class="big">🔥 Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
-  if (ev.type === 'win') return `<div class="big">🏆 ${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
+  if (ev.type === 'flip') return ev.c ? `<div class="big">🎧 ${ev.live ? `On now: ${esc(ev.name)}` : `Now playing: ${esc(ev.msg)} · ${esc(ev.name)}`}</div>` : `<div class="big">🔥 Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
+  if (ev.type === 'win') return ev.c ? `<div class="big">🏆 ${esc(ev.name)} wins ${esc(ev.c)}</div>` : `<div class="big">🏆 ${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
   return null;
 }
 function nextAlert() {

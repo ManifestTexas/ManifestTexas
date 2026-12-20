@@ -277,6 +277,11 @@ html.lite .empty.ld { animation: none; }
 .tabs .lsdot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 6px var(--live); }
 .tabs .lsdot[hidden] { display: none; }
 .lswin { padding: 10px 14px; border-radius: 12px; background: rgba(240,199,102,.1); border: 1px solid rgba(240,199,102,.45); margin: 0 0 12px; }
+/* a competition's standings: place, the entry, its score */
+.lsrank .lsno { flex: none; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel3); font: 900 14px/1 var(--display); color: var(--chrome); }
+.lsrank.top .lsno { background: var(--vip); color: var(--vip-ink); }
+.lsrank .lsscore { flex: none; min-width: 40px; text-align: right; font: 900 22px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--chrome); }
+.lsadd { margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line2); }
 /* only the open tab's cards show; cards other scripts add under the control room are sorted by id (new ones show in Pre-show) */
 #app[data-crtab='live'] #cr [data-tab]:not([data-tab='live']),
 #app[data-crtab='setup'] #cr [data-tab]:not([data-tab='setup']),

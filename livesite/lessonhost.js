@@ -4,8 +4,10 @@
 //   #lslive  Live (top): the stems everyone hears in your mix, raised hands (take the chair), steps that become replay
 //            chapters; on a flip night, the flips to play for everyone, live votes and the winner.
 //   #lsafter Post-show (top): the flips that came in.
+// The same cards run a mixing competition (Pre-show: its name, who picks the winner, the board of judges with their private
+// links, the entries; Live: what's on, the votes, the standings, crown the winner; Post-show: the results).
 // Sits beside admin.js like the other control room cards; the server side is api/lesson.js.
-import { $, $$, api, esc, toast, store, busy, every } from './common.js';
+import { $, $$, api, esc, toast, store, busy, every, share } from './common.js';
 import { deck, offsetFrom, mmss } from './lessonplay.js';
 
 const app = $('#app');
@@ -24,7 +26,12 @@ const st = () => (data && data.st) || {};
 const pos = () => { const s = st(); return s.p ? (Date.now() + off - s.at) / 1000 : s.pos || 0 };
 const stemLen = () => Math.max(0, ...((data && data.stems) || []).map(t => t.d || 0));
 const lessonOn = () => !!(data && data.lesson && data.lesson.on);
-const night = () => lessonOn() && !!data.lesson.from;
+const contest = () => lessonOn() && data.lesson.kind === 'contest';
+const night = () => lessonOn() && !!data.lesson.from && !contest();
+const SPLITS = [[0.5, 'Judges 50% · crowd 50%'], [0.7, 'Judges 70% · crowd 30%'], [0.3, 'Judges 30% · crowd 70%'], [1, 'Judges only'], [0, 'Crowd only']];
+const splitText = w => (SPLITS.find(([v]) => Math.abs(v - w) < 0.05) || [0, `Judges ${Math.round(w * 100)}% · crowd ${Math.round((1 - w) * 100)}%`])[1];
+const ctitle = () => (data && data.lesson && data.lesson.title) || 'Mix competition';
+const AUDIO = "accept='audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac'";
 
 /* ---------- talking to the server ---------- */
 async function load() {
@@ -44,9 +51,8 @@ async function act(body, b) {
 
 /* ---------- Pre-show: set it up ---------- */
 function setHtml() {
-  return `<h2 style='margin:0 0 4px'>🎓 Production lesson</h2>
-    <p class='small steel' style='margin:0 0 10px'>Break down how you made a track. Fans hear the stems on their own phone, raise a hand to ask, grab the stem pack and send in a flip for a flip night.</p>
-    <div class='chips' role='radiogroup' aria-label='Lesson'>${[['off', 'Off'], ['lesson', 'Lesson'], ['night', 'Flip night']].map(([k, l]) => `<button type='button' role='radio' data-mode='${k}'>${l}</button>`).join('')}</div>
+  return `<div data-p='head'></div>
+    <div class='chips' role='radiogroup' aria-label='Lesson or competition'>${[['off', 'Off'], ['lesson', 'Lesson'], ['night', 'Flip night'], ['contest', 'Competition']].map(([k, l]) => `<button type='button' role='radio' data-mode='${k}'>${l}</button>`).join('')}</div>
     <p class='err' data-p='err'></p>
     <div data-p='lesson' hidden>
       <h3 style='margin:4px 0 6px'>Stems</h3>
@@ -66,15 +72,46 @@ function setHtml() {
       <label class='field'><span>Play flips from</span><select data-p='from'><option value=''>Loading your lessons…</option></select></label>
       <button type='button' class='btn sm primary' data-x='night'>Save</button>
       <p class='fine'>Fans who send a flip in on that lesson get played here. Their phones play each flip in sync while you react, and the crowd votes.</p>
+    </div>
+    <div data-p='contest' hidden>
+      <form data-f='contest'>
+        <label class='field'><span>Competition name</span><input name='title' type='text' maxlength='60' placeholder='Holiday Mix-Off'></label>
+        <label class='field'><span>Who picks the winner</span><select name='weight'>${SPLITS.map(([v, l]) => `<option value='${v}'>${l}</option>`).join('')}</select></label>
+        <label class='field'><span>Entries due by</span><input name='deadline' type='date'></label>
+        <label class='field'><span>Contest pack link (optional)</span><input name='pack' type='url' placeholder='https://' inputmode='url'></label>
+        <p class='fine' style='margin:-4px 0 10px'>Stems, a sample pack or the rules. Ticket holders get a Download button.</p>
+        <label class='check'><input type='checkbox' name='fanEntry'><span>Ticket holders can enter from the watch page</span></label>
+        <button class='btn sm primary'>Save</button>
+      </form>
+      <div class='sep'></div>
+      <h3 style='margin:0 0 4px'>⚖️ The board (judges)</h3>
+      <p class='fine' style='margin:0 0 6px'>Each judge gets a private link to the board room. They score each entry from 1 to 10 on their phone while it plays.</p>
+      <div data-p='judges'></div>
+      <form data-f='judge' class='row' style='margin-top:6px'><input class='grow' type='text' name='name' maxlength='30' placeholder='Judge name' autocomplete='off'><button class='btn sm'>+ Add judge</button></form>
+      <div class='sep'></div>
+      <h3 style='margin:0 0 6px'>Entries</h3>
+      <div data-p='entries'></div>
+      <form data-f='entry' class='lsadd'>
+        <label class='field'><span>DJ name</span><input name='name' type='text' maxlength='30' autocomplete='off'></label>
+        <label class='field'><span>Mix title</span><input name='title' type='text' maxlength='60' placeholder='Winter mix' autocomplete='off'></label>
+        <label class='field'><span>The mix (MP3, WAV or M4A)</span><input name='file' type='file' ${AUDIO}></label>
+        <label class='check'><input type='checkbox' name='rights'><span>It's OK to play this mix live</span></label>
+        <div class='row' style='gap:6px;flex-wrap:wrap'><button class='btn sm primary'>Upload the mix</button><button type='button' class='btn sm' data-x='liveentry'>Add as a live DJ</button></div>
+        <p class='fine'>A live DJ plays on your stream when it's their turn: no upload. The crowd and the board vote while they're on.</p>
+      </form>
     </div>`;
 }
 function paintSet() {
   if (!set) return;
-  const m = mode || (!lessonOn() ? 'off' : night() ? 'night' : 'lesson');
+  const m = mode || (!lessonOn() ? 'off' : contest() ? 'contest' : night() ? 'night' : 'lesson');
   for (const b of $$('[data-mode]', set)) b.classList.toggle('on', b.dataset.mode === m), b.setAttribute('aria-checked', b.dataset.mode === m);
   set.querySelector('[data-p=lesson]').hidden = m !== 'lesson';
   set.querySelector('[data-p=night]').hidden = m !== 'night';
+  set.querySelector('[data-p=contest]').hidden = m !== 'contest';
+  part(set, '[data-p=head]', m === 'contest' ? `<h2 style='margin:0 0 4px'>🏆 Mix competition</h2><p class='small steel' style='margin:0 0 10px'>Each entry plays for everyone (a mix on every phone, or a DJ live on your stream). The crowd votes, your board of judges scores, and you crown the winner.</p>`
+    : `<h2 style='margin:0 0 4px'>🎓 Production lesson</h2><p class='small steel' style='margin:0 0 10px'>Break down how you made a track. Fans hear the stems on their own phone, raise a hand to ask, grab the stem pack and send in a flip for a flip night. Or run a mix competition.</p>`);
   if (!data) return;
+  if (m === 'contest') paintContestSet();
   const stems = data.stems || [];
   part(set, '[data-p=stems]', stems.length ? stems.map((t, i) => `<div class='lsli'><div class='grow'><b>${esc(t.t)}</b><small>${t.err ? '⚠️ Upload failed. Remove it and try again.' : t.ok ? `Ready · ${mmss(t.d)}` : 'Processing…'}</small></div>
       <button type='button' class='btn sm ghost' data-stem='${esc(t.id)}' data-dir='-1' ${i ? '' : 'disabled'} aria-label='Move up'>↑</button><button type='button' class='btn sm ghost' data-stem='${esc(t.id)}' data-dir='1' ${i < stems.length - 1 ? '' : 'disabled'} aria-label='Move down'>↓</button><button type='button' class='btn sm ghost' data-delstem='${esc(t.id)}' aria-label='Remove'>✕</button></div>`).join('')
@@ -83,6 +120,38 @@ function paintSet() {
   if (f && !f.contains(document.activeElement) && f.dataset.seen !== JSON.stringify([L.pack, L.deadline])) { f.pack.value = L.pack || ''; f.deadline.value = L.deadline || ''; f.dataset.seen = JSON.stringify([L.pack, L.deadline]) }
   if (m === 'night') loadMine();
 }
+// the competition's settings, its board and its entries
+function paintContestSet() {
+  const L = data.lesson || {}, f = set.querySelector('[data-f=contest]'), seen = JSON.stringify([L.title, L.weight, L.deadline, L.pack, L.fanEntry]);
+  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) {
+    f.title.value = L.title || ''; f.deadline.value = L.deadline || ''; f.pack.value = L.pack || ''; f.fanEntry.checked = L.fanEntry !== false;
+    const w = SPLITS.find(([v]) => Math.abs(v - (L.weight ?? 0.5)) < 0.05); f.weight.value = String(w ? w[0] : 0.5); f.dataset.seen = seen;
+  }
+  const js = data.judges || [];
+  part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli'><div class='grow'><b>${esc(j.n)}</b><small>Board room link</small></div>
+      <button type='button' class='btn sm' data-jshare='${esc(j.id)}'>Send link</button><button type='button' class='btn sm ghost' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>✕</button></div>`).join('')
+    : `<p class='muted small'>No judges yet. Add each one by name, then send them their link.</p>`);
+  const es = data.flips || [];
+  part(set, '[data-p=entries]', es.length ? es.map(e => `<div class='lsli'><div class='grow'><b>${esc(e.title)}</b><small>${esc(e.n)} · ${e.live ? 'live on your stream' : e.ok ? `mix · ${mmss(e.d)}` : e.err ? '⚠️ upload failed' : 'processing…'}${e.by === 'fan' ? ' · entered from the watch page' : ''}</small></div>
+      <button type='button' class='btn sm ghost' data-delflip='${esc(e.id)}' aria-label='Remove'>✕</button></div>`).join('')
+    : `<p class='muted small'>No entries yet. Add them here${(data.lesson || {}).fanEntry !== false ? ', or ticket holders enter from the watch page' : ''}.</p>`);
+}
+async function addEntry(f, b) {
+  const name = f.name.value.trim(), title = f.title.value.trim(), file = f.file.files && f.file.files[0];
+  if (!name) return toast('Add the DJ name.', true);
+  if (!file) return toast('Pick the mix file, or tap Add as a live DJ.', true);
+  if (!f.rights.checked) return toast('Tick the box to confirm it\u2019s OK to play this mix live.', true);
+  if (file.size > 500 * 1024 * 1024) return toast('That file is too big (500 MB most). Try an MP3.', true);
+  if (uploading) return toast('Another upload is still going.', true);
+  uploading = true; busy(b, true);
+  try {
+    const r = await LS({ a: 'entry', id: cur, name, title, rights: true });
+    await put(r.url, file, p => { b.textContent = `Uploading ${Math.round(p * 100)}%` });
+    f.reset(); toast(`${name}'s mix is in. It finishes processing in a minute or two.`); await load();
+  } catch (e) { toast(e.message, true) }
+  finally { uploading = false; if (b.isConnected) { busy(b, false); b.textContent = 'Upload the mix' } }
+}
+
 async function loadMine() {
   if (lessons) return paintMine();
   lessons = [];
@@ -124,6 +193,13 @@ function put(url, file, prog) {
 
 /* ---------- Live: stems for everyone, hands, steps / flip night ---------- */
 function liveHtml() {
+  if (contest()) return `<h2 style='margin:0 0 6px' data-p='ctitle'></h2>
+      <div data-p='now'></div><div data-p='win'></div>
+      <div class='lsrow' style='margin-top:6px'><h3 style='margin:0'>Standings</h3><small class='steel' data-p='split'></small></div>
+      <div data-p='rank' style='margin-top:6px'></div>
+      <div data-p='crown'></div>
+      <label class='check' style='margin-top:10px'><input type='checkbox' data-p='hear'><span>Hear the mixes here too (leave off if your stream already picks up this computer's sound)</span></label>
+      <p class='fine'>The score mixes the board's average with the crowd, as set in Pre-show. The crowd's part: the most-voted entry gets 10, the rest by their share of its votes. A mix plays on every fan's phone; a live DJ plays on your stream.</p>`;
   return night() ? `<h2 style='margin:0 0 6px'>🔥 Flip night</h2>
       <div data-p='now'></div><div data-p='win'></div>
       <div data-p='flips'></div>
@@ -144,10 +220,28 @@ function liveHtml() {
       <div class='chips'>${STEPS.map(s => `<button type='button' data-step='${s}'>${s}</button>`).join('')}</div>
       <form data-f='step' class='row'><input class='grow' type='text' name='step' maxlength='60' placeholder='Another step (e.g. Chopping the sample)'><button class='btn sm'>Mark</button></form>`;
 }
+const scored = e => e.pl || e.v || e.bn;
+const rankRows = () => (data.flips || []).slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
 function paintLive() {
   if (!live || !data) return;
   const s = st();
-  if (night()) {
+  if (contest()) {
+    const es = data.flips || [], nj = (data.judges || []).length, L = data.lesson || {}, now = es.find(e => s.m === 'flip' && e.id === s.f);
+    const nv = now ? (s.fv != null ? s.fv : now.v) : 0;
+    part(live, '[data-p=ctitle]', `🏆 ${esc(ctitle())}`);
+    part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${now.live ? 'ON NOW · LIVE ON YOUR STREAM' : `NOW PLAYING${s.p ? '' : ' (stopped)'}`}</small><b>${esc(now.n)}</b><span class='steel'>${now.live ? '' : esc(now.title) + ' · '}🔥 ${nv} vote${nv === 1 ? '' : 's'} · ⚖️ ${now.bn || 0} of ${nj} judge${nj === 1 ? '' : 's'} scored</span>
+        <div class='row' style='margin-top:8px;gap:6px'><button type='button' class='btn sm' data-x='stop'>⏹ ${now.live ? 'Their set is over' : 'Stop'}</button><button type='button' class='btn sm vip' data-win='${esc(now.id)}'>🏆 Make it the winner</button></div></div>` : '');
+    part(live, '[data-p=win]', s.w ? `<div class='lswin'>🏆 <b>${esc(s.w.n)}</b>${s.w.live ? '' : ` with ${esc(s.w.t)}`} won ${esc(s.w.c || ctitle())}</div>` : '');
+    part(live, '[data-p=split]', esc(splitText(L.weight == null ? 0.5 : L.weight)));
+    const rows = rankRows();
+    part(live, '[data-p=rank]', rows.length ? rows.map(e => { const on = now && now.id === e.id;
+      return `<div class='lsli lsrank${on ? ' on' : ''}${scored(e) && e.rank === 1 ? ' top' : ''}'><span class='lsno'>${scored(e) ? e.rank : '–'}</span><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? 'Live' : esc(e.title)} · 🔥 ${e.v} · ⚖️ ${e.ba == null ? '–' : e.ba.toFixed(1)}${nj ? ` (${e.bn}/${nj})` : ''}</small></div>
+        <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${on ? `<button type='button' class='btn sm' disabled>${e.live ? '● On now' : '▶ Playing'}</button>`
+        : `<button type='button' class='btn sm primary' data-flip='${esc(e.id)}' ${e.ok ? '' : 'disabled'}>${e.live ? '● Put on' : e.ok ? '▶ Play' : 'Processing'}</button>`}</div>` }).join('')
+      : `<p class='muted'>No entries yet. Add them in Pre-show${L.fanEntry !== false ? ', or ticket holders enter from the watch page' : ''}.</p>`);
+    const top = rows.find(e => e.rank === 1 && scored(e));
+    part(live, '[data-p=crown]', top && !(s.w && s.w.id === top.id) ? `<button type='button' class='btn sm vip' style='margin-top:8px' data-win='${esc(top.id)}'>🏆 Crown the leader: ${esc(top.n)}</button>` : '');
+  } else if (night()) {
     const flips = data.flips || [], now = flips.find(f => s.m === 'flip' && f.id === s.f);
     part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>NOW PLAYING${s.p ? '' : ' (stopped)'}</small><b>${esc(now.title)}</b><span class='steel'>by ${esc(now.n)} · 🔥 ${s.fv || now.v || 0} vote${(s.fv || now.v) === 1 ? '' : 's'}</span>
         <div class='row' style='margin-top:8px;gap:6px'><button type='button' class='btn sm' data-x='stop'>⏹ Stop</button><button type='button' class='btn sm vip' data-win='${esc(now.id)}'>🏆 Make it the winner</button></div></div>` : '');
@@ -171,8 +265,8 @@ function tickPos() {
   const s = st(), el = live && live.querySelector('[data-p=pos]');
   if (el) el.textContent = s.m === 'stems' && s.p ? `▶ ${mmss(pos())} / ${mmss(stemLen())}` : `${mmss(+((live.querySelector('[data-p=seek]') || {}).value || 0))} / ${mmss(stemLen())}`;
   // hear it here: this computer follows the same clock
-  if (hear && s.m) {
-    if (s.m === 'flip' && s.fu) D.tracks([{ id: s.f, u: s.fu, d: s.fd }]); else D.tracks(((data && data.stems) || []).filter(t => t.ok).map(t => ({ id: t.id, u: t.u, d: t.d })));
+  if (hear && s.m && !(s.m === 'flip' && !s.fu)) {
+    if (s.m === 'flip') D.tracks([{ id: s.f, u: s.fu, d: s.fd }]); else D.tracks(((data && data.stems) || []).filter(t => t.ok).map(t => ({ id: t.id, u: t.u, d: t.d })));
     D.follow(s, off);
   } else D.stop();
 }
@@ -180,6 +274,14 @@ function tickPos() {
 /* ---------- Post-show: the flips that came in ---------- */
 function paintAfter() {
   if (!after || !data) return;
+  if (contest()) {
+    const js = data.judges || [], rows = rankRows();
+    part(after, '[data-p=list]', rows.length ? rows.map(e => `<div class='lsli lsrank${scored(e) && e.rank === 1 ? ' top' : ''}'><span class='lsno'>${scored(e) ? e.rank : '–'}</span><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? 'Live' : esc(e.title)} · 🔥 ${e.v} vote${e.v === 1 ? '' : 's'}${e.e ? ' · ' + esc(e.e) : ''}</small>
+        <small>⚖️ ${js.filter(j => e.js && e.js[j.id]).map(j => `${esc(j.n)} ${e.js[j.id]}`).join(' · ') || 'No board scores'}</small></div>
+        <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${e.u ? `<button type='button' class='btn sm' data-listen='${esc(e.id)}'>${previewId === e.id ? '⏹ Stop' : '▶ Listen'}</button>` : ''}</div>`).join('')
+      : `<p class='muted'>No entries.</p>`);
+    return;
+  }
   const flips = data.flips || [], L = data.lesson || {};
   part(after, '[data-p=list]', `<p class='small steel' style='margin:0 0 8px'>${flips.length} flip${flips.length === 1 ? '' : 's'} in${L.deadline ? ` · due by ${esc(new Date(L.deadline + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}${L.open ? '' : ' (closed)'}` : ''}</p>
     ${flips.map(f => `<div class='lsli'><div class='grow'><b>${esc(f.title)}</b><small>${esc(f.n)}${f.e ? ' · ' + esc(f.e) : ''} · ${f.ok ? mmss(f.d) : f.err ? '⚠️ upload failed' : 'processing'}</small></div>
@@ -192,7 +294,16 @@ async function onClick(e) {
   const d = b.dataset;
   if (d.mode) {
     if (d.mode === 'night') { mode = 'night'; paintSet(); return }
-    mode = null; return act({ a: 'setup', on: d.mode === 'lesson', from: '' }, b).then(() => { if (d.mode === 'lesson') toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.') });
+    mode = null;
+    if (d.mode === 'off') return act({ a: 'setup', on: false, from: '' }, b);
+    if (d.mode === 'contest') return act({ a: 'setup', on: true, from: '', kind: 'contest', ...((data && data.lesson && data.lesson.title) ? {} : { title: 'Mix competition' }) }, b).then(r => r && toast('Competition on. Name it, add your judges and entries here, then run it from the Live tab.'));
+    return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.'));
+  }
+  if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
+  if (d.deljudge) { if (!confirm('Remove this judge? Their link stops working and their scores stop counting.')) return; return act({ a: 'deljudge', jid: d.deljudge }, b) }
+  if (d.x === 'liveentry') {
+    const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
+    return act({ a: 'entry', name, title: f.title.value.trim(), live: true }, b).then(r => { if (r) { f.reset(); toast(`${name} is in, live on your stream when it's their turn.`) } });
   }
   if (d.x === 'night') { const f = set.querySelector('[data-p=from]').value; if (!f) return toast('Pick the lesson to play flips from.', true); mode = null; return act({ a: 'setup', on: true, from: f }, b).then(r => r && toast('Flip night is set. Find it in the Live tab.')) }
   if (d.stem) return act({ a: 'movestem', sid: d.stem, dir: +d.dir }, b);
@@ -209,8 +320,12 @@ async function onClick(e) {
   if (d.done) return act({ a: 'done', uk: d.done }, b);
   if (d.step) return mark(d.step, b);
   if (d.flip) return act({ a: 'play', flip: d.flip }, b);
-  if (d.win) { if (!confirm('Make this flip the winner? Everyone watching gets told.')) return; return act({ a: 'winner', fid: d.win }, b).then(r => r && toast('Winner announced 🏆')) }
-  if (d.delflip) { if (!confirm('Remove this flip? It cannot be undone.')) return; return act({ a: 'delflip', fid: d.delflip }, b) }
+  if (d.win) {
+    const e = (data.flips || []).find(x => x.id === d.win);
+    if (!confirm(contest() ? `Crown ${e ? e.n : 'this entry'} the winner of ${ctitle()}? Everyone watching gets told.` : 'Make this flip the winner? Everyone watching gets told.')) return;
+    return act({ a: 'winner', fid: d.win }, b).then(r => r && toast('Winner announced 🏆'));
+  }
+  if (d.delflip) { if (!confirm(contest() ? 'Remove this entry? Its votes and scores go with it.' : 'Remove this flip? It cannot be undone.')) return; return act({ a: 'delflip', fid: d.delflip }, b) }
   if (d.listen) {
     if (preview) { preview.pause(); preview = null }
     if (previewId === d.listen) { previewId = ''; return paintAfter() }
@@ -227,6 +342,9 @@ function onSubmit(e) {
   const f = e.target; if (!f.dataset.f) return; e.preventDefault();
   const b = f.querySelector('button');
   if (f.dataset.f === 'pack') return act({ a: 'setup', pack: f.pack.value.trim(), deadline: f.deadline.value }, b).then(r => r && toast('Saved'));
+  if (f.dataset.f === 'contest') return act({ a: 'setup', title: f.title.value.trim(), weight: +f.weight.value, deadline: f.deadline.value, pack: f.pack.value.trim(), fanEntry: f.fanEntry.checked }, b).then(r => r && toast('Saved'));
+  if (f.dataset.f === 'judge') { const n = f.name.value.trim(); if (!n) return; return act({ a: 'judge', name: n }, b).then(r => { if (r) { f.reset(); toast(`${n} is on the board. Tap Send link to give them their board room.`) } }) }
+  if (f.dataset.f === 'entry') return addEntry(f, b);
   if (f.dataset.f === 'step') { const t = f.step.value.trim(); if (!t) return; mark(t, b).then(() => { f.step.value = '' }) }
 }
 function onChange(e) {
@@ -240,7 +358,7 @@ function onChange(e) {
 function paint() {
   if (!cur) return;
   paintSet();
-  const on = lessonOn(), kind = night() ? 'night' : 'lesson';
+  const on = lessonOn(), kind = contest() ? 'contest' : night() ? 'night' : 'lesson';
   const ml = $('#crMountLive', app), ma = $('#crMountAfter', app);
   if (on && ml) {
     if (!live || live.dataset.kind !== kind) { if (live) live.remove(); live = document.createElement('section'); live.id = 'lslive'; live.className = 'card'; live.dataset.kind = kind; live.innerHTML = liveHtml(); for (const k of Object.keys(drawn)) delete drawn[k]; wire(live) }
@@ -248,7 +366,12 @@ function paint() {
     paintLive();
   } else if (live) { live.remove(); live = null }
   if (on && !night() && ma) {
-    if (!after) { after = document.createElement('section'); after.id = 'lsafter'; after.className = 'card'; after.innerHTML = `<h2 style='margin:0 0 6px'>🔁 Flips</h2><div data-p='list'></div><p class='fine'>To play them for a crowd: schedule a new stream, then in its Pre-show tab pick Flip night and this lesson.</p>`; wire(after) }
+    if (!after || after.dataset.kind !== kind) {
+      if (after) after.remove(); after = document.createElement('section'); after.id = 'lsafter'; after.className = 'card'; after.dataset.kind = kind; delete drawn['[data-p=list]'];
+      after.innerHTML = kind === 'contest' ? `<h2 style='margin:0 0 6px'>🏆 Results</h2><div data-p='list'></div><p class='fine'>The standings, with each judge's score. They update as votes and scores come in.</p>`
+        : `<h2 style='margin:0 0 6px'>🔁 Flips</h2><div data-p='list'></div><p class='fine'>To play them for a crowd: schedule a new stream, then in its Pre-show tab pick Flip night and this lesson.</p>`;
+      wire(after);
+    }
     if (after.parentNode !== ma) ma.prepend(after);
     paintAfter();
   } else if (after) { after.remove(); after = null }
@@ -289,6 +412,18 @@ function listButton() {
     } catch (e) { toast(e.message, true); busy(b, false) }
   });
   anchor.after(b);
+  const c = document.createElement('button'); c.className = 'btn'; c.id = 'contestBtn'; c.textContent = '🏆 Mix competition';
+  c.title = 'Run a mix competition: entries play for everyone, the crowd votes and your board of judges scores';
+  c.addEventListener('click', async () => {
+    busy(c, true);
+    try {
+      const r = await ADM({ a: 'save', show: { title: 'Mix competition', startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: true, published: false } });
+      await LS({ a: 'setup', id: r.show.id, on: true, kind: 'contest', title: 'Mix competition' });
+      toast('Competition made. Set the date, price and flyer, tick Published, then add judges and entries in its control room (Pre-show).');
+      location.hash = '#edit/' + r.show.id;
+    } catch (e) { toast(e.message, true); busy(c, false) }
+  });
+  b.after(c);
 }
 let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync(); listButton() }) }).observe(app, { childList: true, subtree: true });
