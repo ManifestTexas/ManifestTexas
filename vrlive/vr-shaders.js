@@ -395,6 +395,13 @@ vec3 n = normalize(vN); float fh = hash2(n.xz * 53.0 + n.y * 29.0), glint = step
 vec3 sc = lin(textureLod(uScr, vec2(0.5 + n.x * 0.45, 0.5 + n.y * 0.45), 4.0).rgb);
 return vec3(0.02, 0.021, 0.025) + sc * (0.12 + 0.3 * fh) + pc * bk * 0.08 + vec3(1.0, 0.97, 0.92) * glint * 3.0;
 }
+if (kind > 6.5 && kind < 7.5) {
+vec3 n = normalize(cross(dFdx(vW), dFdy(vW))), vv = normalize(uEye - vW); float f = abs(dot(n, vv)), fr = pow(1.0 - f, 2.5);
+float hue = fract(dot(n, vec3(0.37, 0.71, 0.29)) * 1.7 + vW.y * 0.04 + uTime * 0.04);
+vec3 rb = 0.5 + 0.5 * cos(6.2832 * (hue + vec3(0.0, 0.33, 0.67))), core = mix(vec3(1.0, 0.8, 0.52), pc, 0.25) * (0.3 + 0.7 * bk);
+float streak = pow(0.5 + 0.5 * sin(vW.y * 1.3 - uTime * 1.1 + dot(n, vec3(3.0, 0.0, 2.0))), 8.0);
+return (vec3(0.02, 0.025, 0.035) + core * (0.06 + 0.12 * f + 0.5 * streak) + rb * fr * 0.55 + vec3(1.0) * pow(fr, 7.0) * 0.35) * max(rv, 0.3);
+}
 if (kind > 3.5) {
 float u = az * rh / 14.0 - uTime * (0.35 + 0.2 * fract(rh * 0.13)), s = fract(u), k = pow(s, 6.0) + 0.6 * step(0.985, s);
 return pc * k * 2.2 * step(0.5, hash2(vec2(floor(u), floor(rh))));
@@ -491,6 +498,10 @@ alb *= (0.75 + 0.35 * fbm(q * 0.35)) * (1.0 - seam * 0.5); rough = 0.36 + 0.12 *
 vec2 g = abs(fract(q / 1.2) - 0.5); float gap = 1.0 - smoothstep(0.0, 0.02, min(g.x, g.y)), pud = smoothstep(0.56, 0.66, fbm(q * 0.13 + 11.0));
 alb *= (0.7 + 0.35 * hash2(floor(q / 1.2))) * (0.85 + 0.3 * fbm(q * 1.7)) * (1.0 - gap * 0.6) * mix(1.0, 0.5, pud);
 rough = mix(0.58, 0.06, pud) + gap * 0.3; wet = pud;
+} else if (uFloorK > 6.5) {
+vec2 g = q / 2.4, f = fract(g); float chk = mod(floor(g.x) + floor(g.y), 2.0), vn = abs(fbm(q * 0.45 + floor(g) * 3.1) - 0.5), vein = 1.0 - smoothstep(0.0, 0.035, vn);
+float jt = 1.0 - smoothstep(0.0, 0.006, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+alb *= mix(0.07, 1.0, chk) * (0.92 + 0.12 * fbm(q * 2.3)) * mix(1.0, chk > 0.5 ? 0.55 : 2.6, vein * 0.7) * (1.0 - jt * 0.4); rough = 0.11 + jt * 0.3;
 } else if (uFloorK > 5.5) {
 vec2 g = q / vec2(1.6, 1.1); g.x += mod(floor(g.y), 2.0) * 0.37; vec2 f = fract(g), id = floor(g);
 float jt = 1.0 - smoothstep(0.0, 0.025, min(min(f.x, 1.0 - f.x) * 0.69, min(f.y, 1.0 - f.y)));
