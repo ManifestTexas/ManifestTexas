@@ -109,7 +109,7 @@ float drop = sq * min(0.12, energy * 0.75) + (dj ? 0.04 * sq : 0.0) + ((mode >= 
 float jx = fract(bp);
 float jump = mode == 0 ? uDrop * step(0.5, h1(seed * 4.1)) * (0.6 + 0.4 * uHype) * 4.0 * jx * (1.0 - jx) * 0.18 + hop : 0.0;
 if (mode == 15) drop = 0.07 * sq; else if (flowM) drop = flowBob(uBeat); else if (mode == 16 || mode == 17 || mode == 22 || mode >= 24) drop = 0.0;
-if (mode >= 40 && mode <= 43) drop = mode == 43 ? 0.05 : 0.085;
+if ((mode >= 40 && mode <= 43) || mode == 45) drop = mode >= 43 ? 0.05 : 0.085;
 float L = 0.42 * H, th = acos(clamp(1.0 - drop / (2.0 * L), -1.0, 1.0));
 float lean = dance ? 0.04 + 0.08 * sq * (0.3 + uHype) + (dj ? 0.22 : 0.0) : 0.03;
 float sway = dance ? 0.05 * sin(b * 0.5 + seed) * (0.4 + uHype) : 0.0, twist = dance ? 0.14 * sin(b * 0.5 + seed * 3.0) * (0.3 + uHype) : 0.0;
@@ -275,14 +275,14 @@ uR = mix(mix(vec2(0.1, 0.1), vec2(0.55, 0.05), k1), vec2(0.72, -0.02), k2); fR =
 uL = vec2(0.35 * k, -0.15); fL = vec3(0.4, 0.0, 0.0); lean = 0.42 * k; nod = 0.25 * k;
 }
 }
-else if (mode >= 40 && mode <= 43) {
+else if ((mode >= 40 && mode <= 43) || mode == 45) {
 vec2 r0 = vec2(0.45, 0.62); vec3 q0 = vec3(1.15, -0.25, 0.0);
 uR = r0; fR = q0; wr = 1.0; uL = vec2(0.5, -0.2); fL = vec3(1.05, -0.5, 0.0); lean = 0.15; nod = 0.08; look = 0.0; sway = 0.0; twist = 0.0;
 if (mode >= 41) {
 float a1 = smoothstep(0.0, 0.38, ph), a2 = smoothstep(0.38, 0.5, ph), a3 = smoothstep(0.5, 0.74, ph), a4 = smoothstep(0.74, 1.0, ph);
 vec2 r1 = vec2(0.25, 1.05), r2 = vec2(0.95, 0.75), r3 = vec2(1.7, 0.1); vec3 q1 = vec3(0.55, -0.3, 0.0), q2 = vec3(0.25, 0.1, 0.0), q3 = vec3(1.3, 1.0, 0.0); float w1 = -0.62, w2 = 0.0, w3 = 0.5, c1 = 0.7, c2 = 0.15, c3 = 0.9;
 if (mode == 42) { r1 = vec2(0.7, -0.48); q1 = vec3(1.35, 1.25, 0.0); w1 = 0.6; r2 = vec2(0.85, 0.12); q2 = vec3(0.45, 0.45, 0.0); w2 = 0.12; r3 = vec2(1.4, 1.1); q3 = vec3(0.2, -0.2, 0.0); w3 = -0.38; c1 = 0.9; c3 = 0.5; }
-if (mode == 43) { r1 = vec2(-0.8, 0.24); q1 = vec3(0.2, 0.0, 0.0); w1 = -0.35; r2 = vec2(0.22, 0.18); q2 = vec3(0.25, 0.0, 0.0); r3 = vec2(1.55, 0.06); q3 = vec3(0.7, 0.35, 0.0); w3 = 0.3; c1 = 0.1; c2 = 0.0; c3 = 0.6;
+if (mode == 43 || mode == 45) { r1 = vec2(-0.8, 0.24); q1 = vec3(0.2, 0.0, 0.0); w1 = -0.35; r2 = vec2(mode == 45 ? 0.55 : 0.22, 0.18); q2 = vec3(0.25, 0.0, 0.0); r3 = vec2(mode == 45 ? 1.35 : 1.55, 0.06); q3 = vec3(mode == 45 ? 0.35 : 0.7, 0.35, 0.0); w3 = 0.3; c1 = 0.1; c2 = 0.0; c3 = 0.6;
 uL = mix(vec2(0.85, -0.05), vec2(0.45, -0.2), a2); fL = mix(vec3(0.55, 0.0, 0.0), vec3(1.05, -0.5, 0.0), a3); }
 uR = mix(mix(mix(mix(r0, r1, a1), r2, a2), r3, a3), r0, a4); fR = mix(mix(mix(mix(q0, q1, a1), q2, a2), q3, a3), q0, a4);
 twist = mix(mix(mix(mix(0.0, w1, a1), w2, a2), w3, a3), 0.0, a4); lean = 0.15 + 0.06 * a2 * (1.0 - a4); wr = mix(mix(mix(mix(1.0, c1, a1), c2, a2), c3, a3), 1.0, a4);
