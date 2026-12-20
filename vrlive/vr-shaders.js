@@ -379,6 +379,22 @@ c += wc * mix(win * lit, 0.16, aa) * 0.3 * (0.7 + 0.6 * fract(sd * 0.37));
 }
 return mix(c, lin(uFog) * 1.6, clamp((dist - 80.0) / 320.0, 0.0, 0.78));
 }
+if (kind > 4.5 && kind < 5.5) {
+vec3 b = vec3(vT.x, vT.y, 1.0 - vT.x - vT.y); float e = min(min(b.x, b.y), b.z), w = fwidth(e);
+float edge = 1.0 - smoothstep(w * 0.8, w * 1.8 + 0.006, e), sh = 0.5 + 0.5 * abs(dot(normalize(vN), vec3(0.32, 0.8, 0.5)));
+float band = smoothstep(0.7, 1.0, 0.5 + 0.5 * sin(el * 11.0 - uTime * 1.4 - bt * 6.2832));
+float q3 = (ang - bt * 2.6) * 5.0, beat = exp(-q3 * q3) * (1.0 - bt);
+vec3 lc = mix(vec3(0.12, 0.85, 1.0), vec3(1.0, 0.18, 0.72), 0.5 + 0.5 * sin(az * 2.0 + el * 3.0 + uTime * 0.23));
+float fh = hash2(vN.xz * 41.0 + vN.y * 17.0), lit = step(0.93, fh) * (0.5 + 0.5 * sin(uTime * (0.6 + fh) + fh * 40.0));
+vec3 c = vec3(0.011, 0.012, 0.017) * sh * (0.8 + 0.4 * vnoise(vW.xz * 0.06)) + lc * lit * 0.05 * (0.4 + band);
+c += lc * edge * (0.07 + 0.95 * band + 0.75 * beat * bk) + vec3(0.9, 0.95, 1.0) * edge * band * band * 0.12;
+return c * rv;
+}
+if (kind > 5.5 && kind < 6.5) {
+vec3 n = normalize(vN); float fh = hash2(n.xz * 53.0 + n.y * 29.0), glint = step(0.985, hash2(n.xz * 71.0 + floor(uTime * 6.0 + fh * 7.0)));
+vec3 sc = lin(textureLod(uScr, vec2(0.5 + n.x * 0.45, 0.5 + n.y * 0.45), 4.0).rgb);
+return vec3(0.02, 0.021, 0.025) + sc * (0.12 + 0.3 * fh) + pc * bk * 0.08 + vec3(1.0, 0.97, 0.92) * glint * 3.0;
+}
 if (kind > 3.5) {
 float u = az * rh / 14.0 - uTime * (0.35 + 0.2 * fract(rh * 0.13)), s = fract(u), k = pow(s, 6.0) + 0.6 * step(0.985, s);
 return pc * k * 2.2 * step(0.5, hash2(vec2(floor(u), floor(rh))));
@@ -461,10 +477,15 @@ alb *= 0.8 + 0.4 * fbm(q * 2.5); rough = 0.9;
 } else if (uFloorK < 3.5) {
 vec2 g = abs(fract(q / 2.4) - 0.5); float seam = 1.0 - smoothstep(0.0, 0.012, min(g.x, g.y));
 alb *= (0.75 + 0.35 * fbm(q * 0.35)) * (1.0 - seam * 0.5); rough = 0.36 + 0.12 * fbm(q * 0.6) + seam * 0.3;
-} else {
+} else if (uFloorK < 4.5) {
 vec2 g = abs(fract(q / 1.2) - 0.5); float gap = 1.0 - smoothstep(0.0, 0.02, min(g.x, g.y)), pud = smoothstep(0.56, 0.66, fbm(q * 0.13 + 11.0));
 alb *= (0.7 + 0.35 * hash2(floor(q / 1.2))) * (0.85 + 0.3 * fbm(q * 1.7)) * (1.0 - gap * 0.6) * mix(1.0, 0.5, pud);
 rough = mix(0.58, 0.06, pud) + gap * 0.3; wet = pud;
+} else {
+vec2 p = q / 1.3, rr = vec2(1.0, 1.7320508), hh = rr * 0.5, ha = mod(p, rr) - hh, hb = mod(p - hh, rr) - hh, gv = dot(ha, ha) < dot(hb, hb) ? ha : hb, ab = abs(gv);
+float ed = 0.5 - max(dot(ab, vec2(0.5, 0.8660254)), ab.x), seam = 1.0 - smoothstep(0.0, 0.035, ed);
+alb *= (0.55 + 0.35 * hash2(floor((p - gv) * 2.0))) * (1.0 - seam * 0.5); rough = 0.14 + seam * 0.4;
+em += (uLight * 3.0 + vec3(0.01, 0.05, 0.07)) * seam;
 }
 }
 float a = max(rough * rough, 0.003);
