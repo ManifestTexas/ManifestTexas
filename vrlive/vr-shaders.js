@@ -338,6 +338,38 @@ const float PI = 3.14159265;
 float Dggx(float NH, float a) { float a2 = a * a, d = NH * NH * (a2 - 1.0) + 1.0; return a2 / (PI * d * d); }
 float Vis(float NV, float NL, float a) { float k = a * 0.5; return 0.25 / ((NV * (1.0 - k) + k) * (NL * (1.0 - k) + k)); }
 vec3 Fs(vec3 F0, float x) { return F0 + (1.0 - F0) * pow(1.0 - x, 5.0); }
+vec3 ledShell() {
+vec3 d = vW - uUV.xyz; float r = length(d), rh = length(d.xz); d /= max(r, 1e-3);
+float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1.0, 1.0)), kind = uRM.x, bt = fract(uOp);
+float bk = max(max(uCol.r, uCol.g), uCol.b); vec3 pc = uCol / max(bk, 1e-3);
+float ang = acos(clamp(-d.z, -1.0, 1.0));
+float rv = smoothstep(0.0, 1.0, (uTime - uFill) * 0.55 - ang * 0.5 - (kind > 0.5 ? 0.4 : 0.0));
+if (kind < 0.5) {
+float rowH = 1.9 / uUV.w, row = floor(el / rowH), tw = 1.9 / (uUV.w * max(cos((row + 0.5) * rowH), 0.08));
+float tu = az / tw + mod(row, 2.0) * 0.5; vec2 f = vec2(fract(tu), fract(el / rowH)), e = min(f, 1.0 - f);
+float seam = 1.0 - smoothstep(0.0, 0.04, min(e.x, e.y)), h = hash2(vec2(floor(tu), row));
+vec3 show = lin(textureLod(uScr, vec2(clamp(0.5 + az / PI * 0.85, 0.0, 1.0), clamp(0.4 + (el - 0.1) * 1.15, 0.0, 1.0)), 6.5).rgb);
+float band = 0.5 + 0.5 * sin(el * 8.0 - az * 2.0 + uTime * 0.33) * sin(az * 3.0 + el * 4.0 + uTime * 0.19);
+float q1 = (ang - bt * 2.8) * 6.0, ring = exp(-q1 * q1) * (1.0 - bt);
+float age = uTime - uRM.y, q2 = (ang - age * 1.5) * 4.0, wave = step(0.0, age) * exp(-age * 0.45) * exp(-q2 * q2);
+float star = step(0.993, h) * (1.0 - smoothstep(0.04, 0.16, length(f - 0.5))) * (0.5 + 0.5 * sin(uTime * (1.3 + h * 3.0) + h * 50.0)) * smoothstep(0.5, 1.2, ang);
+vec3 c = mix(vec3(0.004, 0.005, 0.012), vec3(0.008, 0.008, 0.022), clamp(el * 1.4 + 0.25, 0.0, 1.0));
+c += show * (0.62 * exp(-ang * 1.15) + 0.025) * (0.3 + 0.7 * band);
+c += pc * (band * band * 0.035 + ring * 0.38 * bk) + vec3(1.0, 0.8, 0.5) * wave * 0.55 + vec3(0.8, 0.86, 1.0) * star * 2.2;
+return c * mix(1.0, 0.18, seam) * (0.88 + 0.24 * h) * rv;
+}
+if (kind < 1.5) {
+if (abs(normalize(vN).y) > 0.6) return vec3(0.009, 0.009, 0.012) * (0.8 + 0.4 * hash2(floor(vW.xz * 1.5)));
+float u = az * rh / 0.56, fu = fract(u) - 0.5, fv = vT.y - 0.72;
+float h = hash2(vec2(floor(u), floor(vW.y * 1.6 + 0.2))), on = step(0.7, h) * (0.55 + 0.45 * sin(uTime * (0.7 + h * 2.4) + h * 40.0));
+float dot1 = (1.0 - smoothstep(0.04, 0.24, length(vec2(fu, fv * 2.4))));
+vec3 pcol = h > 0.94 ? pc * 1.8 : h > 0.9 ? vec3(1.0, 0.72, 0.3) : vec3(0.72, 0.8, 1.0);
+vec3 c = vec3(0.011, 0.011, 0.016) * (0.65 + 0.35 * step(0.5, fract(u + 0.25)));
+return (c + pcol * dot1 * on * (0.8 + bk * 0.7)) * max(rv, 0.15);
+}
+float u = az * rh / 1.1, s = fract(u), ch = 0.5 + 0.5 * sin(floor(u) * 0.5 - uTime * 2.6);
+return pc * (0.18 + 0.82 * ch * ch) * (0.5 + bk * 0.9) * smoothstep(0.0, 0.12, s) * (1.0 - smoothstep(0.88, 1.0, s)) * rv;
+}
 vec3 light1(vec3 N, vec3 V, vec3 L, vec3 rad, vec3 dif, vec3 F0, float a, float wrap) {
 float nl = dot(N, L), NL = clamp((nl + wrap) / (1.0 + wrap), 0.0, 1.0); if (NL <= 0.0) return vec3(0.0);
 vec3 H = normalize(L + V); float NH = max(dot(N, H), 0.0), NV = max(dot(N, V), 1e-3), VH = max(dot(V, H), 0.0);
@@ -347,6 +379,7 @@ return rad * ((1.0 - F) * dif / PI * NL + F * Dggx(NH, a) * Vis(NV, max(nl, 1e-3
 void main(){
 if (uMat == 2) { vec4 t = texture(uTex, uUV.xy + vT * uUV.zw); o = vec4(outc(lin(t.rgb) * uMul * uEm) * uOp, t.a * uOp); return; }
 if (uMat == 3) { o = vec4(outc(lin(uCol) * uEm), 1.0); return; }
+if (uMat == 11) { o = vec4(outc(ledShell() * uEm), 1.0); return; }
 vec3 N = normalize(vN), V = normalize(uEye - vW);
 if (dot(N, V) < 0.0) N = -N;
 vec3 alb = albc(uCol * vC); float rough = uRM.x, metal = uRM.y, wrap = 0.0; vec3 em = vec3(0.0);
@@ -407,8 +440,11 @@ rough = mix(0.1, 0.4, smoothstep(0.35, 0.75, fbm(q * 0.3 + 7.0))) + seam * 0.4; 
 float pud = smoothstep(0.5, 0.6, fbm(q * 0.16 + 3.0));
 alb *= (0.55 + 0.9 * fbm(q * 1.4)) * mix(1.0, 0.5, pud); rough = mix(0.6, 0.05, pud); wet = pud;
 vec2 rip = vec2(vnoise(q * 9.0 + uTime * 0.6), vnoise(q * 9.0 - uTime * 0.5)) - 0.5; N = normalize(N + vec3(rip.x, 0.0, rip.y) * 0.04 * pud);
-} else {
+} else if (uFloorK < 2.5) {
 alb *= 0.8 + 0.4 * fbm(q * 2.5); rough = 0.9;
+} else {
+vec2 g = abs(fract(q / 2.4) - 0.5); float seam = 1.0 - smoothstep(0.0, 0.012, min(g.x, g.y));
+alb *= (0.75 + 0.35 * fbm(q * 0.35)) * (1.0 - seam * 0.5); rough = 0.36 + 0.12 * fbm(q * 0.6) + seam * 0.3;
 }
 }
 float a = max(rough * rough, 0.003);
@@ -457,7 +493,8 @@ if (uMat == 4) c += uWCol * 0.06 * pow(1.0 - NV, 4.0) * smoothstep(0.2, 1.0, dot
 if (uMat == 4 && int(vK + 0.5) < 4) c += (lin(uFog) * 2.2 + uLight * 0.35) * pow(1.0 - NV, 3.0) * 0.55 * (0.5 + 0.5 * up);
 c += dif * uFill * (uLight * 1.5 + uSkyA * 3.0);
 c = mix(c, fogC, clamp(smoothstep(uFogR.x, uFogR.y, dist) * 0.95 + (1.0 - exp(-dist * 0.012)) * 0.25, 0.0, 1.0));
-o = vec4(outc(c), 1.0);
+if (any(isnan(c))) c = vec3(0.0);
+o = vec4(outc(min(c, vec3(6.0e4))), 1.0);
 }`,BEAM_VS=`#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT;
 uniform mat4 uP, uV, uM; out vec3 vW; out vec3 vN; out float vA;
@@ -474,7 +511,7 @@ float f = abs(dot(normalize(vN), normalize(uEye - vW)));
 vec3 q = vW * 0.9 + vec3(uTime * 0.12, -uTime * 0.2, 0.0);
 float dust = 0.35 + 1.3 * n3(q) * (0.6 + 0.8 * n3(q * 2.7 + 5.0));
 float near = smoothstep(0.5, 3.0, length(vW - uEye));
-float al = uAl * pow(1.0 - vA, 1.5) * (0.12 + 0.88 * pow(f, 1.6)) * dust * near;
+float al = uAl * pow(max(1.0 - vA, 0.0), 1.5) * (0.12 + 0.88 * pow(f, 1.6)) * dust * near;
 o = vec4(outc(lin(uCol) * al * uK), al);
 }`,PT_VS=`#version 300 es
 layout(location=0) in vec3 aP; uniform mat4 uP, uV; uniform float uT, uPx; out float vD;
