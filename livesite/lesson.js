@@ -39,7 +39,7 @@ async function poll() {
   if (!r) return;
   const was = st; st = r;
   if (!was || was.r !== r.r) { follow(); paint(); if (r.m && r.p && (!was || !was.p || was.m !== r.m) && !on) nudge() }
-  else paintPos();
+  else { paintPos(); if (info.night && r.fv !== undefined) { const v = pane && pane.querySelector('[data-p=fv]'); if (v) v.textContent = r.fv } }   // votes keep coming in while the same flip plays
 }
 function nudge() {
   if (tab && !tab.classList.contains('on')) toast(st.m === 'flip' ? '🔥 A flip is playing. Open the Flip night tab and turn on the sound.' : '🎧 The producer is playing the stems. Open the Lesson tab to hear them on your phone.');

@@ -272,7 +272,9 @@ html.lite .empty.ld { animation: none; }
 .chips button.mute { opacity: .45; text-decoration: line-through; }
 .lsnow { padding: 12px 14px; border-radius: 12px; background: rgba(255,59,59,.08); border: 1px solid rgba(255,77,77,.35); margin: 4px 0 12px; }
 .lsnow b { font: 900 22px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; display: block; }
-.tabs .lsdot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--live); vertical-align: 2px; box-shadow: 0 0 8px var(--live); }
+.tabs button[data-tab=lesson] { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; letter-spacing: .05em; }
+/* the live dot sits in the tab's corner, so a long label ("Flip night" on a narrow phone) never pushes it onto a second line */
+.tabs .lsdot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 6px var(--live); }
 .tabs .lsdot[hidden] { display: none; }
 .lswin { padding: 10px 14px; border-radius: 12px; background: rgba(240,199,102,.1); border: 1px solid rgba(240,199,102,.45); margin: 0 0 12px; }
 /* only the open tab's cards show; cards other scripts add under the control room are sorted by id (new ones show in Pre-show) */
