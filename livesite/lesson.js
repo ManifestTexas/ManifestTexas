@@ -4,6 +4,9 @@
 //   - The stem pack to download, and your flip to send in before the deadline.
 //   - On a flip night: each flip plays on every phone at once, and you vote 🔥 for the one playing.
 //   - In a mix competition: the same, for each entry (a mix on every phone, or a DJ live on the stream), and you can enter yours.
+//     The Handoff: a blind round (Mix #1, #2… and the big reveal of who made it), the baton vote (pick the track the DJ on stage
+//     lands on and the next DJ opens with), the judges' scores flipping up, and the energy meter: tap ⚡ with the crowd, and when
+//     it maxes out the pyro goes off in the VR venue.
 // Sits beside watch.js like cams.js and keep.js; the server side is api/lesson.js.
 import { $, $$, api, esc, toast, store, busy, modal, every } from './common.js';
 import { deck, offsetFrom, mmss } from './lessonplay.js';
@@ -16,6 +19,34 @@ const asHost = () => !!hostTok() && !ticket();
 const LS = body => api('/api/lesson', { slug, pass: (ticket() || {}).pass, ...body }, asHost() ? { headers: { 'x-admin': hostTok() } } : {});
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let info = null, st = null, off = 0, tab = null, pane = null, on = false, mine = false, myMix = {}, duck = !IOS, ducked = null, voted = new Set();
+let taps = 0, boost = 0, sending = false, lastPx = 0, boomUntil = 0;
+const bvPick = id => (store.get('mtl:bv:' + slug) || {})[id];
+const css = document.createElement('style');
+css.textContent = `
+.lsen { margin-top: 12px; }
+.lsen .enrow { display: flex; align-items: center; gap: 10px; }
+.lsen .enbar { position: relative; flex: 1; height: 14px; border-radius: 99px; background: var(--panel3, #1d2025); overflow: hidden; }
+.lsen .enbar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f0c766, #ff7a1a 60%, #ff3b3b); transition: width .25s ease; }
+.lsen .enpct { flex: none; min-width: 44px; text-align: right; font: 900 18px/1 var(--display); font-variant-numeric: tabular-nums; }
+.lsen .hype { margin-top: 10px; width: 100%; min-height: 56px; font-size: 18px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.lsen .boom { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; text-align: center; font: 900 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; background: linear-gradient(90deg, rgba(255,122,26,.25), rgba(255,59,59,.25)); border: 1px solid rgba(255,122,26,.6); }
+.lsen .boom.on { display: block; animation: lsBoom .6s ease-out; }
+@keyframes lsBoom { 0% { transform: scale(.85); opacity: 0 } 60% { transform: scale(1.04); opacity: 1 } 100% { transform: scale(1) } }
+.lsbaton .chips { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.lsbaton .chips button { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; text-align: left; }
+.lsbaton .chips button.mine { border-color: var(--vip, #f0c766); box-shadow: 0 0 0 1px var(--vip, #f0c766); }
+.lsrv { margin: 0 0 12px; padding: 16px; border-radius: 14px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(240,199,102,.25), rgba(240,199,102,.04) 70%); border: 1px solid rgba(240,199,102,.5); }
+.lsrv small { display: block; font: 800 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--steel); }
+.lsrv b { display: block; margin-top: 8px; font: 900 34px/1 var(--display); text-transform: uppercase; animation: lsBoom .7s .3s ease-out both; }
+.lssr { margin: 0 0 12px; padding: 14px; border-radius: 14px; background: var(--panel2, #15171b); border: 1px solid var(--line2, #2a2e34); }
+.lssr .pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; margin: 10px 0; }
+.lssr .pad { padding: 10px 6px; border-radius: 10px; text-align: center; background: #f4f4f2; color: #0b0c0e; animation: lsPad .5s ease-out both; }
+.lssr .pad b { display: block; font: 900 30px/1 var(--display); }
+.lssr .pad small { display: block; margin-top: 4px; font: 800 11px/1.1 var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lssr .tot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; animation: lsPad .5s ease-out both; }
+.lssr .tot b { font: 900 30px/1 var(--display); color: var(--vip, #f0c766); }
+@keyframes lsPad { from { transform: rotateX(90deg); opacity: 0 } to { transform: none; opacity: 1 } }`;
+document.head.appendChild(css);
 const drawn = {};
 const flipsOnly = () => info && (info.night || info.kind === 'contest');   // one track at a time, played for everyone
 const SPLIT = w => w >= 0.95 ? 'the judges decide' : w <= 0.05 ? 'the crowd decides' : `judges ${Math.round(w * 100)}%, crowd ${Math.round((1 - w) * 100)}%`;
@@ -42,7 +73,7 @@ async function poll() {
   if (!r) return;
   const was = st; st = r;
   if (!was || was.r !== r.r) { follow(); paint(); if (r.m && r.p && (!was || !was.p || was.m !== r.m) && !on) nudge() }
-  else { paintPos(); if (flipsOnly() && r.fv !== undefined) { const v = pane && pane.querySelector('[data-p=fv]'); if (v) v.textContent = r.fv } }   // votes keep coming in while the same entry plays
+  else { paintPos(); if (flipsOnly() && r.fv !== undefined) { const v = pane && pane.querySelector('[data-p=fv]'); if (v) v.textContent = r.fv } if (info.kind === 'contest') paintContest() }   // votes, energy and the baton count keep coming in
 }
 function nudge() {
   if (tab && !tab.classList.contains('on')) toast(st.m === 'flip' ? (info.kind === 'contest' ? '🏆 An entry is on. Open the Contest tab to vote.' : '🔥 A flip is playing. Open the Flip night tab and turn on the sound.') : '🎧 The producer is playing the stems. Open the Lesson tab to hear them on your phone.');
@@ -76,7 +107,7 @@ function mount() {
   tab.innerHTML = (info.kind === 'contest' ? '🏆 Contest' : info.night ? '🔥 Flip night' : '🎓 Lesson') + `<span class='lsdot' hidden></span>`;
   if (!pane || !pane.isConnected) {
     pane = document.createElement('div'); pane.className = 'pane hidden'; pane.id = 'pane-lesson';
-    pane.innerHTML = `<div class='crowdpane' style='overflow:auto'>${info.kind === 'contest' ? `<h3 style='margin:0 0 8px' data-p='ct'></h3><div data-p='now'></div><div data-p='win'></div><div data-p='sound'></div><div data-p='pack'></div><div data-p='flip'></div><p class='fine' data-p='how'></p>`
+    pane.innerHTML = `<div class='crowdpane' style='overflow:auto'>${info.kind === 'contest' ? `<h3 style='margin:0 0 8px' data-p='ct'></h3><div data-p='rvl'></div><div data-p='sr'></div><div data-p='now'></div><div data-p='energy'></div><div data-p='baton'></div><div data-p='win'></div><div data-p='sound'></div><div data-p='pack'></div><div data-p='flip'></div><p class='fine' data-p='how'></p>`
       : info.night ? `<div data-p='now'></div><div data-p='win'></div><div data-p='sound'></div>`
       : `<h3 style='margin:0 0 6px'>🎧 The stems</h3><div data-p='sound'></div><div data-p='deck'></div>
         <div class='sep'></div><h3 style='margin:0 0 6px'>✋ Ask the producer</h3><div data-p='hand'></div>
@@ -128,11 +159,26 @@ function paint() {
   paintPos();
 }
 function paintContest() {
-  const now = st && st.m === 'flip' && st.f, ct = info.title || 'The competition', mineE = info.flip;
+  const now = st && st.m === 'flip' && st.f, ct = info.title || 'The competition', mineE = info.flip, t = Date.now() + off;
   part('[data-p=ct]', `🏆 ${esc(ct)}`);
-  part('[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${st.live ? 'ON NOW · LIVE ON THE STREAM' : 'NOW PLAYING'}</small><b>${esc(st.fn)}</b><span class='steel'>${st.live ? '' : esc(st.ft) + ' · '}🔥 <span data-p='fv'>${st.fv || 0}</span></span>
+  // the blind round's reveal, and the judges' scores flipping up
+  part('[data-p=rvl]', st && st.rvl ? `<div class='lsrv'><small>🙈 Mix #${st.rvl.num} was…</small><b>${esc(st.rvl.n)}</b></div>` : '');
+  part('[data-p=sr]', st && st.sr ? `<div class='lssr'><small class='steel'>📊 THE SCORES · ${esc(st.sr.n)}</small><div class='pads'>${st.sr.js.map((j, i) => `<div class='pad' style='animation-delay:${0.2 + i * 0.7}s'><b>${j.v == null ? '–' : j.v}</b><small>${esc(j.n)}</small></div>`).join('')}</div>
+      <div class='tot' style='animation-delay:${0.4 + st.sr.js.length * 0.7}s'><span>Crowd ${st.sr.crowd} · #${st.sr.rank} of ${st.sr.of}</span><b>${st.sr.total}</b></div></div>` : '');
+  part('[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${st.live ? 'ON NOW · LIVE ON THE STREAM' : 'NOW PLAYING'}</small><b>${esc(st.fn)}</b><span class='steel'>${st.live || st.blind ? '' : esc(st.ft) + ' · '}🔥 <span data-p='fv'>${st.fv || 0}</span></span>
+      ${st.blind ? `<p class='fine' style='margin:6px 0 0'>🙈 Blind round: who made it is revealed after the judges score.</p>` : ''}
       <div style='margin-top:10px'><button type='button' class='btn sm ${voted.has(st.f) ? '' : 'primary'}' data-vote='${esc(st.f)}' ${voted.has(st.f) ? 'disabled' : ''}>${voted.has(st.f) ? '🔥 Voted' : '🔥 Vote for this one'}</button></div></div>`
     : `<p class='muted'>When an entry is on, it shows here. Vote 🔥 for the ones you love.</p>`);
+  // the energy meter: tap with the crowd. When it maxes out, the pyro goes off in the VR venue
+  if (st && st.px && st.px !== lastPx) { if (lastPx && t - st.px < 10000) boomUntil = Date.now() + 4000; lastPx = st.px }
+  part('[data-p=energy]', now ? `<div class='lsen'><div class='enrow'><small class='steel'>⚡ CROWD ENERGY</small><div class='enbar'><i data-p='enbar'></i></div><span class='enpct' data-p='enpct'>0%</span></div>
+      <button type='button' class='btn primary hype' data-x='hype'>⚡ Hype it</button><div class='boom' data-p='boom'>🔥 Maxed out! The pyro is going off in the VR venue</div></div>` : '');
+  paintEnergy();
+  // the baton vote
+  const bv = st && st.bv, pick = bv ? bvPick(bv.id) : undefined, total = bv ? bv.counts.reduce((a, b) => a + b, 0) : 0;
+  part('[data-p=baton]', !bv ? '' : bv.done ? (bv.win ? `<div class='lswin'>🎵 The baton: <b>${esc(bv.win)}</b><br><small class='steel'>The DJ on stage lands on it, and the next DJ opens with it.</small></div>` : '')
+    : `<div class='lswin lsbaton'><b>🎵 Pick the baton</b><p class='fine' style='margin:4px 0 8px'>The DJ on stage has to land on it, and the next DJ opens with it. <span data-p='bvleft'>${Math.max(0, Math.ceil((bv.end - t) / 1000))}</span>s left.</p>
+      <div class='chips'>${bv.opts.map((o, i) => `<button type='button' data-bv='${i}' class='${pick === i ? 'mine' : ''}' ${pick !== undefined ? 'disabled' : ''}><span>${esc(o)}</span><span class='steel'>${total ? Math.round(bv.counts[i] / total * 100) + '%' : ''}</span></button>`).join('')}</div></div>`);
   part('[data-p=win]', st && st.w ? `<div class='lswin'>🏆 <b>${esc(st.w.n)}</b>${st.w.live ? '' : ` with ${esc(st.w.t)}`} won ${esc(st.w.c || ct)}</div>` : '');
   part('[data-p=sound]', now && st.live ? `<p class='fine'>This DJ is live on the stream above.</p>`
     : on ? `<p class='fine'>Sound is on: each mix plays here as it plays for everyone.</p>` : `<button type='button' class='btn block primary' data-x='on'>🔊 Turn on the sound</button><p class='fine'>Each uploaded mix plays on your phone at the same moment as everyone else's.</p>`);
@@ -173,6 +219,14 @@ async function onClick(e) {
   if (d.x === 'pause') { D.pause(); return paint() }
   if (d.x === 'hand') return raise();
   if (d.x === 'lower') { busy(b, true); try { await LS({ a: 'lower' }); info.hand = null; paint() } catch (x) { toast(x.message, true); busy(b, false) } return }
+  if (d.x === 'hype') { taps++; boost = Math.min(1, boost + 0.04); try { navigator.vibrate && navigator.vibrate(8) } catch { } paintEnergy(); return }
+  if (d.bv !== undefined) {
+    const bv = st && st.bv; if (!bv) return;
+    busy(b, true);
+    try { const r = await LS({ a: 'bvote', i: +d.bv }); const m = store.get('mtl:bv:' + slug) || {}; m[bv.id] = r.mine; store.set('mtl:bv:' + slug, m); if (r.fresh) bv.counts[+d.bv]++; delete drawn['[data-p=baton]']; paintContest(); toast('🎵 Picked') }
+    catch (x) { toast(x.message, true); busy(b, false) }
+    return;
+  }
   if (d.vote) {
     busy(b, true);
     try { const r = await LS({ a: 'vote', fid: d.vote }); voted.add(d.vote); if (st) st.fv = r.v; for (const k of Object.keys(drawn)) delete drawn[k]; paint(); toast('🔥 Voted') }
@@ -180,6 +234,22 @@ async function onClick(e) {
   }
 }
 function onChange(e) { if (e.target.matches('[data-x=duck]')) { duck = e.target.checked; duckStream(D.playing()) } }
+// the energy bar: the crowd's level from the server, plus your own taps right away
+function paintEnergy() {
+  const bar = pane && pane.querySelector('[data-p=enbar]'); if (!bar) return;
+  const lvl = Math.min(1, Math.max((st && st.en) || 0, 0) + boost), pct = Math.round(lvl * 100);
+  bar.style.width = pct + '%';
+  const p = pane.querySelector('[data-p=enpct]'); if (p) p.textContent = pct + '%';
+  const bm = pane.querySelector('[data-p=boom]'); if (bm) bm.classList.toggle('on', Date.now() < boomUntil);
+}
+async function sendTaps() {
+  if (!taps || sending || !st || st.m !== 'flip') return;
+  const n = Math.min(15, taps); taps -= n; sending = true;
+  try { const r = await LS({ a: 'energy', n }); if (r && typeof r.en === 'number' && st) { st.en = r.en; if (r.px) { boomUntil = Date.now() + 4000 } } } catch { }
+  finally { sending = false }
+}
+setInterval(() => { if (boost > 0) { boost = Math.max(0, boost - 0.01); paintEnergy() } const l = pane && pane.querySelector('[data-p=bvleft]'); if (l && st && st.bv) l.textContent = Math.max(0, Math.ceil((st.bv.end - Date.now() - off) / 1000)) }, 150);
+setInterval(sendTaps, 1200);
 function onInput(e) { if (e.target.matches('[data-p=seek]')) { const p = +e.target.value || 0; if (D.playing()) D.playFrom(p, myMix); else { D.playFrom(p, myMix); D.pause() } paintPos() } }
 function raise() {
   modal(`<h3>✋ Raise your hand</h3><p class='steel'>Ask the producer anything about the track. When they pick you, your question goes on screen.</p>

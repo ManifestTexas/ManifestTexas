@@ -322,6 +322,8 @@ const nearBottom = () => { const m = $('#msgs'); return !m || m.scrollHeight - m
 async function pollChat() {
   try {
     const r = await liveApi('chat', { since: S.lastChat });
+    // the stage (stage.js switches the player to whoever the host puts on) rides along with the chat poll
+    if ('stg' in r) window.dispatchEvent(new CustomEvent('mtl:stage', { detail: { stg: r.stg, px: r.px || 0, now: r.now, status: S.status } }));
     addMsgs(r.msgs || []);
     for (const id of r.del || []) { const el = document.querySelector(`.msg[data-id="${id}"]`); if (el) el.remove() }
   } catch { }

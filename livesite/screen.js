@@ -44,8 +44,12 @@ function animateNum(to) {
 }
 
 const photo = w => `/api/screen?a=photo&slug=${encodeURIComponent(slug)}&k=${encodeURIComponent(k)}&w=${encodeURIComponent(w)}`;
+const scoreLine = ev => `${(ev.js || []).map(j => `${j.n} ${j.v == null ? '–' : j.v}`).join(' · ')}${ev.js && ev.js.length ? ' · ' : ''}crowd ${ev.crowd} → ${ev.total}${ev.rank ? ` (#${ev.rank}${ev.of ? ' of ' + ev.of : ''})` : ''}`;
 function spotlight(ev) {
-  if (ev.type === 'ask' || ev.type === 'win') ev = ev.type === 'ask'
+  // The Handoff's big moments: who made a blind mix, and the judges' scores
+  if (ev.type === 'reveal') ev = { ...ev, type: 'shout', head: `🙈 ${ev.n} was…`, icon: '🙈', msg: ev.name, from: ev.c || 'Competition' };
+  else if (ev.type === 'scores') ev = { ...ev, type: 'shout', head: `📊 ${ev.name}`, icon: '📊', msg: scoreLine(ev), from: ev.c || 'Competition' };
+  else if (ev.type === 'ask' || ev.type === 'win') ev = ev.type === 'ask'
     ? { ...ev, type: 'shout', head: `✋ ${ev.name}${ev.city ? ' in ' + ev.city : ''} asks`, icon: '✋', from: 'Production lesson' }
     : ev.c ? { ...ev, type: 'shout', head: `🏆 ${ev.name} wins`, icon: '🏆', msg: ev.live ? ev.c : `"${ev.msg}" · ${ev.c}`, from: 'Competition winner' }
     : { ...ev, type: 'shout', head: `🏆 ${ev.msg}`, icon: '🏆', msg: `by ${ev.name}`, from: 'Flip night winner' };
@@ -73,6 +77,11 @@ function eventLine(ev) {
   if (ev.type === 'ask') return { cls: '', html: `✋ <b>${esc(ev.name)}</b>${ev.city ? ' in ' + esc(ev.city) : ''} asks${ev.msg ? ': ' + esc(ev.msg) : ''}` };
   if (ev.type === 'flip') return { cls: '', html: ev.c ? (ev.live ? `🎧 On now: <b>${esc(ev.name)}</b>` : `🎧 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}`) : `🔥 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
   if (ev.type === 'win') return { cls: 'tip', html: ev.c ? `🏆 <b>${esc(ev.name)}</b> wins ${esc(ev.c)}` : `🏆 <b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
+  if (ev.type === 'stage') return { cls: '', html: ev.main ? '📺 Back to the <b>main stage</b>' : `📺 On stage: <b>${esc(ev.name)}</b>` };
+  if (ev.type === 'reveal') return { cls: 'tip', html: `🙈 ${esc(ev.n)} was <b>${esc(ev.name)}</b>` };
+  if (ev.type === 'scores') return { cls: '', html: `📊 <b>${esc(ev.name)}</b>: ${esc(scoreLine(ev))}` };
+  if (ev.type === 'baton') return { cls: '', html: ev.track ? `🎵 The baton: <b>${esc(ev.track)}</b>${ev.name ? ` · ${esc(ev.name)} lands on it` : ''}${ev.next ? ` · ${esc(ev.next)} opens with it` : ''}` : `🎵 Baton vote: <b>${(ev.opts || []).map(esc).join(' · ')}</b>` };
+  if (ev.type === 'pyro') return { cls: 'tip', html: `🔥 The crowd maxed the energy meter${ev.name ? ` for <b>${esc(ev.name)}</b>` : ''}` };
   return null;
 }
 function paintFeed() {
@@ -95,7 +104,7 @@ async function tick() {
     for (const ev of r.events) {
       feedItems.unshift(ev);
       if (ev.type === 'wave') pool.unshift(ev);
-      if (!first && ['wave', 'shout', 'ask', 'win'].includes(ev.type)) { spotlight(ev); spotlightUntil = Date.now() + 12000 }
+      if (!first && ['wave', 'shout', 'ask', 'win', 'reveal', 'scores'].includes(ev.type)) { spotlight(ev); spotlightUntil = Date.now() + 12000 }
     }
     pool = pool.slice(0, 8);
     since = r.last;
@@ -121,6 +130,11 @@ function alertHtml(ev) {
   if (ev.type === 'ask') return `<div class="big">✋ ${esc(ev.name)} asks</div>${ev.msg ? '<q></q>' : ''}`;
   if (ev.type === 'flip') return ev.c ? `<div class="big">🎧 ${ev.live ? `On now: ${esc(ev.name)}` : `Now playing: ${esc(ev.msg)} · ${esc(ev.name)}`}</div>` : `<div class="big">🔥 Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
   if (ev.type === 'win') return ev.c ? `<div class="big">🏆 ${esc(ev.name)} wins ${esc(ev.c)}</div>` : `<div class="big">🏆 ${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
+  if (ev.type === 'stage') return ev.main ? null : `<div class="big">📺 On stage: ${esc(ev.name)}</div>`;
+  if (ev.type === 'reveal') return `<div class="big">🙈 ${esc(ev.n)} was ${esc(ev.name)}</div>`;
+  if (ev.type === 'scores') return `<div class="big">📊 ${esc(ev.name)}: ${esc(scoreLine(ev))}</div>`;
+  if (ev.type === 'baton') return ev.track ? `<div class="big">🎵 The baton: ${esc(ev.track)}</div>` : `<div class="big">🎵 Baton vote in the app</div>`;
+  if (ev.type === 'pyro') return `<div class="big">🔥 The crowd maxed the energy meter</div>`;
   return null;
 }
 function nextAlert() {

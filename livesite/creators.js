@@ -88,13 +88,15 @@ function render() {
     </form>`;
 }
 function paintList() { const b = $('#cmbody', el); if (b && data) b.innerHTML = listHtml() }
+// green room guests (stagehost.js) share the cams list: this card is only the crowd cams
+const onlyCams = r => ({ ...r, cams: (r.cams || []).filter(c => c.role !== 'guest') });
 async function load(full) {
   const id = cur;
   try {
     const r = await C('list', { showId: id });
     if (id !== cur) return;
     const first = !data;
-    data = r;
+    data = onlyCams(r);
     if (first || full) render(); else paintList();
   } catch (e) { if (id === cur && el && !data) el.innerHTML = `<h2>Creator cams</h2><p class='err'>${esc(e.message)}</p>` }
 }
@@ -153,9 +155,10 @@ async function onSubmit(e) {
   const f = e.target, b = f.querySelector('button[type=submit]');
   b.disabled = true;
   try {
-    data = await C('add', { showId: cur, name: f.name.value, email: f.email.value, handle: f.handle.value, angle: f.angle.value, sponsor: f.sponsor.value });
+    const r = await C('add', { showId: cur, name: f.name.value, email: f.email.value, handle: f.handle.value, angle: f.angle.value, sponsor: f.sponsor.value });
+    data = onlyCams(r);
     render();
-    const c = data.cams[data.cams.length - 1];
+    const c = (r.added && data.cams.find(x => x.id === r.added.id)) || data.cams[data.cams.length - 1];
     toast('Invited. Tap Email invite to send ' + (c ? c.name.split(' ')[0] : 'them') + ' their link.');
     const row = c && el.querySelector(`.cm[data-id='${c.id}']`); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } catch (x) { toast(x.message, true); b.disabled = false }

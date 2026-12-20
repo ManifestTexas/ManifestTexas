@@ -1,4 +1,7 @@
 // The creator cam page (/creator?k=KEY): a content creator opens the link from their invite on the phone they will film with.
+// The same page is a green room guest's booth (a DJ, a co-host, a competition finalist): they go live from it and wait out of
+// sight until the host puts them on stage. It shows where they stand (green room, on deck, a countdown, live on stage), the
+// host's cues, and a competition's baton track.
 // Two ways to go live: right from this page with no app (This phone), or with a camera app (Moblin, Larix, or any RTMP app).
 // It saves them on this phone (and in the Manifest Live app), shows when they are live and how many are watching,
 // and gives them a fan link that credits ticket sales to them.
@@ -50,6 +53,13 @@ css.textContent = `
 .camprev .lvl.hot i { background: var(--live, #ff2d55); }
 .camprev .sig { position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px/1.2 var(--body); }
 .camprev .sig.weak { background: var(--live, #ff2d55); } .camprev .sig.ok { background: #a87b12; }
+.stat.soon, .stat.deck { border-color: var(--vip, #f0c766); box-shadow: 0 0 0 1px var(--vip, #f0c766); background: linear-gradient(180deg, rgba(240,199,102,.14), rgba(240,199,102,0) 70%), var(--panel); }
+.stat.soon .big { font-size: 34px; } .stat.deck .dot { background: var(--vip, #f0c766); animation: blink 1.4s ease-in-out infinite; }
+.stat .gcd { display: inline-grid; place-items: center; min-width: 1.4em; font-variant-numeric: tabular-nums; color: var(--vip, #f0c766); }
+.stat .gcue { margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border-radius: 12px; background: var(--panel2, #15171b); border: 1px solid var(--line2); font-weight: 800; font-size: 16px; }
+.stat .gbaton { margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border-radius: 12px; background: rgba(240,199,102,.1); border: 1px solid rgba(240,199,102,.45); font-size: 15px; }
+.camprev .gtag { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(8,9,11,.78); color: #fff; font: 900 15px/1 var(--display, system-ui); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.camprev .gtag.live { background: var(--live, #ff2d55); } .camprev .gtag.soon, .camprev .gtag.deck { background: #a87b12; }
 .camprev .muted { position: absolute; top: 40px; left: 10px; padding: 4px 8px; border-radius: 6px; background: var(--live, #ff2d55); color: #fff; font: 800 11px/1 var(--body); letter-spacing: .08em; }
 .gear { margin-top: 12px; display: grid; gap: 10px; }
 .gear label { display: grid; gap: 4px; font-size: 13px; color: var(--steel); font-weight: 700; }
@@ -87,7 +97,51 @@ function forget(id) {
 const day = iso => iso ? new Date(iso).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
 const appFor = () => APPS[os === 'android' ? 'android' : os === 'web' ? 'web' : 'ios'];
 const dur = sec => { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)} min` };
+// a green room guest: not connected, in the green room, on deck, counting down, live on stage
+let boff = 0;
+const isGuestPage = () => !!(me && me.cam && me.cam.role === 'guest');
+const bnow = () => Date.now() + boff;
+const secsTo = at => Math.max(0, Math.ceil((at - bnow()) / 1000));
+function boothState(d) {
+  const b = d.booth || {}, t = bnow();
+  if (!(d.live || cam.live)) return 'off';
+  if (b.goingOn && b.goingOn > t - 500) return 'soon';
+  if (b.on) return 'live';
+  return b.deck ? 'deck' : 'room';
+}
+function batonHtml(d, st) {
+  const bt = d.baton;
+  if (!bt || !((bt.role === 'land' && st === 'live') || (bt.role === 'open' && st !== 'off'))) return '';
+  if (!bt.done) return `<div class='gbaton'>🎵 The crowd is picking the baton track: ${bt.opts.map(esc).join(' · ')}</div>`;
+  return bt.track ? `<div class='gbaton'>🎵 ${bt.role === 'land' ? 'Land your set on' : 'Open your set with'}: <b>${esc(bt.track)}</b></div>` : '';
+}
+function guestStatus(d) {
+  const b = d.booth || {}, st = boothState(d), bt = batonHtml(d, st);
+  const cue = b.cue ? `<div class='gcue'>💬 ${esc(b.cue.t)}</div>` : '';
+  const pv = d.live && d.via === 'mux' ? `<div class='pv'><button class='btn sm block' type='button' id='pvBtn'>${pvOpen ? 'Hide preview' : 'Preview your stream'}</button><div class='player' id='pv' ${pvOpen ? '' : 'hidden'}></div></div>` : '';
+  if (st === 'off') return `<div class='stat' id='stat'><div class='big'><span class='dot'></span>Not connected yet</div><p>Set up your camera below. Once it's on, you wait in the green room, where fans can't see you, until you're put on stage.</p>${cue}</div>`;
+  if (st === 'soon') return `<div class='stat soon' id='stat'><div class='big'>You're on in&nbsp;<span class='gcd' data-to='${b.goingOn}'>${secsTo(b.goingOn)}</span></div><p>Start when it hits zero. Fans see you a few seconds after that.</p>${bt}${cue}</div>`;
+  if (st === 'live') return `<div class='stat live' id='stat'><div class='big'><span class='dot'></span>Live on stage</div>
+    <p>${b.goingOff ? `Handing off to ${esc(b.next)} in <span class='gcd' data-to='${b.goingOff}'>${secsTo(b.goingOff)}</span>. Keep going until it hits zero.` : b.until ? `Back to the main stage in <span class='gcd' data-to='${b.until}'>${secsTo(b.until)}</span>` : 'Everyone watching sees and hears you now.'}</p>${bt}${cue}${pv}</div>`;
+  if (st === 'deck') return `<div class='stat deck' id='stat'><div class='big'><span class='dot'></span>On deck</div><p>You're up next. Keep your camera on: you'll get a countdown before you go on.</p>${bt}${cue}${pv}</div>`;
+  return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>In the green room</div><p>Your camera is on and fans can't see you yet. You'll get a countdown before you go on stage.</p>${bt}${cue}${pv}</div>`;
+}
+const TAGS = { room: 'Green room', deck: 'On deck', live: 'On stage', soon: '' };
+function paintTag() {   // the big tag on the camera preview, for a guest going live from this page
+  const el = document.getElementById('gtag'); if (!el || !me) return;
+  const st = boothState(me), txt = st === 'soon' ? 'On in ' + secsTo(me.booth.goingOn) : TAGS[st] || '';
+  el.textContent = txt; el.className = 'gtag ' + st; el.hidden = !txt;
+}
+setInterval(() => {   // the countdowns tick here; when one lands, the page moves on without waiting for the next check
+  if (!isGuestPage()) return;
+  const b = me.booth || {}, t = bnow();
+  if (b.goingOn && t >= b.goingOn) { me.booth = { ...b, on: true, since: b.goingOn, goingOn: 0, deck: false }; paintStatus() }
+  else if (b.goingOff && t >= b.goingOff) { me.booth = { ...b, on: false, goingOff: 0 }; paintStatus() }
+  $$('.gcd[data-to]').forEach(n => { n.textContent = secsTo(+n.dataset.to) });
+  paintTag();
+}, 250);
 function statusHtml(d) {
+  if (d.cam && d.cam.role === 'guest' && !(d.show.status === 'ended' && d.rec && !d.live && !cam.live)) return guestStatus(d);
   if (d.show.status === 'ended' && d.rec && !d.live && !cam.live && !cam.connecting) {
     if (d.rec.parts) return `<div class='stat' id='stat' style='border-color:var(--ok)'><div class='big'>✓ Saved as a replay</div><p>${dur(d.rec.dur)} of your cam${d.rec.parts > 1 ? ' in ' + d.rec.parts + ' parts' : ''}. Fans with Keep the show or VIP can rewatch the night from your angle.</p></div>`;
     if (d.rec.busy) return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>Saving your replay</div><p>Your recording is processing. Check back in a few minutes.</p></div>`;
@@ -143,7 +197,7 @@ function gearHtml() {
 }
 function connectStep() {
   if (os === 'web') return `<section class='step'><h2><span class='n'>2</span>Camera and sound</h2>
-    <div class='camprev${cam.facing === 'user' && !cam.camId ? ' mirror' : ''}'><video id='camv' playsinline muted autoplay></video>${cam.stream ? `<div class='lvl' id='lvl'><i></i></div>` : `<div class='camoff'>Camera is off</div>`}${cam.live ? `<span class='camlive'>Live</span>` : ''}${cam.live ? `<span class='sig' id='sig'>Checking signal…</span>` : ''}${cam.muted ? `<span class='muted'>MIC OFF</span>` : ''}</div>
+    <div class='camprev${cam.facing === 'user' && !cam.camId ? ' mirror' : ''}'><video id='camv' playsinline muted autoplay></video>${cam.stream ? `<div class='lvl' id='lvl'><i></i></div>` : `<div class='camoff'>Camera is off</div>`}${cam.live ? `<span class='camlive'>Live</span>` : ''}${cam.live ? `<span class='sig' id='sig'>Checking signal…</span>` : ''}${cam.muted ? `<span class='muted'>MIC OFF</span>` : ''}${isGuestPage() ? `<span class='gtag' id='gtag' hidden></span>` : ''}</div>
     <div class='acts'>${cam.stream ? `<button class='btn' type='button' id='flipBtn'>↺ Flip</button><button class='btn${cam.muted ? ' live' : ''}' type='button' id='muteBtn'>${cam.muted ? '🎙 Turn mic on' : '🎙 Mute'}</button>${cam.torch ? `<button class='btn' type='button' id='torchBtn'>${cam.torchOn ? '🔦 Light off' : '🔦 Light'}</button>` : ''}` : `<button class='btn primary' type='button' id='camOnBtn'>Turn on camera</button>`}</div>
     ${gearHtml()}
     <p class='fine' style='margin-top:10px'>${cam.stream ? 'Changes apply right away, even while you are live.' : 'Plug in any mic or audio interface first, then turn on your camera. Allow the camera and microphone when your phone asks.'}</p></section>`;
@@ -160,7 +214,15 @@ const TIPS = `<li><b>Charge up.</b> Streaming drains a phone fast. Bring a power
       <li><b>Hold it steady</b> at chest height or higher, and move slowly. Sideways or tall both work.</li>
       <li><b>Fans hear the main stage sound</b> unless they switch to your mic, so your mic is the crowd noise.</li>
       <li><b>Ask before filming anyone up close.</b> Skip anyone who says no.</li>`;
+const GUEST_TIPS = `<li><b>Stay connected the whole time.</b> You wait in the green room, out of sight, and get a countdown before you go on.</li>
+      <li><b>Real sound:</b> your mixer's booth or record out into a USB audio interface, plugged into the phone, gives fans the same mix as your speakers.</li>
+      <li><b>Using Moblin?</b> Keep this page open on another phone, tablet or laptop so you can see your countdown and cues.</li>
+      <li><b>Charge up</b> and use 5G or a strong Wi-Fi.</li>`;
 function goStep() {
+  if (isGuestPage()) return `<section class='step'><h2><span class='n'>3</span>Go live, then wait</h2>
+    ${os === 'web' ? `<div class='acts'>${cam.live || cam.connecting ? `<button class='btn block' type='button' id='endBtn'>End my stream</button>` : `<button class='btn live block golive' type='button' id='goBtn'>🔴 Go live to the green room</button>`}</div>`
+      : `<p>${esc(os === 'android' ? 'In Larix, tap the big round button.' : os === 'ios' ? 'In Moblin, check Manifest Live Cam is the stream picked, then tap Go live.' : 'Start streaming in your app.')} The box at the top says In the green room once you're connected.</p>`}
+    <ul class='tips'>${GUEST_TIPS}</ul></section>`;
   if (os === 'web') return `<section class='step'><h2><span class='n'>3</span>Go live</h2>
     <div class='acts'>${cam.live || cam.connecting ? `<button class='btn block' type='button' id='endBtn'>End my cam</button>` : `<button class='btn live block golive' type='button' id='goBtn'>🔴 Go live</button>`}</div>
     <ul class='tips'>
@@ -177,16 +239,16 @@ function goStep() {
     </ul></section>`;
 }
 function refStep(d) {
-  return `<section class='step'><h2>Your fan link</h2><p>Share it on your socials. Tickets bought through it are credited to you.</p>
+  return `<section class='step'><h2>${d.cam.role === 'guest' ? 'Your ticket link' : 'Your fan link'}</h2><p>Share it on your socials. Tickets bought through it are credited to you.</p>
     <div class='reflink'>${esc(d.refLink)}</div>
     <div class='acts'><button class='btn primary' type='button' id='shareRef'>Share</button><button class='btn' type='button' id='copyRef'>Copy</button></div>
     <div class='nums'><div><b>${d.clicks}</b><span>Link taps</span></div><div><b>${d.tickets}</b><span>Tickets</span></div><div><b>${d.peak}</b><span>Peak watching</span></div></div></section>`;
 }
 function render() {
   const d = me, s = d.show, name = s.artist || s.title;
-  document.title = `Creator cam · ${name}`;
+  document.title = `${d.cam.role === 'guest' ? 'Green room' : 'Creator cam'} · ${name}`;
   if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
-  box.innerHTML = `<p class='kick'>Creator cam · ${esc(d.cam.name)}${d.cam.angle ? ' · ' + esc(d.cam.angle) : ''}</p>
+  box.innerHTML = `<p class='kick'>${d.cam.role === 'guest' ? 'Green room' : 'Creator cam'} · ${esc(d.cam.name)}${d.cam.angle && d.cam.role !== 'guest' ? ' · ' + esc(d.cam.angle) : ''}</p>
     <div class='show${s.poster ? '' : ' noposter'}'><div class='poster' id='poster'></div><div style='min-width:0'><h1>${esc(name)}</h1>
       <div class='sub'>${esc([s.title && s.title !== s.artist ? s.title : '', [s.venue, s.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}${s.startsAt ? '<br>' + esc(day(s.startsAt)) : ''}</div></div></div>
     <div id='statWrap'>${statusHtml(d)}</div>${appStep()}${connectStep()}${goStep()}${refStep(d)}
@@ -194,8 +256,16 @@ function render() {
   if (s.poster) $('#poster').style.backgroundImage = 'url(' + JSON.stringify(s.poster) + ')';
   wire();
 }
+let gSig = '';
 function paintStatus() {
   const w = $('#statWrap'); if (!w) return;
+  if (isGuestPage()) {   // a guest: redraw only when where they stand changes (an open preview stays put)
+    const b = me.booth || {}, sig = JSON.stringify([boothState(me), b.cue, b.goingOn, b.goingOff, b.until, b.next, me.baton, me.live, me.via, cam.live, cam.connecting]);
+    if (sig === gSig && w.firstElementChild) return;
+    gSig = sig;
+    if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
+    w.innerHTML = statusHtml(me); wirePreview(); return;
+  }
   const pv = $('#pv');
   const keep = pvOpen && pv && pvTear && me.live && me.src && me.src.playbackId === pvId && !cam.live;
   if (keep) {
@@ -520,12 +590,13 @@ async function load(first) {
     const d = await api('/api/creator', { a: 'me', k });
     const was = me;
     me = d;
+    if (d.booth && d.booth.now) boff = d.booth.now - Date.now();
     // In the Manifest Live app, the app itself is the camera: no extra app needed.
     if (!os || (os === 'web' && !d.web)) os = inApp() && d.web ? 'web' : isAndroid ? 'android' : 'ios';
     if (first) { saveCam(d); render(); if (d.setup) api('/api/creator', { a: 'setup', k }).then(r => { links = r; render() }).catch(() => { }) }
     else if (was && (was.setup !== d.setup || was.setting !== d.setting || was.cam.on !== d.cam.on || was.web !== d.web)) render();
     else {
-      paintStatus();
+      paintStatus(); paintTag();
       const n = $$('.nums b'); if (n.length === 3) { n[0].textContent = d.clicks; n[1].textContent = d.tickets; n[2].textContent = d.peak }
     }
     if (d.live && was && !was.live && !cam.live) toast(`You're live in the app 🔴`);
@@ -550,6 +621,7 @@ function pickSaved() {
 }
 if (k || pickSaved()) {
   load(true);
-  every(8000, () => me && load());   // never two at once, and slower on a weak signal so the video upload gets the bandwidth
+  every(8000, () => me && !isGuestPage() && load());   // never two at once, and slower on a weak signal so the video upload gets the bandwidth
+  every(2500, () => me && isGuestPage() && load(), 2);   // a green room guest: their countdown and cues come quickly
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) load() });
 }

@@ -282,6 +282,11 @@ html.lite .empty.ld { animation: none; }
 .lsrank.top .lsno { background: var(--vip); color: var(--vip-ink); }
 .lsrank .lsscore { flex: none; min-width: 40px; text-align: right; font: 900 22px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--chrome); }
 .lsadd { margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line2); }
+/* The Handoff in the control room: the crowd's energy on the entry that's on */
+#lslive .lsen { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--steel); }
+#lslive .lsen i { position: relative; flex: 1; height: 8px; border-radius: 99px; background: var(--panel3); overflow: hidden; }
+#lslive .lsen em { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #f0c766, #ff7a1a 60%, #ff3b3b); }
+#lslive .lsen b { min-width: 36px; text-align: right; color: var(--chrome); font-variant-numeric: tabular-nums; }
 /* only the open tab's cards show; cards other scripts add under the control room are sorted by id (new ones show in Pre-show) */
 #app[data-crtab='live'] #cr [data-tab]:not([data-tab='live']),
 #app[data-crtab='setup'] #cr [data-tab]:not([data-tab='setup']),
