@@ -45,9 +45,12 @@ function animateNum(to) {
 
 const photo = w => `/api/screen?a=photo&slug=${encodeURIComponent(slug)}&k=${encodeURIComponent(k)}&w=${encodeURIComponent(w)}`;
 function spotlight(ev) {
+  if (ev.type === 'ask' || ev.type === 'win') ev = ev.type === 'ask'
+    ? { ...ev, type: 'shout', head: `✋ ${ev.name}${ev.city ? ' in ' + ev.city : ''} asks`, icon: '✋', from: 'Production lesson' }
+    : { ...ev, type: 'shout', head: `🏆 ${ev.msg}`, icon: '🏆', msg: `by ${ev.name}`, from: 'Flip night winner' };
   const card = ev.type === 'wave'
     ? `<div class="spot"><div class="ph" ${ev.photo ? `style="background-image:url('${photo(ev.wave)}')"` : ''}>${ev.photo ? '' : '👋'}</div><div class="cap"><b>${esc(ev.name)} says hi! 👋${ev.t === 'vip' ? ' 💎' : ''}</b><span>${esc(ev.city ? 'Watching from ' + ev.city : 'Watching from home')}</span>${ev.msg ? `<q></q>` : ''}</div></div>`
-    : `<div class="spot" style="border-color:var(--chrome)"><div class="ph" style="font-size:20vh">📣</div><div class="cap"><b>Shoutout to ${esc(ev.name || 'you')}${ev.city ? ' in ' + esc(ev.city) : ''}</b><q></q><span>— ${esc(ev.from || '')}</span></div></div>`;
+    : `<div class="spot" style="border-color:var(--chrome)"><div class="ph" style="font-size:20vh">${ev.icon || '📣'}</div><div class="cap"><b>${ev.head ? esc(ev.head) : `Shoutout to ${esc(ev.name || 'you')}${ev.city ? ' in ' + esc(ev.city) : ''}`}</b><q></q><span>— ${esc(ev.from || '')}</span></div></div>`;
   const wrap = document.createElement('div'); wrap.innerHTML = card;
   const q = wrap.querySelector('q'); if (q) q.textContent = emotify(ev.msg || '');
   const feed = $('#feed'); const old = feed.querySelector('.spot'); if (old) old.remove();
@@ -66,6 +69,9 @@ function eventLine(ev) {
   if (ev.type === 'room') return { cls: '', html: '💎 <b>VIP meet &amp; greet</b> is open' };
   if (ev.type === 'shout') return { cls: '', html: `📣 Shoutout to <b>${esc(ev.name || 'you')}</b>${ev.city ? ' in ' + esc(ev.city) : ''}` };
   if (ev.type === 'wave') return { cls: '', html: `👋 <b>${esc(ev.name)}</b> waved${ev.city ? ' from ' + esc(ev.city) : ''}` };
+  if (ev.type === 'ask') return { cls: '', html: `✋ <b>${esc(ev.name)}</b>${ev.city ? ' in ' + esc(ev.city) : ''} asks${ev.msg ? ': ' + esc(ev.msg) : ''}` };
+  if (ev.type === 'flip') return { cls: '', html: `🔥 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
+  if (ev.type === 'win') return { cls: 'tip', html: `🏆 <b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
   return null;
 }
 function paintFeed() {
@@ -88,7 +94,7 @@ async function tick() {
     for (const ev of r.events) {
       feedItems.unshift(ev);
       if (ev.type === 'wave') pool.unshift(ev);
-      if (!first && (ev.type === 'wave' || ev.type === 'shout')) { spotlight(ev); spotlightUntil = Date.now() + 12000 }
+      if (!first && ['wave', 'shout', 'ask', 'win'].includes(ev.type)) { spotlight(ev); spotlightUntil = Date.now() + 12000 }
     }
     pool = pool.slice(0, 8);
     since = r.last;
@@ -111,6 +117,9 @@ function alertHtml(ev) {
   if (ev.type === 'wave') return `${ev.photo ? `<img src="${photo(ev.wave)}" alt="">` : ''}<div class="big">👋 ${esc(ev.name)} says hi${ev.city ? ' from ' + esc(ev.city) : ''}</div>${ev.msg ? '<q></q>' : ''}`;
   if (ev.type === 'shout') return `<div class="big">📣 Shoutout to ${esc(ev.name || 'you')}</div><q></q>`;
   if (ev.type === 'vip') return `<div class="big">💎 ${esc(ev.name)} just went VIP</div>`;
+  if (ev.type === 'ask') return `<div class="big">✋ ${esc(ev.name)} asks</div>${ev.msg ? '<q></q>' : ''}`;
+  if (ev.type === 'flip') return `<div class="big">🔥 Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
+  if (ev.type === 'win') return `<div class="big">🏆 ${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
   return null;
 }
 function nextAlert() {

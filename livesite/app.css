@@ -258,6 +258,23 @@ html.lite .empty.ld { animation: none; }
 .crquick .btn { flex: 1; }
 .crgrid .kpis { margin: 0 0 12px; }
 .card > .crlinks { margin-bottom: 0; }
+.crmount { margin: 0 0 14px; } .crmount:empty { display: none; } .crmount > * + * { margin-top: 14px; }
+/* production lessons (lessonhost.js, lesson.js) */
+.lsrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lsli { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.lsli:last-child { border-bottom: 0; }
+.lsli .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lsli small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.lsli q { display: block; color: var(--chrome); margin-top: 3px; }
+.lsli.on { background: rgba(240,199,102,.07); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+.lsseek { width: 100%; accent-color: var(--chrome); margin: 6px 0 2px; }
+.lspos { font: 800 13px/1 var(--body); color: var(--steel); font-variant-numeric: tabular-nums; }
+.chips button.mute { opacity: .45; text-decoration: line-through; }
+.lsnow { padding: 12px 14px; border-radius: 12px; background: rgba(255,59,59,.08); border: 1px solid rgba(255,77,77,.35); margin: 4px 0 12px; }
+.lsnow b { font: 900 22px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; display: block; }
+.tabs .lsdot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--live); vertical-align: 2px; box-shadow: 0 0 8px var(--live); }
+.tabs .lsdot[hidden] { display: none; }
+.lswin { padding: 10px 14px; border-radius: 12px; background: rgba(240,199,102,.1); border: 1px solid rgba(240,199,102,.45); margin: 0 0 12px; }
 /* only the open tab's cards show; cards other scripts add under the control room are sorted by id (new ones show in Pre-show) */
 #app[data-crtab='live'] #cr [data-tab]:not([data-tab='live']),
 #app[data-crtab='setup'] #cr [data-tab]:not([data-tab='setup']),

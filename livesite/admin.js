@@ -194,7 +194,8 @@ async function editView(id) {
    - Post-show: sales and results, Keep the show (the replay), the Vinyl Room record, the recording email.
    It opens on Pre-show before the show, Live while it's on and Post-show once it ends, until you pick a tab yourself.
    Each part redraws only when its own content changes, so typing, scrolling and the stream preview are never interrupted.
-   Cards other scripts add under the control room are sorted into tabs by their id in app.css (anything new shows in Pre-show). */
+   Cards other scripts add under the control room are sorted into tabs by their id in app.css (anything new shows in Pre-show).
+   Scripts can also put a card at the top of a tab: #crMountLive, #crMountSetup, #crMountAfter (they're never redrawn). */
 const CR_TABS = [['setup', 'Pre-show'], ['live', 'Live'], ['after', 'Post-show']];
 const crTabFor = st => st === 'live' ? 'live' : st === 'ended' ? 'after' : 'setup';
 const m0 = c => '$' + Math.round((c || 0) / 100).toLocaleString('en-US');
@@ -236,6 +237,7 @@ async function controlView(id) {
       <div class="crstats" id="crStats"></div>
       <div class="crtabs" id="crtabs" role="tablist" aria-label="Control room">${CR_TABS.map(([k, l]) => `<button type="button" role="tab" data-crtab="${k}" aria-selected="false">${l}<i class="crbadge" data-badge="${k}"></i></button>`).join('')}</div>
       <div class="crquick" data-tab="live" id="crQuick"></div>
+      <div class="crmount" data-tab="live" id="crMountLive"></div><div class="crmount" data-tab="setup" id="crMountSetup"></div><div class="crmount" data-tab="after" id="crMountAfter"></div>
       <div class="panelgrid crgrid">
         <div class="card" data-tab="live">
           <h2>Waves for the venue screen</h2>

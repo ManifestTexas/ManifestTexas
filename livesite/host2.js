@@ -479,7 +479,7 @@ function albPlace() {
   }
   if (!albCard.innerHTML) albCard.innerHTML = albHtml();
   const after = document.getElementById('sesscard') || cr;
-  if (!albCard.isConnected || albCard.previousElementSibling !== after) after.after(albCard);
+  if (!albCard.isConnected) after.after(albCard);   // placed once: insisting on a spot fought reports.js for the slot under #cr when the session card hadn't loaded (a frozen page)
 }
 function albForm() { const f = albCard && albCard.querySelector('form'); if (!f) return null; const o = { title: f.atitle.value }; for (const [k] of ALB_LINKS) o[k] = f[k].value; return o }
 function albFill(o) { const f = albCard.querySelector('form'); if (!o || !f) return; f.atitle.value = o.title; for (const [k] of ALB_LINKS) f[k].value = o[k] }
