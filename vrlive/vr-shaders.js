@@ -367,6 +367,22 @@ vec3 pcol = h > 0.94 ? pc * 1.8 : h > 0.9 ? vec3(1.0, 0.72, 0.3) : vec3(0.72, 0.
 vec3 c = vec3(0.011, 0.011, 0.016) * (0.65 + 0.35 * step(0.5, fract(u + 0.25)));
 return (c + pcol * dot1 * on * (0.8 + bk * 0.7)) * max(rv, 0.15);
 }
+if (kind > 2.5 && kind < 3.5) {
+vec3 n = normalize(vN); float dist = length(vW - uEye), sd = vT.x * 97.0; vec3 c = vec3(0.007, 0.009, 0.016) * (0.7 + 0.6 * fract(sd * 0.71));
+if (abs(n.y) < 0.5) {
+vec2 q = vec2((abs(n.x) > abs(n.z) ? vW.z : vW.x) / 1.9, vW.y / 3.6), id = floor(q), f = fract(q);
+float h = hash2(id + sd), fl = hash2(vec2(id.y, sd)), dens = 0.62 + 0.3 * fract(sd * 0.53), lit = step(dens - 0.35 * step(0.86, fl), h) * (0.8 + 0.2 * sin(uTime * 0.25 + h * 60.0));
+float win = smoothstep(0.14, 0.2, f.x) * (1.0 - smoothstep(0.8, 0.86, f.x)) * smoothstep(0.22, 0.28, f.y) * (1.0 - smoothstep(0.82, 0.88, f.y));
+vec3 wc = h > 0.93 ? vec3(0.45, 0.85, 1.0) : h > 0.7 ? vec3(1.0, 0.8, 0.52) : vec3(0.92, 0.9, 0.84);
+float aa = clamp(max(fwidth(q.x), fwidth(q.y)) * 1.5 - 0.3, 0.0, 1.0);
+c += wc * mix(win * lit, 0.16, aa) * 0.3 * (0.7 + 0.6 * fract(sd * 0.37));
+}
+return mix(c, lin(uFog) * 1.6, clamp((dist - 80.0) / 320.0, 0.0, 0.78));
+}
+if (kind > 3.5) {
+float u = az * rh / 14.0 - uTime * (0.35 + 0.2 * fract(rh * 0.13)), s = fract(u), k = pow(s, 6.0) + 0.6 * step(0.985, s);
+return pc * k * 2.2 * step(0.5, hash2(vec2(floor(u), floor(rh))));
+}
 float u = az * rh / 1.1, s = fract(u), ch = 0.5 + 0.5 * sin(floor(u) * 0.5 - uTime * 2.6);
 return pc * (0.18 + 0.82 * ch * ch) * (0.5 + bk * 0.9) * smoothstep(0.0, 0.12, s) * (1.0 - smoothstep(0.88, 1.0, s)) * rv;
 }
@@ -442,9 +458,13 @@ alb *= (0.55 + 0.9 * fbm(q * 1.4)) * mix(1.0, 0.5, pud); rough = mix(0.6, 0.05, 
 vec2 rip = vec2(vnoise(q * 9.0 + uTime * 0.6), vnoise(q * 9.0 - uTime * 0.5)) - 0.5; N = normalize(N + vec3(rip.x, 0.0, rip.y) * 0.04 * pud);
 } else if (uFloorK < 2.5) {
 alb *= 0.8 + 0.4 * fbm(q * 2.5); rough = 0.9;
-} else {
+} else if (uFloorK < 3.5) {
 vec2 g = abs(fract(q / 2.4) - 0.5); float seam = 1.0 - smoothstep(0.0, 0.012, min(g.x, g.y));
 alb *= (0.75 + 0.35 * fbm(q * 0.35)) * (1.0 - seam * 0.5); rough = 0.36 + 0.12 * fbm(q * 0.6) + seam * 0.3;
+} else {
+vec2 g = abs(fract(q / 1.2) - 0.5); float gap = 1.0 - smoothstep(0.0, 0.02, min(g.x, g.y)), pud = smoothstep(0.56, 0.66, fbm(q * 0.13 + 11.0));
+alb *= (0.7 + 0.35 * hash2(floor(q / 1.2))) * (0.85 + 0.3 * fbm(q * 1.7)) * (1.0 - gap * 0.6) * mix(1.0, 0.5, pud);
+rough = mix(0.58, 0.06, pud) + gap * 0.3; wet = pud;
 }
 }
 float a = max(rough * rough, 0.003);
