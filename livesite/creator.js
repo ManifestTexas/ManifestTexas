@@ -204,7 +204,7 @@ function connectStep() {
   const deep = links && os !== 'other' ? (os === 'android' ? links.larix : links.moblin) : '';
   return `<section class='step'><h2><span class='n'>2</span>Connect your camera</h2>
     ${links ? (os === 'other' ? `<p>Paste these into your streaming app as a custom RTMP server.</p>`
-        : `<p>Tap below. ${esc(appFor().name)} opens with your Manifest Live Cam filled in. If it asks, tap OK or Import.</p><div class='acts'><a class='btn primary' href='${esc(deep)}'>Open in ${esc(appFor().name)}</a></div><p class='fine' style='margin-top:10px'>Nothing happened? Install the app from step 1 first, or use the copy and paste setup.</p>`)
+        : `<p>Tap below. ${esc(appFor().name)} opens with your Manifest Live Cam filled in. If it asks, tap OK or Import.</p><div class='acts'><a class='btn primary' href='${esc(deep)}'>Open in ${esc(appFor().name)}</a><button class='btn' type='button' data-setupqr='${os === 'android' ? 'larix' : 'moblin'}'>QR code</button></div><p class='fine' style='margin-top:10px'>Nothing happened? Install the app from step 1 first, or use the copy and paste setup. Page open on a laptop? Tap <b>QR code</b> and scan it with your phone's camera.</p>`)
         + (os === 'other' ? keyRows() : `<details style='margin-top:10px'><summary class='small steel' style='cursor:pointer;font-weight:700'>Copy and paste setup</summary>${keyRows()}</details>`)
       : `<p>This makes your own private camera link for this show.</p><div class='acts'><button class='btn primary' type='button' id='setupBtn'>Set up my camera</button></div>`}
   </section>`;
@@ -295,6 +295,7 @@ function wire() {
     catch (e) { toast(e.message, true); busy(sb, false) }
   });
   const sk = $('#showKey'); if (sk) sk.addEventListener('click', () => { showKey = !showKey; render() });
+  $$('[data-setupqr]').forEach(b => b.addEventListener('click', () => import('/assets/setupqr.js').then(m => m.setupQR(b.dataset.setupqr, links && (b.dataset.setupqr === 'larix' ? links.larix : links.moblin), 'creator-cam')).catch(() => toast('The QR code could not load. Try again.', true))));
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(links[b.dataset.copy], b.dataset.copy === 'server' ? 'Server copied' : b.dataset.copy === 'key' ? 'Stream key copied' : b.dataset.copy === 'srt' ? 'SRT link copied' : 'Link copied')));
   $('#shareRef').addEventListener('click', () => share(`${me.show.artist || me.show.title} live on Manifest Texas`, me.refLink));
   $('#copyRef').addEventListener('click', () => copy(me.refLink, 'Fan link copied'));

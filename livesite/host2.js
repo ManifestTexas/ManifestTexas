@@ -174,12 +174,16 @@ async function phoneRows() {
     const el = document.createElement('div'); el.id = 'phonerows';
     el.innerHTML = `<div style='margin:12px 0 0;padding:12px 14px;border:1px solid rgba(240,199,102,.45);border-radius:12px;background:rgba(240,199,102,.06)'>
         <b>Easiest: stream from your iPhone with Moblin (free)</b>
-        <ol class='small' style='margin:8px 0 10px;padding-left:20px'><li>Get Moblin from the App Store and open it once.</li><li>On that iPhone, tap <b>Set up Moblin</b>. It adds this stream at 1080p with music-quality sound.</li><li>In Moblin, tap <b>Go Live</b>. When this page says <b>Receiving video</b>, preview, then go live.</li></ol>
-        <div class='row' style='gap:8px;flex-wrap:wrap'><a class='btn sm primary' href='${MOBLIN_APP}' target='_blank' rel='noopener'>Get Moblin</a><a class='btn sm' href='${esc(r.moblin)}'>Set up Moblin</a></div></div>
+        <ol class='small' style='margin:8px 0 10px;padding-left:20px'><li>Get Moblin from the App Store and open it once.</li><li>On that iPhone, tap <b>Set up Moblin</b>, or scan the <b>QR code</b> with its camera. It adds this stream at 1080p with music-quality sound.</li><li>In Moblin, tap <b>Go Live</b>. When this page says <b>Receiving video</b>, preview, then go live.</li></ol>
+        <div class='row' style='gap:8px;flex-wrap:wrap'><a class='btn sm primary' href='${MOBLIN_APP}' target='_blank' rel='noopener'>Get Moblin</a><a class='btn sm' href='${esc(r.moblin)}'>Set up Moblin</a><button type='button' class='btn sm' data-setupqr='moblin'>QR code</button></div></div>
       ${r.srt ? `<label class='field'><span>SRT (steadier on cell signal: Moblin, Larix, OBS, pro encoders)</span><div class='copybox'><code>srt://global-live.mux.com:6001?••••</code><button type='button' class='btn sm' data-srt>Copy</button></div></label>` : ''}
-      <p class='fine' style='margin:6px 0 0'>Android? Install Larix Broadcaster from Google Play, then <a href='${esc(r.larix)}'>set up Larix</a>.</p>${MIXER}`;
+      <p class='fine' style='margin:6px 0 0'>Android? Install Larix Broadcaster from Google Play, then <a href='${esc(r.larix)}'>set up Larix</a> or <button type='button' class='linkish' data-setupqr='larix'>show its QR code</button>.</p>${MIXER}`;
     box.appendChild(el);
     const b = el.querySelector('[data-srt]'); if (b) b.addEventListener('click', () => copy(r.srt, 'SRT link copied'));
+    // the same setup as a QR code the artist scans with the phone that streams (setupqr.js), so nobody copies a stream key
+    el.querySelectorAll('[data-setupqr]').forEach(q => q.addEventListener('click', () => import('./setupqr.js')
+      .then(m => m.setupQR(q.dataset.setupqr, q.dataset.setupqr === 'larix' ? r.larix : r.moblin, DJ ? 'studio' : key))
+      .catch(() => toast('The QR code could not load. Try again.', true))));
   } catch { } finally { phoneBusy = false }
 }
 if (app) new MutationObserver(() => phoneRows()).observe(app, { childList: true, subtree: true });
