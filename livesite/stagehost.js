@@ -136,7 +136,7 @@ function paintRoom() {
   const g = guests();
   part(room, '[data-p=list]', g.length ? g.map(c => `<div class='grli'><span class='grdot ${c.live ? 'on' : ''}' title='${c.live ? 'Camera on' : 'Not connected'}'></span>
       <div class='grow'><b>${esc(c.name)}</b>${c.handle ? ` <span class='steel small'>@${esc(c.handle)}</span>` : ''}<small>${c.live ? 'Camera on · ready to go on' : c.setup ? 'Set up · camera off' : 'Hasn\u2019t opened their link yet'}${c.fid ? ' · competition booth' : ''} · ${c.tickets} ticket${c.tickets === 1 ? '' : 's'} from their link</small></div>
-      <div class='gracts'><button type='button' class='btn sm primary' data-send='${esc(c.id)}'>Send link</button><button type='button' class='btn sm' data-ref='${esc(c.id)}'>Ticket link</button><button type='button' class='btn sm ghost' data-del='${esc(c.id)}' aria-label='Remove ${esc(c.name)}'>✕</button></div></div>`).join('')
+      <div class='gracts'><button type='button' class='btn sm primary' data-send='${esc(c.id)}'>Send link</button><button type='button' class='btn sm' data-gqr='${esc(c.id)}' aria-label='QR code for ${esc(c.name)}'>QR code</button><button type='button' class='btn sm' data-ref='${esc(c.id)}'>Ticket link</button><button type='button' class='btn sm ghost' data-del='${esc(c.id)}' aria-label='Remove ${esc(c.name)}'>✕</button></div></div>`).join('')
     : `<p class='muted small'>No guests yet.</p>`);
 }
 
@@ -172,6 +172,11 @@ async function onClick(e) {
   if (d.x === 'cueclose') { cueFor = ''; paintLive(); return }
   if (d.cue) return act('cue', { id: cueFor, t: d.cue }, b).then(r => r && toast('Cue sent'));
   if (d.deck) return act('deck', { id: d.deck, off: data.stage.deck === d.deck }, b);
+  if (d.gqr) {   // their link as a code they scan with the phone they'll stream from (setupqr.js)
+    const c = data.cams.find(x => x.id === d.gqr); if (!c) return;
+    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], data.show.artist || data.show.title)).catch(() => toast('The QR code could not open. Check your connection.', true));
+    return;
+  }
   if (d.send || d.ref) {
     const c = data.cams.find(x => x.id === (d.send || d.ref)); if (!c) return;
     if (d.send) { try { if (navigator.share) { await navigator.share({ title: 'Your green room link', text: inviteText(c), url: c.link }); return } } catch (er) { if (er && er.name === 'AbortError') return } return copy(c.link, 'Link copied. Send it to ' + first(c.name)) }

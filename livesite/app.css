@@ -83,6 +83,9 @@ p, li { text-wrap: pretty; }
 .toast { position: fixed; left: 50%; bottom: calc(18px + var(--safe-b)); transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 200; max-width: min(92vw, 460px); padding: 12px 18px; border-radius: 12px; background: var(--chrome); color: #000; font-weight: 700; box-shadow: 0 10px 40px rgba(0,0,0,.5); transition: .25s var(--ease); pointer-events: none; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.bad { background: var(--bad); color: #000; }
+/* a pop-up's buttons sit at the bottom of the screen, so while one is open a toast shows at the top instead of over them */
+body:has(.modal) .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: min(66vw, 420px); transform: translateX(-50%) translateY(-20px); }
+body:has(.modal) .toast.show { transform: translateX(-50%) translateY(0); }
 .modal { position: fixed; inset: 0; z-index: 150; display: grid; place-items: end center; background: rgba(0,0,0,.66); padding: 0; }
 @media (min-width: 640px) { .modal { place-items: center; padding: 20px; } }
 .modal .sheet { width: 100%; max-width: 480px; max-height: 92dvh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + var(--safe-b)); animation: up .25s var(--ease); }

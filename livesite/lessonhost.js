@@ -55,6 +55,8 @@ async function load() {
     off = offsetFrom(t0, r); data = r; paint();
   } catch (e) { if (e.status === 401) return; if (set && !data) set.querySelector('[data-p=err]').textContent = e.message }
 }
+// a private link as a QR code (setupqr.js, loaded the first time it's needed)
+const qr = (what, link, name) => import('./setupqr.js').then(m => m.linkQR(what, link, name, ctitle())).catch(() => toast('The QR code could not open. Check your connection.', true));
 async function act(body, b) {
   busy(b, true);
   try { const r = await LS({ id: cur, ...body }); if (r.st && data) data.st = r.st; if (r.lesson !== undefined) data = r; paint(); return r }
@@ -112,8 +114,8 @@ function setHtml() {
         <label class='field'><span>Mix title</span><input name='title' type='text' maxlength='60' placeholder='Winter mix' autocomplete='off'></label>
         <label class='field'><span>The mix (MP3, WAV or M4A)</span><input name='file' type='file' ${AUDIO}></label>
         <label class='check'><input type='checkbox' name='rights'><span>It's OK to play this mix live</span></label>
-        <div class='row' style='gap:6px;flex-wrap:wrap'><button class='btn sm primary'>Upload the mix</button><button type='button' class='btn sm' data-x='liveentry'>Add as a live DJ</button></div>
-        <p class='fine'>A live DJ plays from their own booth (tap 🎥 Booth and send them the link: they wait in the green room until you put them on) or on your stream. The crowd and the board vote while they're on.</p>
+        <div class='row' style='gap:6px;flex-wrap:wrap'><button class='btn sm primary'>Upload the mix</button><button type='button' class='btn sm' data-x='laterentry'>They'll upload it</button><button type='button' class='btn sm' data-x='liveentry'>Add as a live DJ</button></div>
+        <p class='fine'><b>They'll upload it:</b> the DJ gets their own upload link and QR code, with no ticket or login, and their mix lands in this entry. A live DJ plays from their own booth (tap 🎥 Booth or QR code: they wait in the green room until you put them on) or on your stream. The crowd and the board vote while they're on.</p>
       </form>
     </div>`;
 }
@@ -146,11 +148,11 @@ function paintContestSet() {
   }
   const js = data.judges || [];
   part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli'><div class='grow'><b>${esc(j.n)}</b><small>Board room link${pnl && (pnl.judges || []).some(x => x.id === j.id && x.live) ? ' · 🎙 in the panel now' : ''}</small></div>
-      <button type='button' class='btn sm' data-jshare='${esc(j.id)}'>Send link</button><button type='button' class='btn sm ghost' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>✕</button></div>`).join('')
+      <button type='button' class='btn sm' data-jshare='${esc(j.id)}'>Send link</button><button type='button' class='btn sm' data-jqr='${esc(j.id)}' aria-label='QR code for ${esc(j.n)}'>QR code</button><button type='button' class='btn sm ghost' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>✕</button></div>`).join('')
     : `<p class='muted small'>No judges yet. Add each one by name, then send them their link.</p>`);
   const es = data.flips || [];
-  part(set, '[data-p=entries]', es.length ? es.map(e => `<div class='lsli'><div class='grow'><b>#${e.num} ${esc(e.title)}</b>${e.blind ? ` <span class='pill'>🙈 Mix #${e.num}</span>` : ''}<small>${esc(e.n)} · ${e.live ? (e.booth ? (e.booth.ready ? '🎥 booth ready' : '🎥 booth not connected') : 'live on your stream') : e.ok ? `mix · ${mmss(e.d)}` : e.err ? '⚠️ upload failed' : 'processing…'}${e.by === 'fan' ? ' · entered from the watch page' : ''}</small></div>
-      ${DJ ? '' : `<button type='button' class='btn sm' data-booth='${esc(e.id)}'>🎥 Booth</button>`}<button type='button' class='btn sm ghost' data-delflip='${esc(e.id)}' aria-label='Remove'>✕</button></div>`).join('')
+  part(set, '[data-p=entries]', es.length ? es.map(e => `<div class='lsli'><div class='grow'><b>#${e.num} ${esc(e.title)}</b>${e.blind ? ` <span class='pill'>🙈 Mix #${e.num}</span>` : ''}<small>${esc(e.n)} · ${e.live ? (e.booth ? (e.booth.ready ? '🎥 booth ready' : '🎥 booth not connected') : 'live on your stream') : e.ok ? `mix · ${mmss(e.d)}` : e.wait ? '⏳ waiting for their upload' : e.err ? '⚠️ upload failed' : 'processing…'}${e.by === 'fan' ? ' · entered from the watch page' : ''}</small></div>
+      ${DJ ? '' : `<button type='button' class='btn sm' data-booth='${esc(e.id)}'>🎥 Booth</button>`}${(e.live && !DJ) || (!e.live && e.up) ? `<button type='button' class='btn sm' data-eqr='${esc(e.id)}' aria-label='QR code for ${esc(e.n)}: ${e.live ? 'their booth' : 'their upload link'}'>QR code</button>` : ''}<button type='button' class='btn sm ghost' data-delflip='${esc(e.id)}' aria-label='Remove'>✕</button></div>`).join('')
     : `<p class='muted small'>No entries yet. Add them here${(data.lesson || {}).fanEntry !== false ? ', or ticket holders enter from the watch page' : ''}.</p>`);
 }
 async function addEntry(f, b) {
@@ -281,7 +283,7 @@ function paintLive() {
     part(live, '[data-p=rank]', rows.length ? rows.map(e => { const on = now && now.id === e.id;
       return `<div class='lsli lsrank${on ? ' on' : ''}${scored(e) && e.rank === 1 ? ' top' : ''}'><span class='lsno'>${scored(e) ? e.rank : '–'}</span><div class='grow'><b>${esc(tags(e))}${esc(e.n)}</b><small>${e.live ? (e.booth ? (e.booth.ready ? 'Booth ready' : 'Booth offline') : 'Live') : esc(e.title)} · 🔥 ${e.v} · ⚖️ ${e.ba == null ? '–' : e.ba.toFixed(1)}${nj ? ` (${e.bn}/${nj})` : ''}${e.pk ? ` · ⚡ ${e.pk}%` : ''}</small></div>
         <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${on ? `<button type='button' class='btn sm' disabled>${e.live ? '● On now' : '▶ Playing'}</button>`
-        : `<button type='button' class='btn sm primary' data-flip='${esc(e.id)}' ${e.ok && !(e.live && e.booth && !e.booth.ready) ? '' : 'disabled'}>${e.live ? '● Put on' : e.ok ? '▶ Play' : 'Processing'}</button>`}</div>` }).join('')
+        : `<button type='button' class='btn sm primary' data-flip='${esc(e.id)}' ${e.ok && !(e.live && e.booth && !e.booth.ready) ? '' : 'disabled'}>${e.live ? '● Put on' : e.ok ? '▶ Play' : e.wait ? 'No mix yet' : e.err ? 'Upload failed' : 'Processing'}</button>`}</div>` }).join('')
       : `<p class='muted'>No entries yet. Add them in Pre-show${L.fanEntry !== false ? ', or ticket holders enter from the watch page' : ''}.</p>`);
     const top = rows.find(e => e.rank === 1 && scored(e));
     part(live, '[data-p=crown]', top && !(s.w && s.w.id === top.id) ? `<button type='button' class='btn sm vip' style='margin-top:8px' data-win='${esc(top.id)}'>🏆 Crown the leader: ${esc(top.n)}</button>` : '');
@@ -349,6 +351,13 @@ async function onClick(e) {
     return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.'));
   }
   if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
+  if (d.jqr) { const j = (data.judges || []).find(x => x.id === d.jqr); if (j) qr('judge', j.link, j.n); return }
+  if (d.eqr) {   // a live DJ: their booth (made now if it isn't yet); a mix: their own upload page
+    const e = (data.flips || []).find(x => x.id === d.eqr); if (!e) return;
+    if (!e.live) return qr('upload', e.up, e.n);
+    const r = await act({ a: 'booth', fid: e.id }, b); if (r && r.booth) qr('booth', r.booth.link, r.booth.n);
+    return;
+  }
   if (d.x === 'panel-on' || d.x === 'panel-off') {
     const on = d.x === 'panel-on'; busy(b, true);
     try { const r = await PN({ a: 'panel', id: cur, on, cd: on ? 3 : 0 }); pnl = r.panel; toast(on ? 'The judges go on air in 3 seconds' : 'Back to the show'); await load() }
@@ -356,6 +365,10 @@ async function onClick(e) {
     return;
   }
   if (d.deljudge) { if (!confirm('Remove this judge? Their link stops working and their scores stop counting.')) return; return act({ a: 'deljudge', jid: d.deljudge }, b) }
+  if (d.x === 'laterentry') {
+    const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
+    return act({ a: 'entry', name, title: f.title.value.trim(), later: true }, b).then(r => { if (r && r.added) { f.reset(); qr('upload', r.added.up, name) } });   // the QR sheet says what to do next
+  }
   if (d.x === 'liveentry') {
     const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
     return act({ a: 'entry', name, title: f.title.value.trim(), live: true }, b).then(r => { if (r) { f.reset(); toast(`${name} is in, live on your stream when it's their turn.`) } });

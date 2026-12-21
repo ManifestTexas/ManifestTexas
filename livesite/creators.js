@@ -54,6 +54,7 @@ function rowHtml(c) {
       ${data.canSend ? `<button class='btn sm' type='button' data-send>Send now</button>` : ''}
       <button class='btn sm' type='button' data-share>Share invite</button>
       <button class='btn sm ghost' type='button' data-copy>Copy invite link</button>
+      <button class='btn sm' type='button' data-camqr aria-label='QR code for ${esc(c.name)}'>QR code</button>
     </div>
     <div class='cmx'><button type='button' class='linkish' data-ref>Copy their fan link</button><button type='button' class='linkish' data-reset>New invite link</button><button type='button' class='linkish cmdel' data-remove>${removeArm === c.id ? 'Tap again to remove ' + esc(c.name.split(' ')[0]) : 'Remove'}</button></div>
   </div>`;
@@ -133,6 +134,10 @@ function onClick(e) {
   if (e.target.closest('[data-replay]')) { watchModal(c, c.replays); return }
   if (e.target.closest('[data-copy]')) { copy(c.link, 'Invite link copied. Only send it to ' + c.name.split(' ')[0]); return }
   if (e.target.closest('[data-share]')) { share(`Your crowd cam login · ${data.show.artist || data.show.title}`, c.link); return }
+  if (e.target.closest('[data-camqr]')) {   // their link as a code they scan with the phone they'll film or stream from (setupqr.js)
+    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], data.show.artist || data.show.title)).catch(() => toast('The QR code could not open. Check your connection.', true));
+    return;
+  }
   if (e.target.closest('[data-ref]')) { copy(c.refLink, 'Fan link copied'); return }
   if (e.target.closest('[data-mail]')) return;
   const act = async (a, extra, msg) => { if (busy) return; busy = true; try { await C(a, { id: c.id, ...extra }); await load(); if (msg) toast(msg) } catch (x) { toast(x.message, true) } busy = false };
