@@ -422,6 +422,10 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 @media (max-width: 600px) {
   .top .brand, .top .btn.sm, .ahead .mid { position: relative; }
   .top .brand::after, .top .btn.sm::after, .ahead .mid::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  /* the VR page's Play menu draws its little arrow with ::after, so its tap box is the ::before (the arrow was stretched into a line) */
+  .top details.play summary.btn.sm::after { position: static; height: 7px; transform: rotate(45deg); }
+  .top details.play[open] summary.btn.sm::after { transform: rotate(-135deg); }
+  .top details.play summary.btn.sm::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 }
 /* footer links on the app home and the legal pages: full-height tap rows */
 main .afoot, main.legal .foot2 { padding-top: 4px; row-gap: 0; }
