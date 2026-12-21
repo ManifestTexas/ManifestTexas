@@ -18,6 +18,10 @@
     {
       "source": "/api/live-shows",
       "destination": "https://manifesttexaslive.com/api/public?a=shows"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/s?id=:id"
     }
   ],
   "headers": [

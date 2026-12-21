@@ -408,6 +408,9 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
   .top .brand b { font-size: 13px; letter-spacing: .1em; padding-left: 8px; }
   .top .btn.sm { padding: 6px 10px; }
 }
+/* the logo and LIVE never get squeezed under the header buttons; on the narrowest phones the Venues link steps out (it's in the page and the footer) */
+.top .brand { flex-shrink: 0; }
+@media (max-width: 380px) { .top .wide-only { display: none; } }
 
 /* ---------- the Manifest Live app (home screen) ---------- */
 .appbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: linear-gradient(90deg, rgba(240,199,102,.14), rgba(240,199,102,.04)); border-bottom: 1px solid rgba(240,199,102,.35); }

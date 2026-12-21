@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /list
+Disallow: /api/
+Sitemap: https://manifesttexas.com/sitemap.xml

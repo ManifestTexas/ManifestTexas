@@ -220,7 +220,7 @@ function calUrl(e) {
   const v = V(e.venue), d = String(e.date).replace(/-/g, ''); let dates;
   if (e.doors) { const et = e.ends || addH(e.doors, 4), nd = pd(e.date); if (et <= e.doors) nd.setDate(nd.getDate() + 1); dates = `${d}T${e.doors.replace(':', '')}00/${iso(nd).replace(/-/g, '')}T${et.replace(':', '')}00` }
   else { const nd = pd(e.date); nd.setDate(nd.getDate() + 1); dates = `${d}/${iso(nd).replace(/-/g, '')}` }
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.artist + (e.title ? ': ' + e.title : '')) + '&dates=' + dates + '&ctz=America/Chicago&location=' + encodeURIComponent([v.name, v.address].filter(Boolean).join(', ')) + '&details=' + encodeURIComponent((e.extUrl ? 'Tickets: ' + e.extUrl + '\n' : '') + SITE + '/#show-' + e.id) }
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.artist + (e.title ? ': ' + e.title : '')) + '&dates=' + dates + '&ctz=America/Chicago&location=' + encodeURIComponent([v.name, v.address].filter(Boolean).join(', ')) + '&details=' + encodeURIComponent((e.extUrl ? 'Tickets: ' + e.extUrl + '\n' : '') + SITE + '/s/' + e.id) }
 
 /* countdown to doors, Texas time */
 const doorsAt = e => { const m = +String(e.date).slice(5, 7); return new Date(`${e.date}T${e.doors || '20:00'}:00${m > 3 && m < 11 ? '-05:00' : '-06:00'}`).getTime() };
@@ -312,8 +312,8 @@ function vFeed() {
   const posts = wallPosts().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   return `${next ? stageHTML(next) : `<section class="stage"><div class="info"><h1 class="bigname chrome">New dates soon</h1><p class="mut">Follow <a href="${IG}" target="_blank" rel="noopener">@manifesttexas</a> for the next announcement.</p></div></section>`}
  ${up.length ? ticker(up) : ''}
- ${mixBand()}
  ${up.length > 1 ? `<section class="sec"><div class="sech"><div><h2>On the wall</h2><p class="mut">Every show coming up across Texas.</p></div><div class="row"><div class="wnav"><button class="ib" data-act="wall" data-v="-1" aria-label="Previous shows">${I.back}</button><button class="ib" data-act="wall" data-v="1" aria-label="More shows" style="transform:scaleX(-1)">${I.back}</button></div><a class="btn sm" href="#shows">All shows</a></div></div><div class="wall" id="wall" tabindex="0" aria-label="Upcoming show flyers">${up.slice(1).map(wcard).join('')}</div></section>` : ''}
+ ${mixBand()}
  ${liveBand()}
  <section class="sec"><div class="sech"><div><h2>The crowd</h2><p class="mut">News from us, posts from you. React, comment and link up before the show.</p></div><div class="row wrap">${posts.length ? recapBtn('') : ''}<a class="btn sm" href="#crowd">Open the crowd</a></div></div><div class="crowdgrid"><div class="notes wallbrick">${composer('')}${posts.slice(0, 6).map(postHTML).join('')}</div><aside class="side2">${listCard()}${billCard()}${igCard()}</aside></div></section>
  ${homePast()}
@@ -838,19 +838,19 @@ story: async id => { const e = E(id); if (!e) return; toast('Making your story c
   const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   openModal(`<div class="mh"><h2>Your story card</h2>${closeX}</div><img class="storyimg" src="${r.url}" alt="I'm going: ${esc(e.artist)} story card"><p class="note">Post it to your Instagram story and tag @manifesttexas. On a phone you can also press and hold the picture to save it.</p><div class="row wrap end">${canShare ? `<button class="btn pri" data-act="storyShare">${I.share}Share</button>` : ''}<a class="btn${canShare ? '' : ' pri'}" href="${r.url}" download="manifest-${esc(e.id)}-story.png">Save image</a></div>`) },
 storyShare: async () => { try { await navigator.share({ files: [STORY], title: 'Manifest Texas' }) } catch (er) { } },
-crowdQR: id => { const e = E(id); if (!e) return; const u = SITE + '/#show-' + e.id;
+crowdQR: id => { const e = E(id); if (!e) return; const u = SITE + '/s/' + e.id;
   openModal(`<div class="mh"><h2>Crowd QR: ${esc(e.artist)}</h2>${closeX}</div><p>Put this on the flyer, the bar and the door. It opens the show page: tickets, who's going and the show thread.</p><div class="qrwrap"><div class="qr qrbig" data-code="${esc(u)}" data-size="256"></div></div><p class="sm mut" style="text-align:center;overflow-wrap:anywhere">${esc(u)}</p><div class="row wrap end"><button class="btn" data-act="copyQRLink" data-id="${esc(e.id)}">${I.link}Copy link</button><a class="btn pri" id="qrsave" href="#" download="crowd-qr-${esc(e.id)}.png">Save QR</a></div>`);
   drawQR(modalEl); setTimeout(() => { const cv = modalEl.querySelector('.qrbig canvas'), a = modalEl.querySelector('#qrsave'); if (cv && a) try { a.href = cv.toDataURL('image/png') } catch (er) { } }, 80) },
-copyQRLink: id => copyText(SITE + '/#show-' + id, 'Show link'),
+copyQRLink: id => copyText(SITE + '/s/' + id, 'Show link'),
 delCmt: id => { del('comments', id) },
-share: id => { const e = E(id); if (!e) return; const url = SITE + '/#show-' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
+share: id => { const e = E(id); if (!e) return; const url = SITE + '/s/' + e.id, text = `${e.artist}${e.title ? ' · ' + e.title : ''}, ${fd(e.date, { weekday: 'long' })} at ${V(e.venue).name}`;
   if (navigator.share) navigator.share({ title: e.artist, text, url }).catch(() => { }); else copyText(`${text}. ${url}`, 'Share this show') },
 pastShare: k => { const h = HOME_PAST.find(x => x.key === k); if (!h) return; const url = SITE + h.link;
   if (navigator.share) navigator.share({ title: `${h.kick} ${h.say}`, text: h.share, url }).catch(() => { }); else copyText(`${h.share} ${url}`, 'Share this') },
 city: (id, b) => { UI.city = UI.city === b.dataset.v && b.tagName !== 'BUTTON' ? 'All' : b.dataset.v; schedule() },
 crowd: (id, b) => { UI.crowd = b.dataset.v; schedule() },
 wall: (id, b) => { const w = document.getElementById('wall'); if (w) w.scrollBy({ left: +b.dataset.v * w.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
-copyLink: id => { const e = E(id); if (e) copyText(SITE + '/#show-' + e.id, 'Link to this show') },
+copyLink: id => { const e = E(id); if (e) copyText(SITE + '/s/' + e.id, 'Link to this show') },
 going: id => { setTimeout(() => { const vb = modalEl.querySelector('.viewer [data-act=going]'); if (vb && E(id)) vb.outerHTML = goingBtn(E(id)) }); if (needSignIn('Sign in to say you’re going.')) return; const k = 'go:' + id + '~' + ME.id, ex = S.likes.find(l => l.id === k); if (ex) { del('likes', k); return } put('likes', { id: k, postId: 'go:' + id, by: ME.id, ts: new Date().toISOString() }); toast('You’re going. Make a story card to post it.') },
 vote: (id, b) => { if (needSignIn('Sign in to vote.')) return; const k = id + '#vote~' + ME.id, pid = id + '#' + b.dataset.i, ex = S.likes.find(l => l.id === k); if (ex) del('likes', k); if (!ex || ex.postId !== pid) put('likes', { id: k, postId: pid, by: ME.id, ts: new Date().toISOString() }) },
 cat: (id, b) => { UI.cat = b.dataset.v; schedule() },
