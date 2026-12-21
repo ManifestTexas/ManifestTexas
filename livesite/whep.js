@@ -1,6 +1,7 @@
 // Live video straight from a web page (WebRTC), for crowd cams that go live from the Manifest Live app with no extra camera app.
 // publishWhip sends a phone's camera to Cloudflare Stream (WHIP). mountWhep plays it back for fans (WHEP) with under a second of delay.
 // mount() picks the right player for any crowd cam: WHEP for in-app cams, Mux Player for cams from Moblin, Larix or OBS.
+// The judges' panel uses both: opts.voice on publish (no music-grade audio), opts.audioOnly on play (sound only on a weak signal).
 import { mountPlayer } from './player.js';
 
 const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }];
@@ -48,13 +49,14 @@ export async function mountWhep(box, src, opts) {
   v.title = (opts && opts.title) || 'Crowd cam';
   box.appendChild(v);
   const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' });
-  pc.addTransceiver('video', { direction: 'recvonly' });
+  if (!(opts && opts.audioOnly)) pc.addTransceiver('video', { direction: 'recvonly' });   // audioOnly: sound only, for a weak signal
   pc.addTransceiver('audio', { direction: 'recvonly' });
   const ms = new MediaStream();
   v.srcObject = ms;
   pc.ontrack = e => { if (!ms.getTracks().includes(e.track)) ms.addTrack(e.track); v.play().catch(() => { }) };
   let res = '';
   try { res = await exchange(src.url, pc, false) } catch (e) { pc.close(); v.remove(); throw e }
+  if (opts && opts.onPc) opts.onPc(pc);
   return () => { try { pc.close() } catch { } v.srcObject = null; v.remove(); if (res) fetch(res, { method: 'DELETE' }).catch(() => { }) };
 }
 export const mount = (box, src, opts) => src && src.kind === 'whep' ? mountWhep(box, src, opts) : mountPlayer(box, src, opts);
@@ -72,7 +74,7 @@ export async function publishWhip(url, stream, opts) {
       } catch { }
     }
   }
-  const res = await exchange(url, pc, true);
+  const res = await exchange(url, pc, !(opts && opts.voice));   // voice: a talking-head stream keeps WebRTC's small voice-call audio
   await setBitrates(pc, opts || {});
   return { pc, stop: () => { try { pc.close() } catch { } if (res) fetch(res, { method: 'DELETE' }).catch(() => { }) } };
 }

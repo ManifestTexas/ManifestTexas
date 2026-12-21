@@ -3,14 +3,15 @@
 // out of sight, so the switch itself is instant: it fades in over half a second and the sound follows (if the fan had it on).
 // The switch lands when the stream fans see reaches the moment the countdown ended (live video runs a few seconds behind),
 // so the last seconds of one set and the first of the next both make it. A bar under the player says who's up next and who's on.
+// The judges' panel (kind "panel"): a grid of up to four judges, each their own WebRTC player, sound only to start on a weak signal.
 // watch.js passes on the stage from its chat poll (api/live.js) as a 'mtl:stage' event. Sits beside watch.js like cams.js.
-import { $, esc } from './common.js';
-import { mount } from './whep.js';
+import { $, esc, net } from './common.js';
+import { mount, mountWhep } from './whep.js';
 
 const FADE = 450, DEF_LAT = { whep: 0.6, mux: 6 };
 const S = { stg: null, off: 0, status: '', live: null, next: null, mainOff: false, sound: null, bar: null, layer: null, chip: null, gone: false };
 const srv = () => Date.now() + S.off;
-const keyOf = src => src ? (src.kind === 'whep' ? src.url : src.playbackId) : 'main';
+const keyOf = src => src ? (src.kind === 'panel' ? 'panel:' + (src.tiles || []).map(t => t.url).join('|') : src.kind === 'whep' ? src.url : src.playbackId) : 'main';
 const css = document.createElement('style');
 css.textContent = `
 .stg-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity ${FADE}ms ease; background: #000; }
@@ -28,7 +29,18 @@ css.textContent = `
 #stgbar small { flex: none; font: 800 11px/1 var(--body, system-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--steel, #a7adb5); }
 #stgbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 17px/1.1 var(--display, system-ui); text-transform: uppercase; letter-spacing: .02em; }
 #stgbar .cd { flex: none; min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(240,199,102,.2); color: #f0c766; font: 900 17px/1 var(--display, system-ui); font-variant-numeric: tabular-nums; }
-#stgbar .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }`;
+#stgbar .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+.stg-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3px; padding: 3px; }
+.stg-panel.p1 > .stg-pt { grid-column: 1 / 5; grid-row: 1 / 3; }
+.stg-panel.p2 > .stg-pt { grid-column: span 2; grid-row: 1 / 3; }
+.stg-panel.p3 > .stg-pt, .stg-panel.p4 > .stg-pt { grid-column: span 2; }
+.stg-panel.p3 > .stg-pt:nth-child(3) { grid-column: 2 / 4; }
+.stg-pt { position: relative; overflow: hidden; border-radius: 6px; background: #0b0c0f; min-height: 0; }
+.stg-pt > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.stg-pt .stg-pn { position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; background: rgba(8,9,11,.78); color: #fff; font: 800 12px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stg-pt .stg-pw { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--steel, #a7adb5); font: 700 13px/1.3 var(--body, system-ui); }
+.stg-pt.snd .stg-pw { color: #fff; font: 900 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); text-transform: uppercase; }
+.stg-plite { position: absolute; right: 10px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(8,9,11,.82); color: #fff; font: 800 12.5px/1 var(--body, system-ui); }`;
 document.head.appendChild(css);
 
 /* ---------- the main player (mounted by watch.js) ---------- */
@@ -74,6 +86,7 @@ function layer() {
 }
 // Load a source into its own slot, out of sight and muted. resolves when it plays (or fails: the slot says so)
 function load(src, id, name) {
+  if (src && src.kind === 'panel') return loadPanel(src, id, name);
   const L = layer(); if (!L) return null;
   const box = document.createElement('div'); box.className = 'stg-slot';
   box.innerHTML = `<div class='stg-wait'>Connecting to ${esc(name || 'the stage')}…</div>`;
@@ -91,6 +104,54 @@ function load(src, id, name) {
       try { const p = o.el.play(); if (p && p.catch) p.catch(() => { }) } catch { }
     }
   }).catch(e => { const w = box.querySelector('.stg-wait'); if (w) w.textContent = e.message || 'This stream could not load.'; o.err = true });
+  return o;
+}
+// The judges' panel: a tile per judge (each their own WebRTC player). The panel's sound is every judge at once, so the group below
+// stands in for one player (muted, play, paused). On a weak signal it starts as sound only: names on the tiles and their voices
+// (a few dozen kbps each instead of a few hundred), with a button to bring the video in.
+function loadPanel(src, id, name, video) {
+  const L = layer(); if (!L) return null;
+  const tiles = (src.tiles || []).slice(0, 4), box = document.createElement('div');
+  box.className = `stg-slot stg-panel p${Math.max(1, tiles.length)}`;
+  const o = { id, key: keyOf(src), src, name, box, tear: null, el: null, ready: false, kind: 'whep', dead: false, parts: [], lite: !video && net.lite };
+  const vids = () => o.parts.map(p => p.v).filter(Boolean);
+  o.el = { get muted() { const v = vids(); return !v.length || v.every(x => x.muted) }, set muted(m) { o.mute = m; for (const x of vids()) x.muted = m },
+    get paused() { const v = vids(); return !v.length || v.every(x => x.paused) }, get readyState() { return o.ready ? 4 : 0 },
+    play() { return Promise.all(vids().map(x => x.play())).then(() => { }) }, pause() { for (const x of vids()) { try { x.pause() } catch { } } }, addEventListener() { } };
+  o.mute = true;
+  const part = t => {
+    const el = document.createElement('div'); el.className = 'stg-pt' + (o.lite ? ' snd' : '');
+    el.innerHTML = `<div class='stg-pw'>${o.lite ? '🔊 ' + esc(t.n) : 'Connecting…'}</div><span class='stg-pn'>${esc(t.n)}</span>`;
+    box.appendChild(el);
+    const p = { t, el, v: null, tear: null, tries: 0 };
+    const go = () => {
+      if (o.dead) return;
+      mountWhep(el, { kind: 'whep', url: t.url }, { title: t.n, audioOnly: o.lite }).then(tear => {
+        if (o.dead) { try { tear() } catch { } return }
+        p.tear = tear; p.v = el.querySelector('video'); p.tries = 0;
+        if (p.v) {
+          p.v.muted = o.mute;
+          const on = () => { o.ready = true; if (!o.lite) { const w = el.querySelector('.stg-pw'); if (w) w.remove() } };
+          p.v.addEventListener('playing', on, { once: true }); if (p.v.readyState >= 3 && !p.v.paused) on();
+          try { const q = p.v.play(); if (q && q.catch) q.catch(() => { }) } catch { }
+        }
+      }).catch(() => { const w = el.querySelector('.stg-pw'); if (w) w.textContent = o.lite ? '🔊 ' + t.n : 'Stepped out'; p.tries++; if (!o.dead) setTimeout(go, Math.min(15000, 2500 * p.tries)) });
+    };
+    go(); o.parts.push(p);
+  };
+  for (const t of tiles) part(t);
+  if (o.lite) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'stg-plite'; b.textContent = 'Sound only · Show video';
+    b.addEventListener('click', () => {   // swap in the same panel with video, keeping the sound as it was
+      const n = loadPanel(src, id, name, true); if (!n) return;
+      n.mute = o.mute;
+      if (S.live === o) { S.live = n; n.box.classList.add('on') } else if (S.next === o) S.next = n;
+      drop(o); paintChip();
+    });
+    box.appendChild(b);
+  }
+  o.tear = () => { for (const p of o.parts) { try { if (p.tear) p.tear() } catch { } } };
+  L.appendChild(box);
   return o;
 }
 function drop(o) { if (!o) return; o.dead = true; if (o.tear) { try { o.tear() } catch { } } o.box.remove() }

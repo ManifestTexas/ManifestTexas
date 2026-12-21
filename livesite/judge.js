@@ -2,8 +2,10 @@
 //   - What's on now: an uploaded mix (it can play here too, in sync with everyone) or a DJ live on the stream.
 //   - A 1-10 score for it. Every entry that has played is listed with your score; tap it to change it (tap the same number to clear).
 // Your scores are private: the host sees the board's average and each judge's score. The server side is api/lesson.js (jinfo, score).
+//   - The judges' panel (judgepanel.js): after the mixes, join a live video call with the other judges that the host can put on air.
 import { $, api, esc, toast, every } from './common.js';
 import { deck, offsetFrom } from './lessonplay.js';
+import { initPanel } from './judgepanel.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const key = new URLSearchParams(location.search).get('k') || '';
@@ -43,9 +45,11 @@ function paint() {
   if (!shell) {
     root.innerHTML = `<div class='brhead'><div class='kick'>Judging</div><h1 data-p='title'></h1><p class='sub' data-p='sub'></p></div>
       <section class='brnow' data-p='now'></section>
+      <section class='brpanel' data-p='panel' aria-label="The judges' panel"></section>
       <section class='brlist'><h3><span>Entries you've judged</span><small data-p='count'></small></h3><div data-p='list'></div></section>
       <p class='fine' data-p='how' style='margin-top:18px;text-align:center'></p>`;
     root.addEventListener('click', onClick); shell = true; for (const k of Object.keys(drawn)) delete drawn[k];
+    initPanel(root.querySelector('[data-p=panel]'), { slug, key, offset: () => off });
   }
   const c = data.contest || {}, st = data.st || {}, es = data.entries || [], now = es.find(e => e.now);
   document.title = `Board room · ${c.title || 'Competition'}`;

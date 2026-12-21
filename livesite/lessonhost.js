@@ -4,6 +4,7 @@
 //   #lslive  Live (top): the stems everyone hears in your mix, raised hands (take the chair), steps that become replay
 //            chapters; on a flip night, the flips to play for everyone, live votes and the winner.
 //   #lsafter Post-show (top): the flips that came in.
+// The judges' panel (Live): who's in their booth from the board room link, and Put the judges on air / Back to the show.
 // The same cards run a mixing competition (Pre-show: its name, who picks the winner, the board of judges with their private
 // links, the entries; Live: what's on, the votes, the standings, crown the winner; Post-show: the results), and The Handoff:
 // a blind first round (Mix #1, #2… until you reveal who made each), live finalists who play from their own booth (a green room
@@ -17,11 +18,16 @@ const app = $('#app');
 const DJ = location.pathname.startsWith('/studio');
 const auth = () => ({ headers: { authorization: 'Bearer ' + store.get(DJ ? 'mtl:dj' : 'mtl:admin') } });
 const LS = body => api('/api/lesson', body, auth());
+const PN = body => api('/api/panel', body, auth());   // the judges' panel (the live site's api/panel.js)
 const ADM = body => api('/api/admin', body, auth());
 const showIdNow = () => { const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash); return m ? m[1] : null };
 const STEPS = ['Drums', '808', 'Bass', 'Melody', 'Vocals', 'Mix', 'Master'];
 const D = deck();
 let cur = null, data = null, off = 0, set = null, live = null, after = null, timer = null, lessons = null, mode = null;
+// the judges' panel: who's in their booth (every 5 seconds while a competition's live card is open)
+let pnl = null;
+async function pollPanel() { if (!cur || !live || !contest()) return; try { const id = cur, r = await PN({ a: 'hview', id }); if (id === cur) { pnl = r.panel; paintLive(); paintSet() } } catch { } }
+setInterval(pollPanel, 5000);
 let mix = {}, seekTo = 0, hear = false, uploading = false, preview = null, previewId = '';
 const drawn = {};
 const part = (root, sel, html) => { const el = root && root.querySelector(sel); if (!el || drawn[sel] === html) return; drawn[sel] = html; el.innerHTML = html };
@@ -139,7 +145,7 @@ function paintContestSet() {
     const w = SPLITS.find(([v]) => Math.abs(v - (L.weight ?? 0.5)) < 0.05); f.weight.value = String(w ? w[0] : 0.5); f.dataset.seen = seen;
   }
   const js = data.judges || [];
-  part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli'><div class='grow'><b>${esc(j.n)}</b><small>Board room link</small></div>
+  part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli'><div class='grow'><b>${esc(j.n)}</b><small>Board room link${pnl && (pnl.judges || []).some(x => x.id === j.id && x.live) ? ' · 🎙 in the panel now' : ''}</small></div>
       <button type='button' class='btn sm' data-jshare='${esc(j.id)}'>Send link</button><button type='button' class='btn sm ghost' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>✕</button></div>`).join('')
     : `<p class='muted small'>No judges yet. Add each one by name, then send them their link.</p>`);
   const es = data.flips || [];
@@ -211,6 +217,7 @@ function liveHtml() {
       <div class='lsrow' style='margin-top:6px'><h3 style='margin:0'>Standings</h3><small class='steel' data-p='split'></small></div>
       <div data-p='rank' style='margin-top:6px'></div>
       <div data-p='crown'></div>
+      <div data-p='jpanel'></div>
       <label class='check' style='margin-top:10px'><input type='checkbox' data-p='hear'><span>Hear the mixes here too (leave off if your stream already picks up this computer's sound)</span></label>
       <p class='fine'>The score mixes the board's average with the crowd, as set in Pre-show. The crowd's part: the most-voted entry gets 10, the rest by their share of its votes. A mix plays on every fan's phone; a live DJ plays on your stream.</p>`;
   return night() ? `<h2 style='margin:0 0 6px'>🔥 Flip night</h2>
@@ -246,6 +253,11 @@ function paintLive() {
     const sgn = sg.next && sg.next.at > t - 1500 ? sg.next : null;
     part(live, '[data-p=stage]', sgn ? `<div class='lswin' style='display:flex;align-items:center;gap:10px'><span class='lspos' data-p='stcd'>${Math.max(0, Math.ceil((sgn.at - t) / 1000))}</span><span class='grow'>The stage goes to <b>${esc(sgn.id === 'main' ? 'your main stream' : sgn.name || 'their booth')}</b></span></div>`
       : sg.on !== 'main' ? `<p class='small steel' style='margin:0 0 8px'>📺 On stage: <b>${esc(sg.name || 'a guest')}</b>${sg.fid ? ' (their booth)' : ''}</p>` : '');
+    // the judges' panel: who's in their booth, and the button that puts them on air (or back to the show)
+    const jb = (pnl && pnl.judges) || data.judges || [], jin = jb.filter(j => j.live), jair = sg.on === 'panel' || (sgn && sgn.id === 'panel');
+    part(live, '[data-p=jpanel]', jb.length ? `<div class='sep'></div><div class='lsrow'><h3 style='margin:0'>🎙 The judges' panel</h3><small class='steel'>${jin.length} of ${jb.length} in their booths</small></div>
+      <p class='fine' style='margin:4px 0 8px'>After the mixes, the judges talk it over live from their board room links, like a video call. On air, fans see and hear them (four at most) on the show, the VR big screen and in the Judges' Chamber.${jin.length ? ' In now: ' + jin.map(j => esc(j.n)).join(', ') + '.' : ' Nobody has joined yet.'}</p>
+      ${jair ? `<button type='button' class='btn sm' data-x='panel-off'>⏹ Back to the show</button>` : `<button type='button' class='btn sm primary' data-x='panel-on' ${jin.length ? '' : 'disabled'}>🎙 Put the judges on air</button>`}` : '');
     const tags = e => `${e.blind ? `Mix #${e.num} 🙈 ` : ''}`;
     part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${now.live ? (now.booth ? 'ON NOW · FROM THEIR BOOTH' : 'ON NOW · LIVE ON YOUR STREAM') : `NOW PLAYING${s.p ? '' : ' (stopped)'}`}</small><b>${esc(tags(now))}${esc(now.n)}</b><span class='steel'>${now.blind ? 'Fans and judges see Mix #' + now.num + ' · ' : ''}${now.live ? '' : esc(now.title) + ' · '}🔥 ${nv} vote${nv === 1 ? '' : 's'} · ⚖️ ${now.bn || 0} of ${nj} judge${nj === 1 ? '' : 's'} scored</span>
         <div class='lsen'><span>⚡ Crowd energy</span><i><em style='width:${Math.round((s.en || 0) * 100)}%'></em></i><b>${Math.round((s.en || 0) * 100)}%</b></div>
@@ -337,6 +349,12 @@ async function onClick(e) {
     return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.'));
   }
   if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
+  if (d.x === 'panel-on' || d.x === 'panel-off') {
+    const on = d.x === 'panel-on'; busy(b, true);
+    try { const r = await PN({ a: 'panel', id: cur, on, cd: on ? 3 : 0 }); pnl = r.panel; toast(on ? 'The judges go on air in 3 seconds' : 'Back to the show'); await load() }
+    catch (x) { toast(x.message, true) } finally { if (b.isConnected) busy(b, false) }
+    return;
+  }
   if (d.deljudge) { if (!confirm('Remove this judge? Their link stops working and their scores stop counting.')) return; return act({ a: 'deljudge', jid: d.deljudge }, b) }
   if (d.x === 'liveentry') {
     const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
