@@ -118,7 +118,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--silv
   </div>
 
   <section id="open" aria-labelledby="o-h" hidden>
-    <h2 id="o-h">Claim a spot</h2>
+    <h2 id="o-h">Get on the lineup</h2>
     <p class="cap" style="text-align:left;margin:0 0 12px">These competitions have sign-ups open on Manifest Texas Live. Your spot is saved the moment you sign up, and your link comes by email.</p>
     <div class="comps" id="comps"></div>
     <p class="cap" style="text-align:left">No date that works? Join the DJ list below and you'll hear about the next one first.</p>
@@ -221,7 +221,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--silv
     const cs = ((j && j.comps) || []).slice(0, 4); if (!cs.length) return;
     document.getElementById('comps').innerHTML = cs.map(c => { const n = c.live.left + c.mix.left;
       return `<a class="comp" href="https://manifesttexaslive.com/compete/${encodeURIComponent(c.slug)}">${/^https:\/\//.test(c.poster || '') ? `<img src="${esc(c.poster)}" alt="" loading="lazy" />` : '<div class="ph" aria-hidden="true">🎧</div>'}
-        <div><b>${esc(c.title)}</b><span>${esc([c.when, n ? `${n} spot${n === 1 ? '' : 's'} left` : 'Full: join the waitlist'].filter(Boolean).join(' · '))}</span><i>${n ? 'Claim a spot' : 'Join the waitlist'}</i></div></a>` }).join('');
+        <div><b>${esc(c.title)}</b><span>${esc([c.when, n ? `${n} spot${n === 1 ? '' : 's'} left` : 'Full: join the waitlist'].filter(Boolean).join(' · '))}</span><i>${c.approve ? 'Apply for a spot' : n ? 'Claim a spot' : 'Join the waitlist'}</i></div></a>` }).join('');
     document.getElementById('open').hidden = false;
     document.getElementById('heroGo').setAttribute('href', '#open');
   }).catch(() => {});

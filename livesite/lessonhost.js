@@ -28,6 +28,8 @@ let cur = null, data = null, off = 0, set = null, live = null, after = null, tim
 let pnl = null;
 async function pollPanel() { if (!cur || !live || !contest()) return; try { const id = cur, r = await PN({ a: 'hview', id }); if (id === cur) { pnl = r.panel; paintLive(); paintSet() } } catch { } }
 setInterval(pollPanel, 5000);
+// new applications and sign-ups don't change the show itself, so the sign-ups list checks in on its own while it's open
+setInterval(() => { if (set && set.isConnected && !document.hidden && su && su.su.on && cur && contest()) loadSu() }, 15000);
 let mix = {}, seekTo = 0, hear = false, uploading = false, preview = null, previewId = '';
 const drawn = {};
 const part = (root, sel, html) => { const el = root && root.querySelector(sel); if (!el || drawn[sel] === html) return; drawn[sel] = html; el.innerHTML = html };
@@ -76,14 +78,16 @@ async function loadSu() {
 }
 function paintSu() {
   if (!set || !su) return;
-  const u = su.su, f = set.querySelector('[data-f=su]'), seen = JSON.stringify([u.on, u.live, u.mix, u.note]);
-  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) { f.on.checked = u.on; f.live.value = u.live; f.mix.value = u.mix; f.note.value = u.note; f.dataset.seen = seen }
+  const u = su.su, f = set.querySelector('[data-f=su]'), seen = JSON.stringify([u.on, u.ok, u.live, u.mix, u.note]);
+  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) { f.on.checked = u.on; f.ok.checked = u.ok !== false; f.live.value = u.live; f.mix.value = u.mix; f.note.value = u.note; f.dataset.seen = seen }
   suTimeLine();
-  const wl = su.wl || [];
+  const all = su.wl || [], apps = all.filter(w => w.ap), wl = all.filter(w => !w.ap);
+  const who = w => `<div class='grow'><b>${esc(w.n)}</b><small>${w.how === 'live' ? '🎥 live' : '🎵 mix'} · ${esc([w.e, w.ig ? '@' + w.ig : '', w.city].filter(Boolean).join(' · '))}</small></div>`;
   part(set, '[data-p=sulink]', `${u.on ? `<div class='lsli'><div class='grow'><b>Sign-up page</b><small>${esc(u.link.replace(/^https:\/\//, ''))}</small></div><button type='button' class='btn sm' data-x='sushare'>Send link</button><button type='button' class='btn sm' data-x='suqr' aria-label='QR code for the sign-up page'>QR code</button></div>` : `<p class='fine' style='margin:0'>Sign-ups are closed. Tick Open sign-ups and save to get the page's link and QR code.</p>`}
     <p class='small steel' style='margin:8px 0 0'>Taken: 🎥 live ${u.taken.live} of ${u.live} · 🎵 mix ${u.taken.mix} of ${u.mix} · green room ${u.room} of ${u.roomMax} booths${u.signedUp ? ` · ${u.signedUp} signed up on the page` : ''}</p>
     ${u.mail ? '' : `<p class='fine' style='margin:4px 0 0'>Emails aren't switched on, so each DJ sees their link on screen when they sign up and saves it. You can always show their QR code from Entries.</p>`}
-    ${wl.length ? `<h4 style='margin:12px 0 4px'>Waitlist (${wl.length})</h4>${wl.map(w => `<div class='lsli'><div class='grow'><b>${esc(w.n)}</b><small>${w.how === 'live' ? '🎥 live' : '🎵 mix'} · ${esc([w.e, w.ig ? '@' + w.ig : '', w.city].filter(Boolean).join(' · '))}</small></div><button type='button' class='btn sm' data-wadd='${esc(w.id)}'>Add</button><button type='button' class='btn sm ghost' data-wdrop='${esc(w.id)}' aria-label='Remove ${esc(w.n)} from the waitlist'>✕</button></div>`).join('')}` : ''}`);
+    ${u.ok !== false ? `<h4 style='margin:12px 0 4px'>Applications${apps.length ? ` (${apps.length})` : ''}</h4>${apps.length ? apps.map(w => `<div class='lsli'>${who(w)}<button type='button' class='btn sm primary' data-wadd='${esc(w.id)}'>Approve</button><button type='button' class='btn sm ghost' data-wdrop='${esc(w.id)}'>Decline</button></div>`).join('') : `<p class='fine' style='margin:0'>No applications yet. DJs who apply on the page show up here for you to approve.</p>`}` : ''}
+    ${wl.length ? `<h4 style='margin:12px 0 4px'>Waitlist (${wl.length})</h4>${wl.map(w => `<div class='lsli'>${who(w)}<button type='button' class='btn sm' data-wadd='${esc(w.id)}'>Add</button><button type='button' class='btn sm ghost' data-wdrop='${esc(w.id)}' aria-label='Remove ${esc(w.n)} from the waitlist'>✕</button></div>`).join('')}` : ''}`);
 }
 // how long the night runs with these spots (it updates as the numbers are typed)
 function suTimeLine() {
@@ -136,9 +140,10 @@ function setHtml() {
       </form>
       <div class='sep'></div>
       <h3 style='margin:0 0 4px'>📝 Sign-ups</h3>
-      <p class='fine' style='margin:0 0 6px'>DJs claim a spot on the competition's own page and land in Entries right away: live (with their booth) or with a mix to upload. When the spots are full, they join the waitlist.</p>
+      <p class='fine' style='margin:0 0 6px'>DJs sign up on the competition's own page, live (with their booth) or with a mix to upload. With approval on, they apply and you pick who's in; without it, they land in Entries right away and join the waitlist when the spots are full.</p>
       <form data-f='su'>
         <label class='check'><input type='checkbox' name='on'><span>Open sign-ups</span></label>
+        <label class='check'><input type='checkbox' name='ok'><span>I approve each DJ (they apply, I choose who's in)</span></label>
         <div class='row' style='gap:10px;flex-wrap:wrap;align-items:flex-start'>
           <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Live spots (16 most)</span><input name='live' type='number' min='0' max='16' step='1' inputmode='numeric'></label>
           <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Mix spots</span><input name='mix' type='number' min='0' max='60' step='1' inputmode='numeric'></label>
@@ -402,8 +407,16 @@ async function onClick(e) {
   if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
   if (d.x === 'sushare' && su) return share(`DJs: sign up for ${ctitle()}`, su.su.link);
   if (d.x === 'suqr' && su) return qr('signup', su.su.link, '');
+  if (d.wadd) {
+    const w = ((su && su.wl) || []).find(x => x.id === d.wadd), u = su && su.su;
+    if (w && u && (w.how === 'live' ? u.taken.live >= u.live : u.taken.mix >= u.mix) && !confirm(`The ${w.how === 'live' ? 'live' : 'mix'} spots are full (${w.how === 'live' ? u.live : u.mix}). Add ${w.n} anyway?`)) return;
+  }
   if (d.wadd) return suAct({ a: 'add', wid: d.wadd }, b).then(r => { if (r && r.added) { load(); toast(`${r.added.n} is in${r.added.emailed ? ': their link is on its way by email' : ''}`); qr(r.added.how === 'live' ? 'booth' : 'upload', r.added.link, r.added.n) } });
-  if (d.wdrop) { const w = ((su && su.wl) || []).find(x => x.id === d.wdrop); if (!confirm(`Take ${w ? w.n : 'this DJ'} off the waitlist?`)) return; return suAct({ a: 'drop', wid: d.wdrop }, b) }
+  if (d.wdrop) {
+    const w = ((su && su.wl) || []).find(x => x.id === d.wdrop);
+    if (!confirm(w && w.ap ? `Decline ${w.n}? They get a short, kind email saying they're not on this one.` : `Take ${w ? w.n : 'this DJ'} off the waitlist?`)) return;
+    return suAct({ a: 'drop', wid: d.wdrop }, b).then(r => { if (r && r.declined) toast(`${r.declined.n} declined${r.declined.emailed ? ': they got a kind email' : ''}`) });
+  }
   if (d.jqr) { const j = (data.judges || []).find(x => x.id === d.jqr); if (j) qr('judge', j.link, j.n); return }
   if (d.eqr) {   // a live DJ: their booth (made now if it isn't yet); a mix: their own upload page
     const e = (data.flips || []).find(x => x.id === d.eqr); if (!e) return;
@@ -475,7 +488,7 @@ function onSubmit(e) {
   if (f.dataset.f === 'contest') return act({ a: 'setup', title: f.title.value.trim(), weight: +f.weight.value, deadline: f.deadline.value, pack: f.pack.value.trim(), fanEntry: f.fanEntry.checked, blind: f.blind.checked, baton: f.baton.value }, b).then(r => r && toast('Saved'));
   if (f.dataset.f === 'su') {
     const was = su && su.su.on;
-    return suAct({ a: 'set', on: f.on.checked, live: +f.live.value || 0, mix: +f.mix.value || 0, note: f.note.value.trim() }, b)
+    return suAct({ a: 'set', on: f.on.checked, ok: f.ok.checked, live: +f.live.value || 0, mix: +f.mix.value || 0, note: f.note.value.trim() }, b)
       .then(r => { if (r) { delete f.dataset.seen; paintSu(); toast(r.su.on ? (was ? 'Sign-ups saved' : 'Sign-ups are open. Send the link or show the QR code.') : 'Sign-ups are closed') } });
   }
   if (f.dataset.f === 'judge') { const n = f.name.value.trim(); if (!n) return; return act({ a: 'judge', name: n }, b).then(r => { if (r) { f.reset(); toast(`${n} is on the board. Tap Send link to give them their board room.`) } }) }
