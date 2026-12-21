@@ -19,7 +19,7 @@ async function load() {
     const { shows = [] } = await api('/api/public?a=shows');
     const live = shows.filter(s => s.status === 'live'), up = shows.filter(s => s.status === 'scheduled'), past = shows.filter(s => s.status === 'ended');
     $('#liveSec').hidden = !live.length; $('#liveShows').innerHTML = live.map(card).join('');
-    $('#upShows').innerHTML = up.length ? up.map(card).join('') : '<div class="empty">No streams on the calendar yet. Follow to hear first.</div>';
+    $('#upShows').innerHTML = up.length ? up.map(card).join('') : '<div class="empty">No streams on the calendar yet. <a href="#follow">Get an alert</a> and you\'ll hear first.</div>';
     $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(card).join('');
     const watching = live.reduce((a, s) => a + (s.watching || 0), 0);
     if (live.length) $('#liveCount').innerHTML = `<span class="pill live">Live</span> ${watching} in the virtual crowd`;
@@ -45,6 +45,24 @@ async function loadDjs() {
   } catch { }
 }
 
-load(); loadDjs();
+// Manifest Texas shows in person, from manifesttexas.com: the calendar here is never empty, and the room and the stream sell together
+async function loadTexas() {
+  try {
+    const r = await fetch('https://manifesttexas.com/public-snapshot.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const j = await r.json(), d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const V = Object.fromEntries((j.venues || []).map(v => [v.id, v]));
+    const up = (j.events || []).filter(e => e.date >= today && ['announced', 'on-sale', 'sold-out'].includes(e.status) && e.venue !== 'mtlive').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+    if (!up.length) return;
+    const day = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const abs = u => /^https:\/\//.test(u || '') ? u : u ? 'https://manifesttexas.com' + u : '';
+    $('#txShows').innerHTML = up.map(e => { const v = V[e.venue] || {}, href = /^https:\/\//.test(e.extUrl || '') ? e.extUrl : `https://manifesttexas.com/#show-${encodeURIComponent(e.id)}`, img = abs(e.thumb || e.flyer);
+      return `<a class="showcard" href="${esc(href)}" target="_blank" rel="noopener">
+      <div class="art" ${img ? `style="background-image:url('${esc(img)}')"` : ''}>${img ? '' : `<div class="ph">${esc(e.artist)}</div>`}<div class="tags"><span class="pill">In person</span>${e.status === 'sold-out' ? '<span class="pill">Sold out</span>' : ''}</div></div>
+      <div class="meta"><h3>${esc(e.artist)}</h3><p>${esc([v.name, v.city && !(v.name || '').includes(v.city) ? v.city : ''].filter(Boolean).join(', '))}</p><p>${esc(day(e.date))} · ${esc(e.ext ? 'Tickets on ' + e.ext : e.rsvp ? 'RSVP free' : 'Details')}</p></div></a>` }).join('');
+    $('#txSec').hidden = false;
+  } catch { }
+}
+
+load(); loadDjs(); loadTexas();
 every(60000, loadDjs);
 every(30000, load);

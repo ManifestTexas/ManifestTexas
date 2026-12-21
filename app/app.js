@@ -190,8 +190,8 @@ function openForm(o) { FORM = o; const v = o.values || {};
 function readForm(f) { const o = {}; FORM.fields.forEach(x => { if (!x.n) return; const el = f.elements[x.n]; if (!el) return; o[x.n] = x.t === 'checkbox' ? el.checked : (x.t === 'number' || x.t === 'range') ? (el.value === '' ? null : +el.value) : el.value.trim() }); return o }
 const evList = none => [...(none ? [['', none]] : []), ...[...S.events].sort(byDate).map(e => [e.id, e.artist + ' · ' + fd(e.date)])];
 const evOpts = sel => [...S.events].sort(byDate).map(e => `<option value="${esc(e.id)}"${e.id === sel ? ' selected' : ''}>${esc(e.artist)} · ${esc(fd(e.date))}</option>`).join('');
-function drawQR(root) { if (typeof QRCode === 'undefined') return; root.querySelectorAll('.qr:empty').forEach(el => { try { new QRCode(el, { text: el.dataset.code, width: +el.dataset.size || 112, height: +el.dataset.size || 112, colorDark: '#0b0b0c', colorLight: '#ffffff' }) } catch (e) { } }) }
-{ const qs = document.createElement('script'); qs.src = QR_JS; qs.onload = () => { drawQR(main); drawQR(modalEl) }; document.head.append(qs) }
+let QRL = null;   // the QR library loads the first time a ticket QR is on screen, not on every visit
+function drawQR(root) { if (!root || !root.querySelector('.qr:empty')) return; if (typeof QRCode === 'undefined') { if (!QRL) { QRL = document.createElement('script'); QRL.src = QR_JS; QRL.onload = () => { drawQR(main); drawQR(modalEl) }; document.head.append(QRL) } return } root.querySelectorAll('.qr:empty').forEach(el => { try { new QRCode(el, { text: el.dataset.code, width: +el.dataset.size || 112, height: +el.dataset.size || 112, colorDark: '#0b0b0c', colorLight: '#ffffff' }) } catch (e) { } }) }
 const needSignIn = msg => { if (MODE !== 'live') { toast('Sign-in turns on once the site is connected.'); return true } if (!ME.id) { openSignin(msg); return true } return false };
 
 /* ---------- front end: the wall ---------- */
@@ -581,8 +581,14 @@ function vTickets() {
   const mine = S.orders.filter(o => o.buyer === ME.id && ACTIVE.includes(o.status)).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   const proc = S.orders.filter(o => o.buyer === ME.id && o.status === 'pending' && Date.now() - new Date(o.ts) < 35 * 60 * 1000).length;
   return `<h1>My tickets</h1>${proc ? '<p class="mut">A payment is still processing. Your tickets appear here when it clears.</p>' : ''}${mine.length ? `<p class="mut">Show the code at the door. Staff scan it or type it in, and the show lands on your <a href="#me">wristband wall</a>.</p><div class="stubs">${mine.map(stub).join('')}</div>` : `<div class="card empty"><p>No tickets yet. Free RSVPs and tickets bought here show up on this page.</p><p style="margin-top:12px"><a class="btn pri" href="#shows">Find a show</a></p></div>`}${footer()}` }
+// the More tab: every way in, one tap each, then who we are
+const MORE = () => [['/mix', I.mic, 'Mix competition', 'DJs: stream a set or send a mix'], [LIVE_SITE, I.live, 'Watch live', 'Virtual tickets for our shows', 1],
+  ['/artists', I.mic, 'For artists', 'Stream your shows, sell tickets'], ['/creators', I.camera, 'For creators', 'Film the show, host listening parties'],
+  [LIVE_SITE + '/vr', I.play, 'VR venue', 'Walk in with the crowd', 1], [LIVE_SITE + '/book', I.cal, 'Book a stream', 'Venues and promoters', 1],
+  [LIVE_SITE + '/app', I.ticket, 'Get the app', 'Manifest Live on your phone', 1], [IG, I.insta, 'Instagram', '@manifesttexas', 1]];
+const moreGrid = () => `<nav class="moregrid" aria-label="More from Manifest Texas">${MORE().map(([h, i, t, s, x]) => `<a href="${h}"${x ? ' ' + NEWTAB : ''}>${i}<b>${t}</b><span>${s}</span></a>`).join('')}</nav>`;
 function vAbout() {
-  return `<div class="about"><p class="mut">About Manifest Texas</p><h1 class="lede chrome">Where sound, culture, and energy collide.</h1>
+  return `<div class="about">${moreGrid()}<p class="mut" style="margin-top:28px">About Manifest Texas</p><h1 class="lede chrome">Where sound, culture, and energy collide.</h1>
  <p>We book and promote live shows across Austin, Dallas, San Antonio, and Houston: bass, techno, hip-hop and Latin nights built with the artists, agencies, and venues behind them. Manifest Texas is led by a promoter and talent buyer with 25 years of Texas shows behind him.</p>
  <div class="roster" style="margin-top:20px"><div class="card pad"><h3>Bookings</h3><p>Touring and Texas artists. Send offers, holds, and routing.</p></div><div class="card pad"><h3>Venues and promoters</h3><p>We co-promote with venues and independent promoters across the state, including Colt Classic, EDM Prosperity Network, VIDAL and NiteLyfe Promotions.</p></div><div class="card pad"><h3>Production</h3><p>We work with sound teams we trust, including HSD Sound Systems and Subculture Audio, and can connect you with them.</p></div></div>
  <h2 id="agency" class="sec">The Standard Agent</h2><p>Our boutique booking agency: a small, hand-picked roster we book across Texas and the US.</p>
@@ -963,10 +969,9 @@ function restore(k) { for (const [id, v] of Object.entries(k.vals)) { const el =
 function render() {
   const [v, arg] = route(), key = v + ':' + (arg || ''), same = key === last, k = same ? keep() : null;
   if (!same && v === 'crowd') UI.crowd = arg || 'all'; if (!same && v === 'show') UI.thr = 'all';
-  const nav = [['feed', 'Home', I.feed], ['shows', 'Shows', I.cal], ['crowd', 'Crowd', I.crowd], ['tickets', 'Tickets', I.ticket], ['about', 'About', I.info]];
-  if (!LIVE()) nav.splice(3, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
-  nav.splice(3, 0, ['live', 'Live', I.live]);
-  nav.splice(4, 0, ['artists', 'Artists', I.mic], ['creators', 'Creators', I.camera]);
+  // five tabs on a phone: Home, Shows, Live, Crowd, More. Artists, creators, the mix competition and the agency live under More.
+  const nav = [['feed', 'Home', I.feed], ['shows', 'Shows', I.cal], ['live', 'Live', I.live], ['crowd', 'Crowd', I.crowd], ['tickets', 'Tickets', I.ticket], ['about', 'More', I.info]];
+  if (!LIVE()) nav.splice(4, 1); else if (ME.team) nav.push(['hq', ME.admin ? 'HQ' : 'Door', I.hq]);
   document.getElementById('nav').innerHTML = nav.map(([n, l, i]) => n === 'live' ? `<a href="${LIVE_SITE}" ${NEWTAB} class="navlive" title="Manifest Texas Live">${i}<span>${l}${LIVENOW.live.length ? '<i class="ldot" aria-label="live now"></i>' : ''}</span></a>` : n === 'artists' ? `<a href="/artists" title="For artists: how it works">${i}<span>${l}</span></a>` : n === 'creators' ? `<a href="/creators" title="For content creators: how it works">${i}<span>${l}</span></a>` : `<a href="#${n === 'hq' && ME.team && !ME.admin ? 'hq-door' : n}"${v === n || (n === 'shows' && v === 'show') ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('');
   const m = document.getElementById('mode'); m.hidden = true;
   const nx = upcoming().filter(isPublic)[0], gt = document.getElementById('gettix');
@@ -976,7 +981,27 @@ function render() {
   if (k) restore(k); else if (last) window.scrollTo(0, 0);
   if (!same) { const raw = location.hash.slice(1); if (['past', 'agency', 'contact'].includes(raw)) { const t = document.getElementById(raw); if (t) setTimeout(() => t.scrollIntoView(), 0) } }
   const ev = v === 'show' && E(arg); document.title = ev ? `${ev.artist}${ev.title ? ' · ' + ev.title : ''} · ${fd(ev.date)} · Manifest Texas` : v === 'shows' ? 'Shows · Manifest Texas' : v === 'about' ? 'About · Manifest Texas' : v === 'crowd' ? 'The crowd · Manifest Texas' : v === 'me' ? 'Your crowd profile · Manifest Texas' : v === 'crew' ? ((row('posts', arg) || {}).name || 'Crew') + ' · Manifest Texas' : v === 'tickets' ? (LIVE() ? 'My tickets · Manifest Texas' : 'Tickets · Manifest Texas') : v === 'hq' ? 'HQ · Manifest Texas' : 'Manifest Texas | Live shows in Austin, Dallas, San Antonio & Houston';
-  last = key; drawQR(main); rollAll(main) }
+  last = key; drawQR(main); rollAll(main); seoEvents() }
+// search engines: the upcoming shows as MusicEvent data, built from the same list the page shows, so no past date lingers in the HTML
+let LDKEY = '';
+function seoEvents() {
+  if (MODE === 'loading') return;
+  const up = upcoming().filter(isPublic).filter(e => e.status !== 'past').slice(0, 12), key = up.map(e => e.id + e.date + (e.extUrl || '')).join('|');
+  if (key === LDKEY) return; LDKEY = key;
+  const tz = (d, t) => { const m = +String(d).slice(5, 7); return `${d}T${t || '20:00'}:00${m > 3 && m < 11 ? '-05:00' : '-06:00'}` };
+  const abs = u => !u ? '' : /^https?:/.test(u) ? u : 'https://manifesttexas.com' + u;
+  const ev = e => { const v = V(e.venue), page = 'https://manifesttexas.com/#show-' + e.id, end = e.ends && e.doors && e.ends < e.doors ? new Date(Date.parse(e.date) + 864e5).toISOString().slice(0, 10) : e.date;
+    const price = (e.tiers || []).map(t => num(t.price)).filter(x => x >= 0).sort((a, b) => a - b)[0];
+    return { '@type': 'MusicEvent', name: `${e.sub ? e.sub + ' ' : ''}${e.artist}${e.title ? ': ' + e.title : ''}`, startDate: tz(e.date, e.doors), ...(e.ends ? { endDate: tz(end, e.ends) } : {}),
+      eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', organizer: { '@id': 'https://manifesttexas.com/#org' },
+      performer: (e.lineup && e.lineup.length ? e.lineup : [e.artist]).map(n => ({ '@type': 'MusicGroup', name: n })),
+      location: { '@type': 'Place', name: v.name, address: v.address || v.city || 'Texas' }, image: abs(e.flyer || e.thumb) || undefined, url: page,
+      offers: { '@type': 'Offer', url: okUrl(e.extUrl) ? e.extUrl : page, ...(price != null ? { price: String(price), priceCurrency: 'USD' } : {}), availability: e.status === 'sold-out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } } };
+  let el = document.getElementById('ld-events');
+  if (!up.length) { if (el) el.remove(); return }
+  if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld-events'; document.head.appendChild(el) }
+  el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': up.map(ev) });
+}
 let raf = 0; function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render() }) }
 
 /* ---------- events ---------- */

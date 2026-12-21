@@ -1,14 +1,17 @@
 /* VOICE   Texas show crew at night: loud, warm, a little dangerous, never messy.
    IDEA    The wall outside the venue. Flyers roll out like posters off the roll; the crowd tags the bricks.
    PICTURE The next show's flyer pasted big on an oxblood brick wall, chrome name beside it, a live countdown under it.
-   COLOUR  Oxblood night wall, chrome white (from the logo), bluebonnet blue for every action. Paper for the crowd.
+   COLOUR  Black night wall, chrome silver (from the logo), gold for every action, red only for LIVE. Paper for the crowd.
+           (Dec 2026: one look with Manifest Texas Live. The oxblood wall and bluebonnet blue became black, silver and gold.)
    TYPE    Big Shoulders Display for poster names, Archivo for everything you read. Self-hosted. */
-@font-face{font-family:"Big Shoulders Display";src:url("/assets/fonts/big-shoulders-display.woff") format("woff");font-weight:600 900;font-display:swap}
-@font-face{font-family:"Archivo";src:url("/assets/fonts/archivo.woff") format("woff");font-weight:400 700;font-display:swap}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
 @font-face{font-family:"Sedgwick Ave Display";src:url("/assets/fonts/sedgwick-ave-display.woff") format("woff");font-display:swap}
 @font-face{font-family:"Permanent Marker";src:url("/assets/fonts/permanent-marker.woff") format("woff");font-display:swap}
 [hidden]{display:none!important}
-:root{color-scheme:dark;--tag:"Sedgwick Ave Display","Permanent Marker",cursive;--marker:"Permanent Marker","Comic Sans MS",cursive;--bg:#210a0d;--p1:#2c0f13;--p2:#3a161b;--ln:#55262c;--ink:#f2ede6;--mut:#c9b3b5;--red:#ff5b47;--blue:#93a6ff;--blue2:#b8c5ff;--on:#1a0709;--paper:#efe6d5;--pink:#24100f;--ps:drop-shadow(0 16px 18px rgb(0 0 0/.55)) drop-shadow(0 2px 1px rgb(0 0 0/.4));--hd:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--bd:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;
+:root{color-scheme:dark;--tag:"Sedgwick Ave Display","Permanent Marker",cursive;--marker:"Permanent Marker","Comic Sans MS",cursive;--bg:#050607;--p1:#0e0f12;--p2:#16181c;--ln:#2a2d33;--ink:#eef1f4;--mut:#a3acb5;--red:#ff2d55;--blue:#f0c766;--blue2:#f6d98c;--on:#1a1404;--paper:#efe6d5;--pink:#24100f;--ps:drop-shadow(0 16px 18px rgb(0 0 0/.55)) drop-shadow(0 2px 1px rgb(0 0 0/.4));--hd:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--bd:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;
 --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -609,3 +612,56 @@ box-shadow:inset 0 0 60px rgb(0 0 0/.55)}
 .mixband p{margin:0 0 14px;max-width:560px;color:#d9dce1}
 .mixband .btn.gold{background:linear-gradient(180deg,#f3d892,#e7c268);border-color:#e7c268;color:#16120a}
 .mixband:hover .btn.gold,.mixband:focus-visible .btn.gold{filter:brightness(1.06)}
+
+/* ---------- black, silver and gold (Dec 2026): the same look as Manifest Texas Live ----------
+   --blue is still the name of the action colour; it is gold now. Paper keeps its cream, with black ink and dark gold accents. */
+body{background:var(--grain),radial-gradient(1200px 520px at 50% -120px,#1a1c21 0%,transparent 70%),var(--bg);background-attachment:scroll}
+.top::before{background:rgb(5 6 7/.86)}
+@media(max-width:760px){.nav{background:#090a0c}}
+.chrome{background:linear-gradient(180deg,#fff 0%,#e9edf1 36%,#8b939c 50%,#f3f5f7 62%,#b9c0c7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgb(0 0 0/.8))}
+.paper .btn{background:none;border-color:#1d1112;color:#1d1112}
+.paper .btn.pri{background:#111214;border-color:#111214;color:#f0c766}
+.paper :focus-visible{outline-color:#7a5c12}
+.popt.mine{border-color:#7a5c12}
+.paper .vb,.drop>span:first-child,.freetix .ft-k{color:#7a5c12}
+.drop{border-color:#7a5c12}
+.wallbrick{background:radial-gradient(120% 70% at 50% -10%,rgb(240 199 102/.07),transparent 60%),linear-gradient(transparent 65%,rgb(0 0 0/.4)),var(--grain),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='60'%3E%3Crect width='132' height='60' fill='%23090a0c'/%3E%3Crect x='3' y='3' width='60' height='24' rx='3' fill='%2317181c'/%3E%3Crect x='69' y='3' width='60' height='24' rx='3' fill='%231b1c20'/%3E%3Crect x='-30' y='33' width='60' height='24' rx='3' fill='%23151619'/%3E%3Crect x='36' y='33' width='60' height='24' rx='3' fill='%231a1b1f'/%3E%3Crect x='102' y='33' width='60' height='24' rx='3' fill='%23141518'/%3E%3C/svg%3E")}
+.txmap .land{fill:#16181c;stroke:#3a3f46}
+.sheet:has(.viewer){background:rgb(8 9 11/.96)}
+.goal{background:rgb(240 199 102/.07)}
+.lb-dj{background:radial-gradient(520px 220px at 100% 0%,rgb(240 199 102/.12),transparent 70%),var(--p1)}
+.lb-watch{background:radial-gradient(520px 220px at 0% 0%,rgb(255 45 85/.16),transparent 70%),var(--p1)}
+.chip.live{box-shadow:0 6px 18px rgb(240 199 102/.18)}
+/* phones: the ticket button sits on the first screen, above the bottom tabs. The flyer gives up a little height and the
+   countdown moves under the buttons. */
+@media(max-width:760px){
+.stage{gap:12px;padding-top:6px}
+.stage .art{padding:6px 18px 0}
+.stage .paste img{max-height:min(42vh,400px)}
+.stage .info{gap:9px}
+.stage .info .acts2{order:1;margin-top:2px}
+.stage .info .cd,.stage .info .goal,.stage .info .rsvpbox{order:2}
+.stage .bigname{font-size:clamp(46px,13vw,64px)}
+}
+/* the More tab's links: two across on a phone, every one a 64 px target */
+.moregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.moregrid a{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--p1);text-decoration:none}
+.moregrid a:hover{border-color:var(--mut)}
+.moregrid svg{grid-row:1/3;width:24px;height:24px;justify-self:center;color:var(--blue)}
+.moregrid b{font-size:16px;line-height:1.2}
+.moregrid span{font-size:13px;line-height:1.3;color:var(--mut)}
+@media(max-width:420px){.moregrid{grid-template-columns:1fr 1fr}.moregrid a{grid-template-columns:1fr;row-gap:4px;align-content:start;padding:12px}.moregrid svg{grid-row:auto;justify-self:start}}
+/* phones, a show's page: name, then the ticket box, then the countdown and the facts. The flyer gives up a little height. */
+@media(max-width:760px){
+.show>.art{padding-top:4px}
+.show>.art .paste img{max-height:min(44vh,400px)}
+.show>div:last-child{display:flex;flex-direction:column;gap:16px}
+.show>div:last-child>*+*{margin-top:0}
+.show>div:last-child>*{order:3}
+.show>div:last-child>*:has(~h1),.show>div:last-child>h1,.show>div:last-child>h1+.psub{order:0}
+.show>div:last-child>.chip{align-self:flex-start}
+.show>div:last-child>.tix{order:1}
+.show>div:last-child>.cd,.show>div:last-child>.facts{order:2}
+}
+

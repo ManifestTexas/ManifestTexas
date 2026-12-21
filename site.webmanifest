@@ -1,0 +1,15 @@
+{
+  "name": "Manifest Texas",
+  "short_name": "Manifest TX",
+  "description": "Live shows across Austin, Dallas, San Antonio and Houston. Tickets, the flyer wall and the crowd.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050607",
+  "theme_color": "#050607",
+  "icons": [
+    { "src": "/assets/img/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

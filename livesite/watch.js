@@ -113,7 +113,23 @@ function renderGate(note = '') {
   });
   $('#haveTicket').addEventListener('click', restoreModal);
   $('#haveCode').addEventListener('click', () => codeModal(''));
+  buyBar();
 }
+
+// on a phone the poster fills the first screen, so a ticket bar rides the bottom edge until the ticket form scrolls into view
+let buyIO = null;
+function buyBar() {
+  dropBuyBar();
+  const form = $('#buy'); if (!form || !('IntersectionObserver' in window)) return;
+  const bar = document.createElement('div'); bar.id = 'buyBar'; bar.className = 'buybar'; bar.hidden = true;
+  const price = show.free ? 'Get in free' : `Get my ticket · ${show.ga.nyp ? 'from ' + money(Math.max(show.ga.price, 100)) : money(show.ga.price)}`;
+  bar.innerHTML = `<div class="grow"><b>${esc(show.artist || show.title)}</b><span>${show.status === 'live' ? '<i class="dot"></i>Live now' : esc(when(show.startsAt))}</span></div><button type="button" class="btn primary">${esc(price)}</button>`;
+  bar.querySelector('button').addEventListener('click', () => { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { const f = form.querySelector('input[name=name]'); if (f && !f.value) f.focus({ preventScroll: true }) }, 450) });
+  document.body.appendChild(bar);
+  buyIO = new IntersectionObserver(([en]) => { bar.hidden = en.isIntersecting || en.boundingClientRect.top < 0 }, { threshold: 0.12 });
+  buyIO.observe(form);
+}
+function dropBuyBar() { if (buyIO) { buyIO.disconnect(); buyIO = null } const b = document.getElementById('buyBar'); if (b) b.remove() }
 
 function aboutHtml(where = '') {
   if (!show.about && !(show.lineup || []).length) return '';
@@ -212,7 +228,7 @@ function enterStage() {
   S.timers.push(every(15000, () => { if (S.tab === 'crowd') return loadCrowd() }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { beat(); pollChat() } });
 }
-function stopTimers() { S.timers.forEach(clearInterval); S.timers = [] }
+function stopTimers() { S.timers.forEach(clearInterval); S.timers = []; dropBuyBar() }
 const subLine = () => [show.title && show.title !== show.artist ? show.title : '', [show.venue, show.city].filter(Boolean).join(', '), when(show.startsAt)].filter(Boolean).join(' · ');
 
 /* ---------- host: edit the show right here (date, time, title, price, soundcheck) ---------- */

@@ -24,11 +24,11 @@
 <meta name="twitter:title" content="Streaming guide · Manifest Texas Live">
 <meta name="twitter:description" content="Step by step: from your first stream key to your first live set.">
 <meta name="twitter:image" content="https://manifesttexas.com/assets/img/share-live-guide.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
 <style>
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
 :root{--bg:#050607;--panel:#0e0f12;--panel2:#16181c;--line:#2a2d33;--line2:#3a3f46;--chrome:#e9edf1;--steel:#a3acb5;--muted:#737c85;--live:#ff2d55;--vip:#f0c766;--ok:#7ef0a8;--warn:#ffb547;
   --display:"Big Shoulders Display","Arial Narrow","Helvetica Neue",sans-serif;--body:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
@@ -36,13 +36,13 @@ html,body{margin:0;background:var(--bg);color:var(--chrome);font:400 16px/1.55 v
 a{color:inherit}
 img{max-width:100%;display:block}
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(5,6,7,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.top .brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
 .top .brand img{height:30px;width:auto}
 .top .brand b{font:800 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);padding-left:10px;border-left:1px solid var(--line2)}
 .top .grow{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--chrome);font-weight:700;text-decoration:none}
 .btn.primary{background:var(--chrome);color:#000;border-color:var(--chrome)}
-.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:14px}
 .wrap{max-width:860px;margin:0 auto;padding:0 18px}
 h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1;margin:0}
 .hero{padding:40px 0 26px;border-bottom:1px solid var(--line);background:radial-gradient(1000px 360px at 50% -10%,rgba(233,237,241,.10),transparent 60%)}
@@ -51,7 +51,7 @@ h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02e
 .hero p{color:var(--steel);font-size:17px;max-width:640px;margin:14px 0 0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .toc{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
-.toc a{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;color:var(--steel);text-decoration:none}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;color:var(--steel);text-decoration:none}
 section.step{padding:30px 0;border-bottom:1px solid var(--line)}
 .sh{display:flex;gap:14px;align-items:baseline;margin-bottom:12px}
 .num{flex:none;font:900 44px/.85 var(--display);color:var(--steel)}
@@ -84,8 +84,8 @@ details[open] summary{margin-bottom:8px}
 details p:last-child,details ul:last-child{margin-bottom:0}
 .two{display:grid;gap:14px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}.two .card{margin:0}}
-.foot{padding:30px 0 50px;color:var(--muted);font-size:13px}
-.foot a{color:var(--steel)}
+.foot{padding:24px 0 46px;color:var(--muted);font-size:14px;line-height:1.5}
+.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--steel)}
 .only-print{display:none}
 @media print{
   :root{color-scheme:light}

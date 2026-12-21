@@ -12,10 +12,11 @@
 <meta property="og:description" content="Your set, live on the big LED wall in the VR venue, the watch page and the app. Here's how a show with Manifest Texas works.">
 <meta property="og:image" content="https://manifesttexas.com/assets/img/vr-demo-poster-v3.jpg">
 <link rel="icon" href="https://manifesttexas.com/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;600;700;800&display=swap">
 <style>
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/bigshoulders-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
 :root { --bg: #050607; --panel: #0e0f12; --panel2: #16181c; --line: #2a2d33; --line2: #3a3f46; --chrome: #e9edf1; --steel: #a3acb5; --muted: #737c85;
   --display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif; --body: Archivo, 'Helvetica Neue', Arial, sans-serif; }
 * { box-sizing: border-box; }
@@ -33,16 +34,17 @@ p { text-wrap: pretty; margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); font: 700 15px/1.2 var(--body); text-decoration: none; cursor: pointer; }
 .btn:hover { border-color: var(--steel); }
 .btn.pri { background: linear-gradient(180deg, #f4f6f8, #b9c0c8); color: #07080a; border-color: transparent; }
-.btn.sm { min-height: 38px; padding: 7px 14px; font-size: 14px; }
+.btn.sm { min-height: 44px; padding: 7px 14px; font-size: 14px; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
 .hero { text-align: center; padding: 42px 0 10px; }
 .kick { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--steel); font: 800 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
 .hero h1 { font-size: clamp(46px, 12vw, 92px); margin-top: 14px; background: linear-gradient(180deg, #fff 0%, #c9cfd6 55%, #8b939c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { color: var(--steel); max-width: 620px; margin: 16px auto 0; font-size: 17px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
-.jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 2px 4px; justify-content: center; }
+.jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 2px 4px; }
+.jump a:first-child { margin-left: auto; } .jump a:last-child { margin-right: auto; }   /* centred when they fit; when they don't, the row starts at the first link instead of cutting it off */
 .jump::-webkit-scrollbar { display: none; }
-.jump a { flex: none; font-size: 13.5px; color: var(--steel); text-decoration: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.jump a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--steel); text-decoration: none; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; }
 .jump a:hover { color: var(--chrome); border-color: var(--line2); }
 .vid { margin: 26px auto 0; max-width: 900px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line2); background: #000; aspect-ratio: 16/9; box-shadow: 0 30px 80px rgba(120,60,200,.18); }
 .vid video { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -82,8 +84,13 @@ details p { padding: 0 18px 16px; color: var(--steel); }
 .cta h2 { font-size: clamp(34px, 7vw, 56px); }
 .cta p { color: var(--steel); margin: 10px auto 0; max-width: 520px; }
 footer { color: var(--muted); font-size: 13.5px; text-align: center; padding: 40px 18px calc(40px + env(safe-area-inset-bottom)); }
-footer a { color: var(--steel); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--steel); }   /* 44 px tap rows */
 @media (max-width: 560px) { .hero { padding-top: 28px; } .step { grid-template-columns: 1fr; gap: 10px; } .lead { font-size: 16px; } .brand b { display: none; } }
+/* 44 px tap targets: the logo and every arrow link */
+.brand { min-height: 44px; }
+a.more, .room a { display: inline-flex !important; align-items: center; min-height: 44px; }
+.room a { padding-top: 0; }
+
 </style>
 </head>
 <body>
@@ -108,8 +115,8 @@ footer a { color: var(--steel); }
 </section>
 
 <div id="demo" class="vid">
-  <video controls playsinline preload="metadata" poster="https://manifesttexas.com/assets/img/vr-demo-poster-v3.jpg">
-    <source src="https://manifesttexas.com/assets/video/manifest-texas-live-vr-demo-v3.mp4" type="video/mp4">
+  <video controls playsinline preload="metadata" poster="https://manifesttexas.com/assets/img/vr-demo-poster-v3.webp">
+    <source src="https://manifesttexas.com/assets/video/manifest-texas-live-vr-demo-v3-lite.mp4" type="video/mp4">
   </video>
 </div>
 <p class="cap">Filmed inside the Manifest Texas Live VR venue: four stages with live acts on the wall, then the drone show at the Starlight Carnival. Sound on: the drop lands at 0:31.</p>
