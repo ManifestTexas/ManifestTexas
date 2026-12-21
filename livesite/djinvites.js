@@ -104,7 +104,7 @@ const css = document.createElement('style');
 css.textContent = `
 #djinvcard { margin-top: 14px; }
 #djinvcard .dilist { display: grid; gap: 10px; margin-top: 14px; }
-#djinvcard .di { padding: 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel2); min-width: 0; word-break: break-word; }
+#djinvcard .di { padding: 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); min-width: 0; word-break: break-word; }
 #djinvcard .di .pill { margin-left: 4px; vertical-align: 2px; }
 #djinvcard .dibk { color: var(--ok); }
 #djinvcard .dia { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

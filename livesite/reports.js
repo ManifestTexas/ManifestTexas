@@ -1,7 +1,7 @@
 // Ticket count reports, on each show's control room page (/admin#show/ID): add an agent, manager or artist,
 // and they get a private page with the virtual ticket count. Email it from your own Mail app, share the link, or remove access.
 // Sits under the control room the way calendar.js does, so admin.js does not change.
-import { $, $$, api, esc, toast, copy, share, store } from './common.js';
+import { $, $$, api, esc, toast, copy, share, store, billing } from './common.js';
 
 const app = $('#app');
 const auth = () => ({ headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
@@ -16,7 +16,7 @@ let el = null, cur = null, data = null, busy = false, removeArm = null;
 /* ---------- the email, written from the current numbers ---------- */
 function emailFor(p) {
   const sh = data.show, st = data.stats || {};
-  const name = sh.artist || sh.title || 'the show';
+  const name = billing(sh)[0] || 'the show';
   const day = sh.startsAt ? new Date(sh.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' }) : '';
   const asOf = new Date(st.at || Date.now()).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT';
   const lines = [
@@ -80,7 +80,7 @@ function onClick(e) {
   const row = e.target.closest('.rp'); if (!row) return;
   const p = (data.people || []).find(x => x.id === row.dataset.id); if (!p) return;
   if (e.target.closest('[data-copy]')) { copy(p.link, 'Report link copied'); return }
-  if (e.target.closest('[data-share]')) { share(`${data.show.artist || data.show.title} · virtual ticket count`, p.link); return }
+  if (e.target.closest('[data-share]')) { share(`${billing(data.show)[0]} · virtual ticket count`, p.link); return }
   if (e.target.closest('[data-mail]')) { setTimeout(() => load(true), 4000); return }
   const act = async (a, extra, msg) => { if (busy) return; busy = true; try { await R(a, { id: p.id, ...extra }); await load(); if (msg) toast(msg) } catch (x) { toast(x.message, true) } busy = false };
   if (e.target.closest('[data-send]')) return act('send', {}, 'Report emailed to ' + p.email);
@@ -115,11 +115,11 @@ const css = document.createElement('style');
 css.textContent = `
 #repcard { margin-top: 14px; }
 #repcard .rpnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
-#repcard .rpnums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-#repcard .rpnums b { display: block; font: 900 28px/1 var(--display); }
+#repcard .rpnums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
+#repcard .rpnums b { display: block; font: 400 28px/1 var(--display); }
 #repcard .rpnums span { display: block; margin-top: 4px; font-size: 11px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
 #repcard .rplist { display: grid; gap: 10px; }
-#repcard .rp { padding: 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel2); }
+#repcard .rp { padding: 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); }
 #repcard .rph { display: flex; gap: 10px; align-items: flex-start; }
 #repcard .rph .grow { flex: 1; min-width: 0; word-break: break-word; }
 #repcard .rph .pill { margin-left: 4px; vertical-align: 2px; }

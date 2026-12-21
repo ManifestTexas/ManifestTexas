@@ -5,17 +5,17 @@ import { $, api, esc, money, toast, store, busy, when } from './common.js';
 
 const css = document.createElement('style');
 css.textContent = `
-.cashcard { border-color: rgba(240,199,102,.5); }
-.cashcard .cbig { margin: 10px 0 2px; font: 900 44px/1 var(--display); letter-spacing: .01em; overflow-wrap: anywhere; }
+.cashcard { border-color: rgba(217,185,120,.5); }
+.cashcard .cbig { margin: 10px 0 2px; font: 400 44px/1 var(--display); letter-spacing: .01em; overflow-wrap: anywhere; }
 .cashcard .csub { color: var(--steel); font-size: 14px; margin: 0 0 12px; }
 .cashcard .cdest { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-.cashcard .cdest label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); font-size: 14px; cursor: pointer; }
-.cashcard .cdest input { accent-color: var(--gold, #f0c766); }
+.cashcard .cdest label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel2); font-size: 14px; cursor: pointer; }
+.cashcard .cdest input { accent-color: var(--gold, var(--gold)); }
 .cashcard .cnums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
-.cashcard .cnums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-.cashcard .cnums b { display: block; font: 900 22px/1 var(--display); }
+.cashcard .cnums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
+.cashcard .cnums b { display: block; font: 400 22px/1 var(--display); }
 .cashcard .cnums span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
-.cashcard .cgo.armed { box-shadow: 0 0 0 3px rgba(240,199,102,.45); }
+.cashcard .cgo.armed { box-shadow: 0 0 0 3px rgba(217,185,120,.45); }
 .cashcard .crow { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .cashcard .crow small { display: block; color: var(--steel); }
 .cashcard details summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--steel); margin-top: 12px; }

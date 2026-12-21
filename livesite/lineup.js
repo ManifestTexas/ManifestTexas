@@ -69,10 +69,10 @@ function enhance() {
   const st = document.createElement('style');
   st.textContent = `
 .about ol.sets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.about ol.sets li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
-.about ol.sets .t { font: 800 13px/1 var(--body); color: var(--steel); min-width: 64px; white-space: nowrap; }
+.about ol.sets li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
+.about ol.sets .t { font: 600 13px/1 var(--body); color: var(--steel); min-width: 64px; white-space: nowrap; }
 .about ol.sets b { color: var(--chrome); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.about ol.sets li.now { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); background: linear-gradient(90deg, rgba(255,45,85,.14), transparent 70%), var(--panel); }
+.about ol.sets li.now { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); background: linear-gradient(90deg, rgba(230,43,76,.14), transparent 70%), var(--panel); }
 .about ol.sets li.done { opacity: .5; }`;
   document.head.appendChild(st);
 }

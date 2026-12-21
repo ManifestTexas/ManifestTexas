@@ -1,11 +1,13 @@
 // Recording sessions on the watch page: a studio banner, a please-don't-record note, and the VR button opens the studio.
+import { ic } from './icons.js';
+import { billing } from './common.js';
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 if (slug) fetch('/api/fan?a=live&slug=' + encodeURIComponent(slug)).then(r => r.json()).then(d => {
   if (!d || d.kind !== 'session') return;
   const css = document.createElement('style');
-  css.textContent = `#sessBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:10px 16px;background:linear-gradient(90deg,#1a0606,#2a0b0b 50%,#1a0606);border-bottom:1px solid rgba(255,77,77,.35);font-size:13px;color:#f3d9d9}
-#sessBar b{font:900 15px/1 var(--display,'Big Shoulders Display',sans-serif);letter-spacing:.12em;color:#fff}
-#sessBar .dot{width:10px;height:10px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:sessP 1.6s ease-in-out infinite}
+  css.textContent = `#sessBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:10px 16px;background:linear-gradient(90deg,#1a0606,#2a0b0b 50%,#1a0606);border-bottom:1px solid rgba(230,43,76,.35);font-size:13px;color:#f3d9d9}
+#sessBar b{font: 400 15px/1 var(--display);letter-spacing:.12em;color:#fff}
+#sessBar .dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live);animation:sessP 1.6s ease-in-out infinite}
 #sessBar small{display:block;width:100%;color:#d3a9a9;font-size:12px}
 @keyframes sessP{50%{opacity:.35}}`;
   document.head.appendChild(css);
@@ -13,7 +15,7 @@ if (slug) fetch('/api/fan?a=live&slug=' + encodeURIComponent(slug)).then(r => r.
   bar.innerHTML = `<span class='dot'></span><b>RECORDING SESSION</b><span>Unreleased music, live from the studio</span><small>This music isn't out yet. Please don't record or share the audio.</small>`;
   const app = document.getElementById('app'); if (app) app.parentNode.insertBefore(bar, app);
   const vr = document.getElementById('vrBtn');
-  if (vr) { vr.textContent = '🎙 Studio'; vr.title = 'Watch from the studio in the VR venue' }
+  if (vr) { vr.innerHTML = ic('mic') + 'Studio'; vr.title = 'Watch from the studio in the VR venue' }
 }).catch(() => { });
 
 // The ticket holder's name and email drift across the video in a session, so a leaked recording shows whose ticket it was.
@@ -49,7 +51,7 @@ function mark() {
       const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = label;
       w.append(tile, tag);
     }
-    const fs = document.createElement('button'); fs.className = 'wmFs'; fs.type = 'button'; fs.textContent = '⛶'; fs.title = 'Full screen';
+    const fs = document.createElement('button'); fs.className = 'wmFs'; fs.type = 'button'; fs.innerHTML = ic('expand', 'alone'); fs.title = 'Full screen';
     fs.onclick = () => {
       const on = document.fullscreenElement || p.classList.contains('wmTheater');
       if (on) { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); p.classList.remove('wmTheater'); return }
@@ -83,9 +85,9 @@ function mark() {
 (() => {
   if (!slug) return;
   const S = { busy: false, file: null, url: '', show: null, kind: '' };
-  const FONT = "'Big Shoulders Display', Impact, sans-serif", BODY = "Archivo, 'Helvetica Neue', Arial, sans-serif";
+  const FONT = "'Manifest Serif', Didot, Georgia, serif", BODY = "Archivo, 'Helvetica Neue', Arial, sans-serif";
   const link = via => { const u = new URL('/watch/' + encodeURIComponent(slug), location.origin); if (via) u.searchParams.set('via', via); return u.toString() };
-  const who = () => (S.show && (S.show.artist || S.show.title)) || 'This show';
+  const who = () => (S.show && (billing(S.show)[0])) || 'This show';
   const whenTag = iso => {
     const d = new Date(iso); if (isNaN(d)) return 'SOON';
     const tm = d.toLocaleTimeString([], { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).replace(/\s/g, ' ').toUpperCase();
@@ -102,15 +104,15 @@ function mark() {
     if (document.getElementById('shrCss')) return;
     const st = document.createElement('style'); st.id = 'shrCss';
     st.textContent = `.shr{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
-.shr-p{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#0d0e11 linear-gradient(160deg,#2a2210,#0b0c0f 60%);border:1px solid rgba(255,255,255,.1)}
+.shr-p{position:relative;aspect-ratio:9/16;border-radius: var(--r);overflow:hidden;background:#0d0e11 linear-gradient(160deg,#2a2210,#0b0c0f 60%);border:1px solid rgba(255,255,255,.1)}
 .shr-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shr-p span{position:absolute;inset:0;display:grid;place-items:center;color:#a9b2bb;font:700 12px/1.3 ${BODY};text-align:center;padding:10px}
 .shr-b{display:grid;gap:8px;align-content:start}
-.shr-b button{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.07);color:#eef1f4;font:700 14px/1.15 ${BODY};display:flex;align-items:center;gap:10px;padding:5px 14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.shr-b button.pri{background:#f4f5f7;color:#0b0c0f;border-color:#f4f5f7}
+.shr-b button{min-height:46px;border-radius:var(--r-sm);border:1px solid var(--line2);background:none;color:var(--chrome);font:600 14px/1.15 ${BODY};display:flex;align-items:center;gap:10px;padding:5px 14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shr-b button.pri{background:var(--foil-b);color:var(--vip-ink);border-color:#d2b171}.shr-b button .i{margin:0;width:19px;height:19px}
 .shr-b button[disabled]{opacity:.45}
-.shr-n{margin:12px 2px 0;color:#c4ccd4;font:600 13px/1.4 ${BODY};min-height:2.8em}
-.shr-sub{margin:0;color:#a3acb5;font:600 14px/1.35 ${BODY}}
+.shr-n{margin:12px 2px 0;color:var(--steel);font:600 13px/1.4 ${BODY};min-height:2.8em}
+.shr-sub{margin:0;color:var(--steel);font:400 14px/1.35 ${BODY}}
 #shrGate{margin-left:auto}
 @media (max-width:359px){.shr{grid-template-columns:1fr}.shr-p{width:132px;justify-self:center}}`;
     document.head.appendChild(st);
@@ -120,36 +122,41 @@ function mark() {
   async function card(withPoster = true) {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
     const x = c.getContext('2d'), s = S.show || {}, st = status(), live = st === 'live';
-    try { await Promise.race([Promise.all([document.fonts.load(`900 120px ${FONT}`), document.fonts.load(`700 40px ${BODY}`)]), new Promise(r => setTimeout(r, 1500))]) } catch { }
+    try { await Promise.race([Promise.all([document.fonts.load(`400 120px ${FONT}`), document.fonts.load(`700 40px ${BODY}`)]), new Promise(r => setTimeout(r, 1500))]) } catch { }
     const [lg, po] = await Promise.all([img('/assets/vr-logo.png'), withPoster ? img(s.poster) : null]);
     x.fillStyle = '#060608'; x.fillRect(0, 0, 1080, 1920);
     if (po) {
       // a soft, dark copy of the poster fills the background (drawn tiny and stretched, so it blurs on every phone), and the whole poster sits in a card
       const t = document.createElement('canvas'); t.width = 27; t.height = 48; const tx = t.getContext('2d');
       const k = Math.max(27 / po.width, 48 / po.height); tx.drawImage(po, (27 - po.width * k) / 2, (48 - po.height * k) / 2, po.width * k, po.height * k);
-      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalAlpha = .55; x.drawImage(t, 0, 0, 1080, 1920); x.globalAlpha = 1;
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalAlpha = .36; x.drawImage(t, 0, 0, 1080, 1920); x.globalAlpha = 1;
       x.fillStyle = 'rgba(6,6,8,.35)'; x.fillRect(0, 0, 1080, 1920);
       const f = Math.min(940 / po.width, 760 / po.height), pw = po.width * f, ph = po.height * f, px = (1080 - pw) / 2, py = 520 + (760 - ph) / 2;
-      x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 60; x.shadowOffsetY = 18; x.fillStyle = '#000'; x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, 28) : x.rect(px, py, pw, ph); x.fill(); x.restore();
-      x.save(); x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, 28) : x.rect(px, py, pw, ph); x.clip(); x.drawImage(po, px, py, pw, ph); x.restore();
+      x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 60; x.shadowOffsetY = 18; x.fillStyle = '#000'; x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, 8) : x.rect(px, py, pw, ph); x.fill(); x.restore();
+      x.save(); x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, 8) : x.rect(px, py, pw, ph); x.clip(); x.drawImage(po, px, py, pw, ph); x.restore();
     }
-    else { const g = x.createRadialGradient(540, 760, 40, 540, 760, 980); g.addColorStop(0, 'rgba(232,193,90,.34)'); g.addColorStop(.55, 'rgba(232,193,90,.07)'); g.addColorStop(1, 'rgba(6,6,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920) }
+    else { const g = x.createRadialGradient(540, 760, 40, 540, 760, 980); g.addColorStop(0, 'rgba(217,185,120,.34)'); g.addColorStop(.55, 'rgba(217,185,120,.07)'); g.addColorStop(1, 'rgba(6,6,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920) }
     const g1 = x.createLinearGradient(0, 0, 0, 600); g1.addColorStop(0, 'rgba(6,6,8,.9)'); g1.addColorStop(1, 'rgba(6,6,8,0)'); x.fillStyle = g1; x.fillRect(0, 0, 1080, 600);
     if (!po) { const g2 = x.createLinearGradient(0, 1020, 0, 1920); g2.addColorStop(0, 'rgba(6,6,8,0)'); g2.addColorStop(.42, 'rgba(6,6,8,.8)'); g2.addColorStop(1, 'rgba(6,6,8,.97)'); x.fillStyle = g2; x.fillRect(0, 1020, 1080, 900) }
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    if (lg) x.drawImage(lg, 240, 92, 600, 600 * lg.naturalHeight / lg.naturalWidth);
+    // the flyer's Greek-key band, top and bottom, between two fine rules
+    const band = y => { x.strokeStyle = '#d9b978'; x.globalAlpha = .85; x.lineWidth = 3; x.lineJoin = 'miter'; x.beginPath();
+      for (let i = 0; i < 26; i++) { const a = 72 + i * 36; x.moveTo(a + 1.5, y + 30); x.lineTo(a + 1.5, y + 1.5); x.lineTo(a + 28.5, y + 1.5); x.lineTo(a + 28.5, y + 19.5); x.lineTo(a + 19.5, y + 19.5); x.lineTo(a + 19.5, y + 10.5); x.lineTo(a + 10.5, y + 10.5); x.lineTo(a + 10.5, y + 28.5); x.lineTo(a + 37.5, y + 28.5) }
+      x.stroke(); x.lineWidth = 2; x.globalAlpha = .5; for (const r of [y - 14, y + 44]) { x.beginPath(); x.moveTo(72, r); x.lineTo(1008, r); x.stroke() } x.globalAlpha = 1 };
+    band(64); band(1822);
+    if (lg) x.drawImage(lg, 280, 140, 520, 520 * lg.naturalHeight / lg.naturalWidth);
     const tag = live ? '●  LIVE NOW' : st === 'ended' ? 'WATCH THE REPLAY' : whenTag(s.startsAt);
-    x.font = `800 40px ${BODY}`; const tw = x.measureText(tag).width + 76, ty = 438;
-    x.fillStyle = live ? '#ff2d55' : '#e8c15a'; x.beginPath(); x.roundRect ? x.roundRect((1080 - tw) / 2, ty - 50, tw, 76, 38) : x.rect((1080 - tw) / 2, ty - 50, tw, 76); x.fill();
-    x.fillStyle = live ? '#fff' : '#0b0c0f'; x.fillText(tag, 540, ty);
+    x.font = `600 36px ${BODY}`; try { x.letterSpacing = '6px' } catch { } const tw = x.measureText(tag).width + 70, ty = 438;
+    x.fillStyle = live ? '#e62b4c' : '#d9b978'; x.beginPath(); x.roundRect ? x.roundRect((1080 - tw) / 2, ty - 50, tw, 76, 6) : x.rect((1080 - tw) / 2, ty - 50, tw, 76); x.fill();
+    x.fillStyle = live ? '#fff' : '#0b0c0f'; x.fillText(tag, 543, ty - 1); try { x.letterSpacing = '0px' } catch { }
     const title = who().toUpperCase(); let z = po ? 140 : 190;
-    do { x.font = `900 ${z}px ${FONT}`; z -= 4 } while (x.measureText(title).width > 960 && z > 40);
-    const ny = po ? 1428 : 1060; x.fillStyle = '#fff'; x.fillText(title, 540, ny);
-    const sub = S.kind === 'session' ? 'RECORDING SESSION · UNRELEASED MUSIC' : [s.title && s.title !== s.artist ? s.title : '', s.venue && s.venue !== 'VR' ? s.venue : '', s.city].filter(Boolean).join(' · ');
-    if (sub) { x.font = `700 44px ${BODY}`; x.fillStyle = 'rgba(233,237,241,.92)'; x.fillText(sub, 540, ny + 80, 960) }
-    if (live && s.watching > 0) { x.font = `700 38px ${BODY}`; x.fillStyle = '#e8c15a'; x.fillText(`${Number(s.watching).toLocaleString()} watching right now`, 540, ny + (sub ? 156 : 90)) }
-    x.font = `800 46px ${BODY}`; x.fillStyle = '#fff'; x.fillText(live ? 'Watch live on your phone' : st === 'ended' ? 'Watch it on your phone' : 'Get in the virtual crowd', 540, 1670);
-    x.font = `700 40px ${BODY}`; x.fillStyle = 'rgba(233,237,241,.7)'; x.fillText(location.host.replace(/^www\./, ''), 540, 1730);
+    do { x.font = `400 ${z}px ${FONT}`; z -= 4 } while (x.measureText(title).width > 960 && z > 40);
+    const ny = po ? 1428 : 1060; const foil = x.createLinearGradient(0, ny - z * .82, 0, ny); foil.addColorStop(0, '#f8ebc6'); foil.addColorStop(.45, '#dfc286'); foil.addColorStop(.52, '#eed9a6'); foil.addColorStop(1, '#b18b4c'); x.fillStyle = foil; x.fillText(title, 540, ny);
+    const sub = S.kind === 'session' ? 'RECORDING SESSION · UNRELEASED MUSIC' : [billing(s)[1], s.venue && s.venue !== 'VR' ? s.venue : '', s.city].filter(Boolean).join(' · ');
+    if (sub) { x.font = `500 42px ${BODY}`; x.fillStyle = 'rgba(243,239,231,.9)'; x.fillText(sub, 540, ny + 80, 960) }
+    if (live && s.watching > 0) { x.font = `600 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(`${Number(s.watching).toLocaleString()} watching right now`, 540, ny + (sub ? 156 : 90)) }
+    x.font = `600 44px ${BODY}`; x.fillStyle = '#f3efe7'; x.fillText(live ? 'Watch live on your phone' : st === 'ended' ? 'Watch it on your phone' : 'Get in the virtual crowd', 540, 1670);
+    x.font = `500 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(location.host.replace(/^www\./, ''), 540, 1730);
     let b = null;
     try { b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)) } catch { return withPoster && po ? card(false) : null }
     return b ? new File([b], 'manifest-live-story.jpg', { type: 'image/jpeg' }) : null;
@@ -192,8 +199,8 @@ function mark() {
     const can = !!navigator.share;
     modal(`<h3>Share this show</h3><p class='shr-sub' id='shrSub'>Get your people in here.</p>
       <div class='shr'><div class='shr-p'><span id='shrWait'>Making your story picture…</span><img id='shrImg' alt='Your story picture' hidden></div>
-      <div class='shr-b'><button class='pri' data-sh='ig' disabled>📸 Instagram story</button><button data-sh='fb'>💬 Facebook</button><button data-sh='x'>𝕏 Post on X</button>
-      <button data-sh='sms'>📱 Text a friend</button><button data-sh='copy'>🔗 Copy link</button><button data-sh='more'>› ${can ? 'More ways to share' : 'Save the picture'}</button></div></div>
+      <div class='shr-b'><button class='pri' data-sh='ig' disabled>${ic('camera')}Instagram story</button><button data-sh='fb'>${ic('chat')}Facebook</button><button data-sh='x'><b style='width:19px;text-align:center'>𝕏</b>Post on X</button>
+      <button data-sh='sms'>${ic('phone')}Text a friend</button><button data-sh='copy'>${ic('link')}Copy link</button><button data-sh='more'>${ic(can ? 'share' : 'down')}${can ? 'More ways to share' : 'Save the picture'}</button></div></div>
       <p class='shr-n' id='shrN'>Stories: the link is copied for you. Post the picture, tap the sticker button, pick Link and paste.</p>`, {
       onOpen: sh => sh.addEventListener('click', e => { const b = e.target.closest('[data-sh]'); if (b && !b.disabled) tap(b.dataset.sh) }),
     });
@@ -216,6 +223,6 @@ function mark() {
     e.preventDefault(); e.stopImmediatePropagation(); open();
   }, true);
   const app = document.getElementById('app');
-  const addGate = () => { const r = app && app.querySelector('.gate > div:not(.poster) > .row'); if (r && !r.querySelector('#shrGate')) r.insertAdjacentHTML('beforeend', `<button class='btn sm' id='shrGate' type='button'>↗ Share</button>`) };
+  const addGate = () => { const r = app && app.querySelector('.gate > div:not(.poster) > .row'); if (r && !r.querySelector('#shrGate')) r.insertAdjacentHTML('beforeend', `<button class='btn sm ic1' id='shrGate' type='button' aria-label='Share this show' title='Share this show'>${ic('share')}</button>`) };
   if (app) { new MutationObserver(addGate).observe(app, { childList: true, subtree: true }); addGate() }
 })();

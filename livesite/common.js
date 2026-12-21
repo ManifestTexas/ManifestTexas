@@ -4,6 +4,9 @@ export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const money = c => '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });   // $2,160 · $12.50
 
+// what to call a show: the artist, then the show's own name. "Manifest Texas Presents" isn't who's playing, so there the show's name leads.
+export const billing = s => { const a = (s && s.artist) || '', t = (s && s.title) || ''; return !a || !t || a === t ? [a || t, ''] : /\bpresents?\b/i.test(a) ? [t, a] : [a, t] };
+
 export const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch { return d } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } },
@@ -39,7 +42,7 @@ export async function api(path, body, opts = {}) {
   try { data = await r.json() } catch { }
   clearTimeout(timer);
   const dt = Date.now() - t0; NET.ms = NET.ms ? NET.ms * 0.7 + dt * 0.3 : dt; NET.fails = 0; liteNow();
-  if (!r.ok) throw Object.assign(new Error(data.error || `Something went wrong (${r.status}).`), { status: r.status, data });
+  if (!r.ok) throw Object.assign(new Error(String(data.error || `Something went wrong (${r.status}).`).replace(/[\u{1F000}-\u{1FAFF}]\uFE0F?\s?/gu, '')), { status: r.status, data });
   return data;
 }
 
@@ -62,6 +65,9 @@ export function when(iso, opts = {}) {
   const f = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', ...(opts.noTime ? {} : { hour: 'numeric', minute: '2-digit' }) }).format(d);
   return opts.noTime ? f : f + ' CT';
 }
+// how far off a show is, in Texas days: Tonight, Tomorrow, In 26 days
+const dayNo = t => Math.round(Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(t)) + 'T00:00:00Z') / 864e5);
+export function soon(iso) { const n = dayNo(iso) - dayNo(Date.now()); return n <= 0 ? 'Tonight' : n === 1 ? 'Tomorrow' : `In ${n} days` }
 export function untilParts(iso) {
   const ms = Date.parse(iso) - Date.now();
   if (!(ms > 0)) return null;
@@ -104,6 +110,8 @@ export function deviceId() {
 
 export const EMOTES = { fire: '🔥', bass: '🔊', tx: '🤠', heart: '❤️', '100': '💯', horns: '🤘', wave: '👋', drop: '💥', alien: '👽', skull: '💀', goat: '🐐', clap: '👏', lit: '⚡', crown: '👑' };
 export const emotify = t => String(t || '').replace(/:([a-z0-9]+):/g, (m, k) => EMOTES[k] || m);
+// lines the site writes itself ("We are LIVE", an error) carry no emoji; ones saved in an older chat may still start with one
+export const plain = t => String(t || '').replace(/^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{23E9}-\u{23FA}]\uFE0F?\s*)+/u, '');
 
 /* Shrink a photo on the phone before sending (keeps uploads small and fast on cell data). */
 export function shrinkImage(file, max = 720, q = 0.72) {

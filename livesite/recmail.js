@@ -17,18 +17,18 @@ const css = document.createElement('style');
 css.textContent = `
 #recmail { margin-top: 14px; }
 #recmail .rmgroups { display: grid; gap: 8px; margin: 14px 0 0; }
-#recmail .rmg { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel2); cursor: pointer; }
-#recmail .rmg input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--gold, #f0c766); }
+#recmail .rmg { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); cursor: pointer; }
+#recmail .rmg input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--gold, var(--gold)); }
 #recmail .rmg span { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.3; }
 #recmail .rmg small { display: block; color: var(--steel); font-size: 12.5px; }
-#recmail .rmg b { flex: none; min-width: 34px; padding: 4px 9px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); text-align: center; font-size: 13px; }
+#recmail .rmg b { flex: none; min-width: 34px; padding: 4px 9px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line); text-align: center; font-size: 13px; }
 #recmail .rmg.off { opacity: .6; }
 #recmail .rmextra { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 #recmail .rmextra textarea { width: 100%; min-height: 76px; resize: vertical; box-sizing: border-box; }
 #recmail .rmrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
 #recmail .rmrow .fine { flex: 1 1 180px; margin: 0; }
 #recmail .rmrow .btn { flex: none; min-height: 44px; }
-#recmail .rmsend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); }
+#recmail .rmsend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; padding: 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel2); }
 #recmail .rmsend p { flex: 1 1 200px; margin: 0; font-size: 14px; line-height: 1.4; min-width: 0; }
 #recmail .rmsend p .fine { display: block; margin-top: 4px; }
 #recmail .rmsend .btn { flex: none; min-height: 44px; }

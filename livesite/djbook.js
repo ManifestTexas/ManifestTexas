@@ -128,8 +128,8 @@ async function openSheet(d, reload, cur, curSc) {
         if (!isFinite(ms)) tz.textContent = '';
         else {
           const bits = [`${clock(ms, 'America/New_York')} ET`, `${clock(ms, 'America/Denver')} MT`, `${clock(ms, 'America/Los_Angeles')} PT`];
-          bits.push(isPrime(v) ? '⭐ Prime time' : 'Outside prime time (Thu–Sun, 7–9 PM is best)');
-          if (streamTaken(v)) bits.push('⚠️ Another stream starts around then');
+          bits.push(isPrime(v) ? 'Prime time' : 'Outside prime time (Thu–Sun, 7–9 PM is best)');
+          if (streamTaken(v)) bits.push('Another stream starts around then');
           tz.textContent = bits.join(' · ');
         }
         // the soundcheck: 1 hour before unless that slot's taken (then 45 or 30 minutes), until you pick one yourself
@@ -187,7 +187,7 @@ async function openSheet(d, reload, cur, curSc) {
         }
         if (edit) {   // the show page updates right away; the sheet just confirms
           reload && reload(s);
-          sheet.innerHTML = `<button class="x" aria-label="Close" data-close>×</button><div class="bkdone"><h3>✅ Saved</h3>
+          sheet.innerHTML = `<button class="x" aria-label="Close" data-close>×</button><div class="bkdone"><h3>Saved</h3>
             <p><b>${esc(s.title || s.artist)}</b> · ${esc(when(s.startsAt))}</p><p class="steel">${esc(scLine)}</p>${notes.map(n => `<p class="steel">${esc(n)}</p>`).join('')}
             <button type="button" class="btn primary block" id="bkOk">Done</button></div>`;
           $('#bkOk', sheet).addEventListener('click', close);
@@ -195,7 +195,7 @@ async function openSheet(d, reload, cur, curSc) {
         }
         reload && reload(s);
         sheet.innerHTML = `<button class="x" aria-label="Close" data-close>×</button><div class="bkdone">
-          <h3>✅ Scheduled</h3>
+          <h3>Scheduled</h3>
           <p><b>${esc(s.title || s.artist)}</b> · ${esc(when(s.startsAt))}</p>
           <p class="steel">${esc(scLine)} ${s.published === false ? 'Hidden from the site until you turn it on in the control room.' : 'It’s on this page and the show list now.'} ${esc(d.name)} sees it in their studio with their stream key.</p>
           ${notes.filter(n => n !== scLine).map(n => `<p class="steel">${esc(n)}</p>`).join('')}

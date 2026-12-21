@@ -4,6 +4,7 @@
 // Your scores are private: the host sees the board's average and each judge's score. The server side is api/lesson.js (jinfo, score).
 //   - The judges' panel (judgepanel.js): after the mixes, join a live video call with the other judges that the host can put on air.
 import { $, api, esc, toast, every } from './common.js';
+import { ic } from './icons.js';
 import { deck, offsetFrom } from './lessonplay.js';
 import { initPanel } from './judgepanel.js';
 
@@ -54,11 +55,11 @@ function paint() {
   const c = data.contest || {}, st = data.st || {}, es = data.entries || [], now = es.find(e => e.now);
   document.title = `Board room · ${c.title || 'Competition'}`;
   part('[data-p=title]', esc(c.title || 'The competition'));
-  part('[data-p=sub]', `Hi ${esc(data.judge.n)}. Score each entry from 1 to 10 while it plays. Your scores are private: the host sees the board's average.${c.blind ? ' 🙈 This is a blind round: mixes show as Mix #1, #2… until the host reveals who made them.' : ''}`);
+  part('[data-p=sub]', `Hi ${esc(data.judge.n)}. Score each entry from 1 to 10 while it plays. Your scores are private: the host sees the board's average.${c.blind ? ' ' + ic('hidden') + 'This is a blind round: mixes show as Mix #1, #2… until the host reveals who made them.' : ''}`);
   part('[data-p=now]', now ? `<small>${now.live ? 'On now · live on the stream' : now.blind ? 'Now playing · blind' : 'Now playing'}</small><b>${esc(now.n)}</b>${now.live || !now.title ? '' : `<div class='t'>${esc(now.title)}</div>`}
       ${grid(now.id, now.mine)}<p class='brsaved${note[now.id] ? ' ok' : ''}'>${note[now.id] || (now.mine ? `Your score: ${now.mine}` : 'Tap a number to score it.')}</p>
-      ${now.live ? `<p class='fine' style='margin:6px 0 0'>Watch and listen on the stream.</p>` : sound ? `<button type='button' class='btn sm ghost' data-x='mute' style='margin-top:6px'>🔇 Stop the sound here</button>`
-        : `<button type='button' class='btn sm' data-x='sound' style='margin-top:6px'>🔊 Hear it here</button><p class='fine' style='margin:6px 0 0'>Plays on this phone in sync with the crowd. Leave it off if you're watching the stream.</p>`}`
+      ${now.live ? `<p class='fine' style='margin:6px 0 0'>Watch and listen on the stream.</p>` : sound ? `<button type='button' class='btn sm ghost' data-x='mute' style='margin-top:6px'>${ic('mute')}Stop the sound here</button>`
+        : `<button type='button' class='btn sm' data-x='sound' style='margin-top:6px'>${ic('sound')}Hear it here</button><p class='fine' style='margin:6px 0 0'>Plays on this phone in sync with the crowd. Leave it off if you're watching the stream.</p>`}`
     : `<small>Nothing on right now</small><p class='steel' style='margin:10px 0 0'>When the host puts an entry on, it shows here with your scorecard.</p>`);
   const done = es.filter(e => !e.now);
   part('[data-p=count]', `${es.filter(e => e.mine).length} of ${data.total} scored`);
@@ -81,7 +82,7 @@ async function onClick(ev) {
     for (const x of root.querySelectorAll(`[data-fid='${CSS.escape(d.fid)}']`)) x.disabled = true;
     try {
       await load({ a: 'score', fid: d.fid, v: clear ? null : v });
-      note[d.fid] = clear ? 'Score cleared.' : `Saved: ${v} ✓`; paint();
+      note[d.fid] = clear ? 'Score cleared.' : `Saved: ${v}`; paint();
       setTimeout(() => { delete note[d.fid]; paint() }, 2500);
     } catch (x) { toast(x.message, true); paint() }
   }

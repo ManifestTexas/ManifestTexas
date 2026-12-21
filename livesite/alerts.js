@@ -1,6 +1,7 @@
 // Go-live phone alerts in the browser. Used by the watch page (bell and Remind me) and the Manifest Live app home.
 // On iPhone, alerts work only in the app added to the home screen (iOS 16.4 and later), so Safari gets a hint instead.
 import { api, store, toast } from './common.js';
+import { ic } from './icons.js';
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -53,7 +54,7 @@ export async function alertsOff() {
 /* ---------- the app home: one card to turn on go-live alerts ---------- */
 if (location.pathname === '/app' || location.pathname === '/app/') {
   const css = document.createElement('style');
-  css.textContent = `#alertcard { margin: 12px 16px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); display: flex; gap: 12px; align-items: center; }
+  css.textContent = `#alertcard { margin: 12px 16px; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); display: flex; gap: 12px; align-items: center; }
 #alertcard b { display: block; } #alertcard small { color: var(--steel); } #alertcard .grow { flex: 1; min-width: 0; } #alertcard .btn { flex: none; }`;
   document.head.appendChild(css);
   const paint = async () => {
@@ -62,8 +63,8 @@ if (location.pathname === '/app' || location.pathname === '/app/') {
     let el = document.getElementById('alertcard');
     const st = await alertState();
     if (!el) { el = document.createElement('div'); el.id = 'alertcard'; host.prepend(el) }
-    el.innerHTML = st.all ? `<span style='font-size:22px'>🔔</span><div class='grow'><b>Go-live alerts are on</b><small>We'll buzz you when a show starts.</small></div><button class='btn sm ghost' data-aoff>Turn off</button>`
-      : `<span style='font-size:22px'>🔔</span><div class='grow'><b>Know the second a show goes live</b><small>One alert per show. Turn off anytime.</small></div><button class='btn sm primary' data-aon>Turn on</button>`;
+    el.innerHTML = st.all ? `<span style='font-size:22px'>${ic('bell')}</span><div class='grow'><b>Go-live alerts are on</b><small>We'll buzz you when a show starts.</small></div><button class='btn sm ghost' data-aoff>Turn off</button>`
+      : `<span style='font-size:22px'>${ic('bell')}</span><div class='grow'><b>Know the second a show goes live</b><small>One alert per show. Turn off anytime.</small></div><button class='btn sm primary' data-aon>Turn on</button>`;
   };
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-aon]')) { const st = await alertsOn({ all: true }).catch(x => toast(x.message, true)); if (st) toast('Alerts on. We will let you know when a show goes live.'); paint() }

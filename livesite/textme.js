@@ -1,6 +1,7 @@
 // "Text me when it's live" on the watch page (before a show starts). Fans leave a mobile number and get one text when it goes live.
 // Shows only when text alerts are switched on (Twilio keys in Vercel, lib/sms.js) and the show hasn't started yet.
 import { api, esc, store, every } from './common.js';
+import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const KEY = 'mtl:text:' + slug;
@@ -31,10 +32,10 @@ function render() {
   if (!card) return;
   const done = store.get(KEY);
   if (done && done.phone) {
-    card.innerHTML = `<div class='tm-done'><div><h3>📱 You're on the list</h3><p class='small steel' style='margin:0'>We'll text ${esc(done.phone)} when it goes live.</p></div><button class='btn sm ghost' type='button' data-tm-off>Stop texts</button></div>`;
+    card.innerHTML = `<div class='tm-done'><div><h3>${ic('phone')}You're on the list</h3><p class='small steel' style='margin:0'>We'll text ${esc(done.phone)} when it goes live.</p></div><button class='btn sm ghost' type='button' data-tm-off>Stop texts</button></div>`;
     return;
   }
-  card.innerHTML = `<h3>📱 Text me when it's live</h3>
+  card.innerHTML = `<h3>${ic('phone')}Text me when it's live</h3>
     <p class='small steel' style='margin:0'>One text the moment the show starts. No spam.</p>
     <form id='tmForm' novalidate>
       <div class='tm-row'><input type='tel' name='phone' inputmode='tel' autocomplete='tel' placeholder='(512) 555-0123' aria-label='Mobile number' required><button class='btn primary'>Text me</button></div>

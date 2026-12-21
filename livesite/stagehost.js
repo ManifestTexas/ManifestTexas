@@ -5,7 +5,8 @@
 // Pre-show tab: the green room itself. Add guests by name (email optional), send each their own link: they go live from it and
 // wait out of sight until you put them on. Each guest also gets a ticket link that credits sales to them.
 // The data is the creator cams API (api/creator.js: list, add, stage, hold, cue, deck, remove, reset; lib/stage.js).
-import { $, $$, api, esc, toast, copy, share, store, every } from './common.js';
+import { $, $$, api, esc, toast, copy, share, store, every, billing } from './common.js';
+import { ic } from './icons.js';
 import { mount } from './whep.js';
 
 const app = $('#app');
@@ -24,33 +25,33 @@ const norm = r => ({ ...r, cams: (r && r.cams) || [], show: (r && r.show) || {},
 const css = document.createElement('style');
 css.textContent = `
 #stagecard .sghead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-#stagecard .sgon { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 10px 0; border-radius: 12px; background: rgba(255,59,59,.08); border: 1px solid rgba(255,77,77,.35); }
+#stagecard .sgon { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 10px 0; border-radius: var(--r); background: rgba(230,43,76,.08); border: 1px solid rgba(230,43,76,.35); }
 #stagecard .sgon.main { background: var(--panel2); border-color: var(--line2); }
-#stagecard .sgon small { display: block; font: 800 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
-#stagecard .sgon b { display: block; margin-top: 3px; font: 900 22px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+#stagecard .sgon small { display: block; font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+#stagecard .sgon b { display: block; margin-top: 3px; font: 400 22px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
 #stagecard .sgon .grow { flex: 1; min-width: 0; }
-#stagecard .sgnext { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border-radius: 12px; background: rgba(240,199,102,.1); border: 1px solid rgba(240,199,102,.45); }
+#stagecard .sgnext { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border-radius: var(--r); background: rgba(217,185,120,.1); border: 1px solid rgba(217,185,120,.45); }
 #stagecard .sgnext .grow { flex: 1; min-width: 0; }
-#stagecard .sgcd { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(240,199,102,.22); color: var(--vip, #f0c766); font: 900 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+#stagecard .sgcd { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(217,185,120,.22); color: var(--vip, var(--gold)); font: 400 22px/1 var(--display); font-variant-numeric: tabular-nums; }
 #stagecard .sgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: 13px; color: var(--steel); }
 #stagecard .sgstrip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; margin: 0 -2px; }
 @media (min-width: 720px) { #stagecard .sgstrip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); overflow: visible; } }
-#stagecard .sgt { scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel2); min-width: 0; }
+#stagecard .sgt { scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); min-width: 0; }
 #stagecard .sgt.on { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); }
-#stagecard .sgt.up { border-color: var(--vip, #f0c766); box-shadow: 0 0 0 1px var(--vip, #f0c766); }
+#stagecard .sgt.up { border-color: var(--vip, var(--gold)); box-shadow: 0 0 0 1px var(--vip, var(--gold)); }
 #stagecard .sgt.off { opacity: .62; }
-#stagecard .sgimg { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #000 center/cover no-repeat; display: grid; place-items: center; color: var(--steel); font: 800 12px/1.2 var(--body); text-align: center; }
-#stagecard .sgimg i { position: absolute; left: 6px; top: 6px; font-style: normal; padding: 3px 7px; border-radius: 5px; background: rgba(8,9,11,.8); color: #fff; font: 800 10px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+#stagecard .sgimg { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #000 center/cover no-repeat; display: grid; place-items: center; color: var(--steel); font: 600 12px/1.2 var(--body); text-align: center; }
+#stagecard .sgimg i { position: absolute; left: 6px; top: 6px; font-style: normal; padding: 3px 7px; border-radius: 5px; background: rgba(8,9,11,.8); color: #fff; font: 600 10px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
 #stagecard .sgimg i.lv { background: #e0102f; }
 #stagecard .sgt b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stagecard .sgt small { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stagecard .sgt .btn { width: 100%; justify-content: center; }
 #stagecard .sgt .sgsub { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #stagecard .sgpv { margin: 4px 0 12px; }
-#stagecard .sgpv .cmpv { position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
+#stagecard .sgpv .cmpv { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; }
 #stagecard .sgpv .cmpv mux-player, #stagecard .sgpv .cmpv video { width: 100%; height: 100%; object-fit: contain; --media-object-fit: contain; }
 #stagecard .sgpv .lsrow { margin-top: 8px; }
-#stagecard .sgcue { margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line2); }
+#stagecard .sgcue { margin: 0 0 12px; padding: 12px; border-radius: var(--r); border: 1px dashed var(--line2); }
 #stagecard .sgcue .chips { margin: 8px 0; }
 #greenroom .grli { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
 #greenroom .grli:last-of-type { border-bottom: 0; }
@@ -73,7 +74,7 @@ function sources() {
     ...cams.map(c => ({ id: c.id, name: c.name, sub: 'Crowd cam · ' + c.angle, live: c.live, src: c.src }))];
 }
 function liveHtml() {
-  return `<div class='sghead'><h2 style='margin:0'>🎛 Stage</h2><span class='small steel'>What every fan sees and hears</span></div>
+  return `<div class='sghead'><h2 style='margin:0'>${ic('stage')}Stage</h2><span class='small steel'>What every fan sees and hears</span></div>
     <div data-p='on'></div><div data-p='next'></div>
     <div class='sgrow'><span>Countdown</span><div class='chips' role='radiogroup' aria-label='Countdown before a switch'>${CDS.map(([s, l]) => `<button type='button' data-cd='${s}' class='${cd() === s ? 'on' : ''}'>${l}</button>`).join('')}</div></div>
     <div data-p='pv'></div><div data-p='cue'></div>
@@ -106,7 +107,7 @@ function paintLive() {
     : `Add DJs and guests to the green room in Pre-show. They go live from their own link and wait there until you put them on.`);
   // the cue box for one guest
   const g = cueFor && data.cams.find(c => c.id === cueFor);
-  part(live, '[data-p=cue]', g ? `<div class='sgcue'><div class='lsrow'><b>💬 Cue ${esc(first(g.name))}</b><button type='button' class='btn sm ghost' data-x='cueclose'>Close</button></div>
+  part(live, '[data-p=cue]', g ? `<div class='sgcue'><div class='lsrow'><b>${ic('chat')}Cue ${esc(first(g.name))}</b><button type='button' class='btn sm ghost' data-x='cueclose'>Close</button></div>
       <div class='chips'>${CUES.map(c => `<button type='button' data-cue='${esc(c)}'>${esc(c)}</button>`).join('')}<button type='button' data-deck='${esc(g.id)}'>${st.deck === g.id ? 'Off deck' : 'On deck'}</button></div>
       <form data-f='cue' class='xr' style='display:flex;gap:8px'><input name='t' maxlength='80' placeholder='Your own note' style='flex:1;min-width:0'><button class='btn sm'>Send</button></form>
       ${data.stage.cues && data.stage.cues[g.id] ? `<p class='fine' style='margin:8px 0 0'>Showing on their booth: “${esc(data.stage.cues[g.id].t)}”</p>` : ''}</div>` : '');
@@ -122,7 +123,7 @@ function tickLive() {   // the countdown numbers, every 250 ms, without redrawin
 
 /* ---------- drawing: the Pre-show tab's green room ---------- */
 function roomHtml() {
-  return `<h2 style='margin:0 0 6px'>🎤 Green room</h2>
+  return `<h2 style='margin:0 0 6px'>${ic('mic')}Green room</h2>
     <p class='small steel' style='margin:0 0 10px'>Guests go live from their own link and wait here, out of sight, until you put them on stage from the Live tab: guest DJs, co-hosts, a competition's finalists.</p>
     <div data-p='list'></div>
     <form class='lsadd' data-f='guest'><b>Add a guest</b>
@@ -136,7 +137,7 @@ function paintRoom() {
   const g = guests();
   part(room, '[data-p=list]', g.length ? g.map(c => `<div class='grli'><span class='grdot ${c.live ? 'on' : ''}' title='${c.live ? 'Camera on' : 'Not connected'}'></span>
       <div class='grow'><b>${esc(c.name)}</b>${c.handle ? ` <span class='steel small'>@${esc(c.handle)}</span>` : ''}<small>${c.live ? 'Camera on · ready to go on' : c.setup ? 'Set up · camera off' : 'Hasn\u2019t opened their link yet'}${c.fid ? ' · competition booth' : ''} · ${c.tickets} ticket${c.tickets === 1 ? '' : 's'} from their link</small></div>
-      <div class='gracts'><button type='button' class='btn sm primary' data-send='${esc(c.id)}'>Send link</button><button type='button' class='btn sm' data-gqr='${esc(c.id)}' aria-label='QR code for ${esc(c.name)}'>QR code</button><button type='button' class='btn sm' data-ref='${esc(c.id)}'>Ticket link</button><button type='button' class='btn sm ghost' data-del='${esc(c.id)}' aria-label='Remove ${esc(c.name)}'>✕</button></div></div>`).join('')
+      <div class='gracts'><button type='button' class='btn sm primary' data-send='${esc(c.id)}'>Send link</button><button type='button' class='btn sm' data-gqr='${esc(c.id)}' aria-label='QR code for ${esc(c.name)}'>QR code</button><button type='button' class='btn sm' data-ref='${esc(c.id)}'>Ticket link</button><button type='button' class='btn sm ghost ic1' data-del='${esc(c.id)}' aria-label='Remove ${esc(c.name)}'>${ic('close')}</button></div></div>`).join('')
     : `<p class='muted small'>No guests yet.</p>`);
 }
 
@@ -157,7 +158,7 @@ async function openPv(id) {
   try { const t = await mount($('#sgpvbox', live), c.src, { title: c.name }); if (pv && pv.id === id) pv.tear = t; else t() } catch (e) { const b = $('#sgpvbox', live); if (b) b.innerHTML = `<p class='muted' style='padding:20px;text-align:center'>${esc(e.message)}</p>` }
 }
 function inviteText(c) {
-  const sh = data.show, name = sh.artist || sh.title || 'the show';
+  const sh = data.show, name = billing(sh)[0] || 'the show';
   return `You're in the green room for ${name} on Manifest Live. Open this on the phone you'll stream from: it sets up your camera, then you wait out of sight until you're put on stage. Keep it private (it logs you in).`;
 }
 async function onClick(e) {
@@ -174,13 +175,13 @@ async function onClick(e) {
   if (d.deck) return act('deck', { id: d.deck, off: data.stage.deck === d.deck }, b);
   if (d.gqr) {   // their link as a code they scan with the phone they'll stream from (setupqr.js)
     const c = data.cams.find(x => x.id === d.gqr); if (!c) return;
-    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], data.show.artist || data.show.title)).catch(() => toast('The QR code could not open. Check your connection.', true));
+    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], billing(data.show)[0])).catch(() => toast('The QR code could not open. Check your connection.', true));
     return;
   }
   if (d.send || d.ref) {
     const c = data.cams.find(x => x.id === (d.send || d.ref)); if (!c) return;
     if (d.send) { try { if (navigator.share) { await navigator.share({ title: 'Your green room link', text: inviteText(c), url: c.link }); return } } catch (er) { if (er && er.name === 'AbortError') return } return copy(c.link, 'Link copied. Send it to ' + first(c.name)) }
-    return share(`Tickets for ${data.show.artist || data.show.title}`, c.refLink);
+    return share(`Tickets for ${billing(data.show)[0]}`, c.refLink);
   }
   if (d.del) {
     const c = data.cams.find(x => x.id === d.del); if (!c) return;

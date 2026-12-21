@@ -3,6 +3,7 @@
 // and the fees you made, and the one-time payouts setup. Each show's page: pick the venue partner and its share.
 // Sits beside what admin.js draws, so admin.js does not change.
 import { $, api, esc, money, toast, store, busy, copy, when } from './common.js';
+import { ic } from './icons.js';
 
 const app = $('#app');
 const P = body => api('/api/payouts', { a: 'admin', ...body }, { headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
@@ -19,8 +20,8 @@ body.vnmode #app > :not(.navtabs):not(#vnview) { display: none !important; }
 #venuesec .vtop { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 #venuesec .vtop b { font-size: 16px; }
 #venuesec .vnums, #vpshow .vnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-#venuesec .vnums div, #vpshow .vnums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-#venuesec .vnums b, #vpshow .vnums b { display: block; font: 900 clamp(17px, 5vw, 22px)/1 var(--display); white-space: nowrap; }
+#venuesec .vnums div, #vpshow .vnums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
+#venuesec .vnums b, #vpshow .vnums b { display: block; font: 400 clamp(17px, 5vw, 22px)/1 var(--display); white-space: nowrap; }
 #venuesec .vnums span, #vpshow .vnums span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
 #venuesec .vform { display: grid; gap: 0; margin-top: 10px; }
 #venuesec .vform .grid2 { gap: 10px; }
@@ -72,7 +73,7 @@ function renderSec() {
       ${c.list.length ? `<details><summary class='small' style='cursor:pointer;font-weight:700'>Recent cash-outs</summary><div>${c.list.slice(0, 25).map(x => `<div class='cx'><span>${esc(x.name || x.id)} · ${x.kind === 'venue' ? 'Venue' : x.kind === 'team' ? 'Manager or agent' : 'Artist'}<small>${esc(when(new Date(x.at).toISOString()))} · to ${esc(x.to)}</small></span><span style='text-align:right'><b>${esc(money(x.amount))}</b><small>fee ${esc(money(x.fee))}</small></span></div>`).join('')}</div></details>` : `<p class='muted small'>No cash-outs yet. Artists and their teams cash out from the Artist Studio, venues from their payouts link.</p>`}
       <h2 style='margin-top:16px;font-size:16px'>Payouts setup</h2>
       ${d.payments ? '' : `<p class='err'>Card payments are off. Add the Stripe key in Setup first.</p>`}
-      ${checks.map(([ok, t]) => `<div class='chk'><i>${ok === true ? '✅' : ok === false ? '⚠️' : '➡️'}</i><div>${t}</div></div>`).join('')}
+      ${checks.map(([ok, t]) => `<div class='chk'><i>${ok === true ? ic('check') : ok === false ? ic('alert') : ic('todo')}</i><div>${t}</div></div>`).join('')}
     </div>
   </div>`;
 }

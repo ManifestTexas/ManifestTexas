@@ -1,4 +1,5 @@
-import { $, $$, api, esc, money, when, toast, modal, busy, store, shrinkImage, copy, emotify, every } from './common.js';
+import { $, $$, api, esc, money, when, toast, modal, busy, store, shrinkImage, copy, emotify, plain, every, billing } from './common.js';
+import { ic } from './icons.js';
 import { mountPlayer } from './player.js';
 import { artistTeam, memberTeam, watchFree, joinTeam } from './team.js';
 
@@ -21,9 +22,10 @@ function logout() { store.del(TK); token = null; me = null; document.body.remove
 $('#logout').addEventListener('click', logout);
 
 /* ---------- login ---------- */
+const SEAL = `<div class="seal" aria-hidden="true"><div class="ring"></div><img src="/assets/img/logo-manifest-texas-sm.png" alt=""></div>`;
 function loginView() {
   if (DJ) return djLoginView();
-  app.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto"><h1>Control room</h1><p class="steel">Run your live shows, the virtual crowd and your email blasts.</p>
+  app.innerHTML = `<div class="door">${SEAL}<h1>Control room</h1><p>Your shows, the virtual crowd and your email blasts.</p>
     <form id="lf"><label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required></label><button class="btn primary block">Log in</button><p class="err"></p></form></div>`;
   $('#lf').addEventListener('submit', async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); busy(b, true);
@@ -35,12 +37,24 @@ function loginView() {
 /* ---------- routing ---------- */
 function nav(active) {
   const mem = DJ && me && me.member;
-  const items = !DJ ? [['shows', 'Shows'], ['djs', 'Artists'], ['email', 'Email & fans'], ['setup', 'Setup']]
-    : mem ? [['shows', 'Streams'], ['team', 'My team'], ...(mem.run ? [['setup', 'Stream setup']] : [])]
-    : [['shows', 'My streams'], ['team', 'Team'], ['me', 'Payouts & profile'], ['setup', 'Stream setup']];
-  return `<div class="navtabs">${items.map(([k, l]) => `<button data-go="#${k}" class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Artists'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
+    : mem ? [['shows', 'Streams'], ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
+    : [['shows', 'Streams'], ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
+  return `<div class="navtabs">${items.map(([k, l, own]) => `<button data-go="#${k}" ${own ? `data-${own}="1"` : ''} class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
-app.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go } });
+app.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (!g) return;
+  // a shortcut into one part of a show's control room (the sign-ups waiting on you, say): lessonhost.js opens on that part
+  if (g.dataset.sub) try { const id = g.dataset.go.slice(6); sessionStorage.setItem('mtl:crsub:' + id, g.dataset.sub); sessionStorage.setItem('mtl:crtab:' + id, JSON.stringify({ st: g.dataset.st || 'scheduled', tab: 'setup' })) } catch { }
+  location.hash = g.dataset.go;
+});
+// + New: opens and closes, and closes when you tap anywhere else
+document.addEventListener('click', e => {
+  const m = document.querySelector('.newmenu'); if (!m) return;
+  const b = e.target.closest('#newBtn'), on = b ? !m.classList.contains('open') : false;
+  if (b || !e.target.closest('.newlist')) { m.classList.toggle('open', on); m.querySelector('#newBtn').setAttribute('aria-expanded', String(on)) }
+});
+document.addEventListener('keydown', e => { const m = e.key === 'Escape' && document.querySelector('.newmenu.open'); if (m) { m.classList.remove('open'); m.querySelector('#newBtn').focus() } });
 window.addEventListener('hashchange', route);
 function route() {
   clearInterval(timer); timer = null; delete app.dataset.crtab;
@@ -59,37 +73,62 @@ function route() {
   if (view === 'edit') return editView(id);
   if (view === 'email') return emailView(id);
   if (view === 'setup') return setupView();
+  if (['cal', 'bookings', 'venues'].includes(view)) return opening(view);
   return showsView();
 }
+// the calendar, bookings and venues draw themselves (calendar.js, bookings.js, venues.js); this holds their place until they do
+function opening(view) { app.innerHTML = `${nav(view)}<div class="empty ld" style="min-height:220px"></div>` }
 
 /* ---------- shows list ---------- */
+// + New: everything you can make. The recording session, lesson and competition rows come from host2.js and lessonhost.js.
+const newMenu = () => `<div class="newmenu"><button class="btn primary" type="button" id="newBtn" aria-expanded="false" aria-controls="newList">${ic('plus')}New</button>
+  <div class="newlist" id="newList"><button class="btn" type="button" data-go="#edit/new">${ic('shows')}<span>${DJ ? 'Stream' : 'Show'}</span><small>Pick a night, set the tickets, add a flyer</small></button>
+  <button class="btn" type="button" id="practiceBtn">${ic('eye')}<span>Practice session</span><small>Private: try everything before the real night</small></button></div></div>`;
+let waiting = {};   // DJs who applied and wait for your yes, per show (api/compete.js)
+const showRow = s => {
+  const [name, sub] = billing(s), n = waiting[s.id] || 0, vip = s.vip && s.vip.enabled;
+  return `<article class="item go" data-go="#show/${s.id}">
+      <div class="thumb${s.poster ? '' : ' none'}" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}></div>
+      <div class="grow"><div class="row" style="gap:6px">${pill(s.status)}${s.practice ? '<span class="pill vip">Practice</span>' : ''}${!DJ && s.owner ? `<span class="pill">Artist: ${esc(s.djName || '')}</span>` : ''}${s.published === false && !s.practice ? '<span class="pill warn">Hidden</span>' : ''}${s.watching ? `<span class="pill count">${ic('users')}${s.watching}</span>` : ''}</div>
+        <h3>${esc(name)}</h3><div class="small steel">${esc(s.when)} · ${s.ga.price ? money(s.ga.price) : 'Free'}${vip ? ` · VIP ${money(s.vip.price)}` : ''}</div>${sub ? `<div class="small muted">${esc(sub)}</div>` : ''}
+        ${n ? `<button type="button" class="needs" data-go="#show/${s.id}" data-sub="signups" data-st="${esc(s.status)}">${ic('headphones')}${n} DJ${n === 1 ? '' : 's'} waiting for your yes</button>` : ''}</div>
+      <div class="itacts"><button class="btn sm primary" data-go="#show/${s.id}">Control room</button>${canRun() ? `<button class="btn sm" data-go="#edit/${s.id}">Edit</button>` : ''}${DJ && !s.practice && s.status !== 'ended' ? `<button class="btn sm ghost" data-watch="${s.id}">Watch free</button>` : ''}</div>
+    </article>`;
+};
+// live first, then what's coming up (soonest first), then past shows (newest first, three at a time)
+let allPast = false;
+function drawShows() {
+  const el = $('#list'); if (!el) return;
+  const t = s => Date.parse(s.startsAt) || 0, live = showsCache.filter(s => s.status === 'live'), up = showsCache.filter(s => s.status !== 'live' && s.status !== 'ended').sort((a, b) => t(a) - t(b)), past = showsCache.filter(s => s.status === 'ended').sort((a, b) => t(b) - t(a));
+  const group = (title, rows) => rows.length ? `<div class="listhead kick">${title}</div>${rows.map(showRow).join('')}` : '', few = allPast ? past : past.slice(0, 3);
+  el.innerHTML = group('Live now', live) + group('Coming up', up) + group('Past', few) + (past.length > few.length ? `<button type="button" class="btn" id="morePast">Show all ${past.length} past shows</button>` : '');
+  $$('[data-watch]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); watchFree(token, b.dataset.watch, b) }));
+  $('#morePast') && $('#morePast').addEventListener('click', () => { allPast = true; drawShows() });
+  const dot = $('.navtabs [data-go="#shows"]'), n = Object.values(waiting).reduce((a, x) => a + x, 0);
+  if (dot && n) dot.innerHTML = `Shows<span class="bkn">${n}</span>`;
+}
 async function showsView() {
-  app.innerHTML = DJ
-    ? `${nav('shows')}${payoutBanner()}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>${me.member ? esc(me.dj.name) + "'s streams" : 'My streams'}</h1>${canRun() ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn live" id="quickLive">🔴 Go live now</button><button class="btn primary" data-go="#edit/new">+ Schedule a stream</button><button class="btn" id="practiceBtn">Practice session</button></div>` : ''}</div>${me.member && !canRun() ? '<p class="small steel" style="margin:-4px 0 12px">You can watch every stream free and see sales. To run the shows, ask the artist to turn on <b>Run the shows</b> for you.</p>' : ''}<div class="list" id="list"><div class="empty ld">Loading…</div></div>`
-    : `${nav('shows')}<div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h1>Shows</h1><div class="row" style="gap:6px"><button class="btn" id="practiceBtn">Practice session</button><button class="btn primary" data-go="#edit/new">+ New show</button></div></div><div class="list" id="list"><div class="empty ld">Loading…</div></div>`;
+  app.innerHTML = `${nav('shows')}${DJ ? payoutBanner() : ''}<div class="pagehead"><h1>${!DJ ? 'Shows' : me.member ? esc(me.dj.name) + "'s streams" : 'My streams'}</h1>${canRun() ? `<div class="row" style="gap:8px">${DJ ? `<button class="btn live" id="quickLive">${ic('live')}Go live now</button>` : ''}${newMenu()}</div>` : ''}${me && me.member && !canRun() ? '<p>You can watch every stream free and see sales. To run the shows, ask the artist to turn on <b>Run the shows</b> for you.</p>' : ''}</div>
+    <div class="list" id="list"><div class="empty ld">Loading…</div></div>`;
   $('#practiceBtn') && $('#practiceBtn').addEventListener('click', practice);
   if (DJ && canRun()) $('#quickLive').addEventListener('click', async e => {
-    busy(e.target, true);
-    try { const r = await A('quick'); toast('Stream made. Start OBS, then press Go live.'); location.hash = '#show/' + r.show.id } catch (err) { toast(err.message, true); busy(e.target, false) }
+    const b = e.currentTarget; busy(b, true);
+    try { const r = await A('quick'); toast('Stream made. Start OBS, then press Go live.'); location.hash = '#show/' + r.show.id } catch (err) { toast(err.message, true); busy(b, false) }
   });
   try {
-    const { shows } = await A('shows');
-    showsCache = shows;
-    $('#list').innerHTML = shows.length ? shows.map(s => `<div class="item">
-      <div class="thumb" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}></div>
-      <div class="grow"><div class="row" style="gap:6px">${pill(s.status)}${s.practice ? '<span class="pill vip">Practice</span>' : ''}${!DJ && s.owner ? `<span class="pill">Artist: ${esc(s.djName || '')}</span>` : ''}${s.published === false && !s.practice ? '<span class="pill warn">Hidden</span>' : ''}${s.watching ? `<span class="pill count">👥 ${s.watching}</span>` : ''}</div>
-        <h3 style="margin-top:6px">${esc(s.artist || s.title)}</h3><div class="small steel">${esc(s.when)} · ${s.ga.price ? money(s.ga.price) : 'Free'}${s.vip && s.vip.enabled ? ` · VIP ${money(s.vip.price)}` : ''}</div></div>
-      <div style="display:grid;gap:6px"><button class="btn sm primary" data-go="#show/${s.id}">Control room</button>${canRun() ? `<button class="btn sm" data-go="#edit/${s.id}">Edit</button>` : ''}${DJ && !s.practice && s.status !== 'ended' ? `<button class="btn sm ghost" data-watch="${s.id}">Watch free</button>` : ''}</div>
-    </div>`).join('') : DJ ? (canRun() ? `<div class="empty">No streams yet. Tap <b>Go live now</b> to stream right away (free, tips on), <b>Schedule a stream</b> to sell tickets, or <b>Practice session</b> to try everything privately first.<br><br>First time? Read <a href="#setup">Stream setup</a>.</div>` : `<div class="empty">No streams yet.</div>`) : `<div class="empty">No shows yet. Tap <b>+ New show</b> to set up your first stream.<br><br>New here? Check <a href="#setup">Setup</a> first.</div>`;
-    $$('[data-watch]').forEach(b => b.addEventListener('click', () => watchFree(token, b.dataset.watch, b)));
-  } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(e.message)}<br><br><a href="#setup">Open Setup</a></div>` }
+    showsCache = (await A('shows')).shows; allPast = false;
+    if (showsCache.length) drawShows();
+    else $('#list').innerHTML = DJ ? (canRun() ? `<div class="empty">No streams yet. Tap <b>Go live now</b> to stream right away (free, tips on), or <b>New</b> to schedule one or practice privately first.<br><br>First time? Read <a href="#setup">Stream setup</a>.</div>` : `<div class="empty">No streams yet.</div>`) : `<div class="empty">No shows yet. Tap <b>New</b> to set up your first one.<br><br>New here? Check <a href="#setup">Setup</a> first.</div>`;
+  } catch (e) { if ($('#list')) $('#list').innerHTML = `<div class="empty">${esc(e.message)}<br><br><a href="#setup">Open Setup</a></div>`; return }
+  // who's waiting on an answer: asked for after the list is up, so the list never waits for it
+  if (canRun() && showsCache.length) try { const w = (await api('/api/compete', { a: 'waiting' }, { headers: { authorization: 'Bearer ' + token } })).waiting || {}; if (JSON.stringify(w) !== JSON.stringify(waiting)) { waiting = w; drawShows() } } catch { }
 }
 // Managers and agents without "Run the shows" only look.
 const canRun = () => !DJ || !me || !me.member || me.member.run;
 
 /* ---------- practice session: a private stream to try everything exactly as fans see it ---------- */
 async function practice(e) {
-  const b = e && e.target; if (b) busy(b, true);
+  const b = e && e.currentTarget; if (b) busy(b, true);
   let r;
   try { r = await A('practice') } catch (err) { toast(err.message, true); if (b) busy(b, false); return }
   if (b) busy(b, false);
@@ -159,10 +198,9 @@ async function editView(id) {
         <label class="check"><input type="checkbox" name="replay" ${v.replay ? 'checked' : ''}> <span>Replay for ticket holders after the show</span></label>
         <label class="check"><input type="checkbox" name="published" ${v.published !== false ? 'checked' : ''}> <span>Show it on the site</span></label>
       </div>
-      <button class="btn primary block" id="saveBtn">Save show</button>
-      <p class="err" id="saveErr"></p>
-      ${s ? '<button type="button" class="btn ghost block" id="delBtn" style="color:var(--bad)">Delete show</button>' : ''}
+      ${s ? `<button type="button" class="btn danger" id="delBtn">${ic('trash')}Delete ${DJ ? 'stream' : 'show'}</button>` : ''}
     </div>
+    <div class="savebar"><p class="err" id="saveErr" role="alert"></p><button type="button" class="btn" data-go="${s ? '#show/' + s.id : '#shows'}">Cancel</button><button class="btn primary" id="saveBtn">Save ${DJ ? 'stream' : 'show'}</button></div>
   </form>`;
   const f = $('#ef');
   f.owner && f.owner.addEventListener('change', () => { const d = artists.find(x => x.id === f.owner.value); if (d && !f.artist.value.trim()) f.artist.value = d.name });
@@ -254,12 +292,12 @@ async function controlView(id) {
         <div class="card" data-tab="live">
           <h2 id="crCrowdH">Virtual crowd</h2>
           <p class="small steel" style="margin:-4px 0 10px" id="crCrowdP"></p>
-          <button class="btn sm vip" id="allShout">📣 Shoutout to everyone watching</button>
+          <button class="btn sm vip" id="allShout">${ic('megaphone')}Shoutout to everyone watching</button>
           <div class="scroll" style="margin-top:10px" id="crCrowd"></div>
           <div id="crCities"></div>
         </div>
         <div class="card" data-tab="live">
-          <h2>💎 VIP meet &amp; greet</h2>
+          <h2>${ic('vip')}VIP meet &amp; greet</h2>
           <p class="small steel" style="margin:-4px 0 10px">Paste a Zoom, Google Meet or FaceTime link. When you open the room, only VIP ticket holders get the Join button. To show the VIP fans at the venue, join the same call from the venue computer and put it on the projector.</p>
           <label class="field"><input type="url" id="roomUrl" placeholder="https://zoom.us/j/…"></label>
           <div id="crRoom"></div>
@@ -272,13 +310,13 @@ async function controlView(id) {
           <h2>Stream</h2>
           <div id="streamBox"><button class="btn sm" id="loadStream">Show stream settings</button></div>
           <div class="sep"></div>
-          <div class="row"><button class="btn sm" id="prevBtn">▶ Preview stream</button><span class="small muted">Only you see this. Use it to check before you go live.</span></div>
+          <div class="row"><button class="btn sm" id="prevBtn">${ic('play')}Preview stream</button><span class="small muted">Only you see this. Use it to check before you go live.</span></div>
           <div class="minipl hidden" id="mini" style="margin-top:10px"></div>
         </div>
         <div class="card" data-tab="setup">
           <h2>Guest list &amp; giveaways</h2>
           <p class="small steel" style="margin:-4px 0 10px">Make free GA or VIP codes. One-use codes for winners, or one code with many uses to post on socials.</p>
-          <form id="codeForm"><div class="grid2"><label class="field"><span>Gives</span><select name="tier"><option value="vip">💎 VIP</option><option value="ga">🎟 Virtual ticket</option></select></label><label class="field"><span>Uses</span><input type="number" name="max" min="1" value="1" inputmode="numeric"></label></div>
+          <form id="codeForm"><div class="grid2"><label class="field"><span>Gives</span><select name="tier"><option value="vip">VIP</option><option value="ga">Virtual ticket</option></select></label><label class="field"><span>Uses</span><input type="number" name="max" min="1" value="1" inputmode="numeric"></label></div>
             <div class="grid2"><label class="field"><span>For (note)</span><input type="text" name="label" maxlength="60" placeholder="IG giveaway winner"></label><label class="field"><span>Code (optional)</span><input type="text" name="code" maxlength="24" placeholder="Auto" autocapitalize="characters"></label></div>
             <button class="btn sm primary">Make code</button></form>
           <div class="sep"></div>
@@ -297,21 +335,25 @@ async function controlView(id) {
     const s = data.show, sales = data.sales;
     const site = location.origin, watchUrl = `${site}/watch/${s.slug}`, screenUrl = site + data.screenUrl;
     const pending = data.waves.filter(w => w.st === 'pending'), shown = data.waves.filter(w => w.st === 'approved');
-    part('crHead', `<div class="row" style="justify-content:space-between"><div><div class="row" style="gap:6px">${pill(s.status)}${data.streaming === true ? '<span class="pill ok">Receiving video</span>' : data.streaming === false ? '<span class="pill warn">No video coming in</span>' : ''}</div><h1 style="margin-top:8px">${esc(s.artist || s.title)}</h1><div class="small steel">${esc(s.when)}${s.venue ? ' · ' + esc(s.venue) : ''}</div></div>
-        <div class="row">${!canRun() ? '<span class="pill">View only</span>' : s.status !== 'live' ? `<button class="btn live" data-status="live">🔴 Go live</button>` : `<button class="btn" data-status="ended">■ End show</button>`}${s.status === 'ended' && canRun() ? '<button class="btn sm ghost" data-status="scheduled">Reset to scheduled</button>' : ''}</div></div>`);
+    // Go live stays quiet until it's nearly time (or video is coming in), so nobody taps a big red button three weeks early
+    const near = s.status !== 'ended' && (Date.parse(s.startsAt) - Date.now() < 3 * 36e5 || data.streaming === true || !!s.practice);
+    part('crHead', `<div class="crhead"><button type="button" class="crback" data-go="#shows">${ic('up')}${DJ ? 'All streams' : 'All shows'}</button>
+      <div class="crtitle"><div class="thumb${s.poster ? '' : ' none'}" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}></div>
+        <div style="min-width:0"><div class="row" style="gap:6px">${pill(s.status)}${s.published === false && !s.practice ? '<span class="pill warn">Hidden</span>' : ''}${data.streaming === true ? '<span class="pill ok">Receiving video</span>' : data.streaming === false && (near || s.status === 'live') ? '<span class="pill warn">No video coming in</span>' : ''}</div><h1>${esc(billing(s)[0])}</h1><div class="small steel">${esc(s.when)}${s.venue ? ' · ' + esc(s.venue) : ''}</div></div></div>
+      <div class="cractions">${!canRun() ? '<span class="pill">View only</span>' : s.status !== 'live' ? `<button class="btn ${near ? 'live' : 'golater'}" data-status="live">${ic('live')}Go live</button>` : `<button class="btn" data-status="ended">${ic('stop')}End show</button>`}${s.status === 'ended' && canRun() ? '<button class="btn" data-status="scheduled">Reset to scheduled</button>' : ''}${canRun() && s.status !== 'live' ? `<button class="btn" data-go="#edit/${s.id}">${ic('edit')}Edit</button>` : ''}<a class="btn" href="/watch/${esc(s.slug)}" target="_blank">${ic('eye')}Fan view</a></div></div>`);
     part('crStats', `<div><b>${data.count}</b><span>Watching</span></div><div><b>${sales.tickets}</b><span>Tickets</span></div><div><b>${m0(sales.gross)}</b><span>Sales</span></div><div><b>${m0(sales.tips)}</b><span>Tips</span></div>`);
     const badge = $('#crtabs [data-badge="live"]'); if (badge) badge.textContent = pending.length ? String(pending.length) : '';
-    part('crQuick', `<button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>${DJ ? `<a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>` : `<button class="btn sm" data-go="#email/live-${s.id}">✉️ Email fans: we're live</button>`}`);
+    part('crQuick', `<button class="btn sm" data-copy="${esc(watchUrl)}">Copy fan link</button>${DJ ? `<a class="btn sm" href="/watch/${esc(s.slug)}" target="_blank">Open watch page</a>` : `<button class="btn sm" data-go="#email/live-${s.id}">${ic('mail')}Email fans: we're live</button>`}`);
     // live
-    part('crWaves', pending.map(w => `<div class="wavecard"><div class="ph" ${w.img ? `style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : '👋'}</div><div><b>${esc(w.n)}</b> ${w.t === 'vip' ? '<span class="pill vip">VIP</span>' : ''} <span class="muted small">${esc(w.city || '')}</span><div class="small" style="margin:4px 0 8px">${esc(w.msg || '')}</div><div class="row"><button class="btn sm primary" data-wave="${esc(w.id)}" data-ok="1">Put on screen</button><button class="btn sm" data-wave="${esc(w.id)}">Skip</button></div></div></div>`).join('') || '<p class="muted">No waves waiting.</p>');
+    part('crWaves', pending.map(w => `<div class="wavecard"><div class="ph" ${w.img ? `style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : ic('hand')}</div><div><b>${esc(w.n)}</b> ${w.t === 'vip' ? '<span class="pill vip">VIP</span>' : ''} <span class="muted small">${esc(w.city || '')}</span><div class="small" style="margin:4px 0 8px">${esc(w.msg || '')}</div><div class="row"><button class="btn sm primary" data-wave="${esc(w.id)}" data-ok="1">Put on screen</button><button class="btn sm" data-wave="${esc(w.id)}">Skip</button></div></div></div>`).join('') || '<p class="muted">No waves waiting.</p>');
     part('crShown', shown.length ? `<p class="small steel">On screen so far: ${shown.map(w => esc(w.n)).join(', ')}</p>` : '');
     part('crSlow', `<span class="small steel">Slow mode</span>${[0, 3, 10, 30].map(n => `<button class="btn sm ${data.slow === n ? 'primary' : ''}" data-slow="${n}">${n ? n + 's' : 'Off'}</button>`).join('')}`);
     // chat keeps its place: the newest message stays in view unless you scrolled up to read
     const chat = $('#crChat'), first = !drawn.crChat, atEnd = first || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 48;
-    if (part('crChat', data.chat.slice(-40).map(m => m.b === 'sys' ? `<div class="msg sys">${esc(emotify(m.t))}</div>` : `<div class="crowdrow"><div class="grow small">${m.b === 'tip' ? `<b style="color:var(--vip)">${money(m.amt)}</b> ` : ''}<b style="color:${esc(m.c || '#fff')}">${esc(m.n)}</b>: ${esc(emotify(m.t))}</div>${m.uk && m.uk !== 'host' ? `<button class="btn sm ghost" data-del="${m.id}" title="Delete">🗑</button><button class="btn sm ghost" data-ban="${esc(m.uk)}" title="Mute this person">🚫</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet.</p>') && atEnd) chat.scrollTop = chat.scrollHeight;
+    if (part('crChat', data.chat.slice(-40).map(m => m.b === 'sys' ? `<div class="msg sys">${esc(emotify(plain(m.t)))}</div>` : `<div class="crowdrow"><div class="grow small">${m.b === 'tip' ? `<b style="color:var(--vip)">${money(m.amt)}</b> ` : ''}<b style="color:${esc(m.c || '#fff')}">${esc(m.n)}</b>: ${esc(emotify(m.t))}</div>${m.uk && m.uk !== 'host' ? `<button class="btn sm ghost ic1" data-del="${m.id}" title="Delete" aria-label="Delete this message">${ic('trash')}</button><button class="btn sm ghost ic1" data-ban="${esc(m.uk)}" title="Mute this person" aria-label="Mute this person">${ic('ban')}</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet.</p>') && atEnd) chat.scrollTop = chat.scrollHeight;
     part('crCrowdH', `Virtual crowd · ${data.count}`);
-    part('crCrowdP', `Peak ${data.peak} · ${data.cityCount || 0} ${data.cityCount === 1 ? 'city' : 'cities'}. Tap 📣 to send a fan a shoutout that pops up on their phone and on the venue screen.`);
-    part('crCrowd', data.crowd.length ? data.crowd.map(p => `<div class="crowdrow"><span>${p.t === 'vip' ? '💎' : '🎟'}</span><div class="grow"><b>${esc(p.n)}</b> <span class="muted">${esc([p.city, p.region].filter(Boolean).join(', '))}</span>${p.screens > 1 ? ` <span class="muted">· ${p.screens} screens</span>` : ''}</div><button class="btn sm" data-shout="${esc(p.uk)}" data-name="${esc(p.n)}" data-city="${esc(p.city || '')}">📣</button></div>`).join('') : '<p class="muted">Nobody watching yet. When fans open the stream they show up here.</p>');
+    part('crCrowdP', `Peak ${data.peak} · ${data.cityCount || 0} ${data.cityCount === 1 ? 'city' : 'cities'}. Tap ${ic('megaphone')}to send a fan a shoutout that pops up on their phone and on the venue screen.`);
+    part('crCrowd', data.crowd.length ? data.crowd.map(p => `<div class="crowdrow"><span>${p.t === 'vip' ? ic('vip') : ic('ticket')}</span><div class="grow"><b>${esc(p.n)}</b> <span class="muted">${esc([p.city, p.region].filter(Boolean).join(', '))}</span>${p.screens > 1 ? ` <span class="muted">· ${p.screens} screens</span>` : ''}</div><button class="btn sm ic1" data-shout="${esc(p.uk)}" aria-label="Send ${esc(p.n)} a shoutout" data-name="${esc(p.n)}" data-city="${esc(p.city || '')}">${ic('megaphone')}</button></div>`).join('') : '<p class="muted">Nobody watching yet. When fans open the stream they show up here.</p>');
     part('crCities', data.cities.length ? `<div class="sep"></div><div class="small steel">${data.cities.slice(0, 12).map(c => `${esc(c.label)} (${c.n})`).join(' · ')}</div>` : '');
     const ru = $('#roomUrl'), srv = (s.vipRoom || {}).url || '';    // the room link follows the server unless you're editing it
     if (ru && document.activeElement !== ru && (roomSeen === null || ru.value === roomSeen)) ru.value = srv;
@@ -324,9 +366,9 @@ async function controlView(id) {
         ${DJ ? '' : `<a class="btn sm" href="${esc(data.screenUrl)}" target="_blank">Open venue screen</a>
         <button class="btn sm" data-copy="${esc(screenUrl)}" data-msg="Venue screen link copied. Open it on the projector computer.">Copy venue screen link</button>`}
         <button class="btn sm" data-copy="${esc(site + data.overlayUrl)}" data-msg="Overlay link copied. In OBS: + Browser source, paste it, 1920 x 1080.">Copy OBS overlay link</button>
-        ${DJ ? '' : `<button class="btn sm" data-go="#email/live-${s.id}">✉️ Email fans: we're live</button>`}
+        ${DJ ? '' : `<button class="btn sm" data-go="#email/live-${s.id}">${ic('mail')}Email fans: we're live</button>`}
         <button class="btn sm ghost" data-go="#edit/${s.id}">Edit show</button>`);
-    part('crCodes', data.codes.map(c => `<div class="crowdrow"><div class="grow"><b>${esc(c.code)}</b> ${c.tier === 'vip' ? '<span class="pill vip">VIP</span>' : '<span class="pill">GA</span>'} <span class="muted small">${c.used}/${c.max} used${c.label ? ' · ' + esc(c.label) : ''}</span></div><button class="btn sm" data-copy="${esc(`${site}/watch/${s.slug}?code=${encodeURIComponent(c.code)}`)}" data-msg="Code link copied">Copy link</button><button class="btn sm ghost" data-rmcode="${esc(c.code)}">✕</button></div>`).join('') || '<p class="muted small">No codes yet.</p>');
+    part('crCodes', data.codes.map(c => `<div class="crowdrow"><div class="grow"><b>${esc(c.code)}</b> ${c.tier === 'vip' ? '<span class="pill vip">VIP</span>' : '<span class="pill">GA</span>'} <span class="muted small">${c.used}/${c.max} used${c.label ? ' · ' + esc(c.label) : ''}</span></div><button class="btn sm" data-copy="${esc(`${site}/watch/${s.slug}?code=${encodeURIComponent(c.code)}`)}" data-msg="Code link copied">Copy link</button><button class="btn sm ghost ic1" data-rmcode="${esc(c.code)}" aria-label="Delete the code ${esc(c.code)}">${ic('close')}</button></div>`).join('') || '<p class="muted small">No codes yet.</p>');
     // after the show
     part('crResults', `<div class="kpi"><b>${data.peak}</b><span>Peak crowd</span></div>
         <div class="kpi"><b>${data.cityCount || 0}</b><span>Cities</span></div>
@@ -334,10 +376,11 @@ async function controlView(id) {
         <div class="kpi"><b>${money(sales.gross)}</b><span>Ticket sales</span></div>
         <div class="kpi"><b>${money(sales.tips)}</b><span>${sales.tipCount} tips</span></div>
         ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest Texas cut</span></div>` : ''}`);
-    part('crSales', sales.recent.map(x => `<div class="crowdrow small"><div class="grow">${x.kind === 'tip' ? '🔥 Tip' : x.tier === 'vip' ? (x.upgrade ? '💎 VIP upgrade' : '💎 VIP') : '🎟 Ticket'} · ${esc(x.name || '')} <span class="muted">${esc(x.email || '')}</span>${x.msg ? `<div class="muted">"${esc(x.msg)}"</div>` : ''}</div><b>${money(x.amount)}</b></div>`).join('') || '<p class="muted small">No sales yet.</p>');
+    part('crSales', sales.recent.map(x => `<div class="crowdrow small"><div class="grow">${x.kind === 'tip' ? ic('flame') + 'Tip' : x.tier === 'vip' ? (x.upgrade ? ic('vip') + 'VIP upgrade' : ic('vip') + 'VIP') : ic('ticket') + 'Ticket'} · ${esc(x.name || '')} <span class="muted">${esc(x.email || '')}</span>${x.msg ? `<div class="muted">"${esc(x.msg)}"</div>` : ''}</div><b>${money(x.amount)}</b></div>`).join('') || '<p class="muted small">No sales yet.</p>');
     // which tab: the one you picked for this part of the show, or the one that fits where the show is
     const pk = picked();
     setTab(pk && pk.st === s.status && CR_TABS.some(([k]) => k === pk.tab) ? pk.tab : crTabFor(s.status));
+    window.mtlControl = data; window.dispatchEvent(new CustomEvent('mtl:control', { detail: data }));   // room.js: the show checklist (it may load after this)
   };
   const paintStream = () => {
     const si = streamInfo, box = $('#streamBox'); if (!box) return;
@@ -354,7 +397,7 @@ async function controlView(id) {
   };
   $('#cr').addEventListener('click', async e => {
     const tb = e.target.closest('#crtabs [data-crtab]'); // only the tab buttons: #app carries data-crtab too (for the CSS), so a bare [data-crtab] matched every tap
-    if (tb) { setTab(tb.dataset.crtab, true); const bar = $('#crtabs'); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' }); return }
+    if (tb) { setTab(tb.dataset.crtab, true); const bar = $('#crtabs'); const head = $('.top'), top = head ? head.offsetHeight : 0; if (bar && bar.getBoundingClientRect().top <= top + 1) scrollTo({ top: $('#crStats').getBoundingClientRect().bottom + scrollY - top }); return }
     const t = e.target.closest('button'); if (!t) return;
     const s = data && data.show;
     try {
@@ -363,7 +406,7 @@ async function controlView(id) {
         const st = t.dataset.status;
         if (st === 'live' && !confirm('Go live now? Ticket holders will see the stream right away.')) return;
         if (st === 'ended' && !confirm('End the show for everyone?')) return;
-        busy(t, true); await A('status', { id, status: st }); toast(st === 'live' ? "You're LIVE 🔴" : st === 'ended' ? 'Show ended' : 'Back to scheduled'); return load();
+        busy(t, true); await A('status', { id, status: st }); toast(st === 'live' ? "You're LIVE " : st === 'ended' ? 'Show ended' : 'Back to scheduled'); return load();
       }
       if (t.id === 'loadStream') { busy(t, true); streamInfo = await A('stream', { id }); return paintStream() }
       if (t.id === 'prevBtn') {
@@ -376,11 +419,11 @@ async function controlView(id) {
       }
       if (t.dataset.shout !== undefined) return shoutModal({ uk: t.dataset.shout, name: t.dataset.name, city: t.dataset.city });
       if (t.id === 'allShout') return shoutModal({ all: true });
-      if (t.dataset.wave) { busy(t, true); await A('wave', { id, wave: t.dataset.wave, approve: !!t.dataset.ok }); toast(t.dataset.ok ? 'On the big screen 👋' : 'Skipped'); return load() }
+      if (t.dataset.wave) { busy(t, true); await A('wave', { id, wave: t.dataset.wave, approve: !!t.dataset.ok }); toast(t.dataset.ok ? 'On the big screen ' : 'Skipped'); return load() }
       if (t.dataset.slow !== undefined) { await A('slow', { id, seconds: +t.dataset.slow }); return load() }
       if (t.dataset.del) { await A('chatdel', { id, msg: +t.dataset.del }); toast('Message deleted'); return load() }
       if (t.dataset.ban) { if (!confirm('Mute this person in chat for this show?')) return; await A('chatban', { id, uk: t.dataset.ban }); toast('Muted'); return load() }
-      if (t.id === 'roomBtn') { const open = !(s.vipRoom && s.vipRoom.open); busy(t, true); await A('room', { id, url: $('#roomUrl').value, open }); toast(open ? 'VIP room is open 💎' : 'VIP room closed'); return load() }
+      if (t.id === 'roomBtn') { const open = !(s.vipRoom && s.vipRoom.open); busy(t, true); await A('room', { id, url: $('#roomUrl').value, open }); toast(open ? 'VIP room is open ' : 'VIP room closed'); return load() }
       if (t.dataset.rmcode) { if (!confirm('Delete this code? People who already used it keep their access.')) return; await A('code', { id, remove: t.dataset.rmcode }); return load() }
       if (t.id === 'syncSales') { busy(t, true); const r = await A('syncsales', { id }); toast(`Checked Stripe: ${r.checked} sales for this show`); await load(); return busy(t, false) }
       if (t.id === 'revokeBtn') { const em = prompt('Email on the ticket to cancel (refund it in Stripe too):'); if (!em) return; await A('revoke', { id, email: em }); toast('Ticket cancelled'); return load() }
@@ -396,8 +439,8 @@ async function controlView(id) {
   });
   function shoutModal(p) {
     const s = data.show;
-    const def = p.all ? `Thank you to everyone watching from home! 🔥` : `${p.name}${p.city ? ' in ' + p.city : ''}, we see you! 🔥`;
-    modal(`<h3>📣 Shoutout${p.all ? ' to everyone' : ' to ' + esc(p.name)}</h3><p class="steel">${p.all ? 'Pops up on every phone in the virtual crowd.' : 'Pops up full-screen on their phone.'}</p>
+    const def = p.all ? `Thank you to everyone watching from home!` : `${p.name}${p.city ? ' in ' + p.city : ''}, we see you!`;
+    modal(`<h3>${ic('megaphone')}Shoutout${p.all ? ' to everyone' : ' to ' + esc(p.name)}</h3><p class="steel">${p.all ? 'Pops up on every phone in the virtual crowd.' : 'Pops up full-screen on their phone.'}</p>
       <form id="sf"><label class="field"><span>Message</span><textarea name="msg" maxlength="160" required>${esc(def)}</textarea></label>
       <label class="field"><span>From</span><input type="text" name="from" maxlength="60" value="${esc(s.artist || 'Manifest Texas')}"></label>
       <label class="check"><input type="checkbox" name="screen" checked> <span>Also show it on the venue screen</span></label>
@@ -406,8 +449,8 @@ async function controlView(id) {
       onOpen: (m, close) => m.querySelector('#sf').addEventListener('submit', async e => {
         e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
         try {
-          if (p.all) { const r = await A('announce', { id, message: f.msg.value, screen: f.screen.checked }); toast(`Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'} 📣`) }
-          else { await A('shoutout', { id, uk: p.uk, name: p.name, city: p.city, message: f.msg.value, from: f.from.value, screen: f.screen.checked, chat: f.chat.checked }); toast(`Shoutout sent to ${p.name} 📣`) }
+          if (p.all) { const r = await A('announce', { id, message: f.msg.value, screen: f.screen.checked }); toast(`Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}`) }
+          else { await A('shoutout', { id, uk: p.uk, name: p.name, city: p.city, message: f.msg.value, from: f.from.value, screen: f.screen.checked, chat: f.chat.checked }); toast(`Shoutout sent to ${p.name}`) }
           close(); load();
         } catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
       })
@@ -420,9 +463,9 @@ async function controlView(id) {
 
 /* ---------- email & fans ---------- */
 const TEMPLATES = {
-  live: s => ({ subject: `🔴 LIVE NOW: ${s.artist || s.title}`, preview: 'Tap in from your phone. The virtual crowd is filling up.', headline: `${s.artist || s.title} is live`, body: `We're live right now${s.venue ? ' from ' + s.venue : ''}. Grab a virtual ticket and join the virtual crowd. Chat with everyone, send a wave to the venue screen, and you might get a shoutout from the stage.\n\nSee you inside.`, button: 'Watch live', link: `${location.origin}/watch/${s.slug}` }),
-  onsale: s => ({ subject: `${s.artist || s.title}: virtual tickets are on sale`, preview: `${when(s.startsAt)} · watch from anywhere`, headline: `${s.artist || s.title} · live from your phone`, body: `Can't make it out? Watch ${s.artist || s.title} live${s.venue ? ' from ' + s.venue : ''} on ${when(s.startsAt)}.\n\nVirtual tickets ${s.ga.price ? 'are ' + money(s.ga.price) : 'are free'}${s.vip && s.vip.enabled ? `, and VIP (${money(s.vip.price)}) gets you a virtual meet & greet with the artist` : ''}.`, button: 'Get your ticket', link: `${location.origin}/watch/${s.slug}` }),
-  replay: s => ({ subject: `Replay is up: ${s.artist || s.title}`, preview: 'Missed it? Watch it back.', headline: 'The replay is up', body: `Missed ${s.artist || s.title}? Ticket holders can watch the replay now.`, button: 'Watch the replay', link: `${location.origin}/watch/${s.slug}` }),
+  live: s => ({ subject: `LIVE NOW: ${billing(s)[0]}`, preview: 'Tap in from your phone. The virtual crowd is filling up.', headline: `${billing(s)[0]} is live`, body: `We're live right now${s.venue ? ' from ' + s.venue : ''}. Grab a virtual ticket and join the virtual crowd. Chat with everyone, send a wave to the venue screen, and you might get a shoutout from the stage.\n\nSee you inside.`, button: 'Watch live', link: `${location.origin}/watch/${s.slug}` }),
+  onsale: s => ({ subject: `${billing(s)[0]}: virtual tickets are on sale`, preview: `${when(s.startsAt)} · watch from anywhere`, headline: `${billing(s)[0]} · live from your phone`, body: `Can't make it out? Watch ${billing(s)[0]} live${s.venue ? ' from ' + s.venue : ''} on ${when(s.startsAt)}.\n\nVirtual tickets ${s.ga.price ? 'are ' + money(s.ga.price) : 'are free'}${s.vip && s.vip.enabled ? `, and VIP (${money(s.vip.price)}) gets you a virtual meet & greet with the artist` : ''}.`, button: 'Get your ticket', link: `${location.origin}/watch/${s.slug}` }),
+  replay: s => ({ subject: `Replay is up: ${billing(s)[0]}`, preview: 'Missed it? Watch it back.', headline: 'The replay is up', body: `Missed ${billing(s)[0]}? Ticket holders can watch the replay now.`, button: 'Watch the replay', link: `${location.origin}/watch/${s.slug}` }),
   custom: () => ({ subject: '', preview: '', headline: '', body: '', button: 'See shows', link: location.origin })
 };
 async function emailView(arg) {
@@ -444,7 +487,7 @@ async function emailView(arg) {
     <form class="card" id="bf">
       <h2>Send a blast</h2>
       <div class="grid2"><label class="field"><span>Start from</span><select name="tpl"><option value="custom">Blank</option><option value="live">We're live</option><option value="onsale">Tickets on sale</option><option value="replay">Replay is up</option></select></label>
-      <label class="field"><span>Show</span><select name="show">${shows.map(s => `<option value="${s.id}">${esc(s.artist || s.title)} · ${esc(s.when)}</option>`).join('') || '<option value="">No shows yet</option>'}</select></label></div>
+      <label class="field"><span>Show</span><select name="show">${shows.map(s => `<option value="${s.id}">${esc(billing(s)[0])} · ${esc(s.when)}</option>`).join('') || '<option value="">No shows yet</option>'}</select></label></div>
       <label class="field"><span>Send to</span><select name="audience"><option value="all">Everyone on the list${mcx ? ` (${mcx.members})` : ''}</option>${(fans.tags || []).map(t => `<option value="tag:${esc(t.name)}">Tag: ${esc(t.name)} (${t.count})</option>`).join('')}</select></label>
       <label class="field"><span>Subject</span><input type="text" name="subject" maxlength="150" required></label>
       <label class="field"><span>Preview text</span><input type="text" name="preview" maxlength="150"></label>
@@ -499,7 +542,7 @@ async function emailView(arg) {
     const label = f.audience.options[f.audience.selectedIndex].text;
     if (!confirm(`Send "${f.subject.value}" to ${label}?\n\nThis goes out right away and can't be undone.`)) return;
     busy(b, true, 'Sending…'); $('#bErr').textContent = '';
-    try { const r = await A('blast', { ...payload(), mode: 'send', campaign }); store.del('mtl:draft'); toast(`Blast sent${r.count ? ' to ' + r.count + ' people' : ''} ✉️`); emailView() }
+    try { const r = await A('blast', { ...payload(), mode: 'send', campaign }); store.del('mtl:draft'); toast(`Blast sent${r.count ? ' to ' + r.count + ' people' : ''}`); emailView() }
     catch (err) { $('#bErr').textContent = err.message; busy(b, false) }
   });
   $('#imf').addEventListener('submit', async e => {
@@ -517,7 +560,7 @@ async function emailView(arg) {
 function embedSnippet() {
   return `<form id="mtl-follow" style="display:flex;gap:8px;flex-wrap:wrap">
   <input name="email" type="email" placeholder="Your email" required style="padding:12px;border-radius:8px;border:1px solid #444;flex:1">
-  <button style="padding:12px 18px;border-radius:999px;border:0;background:#e9edf1;font-weight:700">Get show alerts</button>
+  <button style="padding:12px 18px;border-radius: 2px;border:0;background:#d9b978;color:#161005;font-weight:700">Get show alerts</button>
 </form>
 <script>
 document.getElementById('mtl-follow').addEventListener('submit', function (e) {
@@ -531,7 +574,7 @@ document.getElementById('mtl-follow').addEventListener('submit', function (e) {
 
 /* ---------- setup ---------- */
 async function setupView() {
-  app.innerHTML = `${nav('setup')}<h1>Setup</h1><p class="steel">Each piece turns on part of the site. Green means it's working.</p><div class="card" id="sv"><div class="empty">Checking every connection…</div></div>`;
+  app.innerHTML = `${nav('setup')}<div class="pagehead"><h1>Setup</h1><p>Each piece turns on part of the site. What needs you comes first; the rest is working.</p></div><div class="card" id="sv"><div class="empty">Checking every connection…</div></div>`;
   let c;
   try { c = await A('check') } catch (e) { $('#sv').innerHTML = `<p class="err">${esc(e.message)}</p>`; return }
   const env = 'https://vercel.com/manifest-texas/manifest-texas-live/settings/environment-variables';
@@ -552,12 +595,12 @@ const kindSelect = (v = '') => `<label class="field"><span>What you do</span><se
 const money0 = c => money(c || 0);
 function payoutBanner() {
   if (!DJ || !me || me.member || me.payouts.ready) return '';
-  return `<div class="vipbanner" style="margin:0 0 14px"><span style="font-size:22px">\u{1F4B8}</span><div class="grow"><b>Set up payouts to sell tickets and get tips</b><div class="small steel">Free streams work now. Paid tickets and tips open once Stripe can pay you.</div></div><a class="btn vip sm" href="#me">Set up</a></div>`;
+  return `<div class="vipbanner" style="margin:0 0 14px">${ic('cash')}<div class="grow"><b>Set up payouts to sell tickets and get tips</b><div class="small steel">Free streams work now. Paid tickets and tips open once Stripe can pay you.</div></div><a class="btn vip sm" href="#me">Set up</a></div>`;
 }
 
 function djLoginView() {
-  app.innerHTML = `<div class="card" style="max-width:560px;margin:24px auto">
-    <h1>Artist Studio</h1><p class="steel" style="margin:6px 0 14px">Rappers, singers, DJs, bands and comedians: stream your shows on Manifest Texas Live. Fans watch on their phones, buy tickets and tip. Your share goes straight to your bank. Managers and agents log in here too.</p>
+  app.innerHTML = `<div class="door wide">${SEAL}
+    <h1>Artist Studio</h1><p>Rappers, singers, DJs, bands and comedians: stream your shows, sell tickets and get tipped. Your share goes straight to your bank. Managers and agents log in here too.</p>
     <div class="seg"><button data-m="login" class="on">Log in</button><button data-m="apply">Apply to stream</button></div>
     <div id="dm"></div></div>`;
   const show = m => { $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); m === 'apply' ? applyForm() : loginForm() };
@@ -607,7 +650,7 @@ async function applyForm() {
 }
 function signIn(tok, hash = '') { token = tok; store.set(TK, tok); history.replaceState(null, '', location.pathname + hash); route() }
 function resetView(tok) {
-  app.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto"><h1>New password</h1><p class="steel">Pick a new password for your artist account.</p>
+  app.innerHTML = `<div class="door">${SEAL}<h1>New password</h1><p>Pick a new password for your artist account.</p>
     <form id="rf"><label class="field"><span>New password</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required></label><button class="btn primary block">Save and log in</button><p class="err"></p></form></div>`;
   $('#rf').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
@@ -631,7 +674,7 @@ async function djRoute(view, id) {
     if (view === 'edit' && canRun()) return editView(id);
     if (view === 'setup' && canRun()) return djSetupView();
     if (view === 'team' || view === 'me') return memberTeam({ app, token, nav: nav('team'), setToken });
-    return showsView();
+    return view === 'cal' ? opening(view) : showsView();
   }
   if (me.dj.status !== 'approved') return view === 'me' ? meView() : pendingView();
   if (view === 'team') return artistTeam({ app, token, nav: nav('team'), fee: me.fee });
@@ -639,7 +682,7 @@ async function djRoute(view, id) {
   if (view === 'edit') return editView(id);
   if (view === 'me') return meView();
   if (view === 'setup') return djSetupView();
-  return showsView();
+  return view === 'cal' ? opening(view) : showsView();
 }
 function pendingView() {
   app.innerHTML = `<div class="card" style="max-width:560px;margin:24px auto;text-align:center">
@@ -737,7 +780,7 @@ async function djsView() {
   const by = st => r.djs.filter(d => d.status === st);
   const pend = by('pending'), ok = by('approved'), off = r.djs.filter(d => d.status === 'rejected' || d.status === 'suspended');
   const head = d => `<div class="row" style="align-items:flex-start"><div class="avatar sm" style="${d.avatar ? `background-image:url('${esc(d.avatar)}')` : ''}">${d.avatar ? '' : esc((d.name || '?')[0])}</div><div class="grow"><b>${esc(d.name)}</b> <span class="muted">@${esc(d.handle)}</span><div class="small steel">${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div><div class="small muted">${esc(d.email)}</div></div></div>`;
-  const links = d => [d.links.instagram ? `<a class="btn sm" href="https://instagram.com/${encodeURIComponent(d.links.instagram)}" target="_blank">Instagram</a>` : '', d.links.spotify ? `<a class="btn sm" href="${esc(d.links.spotify)}" target="_blank">Spotify</a>` : '', d.links.soundcloud ? `<a class="btn sm" href="${esc(d.links.soundcloud)}" target="_blank">SoundCloud</a>` : '', d.mix ? `<a class="btn sm" href="${esc(d.mix)}" target="_blank">▶ Listen</a>` : ''].join('');
+  const links = d => [d.links.instagram ? `<a class="btn sm" href="https://instagram.com/${encodeURIComponent(d.links.instagram)}" target="_blank">Instagram</a>` : '', d.links.spotify ? `<a class="btn sm" href="${esc(d.links.spotify)}" target="_blank">Spotify</a>` : '', d.links.soundcloud ? `<a class="btn sm" href="${esc(d.links.soundcloud)}" target="_blank">SoundCloud</a>` : '', d.mix ? `<a class="btn sm" href="${esc(d.mix)}" target="_blank">${ic('play')}Listen</a>` : ''].join('');
   $('#dv').innerHTML = `
   <div class="panelgrid">
     <div class="card"><h2>Your cut</h2><p class="small steel" style="margin-top:-4px">Manifest Texas keeps this share of every artist ticket and tip. The rest goes straight to the artist's bank (and their manager's or agent's cut to theirs) through Stripe Connect. Stripe's card fee comes out of your cut.</p>

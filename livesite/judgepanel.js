@@ -6,6 +6,7 @@
 //   - Mute, camera off, leave. The page checks in every 5 seconds (jbeat), which also says who else is in and whether you're on air.
 // The server side is the live site's api/panel.js (jview, jcam, jbeat); the player for fans is stage.js (kind 'panel').
 import { api, esc, toast, net } from './common.js';
+import { ic } from './icons.js';
 import { publishWhip, mountWhep } from './whep.js';
 
 const BEAT = 5000, VIDEO = { kbps: 300, audioKbps: 32 };
@@ -38,11 +39,11 @@ function paintAir() { const el = P.box && P.box.querySelector('[data-p=air]'); i
 function paint() {
   const v = P.view; if (!v) return;
   const others = v.others || [], inNow = others.filter(o => o.live);
-  if (!v.ready) { set(`<h3>🎙 The judges' panel</h3><p class='fine'>The judges' cameras aren't set up yet. Ask the host.</p>`); return }
+  if (!v.ready) { set(`<h3>${ic('mic')}The judges' panel</h3><p class='fine'>The judges' cameras aren't set up yet. Ask the host.</p>`); return }
   if (!P.liteSet) { P.liteSet = true; P.lite = net.lite }   // a weak signal starts you on sound only; the box is yours after that
   if (!P.joined) {
     const lite = P.lite;
-    set(`<h3>🎙 The judges' panel</h3>
+    set(`<h3>${ic('mic')}The judges' panel</h3>
       <p class='sub'>After the mixes, talk it over live with the other judges, like a video call. When the host puts the panel on air, fans see and hear you on the show and in the VR Judges' Chamber.</p>
       <button type='button' class='btn primary pjoin' data-x='join'${P.joining ? ' disabled' : ''}>${P.joining ? 'Joining…' : 'Join the panel'}</button>
       <label class='check plite'><input type='checkbox' name='lite'${lite ? ' checked' : ''}><span>Sound only: your camera off and the other judges as sound. For a weak signal.</span></label>
@@ -51,7 +52,7 @@ function paint() {
   }
   // in the booth: the tiles stay put (a camera can't be redrawn), only the bits around them change
   if (!P.box.querySelector('.pgrid')) {
-    set(`<h3>🎙 The judges' panel</h3><p class='pair' data-p='air' role='status'></p>
+    set(`<h3>${ic('mic')}The judges' panel</h3><p class='pair' data-p='air' role='status'></p>
       <div class='pgrid' data-p='grid'><div class='ptile me' data-id='me'><video muted playsinline autoplay></video><span class='pname'>You</span><span class='poff'>Camera off</span></div></div>
       <div class='pctl'>
         <button type='button' class='btn sm' data-x='mic' aria-pressed='false'></button>
@@ -62,8 +63,8 @@ function paint() {
     const me = P.box.querySelector('.ptile.me video'); if (me && P.stream) { me.srcObject = P.stream; me.play().catch(() => { }) }
   }
   const mic = P.box.querySelector('[data-x=mic]'), cam = P.box.querySelector('[data-x=cam]');
-  if (mic) { mic.textContent = P.mic ? '🎙 Mute' : '🔇 Unmute'; mic.setAttribute('aria-pressed', String(!P.mic)) }
-  if (cam) { cam.textContent = P.cam && !P.lite ? '📷 Camera off' : '📷 Camera on'; cam.setAttribute('aria-pressed', String(!P.cam || P.lite)); cam.disabled = P.lite }
+  if (mic) { mic.innerHTML = P.mic ? ic('mic') + 'Mute' : ic('mute') + 'Unmute'; mic.setAttribute('aria-pressed', String(!P.mic)) }
+  if (cam) { cam.innerHTML = P.cam && !P.lite ? ic('camera') + 'Camera off' : ic('camera') + 'Camera on'; cam.setAttribute('aria-pressed', String(!P.cam || P.lite)); cam.disabled = P.lite }
   const meT = P.box.querySelector('.ptile.me'); if (meT) meT.classList.toggle('dark', !P.cam || P.lite);
   paintAir();
 }
@@ -93,7 +94,7 @@ async function connect(t) {
     t.tear = tear; t.tries = 0;
     const v = t.el.querySelector('video');
     if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => { }); toast('Tap the page to hear the other judges') }) }
-    const w = t.el.querySelector('.pwait'); if (w) w.textContent = t.audioOnly ? '🔊 Sound only' : 'Connecting…';
+    const w = t.el.querySelector('.pwait'); if (w) w.innerHTML = t.audioOnly ? ic('sound') + 'Sound only' : 'Connecting…';
     if (v && !t.audioOnly) v.addEventListener('playing', () => { const x = t.el.querySelector('.pwait'); if (x) x.remove() }, { once: true });
   } catch {
     // not live this second (they just joined, or stepped out): try again, slower each time

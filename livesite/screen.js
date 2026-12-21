@@ -1,6 +1,7 @@
 // The projector screen at the venue: how many people are in the virtual crowd, where they are, and their waves, tips and shoutouts.
 // With ?overlay=1 it becomes a see-through OBS overlay for a DJ's stream: a live crowd count plus pop-up alerts.
-import { $, api, esc, money, emotify } from './common.js';
+import { $, api, esc, money, emotify, billing } from './common.js';
+import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || '');
 const k = new URLSearchParams(location.search).get('k') || '';
@@ -47,15 +48,15 @@ const photo = w => `/api/screen?a=photo&slug=${encodeURIComponent(slug)}&k=${enc
 const scoreLine = ev => `${(ev.js || []).map(j => `${j.n} ${j.v == null ? '–' : j.v}`).join(' · ')}${ev.js && ev.js.length ? ' · ' : ''}crowd ${ev.crowd} → ${ev.total}${ev.rank ? ` (#${ev.rank}${ev.of ? ' of ' + ev.of : ''})` : ''}`;
 function spotlight(ev) {
   // The Handoff's big moments: who made a blind mix, and the judges' scores
-  if (ev.type === 'reveal') ev = { ...ev, type: 'shout', head: `🙈 ${ev.n} was…`, icon: '🙈', msg: ev.name, from: ev.c || 'Competition' };
-  else if (ev.type === 'scores') ev = { ...ev, type: 'shout', head: `📊 ${ev.name}`, icon: '📊', msg: scoreLine(ev), from: ev.c || 'Competition' };
+  if (ev.type === 'reveal') ev = { ...ev, type: 'shout', head: `${ev.n} was…`, icon: ic('hidden'), msg: ev.name, from: ev.c || 'Competition' };
+  else if (ev.type === 'scores') ev = { ...ev, type: 'shout', head: `${ev.name}`, icon: ic('chart'), msg: scoreLine(ev), from: ev.c || 'Competition' };
   else if (ev.type === 'ask' || ev.type === 'win') ev = ev.type === 'ask'
-    ? { ...ev, type: 'shout', head: `✋ ${ev.name}${ev.city ? ' in ' + ev.city : ''} asks`, icon: '✋', from: 'Production lesson' }
-    : ev.c ? { ...ev, type: 'shout', head: `🏆 ${ev.name} wins`, icon: '🏆', msg: ev.live ? ev.c : `"${ev.msg}" · ${ev.c}`, from: 'Competition winner' }
-    : { ...ev, type: 'shout', head: `🏆 ${ev.msg}`, icon: '🏆', msg: `by ${ev.name}`, from: 'Flip night winner' };
+    ? { ...ev, type: 'shout', head: `${ev.name}${ev.city ? ' in ' + ev.city : ''} asks`, icon: ic('hand'), from: 'Production lesson' }
+    : ev.c ? { ...ev, type: 'shout', head: `${ev.name} wins`, icon: ic('trophy'), msg: ev.live ? ev.c : `"${ev.msg}" · ${ev.c}`, from: 'Competition winner' }
+    : { ...ev, type: 'shout', head: `${ev.msg}`, icon: ic('trophy'), msg: `by ${ev.name}`, from: 'Flip night winner' };
   const card = ev.type === 'wave'
-    ? `<div class="spot"><div class="ph" ${ev.photo ? `style="background-image:url('${photo(ev.wave)}')"` : ''}>${ev.photo ? '' : '👋'}</div><div class="cap"><b>${esc(ev.name)} says hi! 👋${ev.t === 'vip' ? ' 💎' : ''}</b><span>${esc(ev.city ? 'Watching from ' + ev.city : 'Watching from home')}</span>${ev.msg ? `<q></q>` : ''}</div></div>`
-    : `<div class="spot" style="border-color:var(--chrome)"><div class="ph" style="font-size:20vh">${ev.icon || '📣'}</div><div class="cap"><b>${ev.head ? esc(ev.head) : `Shoutout to ${esc(ev.name || 'you')}${ev.city ? ' in ' + esc(ev.city) : ''}`}</b><q></q><span>— ${esc(ev.from || '')}</span></div></div>`;
+    ? `<div class="spot"><div class="ph" ${ev.photo ? `style="background-image:url('${photo(ev.wave)}')"` : ''}>${ev.photo ? '' : ic('hand')}</div><div class="cap"><b>${esc(ev.name)} says hi! ${ic('hand')}${ev.t === 'vip' ? ' ' + ic('vip') : ''}</b><span>${esc(ev.city ? 'Watching from ' + ev.city : 'Watching from home')}</span>${ev.msg ? `<q></q>` : ''}</div></div>`
+    : `<div class="spot" style="border-color:var(--chrome)"><div class="ph" style="font-size:20vh">${ev.icon || ic('megaphone')}</div><div class="cap"><b>${ev.head ? esc(ev.head) : `Shoutout to ${esc(ev.name || 'you')}${ev.city ? ' in ' + esc(ev.city) : ''}`}</b><q></q><span>— ${esc(ev.from || '')}</span></div></div>`;
   const wrap = document.createElement('div'); wrap.innerHTML = card;
   const q = wrap.querySelector('q'); if (q) q.textContent = emotify(ev.msg || '');
   const feed = $('#feed'); const old = feed.querySelector('.spot'); if (old) old.remove();
@@ -64,24 +65,24 @@ function spotlight(ev) {
 function idleCard() {
   const feed = $('#feed'); const old = feed.querySelector('.spot'); if (old) old.remove();
   const d = document.createElement('div'); d.className = 'spot'; d.style.borderColor = 'var(--line2)';
-  d.innerHTML = `<div class="ph" style="font-size:3.4vh;text-align:center;padding:3vh;color:var(--steel)"><div><div style="font-size:14vh">👋</div><b style="font:900 5vh/1.1 var(--display);color:#fff;text-transform:uppercase">Wave to the room</b><br>Watching from home? Tap "Wave to the venue" on the stream and your selfie can show up right here.</div></div>`;
+  d.innerHTML = `<div class="ph" style="font-size:3.4vh;text-align:center;padding:3vh;color:var(--steel)"><div><div style="font-size:14vh">${ic('hand')}</div><b style="font: 400 5vh/1.1 var(--display);color:#fff;text-transform:uppercase">Wave to the room</b><br>Watching from home? Tap "Wave to the venue" on the stream and your selfie can show up right here.</div></div>`;
   feed.prepend(d);
 }
 function eventLine(ev) {
-  if (ev.type === 'tip') return { cls: 'tip', html: `🔥 <b>${esc(ev.name)}</b> tipped <b>${money(ev.amount)}</b>${ev.msg ? ': ' + esc(emotify(ev.msg)) : ''}` };
-  if (ev.type === 'vip') return { cls: '', html: `💎 <b>${esc(ev.name)}</b> just went VIP` };
-  if (ev.type === 'live') return { cls: '', html: '🔴 <b>We are live</b> to the virtual crowd' };
-  if (ev.type === 'room') return { cls: '', html: '💎 <b>VIP meet &amp; greet</b> is open' };
-  if (ev.type === 'shout') return { cls: '', html: `📣 Shoutout to <b>${esc(ev.name || 'you')}</b>${ev.city ? ' in ' + esc(ev.city) : ''}` };
-  if (ev.type === 'wave') return { cls: '', html: `👋 <b>${esc(ev.name)}</b> waved${ev.city ? ' from ' + esc(ev.city) : ''}` };
-  if (ev.type === 'ask') return { cls: '', html: `✋ <b>${esc(ev.name)}</b>${ev.city ? ' in ' + esc(ev.city) : ''} asks${ev.msg ? ': ' + esc(ev.msg) : ''}` };
-  if (ev.type === 'flip') return { cls: '', html: ev.c ? (ev.live ? `🎧 On now: <b>${esc(ev.name)}</b>` : `🎧 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}`) : `🔥 Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
-  if (ev.type === 'win') return { cls: 'tip', html: ev.c ? `🏆 <b>${esc(ev.name)}</b> wins ${esc(ev.c)}` : `🏆 <b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
-  if (ev.type === 'stage') return { cls: '', html: ev.main ? '📺 Back to the <b>main stage</b>' : `📺 On stage: <b>${esc(ev.name)}</b>` };
-  if (ev.type === 'reveal') return { cls: 'tip', html: `🙈 ${esc(ev.n)} was <b>${esc(ev.name)}</b>` };
-  if (ev.type === 'scores') return { cls: '', html: `📊 <b>${esc(ev.name)}</b>: ${esc(scoreLine(ev))}` };
-  if (ev.type === 'baton') return { cls: '', html: ev.track ? `🎵 The baton: <b>${esc(ev.track)}</b>${ev.name ? ` · ${esc(ev.name)} lands on it` : ''}${ev.next ? ` · ${esc(ev.next)} opens with it` : ''}` : `🎵 Baton vote: <b>${(ev.opts || []).map(esc).join(' · ')}</b>` };
-  if (ev.type === 'pyro') return { cls: 'tip', html: `🔥 The crowd maxed the energy meter${ev.name ? ` for <b>${esc(ev.name)}</b>` : ''}` };
+  if (ev.type === 'tip') return { cls: 'tip', html: `${ic('flame')}<b>${esc(ev.name)}</b> tipped <b>${money(ev.amount)}</b>${ev.msg ? ': ' + esc(emotify(ev.msg)) : ''}` };
+  if (ev.type === 'vip') return { cls: '', html: `${ic('vip')}<b>${esc(ev.name)}</b> just went VIP` };
+  if (ev.type === 'live') return { cls: '', html: ic('dot', 'live') + '<b>We are live</b> to the virtual crowd' };
+  if (ev.type === 'room') return { cls: '', html: ic('vip') + '<b>VIP meet &amp; greet</b> is open' };
+  if (ev.type === 'shout') return { cls: '', html: `${ic('megaphone')}Shoutout to <b>${esc(ev.name || 'you')}</b>${ev.city ? ' in ' + esc(ev.city) : ''}` };
+  if (ev.type === 'wave') return { cls: '', html: `${ic('hand')}<b>${esc(ev.name)}</b> waved${ev.city ? ' from ' + esc(ev.city) : ''}` };
+  if (ev.type === 'ask') return { cls: '', html: `${ic('hand')}<b>${esc(ev.name)}</b>${ev.city ? ' in ' + esc(ev.city) : ''} asks${ev.msg ? ': ' + esc(ev.msg) : ''}` };
+  if (ev.type === 'flip') return { cls: '', html: ev.c ? (ev.live ? `${ic('headphones')}On now: <b>${esc(ev.name)}</b>` : `${ic('headphones')}Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}`) : `${ic('flame')}Now playing <b>${esc(ev.msg)}</b> by ${esc(ev.name)}` };
+  if (ev.type === 'win') return { cls: 'tip', html: ev.c ? `${ic('trophy')}<b>${esc(ev.name)}</b> wins ${esc(ev.c)}` : `${ic('trophy')}<b>${esc(ev.msg)}</b> by ${esc(ev.name)} wins flip night` };
+  if (ev.type === 'stage') return { cls: '', html: ev.main ? ic('screen') + 'Back to the <b>main stage</b>' : `${ic('screen')}On stage: <b>${esc(ev.name)}</b>` };
+  if (ev.type === 'reveal') return { cls: 'tip', html: `${ic('hidden')}${esc(ev.n)} was <b>${esc(ev.name)}</b>` };
+  if (ev.type === 'scores') return { cls: '', html: `${ic('chart')}<b>${esc(ev.name)}</b>: ${esc(scoreLine(ev))}` };
+  if (ev.type === 'baton') return { cls: '', html: ev.track ? `${ic('music')}The baton: <b>${esc(ev.track)}</b>${ev.name ? ` · ${esc(ev.name)} lands on it` : ''}${ev.next ? ` · ${esc(ev.next)} opens with it` : ''}` : `${ic('music')}Baton vote: <b>${(ev.opts || []).map(esc).join(' · ')}</b>` };
+  if (ev.type === 'pyro') return { cls: 'tip', html: `${ic('flame')}The crowd maxed the energy meter${ev.name ? ` for <b>${esc(ev.name)}</b>` : ''}` };
   return null;
 }
 function paintFeed() {
@@ -94,10 +95,11 @@ async function tick() {
   try {
     const r = await api(`/api/screen?slug=${encodeURIComponent(slug)}&k=${encodeURIComponent(k)}&since=${since}`);
     const s = r.show;
-    $('#st').textContent = s.artist || s.title;
+    $('#st').textContent = billing(s)[0];
     $('#sl').className = 'pill ' + (s.status === 'live' ? 'live' : '');
     $('#sl').textContent = s.status === 'live' ? 'Live' : s.status === 'ended' ? 'Ended' : 'Starting soon';
-    $('#join').innerHTML = `Watch from anywhere: <b style="color:#fff">${esc(location.host)}/watch/${esc(s.slug)}</b>`;
+    const link = `${location.host}/watch/${s.slug}`;   // a long one can't be typed from across the room: the site shows tonight's show first anyway
+    $('#join').innerHTML = `Watch from anywhere: <b style="color:#fff">${esc(link.length > 42 ? location.host : link)}</b>`;
     animateNum(r.crowd.count);
     $('#lbl').textContent = `in the virtual crowd${r.crowd.cityCount ? ` · ${r.crowd.cityCount} ${r.crowd.cityCount === 1 ? 'city' : 'cities'}` : ''}`;
     drawMap(r.crowd);
@@ -113,7 +115,7 @@ async function tick() {
       if (pool.length) { spotlight(pool[poolIdx++ % pool.length]); spotlightUntil = Date.now() + 9000 }
       else if (!$('#feed .spot')) idleCard();
     }
-    $('#ticker').innerHTML = (r.chat || []).slice(-6).map(m => `<span>${m.b === 'tip' ? '🔥' : m.b === 'vip' ? '💎' : '💬'} <b>${esc(m.n)}</b> ${esc(emotify(m.t || ''))}</span>`).join('') || '<span>Chat from the virtual crowd shows up here.</span>';
+    $('#ticker').innerHTML = (r.chat || []).slice(-6).map(m => `<span>${m.b === 'tip' ? ic('flame') : m.b === 'vip' ? ic('vip') : ic('chat')} <b>${esc(m.n)}</b> ${esc(emotify(m.t || ''))}</span>`).join('') || '<span>Chat from the virtual crowd shows up here.</span>';
     first = false;
   } catch (e) {
     if (e.status === 403 || e.status === 404) { document.body.innerHTML = `<div class="empty" style="margin:40px">${esc(e.message)}</div>`; clearInterval(loop) }
@@ -123,18 +125,18 @@ async function tick() {
 const queue = [];
 let showing = false;
 function alertHtml(ev) {
-  if (ev.type === 'tip') return `<div class="big">🔥 ${esc(ev.name)} tipped ${money(ev.amount)}</div>${ev.msg ? '<q></q>' : ''}`;
-  if (ev.type === 'wave') return `${ev.photo ? `<img src="${photo(ev.wave)}" alt="">` : ''}<div class="big">👋 ${esc(ev.name)} says hi${ev.city ? ' from ' + esc(ev.city) : ''}</div>${ev.msg ? '<q></q>' : ''}`;
-  if (ev.type === 'shout') return `<div class="big">📣 Shoutout to ${esc(ev.name || 'you')}</div><q></q>`;
-  if (ev.type === 'vip') return `<div class="big">💎 ${esc(ev.name)} just went VIP</div>`;
-  if (ev.type === 'ask') return `<div class="big">✋ ${esc(ev.name)} asks</div>${ev.msg ? '<q></q>' : ''}`;
-  if (ev.type === 'flip') return ev.c ? `<div class="big">🎧 ${ev.live ? `On now: ${esc(ev.name)}` : `Now playing: ${esc(ev.msg)} · ${esc(ev.name)}`}</div>` : `<div class="big">🔥 Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
-  if (ev.type === 'win') return ev.c ? `<div class="big">🏆 ${esc(ev.name)} wins ${esc(ev.c)}</div>` : `<div class="big">🏆 ${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
-  if (ev.type === 'stage') return ev.main ? null : `<div class="big">📺 On stage: ${esc(ev.name)}</div>`;
-  if (ev.type === 'reveal') return `<div class="big">🙈 ${esc(ev.n)} was ${esc(ev.name)}</div>`;
-  if (ev.type === 'scores') return `<div class="big">📊 ${esc(ev.name)}: ${esc(scoreLine(ev))}</div>`;
-  if (ev.type === 'baton') return ev.track ? `<div class="big">🎵 The baton: ${esc(ev.track)}</div>` : `<div class="big">🎵 Baton vote in the app</div>`;
-  if (ev.type === 'pyro') return `<div class="big">🔥 The crowd maxed the energy meter</div>`;
+  if (ev.type === 'tip') return `<div class="big">${ic('flame')}${esc(ev.name)} tipped ${money(ev.amount)}</div>${ev.msg ? '<q></q>' : ''}`;
+  if (ev.type === 'wave') return `${ev.photo ? `<img src="${photo(ev.wave)}" alt="">` : ''}<div class="big">${ic('hand')}${esc(ev.name)} says hi${ev.city ? ' from ' + esc(ev.city) : ''}</div>${ev.msg ? '<q></q>' : ''}`;
+  if (ev.type === 'shout') return `<div class="big">${ic('megaphone')}Shoutout to ${esc(ev.name || 'you')}</div><q></q>`;
+  if (ev.type === 'vip') return `<div class="big">${ic('vip')}${esc(ev.name)} just went VIP</div>`;
+  if (ev.type === 'ask') return `<div class="big">${ic('hand')}${esc(ev.name)} asks</div>${ev.msg ? '<q></q>' : ''}`;
+  if (ev.type === 'flip') return ev.c ? `<div class="big">${ic('headphones')}${ev.live ? `On now: ${esc(ev.name)}` : `Now playing: ${esc(ev.msg)} · ${esc(ev.name)}`}</div>` : `<div class="big">${ic('flame')}Now playing: ${esc(ev.msg)} · ${esc(ev.name)}</div>`;
+  if (ev.type === 'win') return ev.c ? `<div class="big">${ic('trophy')}${esc(ev.name)} wins ${esc(ev.c)}</div>` : `<div class="big">${ic('trophy')}${esc(ev.msg)} by ${esc(ev.name)} wins flip night</div>`;
+  if (ev.type === 'stage') return ev.main ? null : `<div class="big">${ic('screen')}On stage: ${esc(ev.name)}</div>`;
+  if (ev.type === 'reveal') return `<div class="big">${ic('hidden')}${esc(ev.n)} was ${esc(ev.name)}</div>`;
+  if (ev.type === 'scores') return `<div class="big">${ic('chart')}${esc(ev.name)}: ${esc(scoreLine(ev))}</div>`;
+  if (ev.type === 'baton') return ev.track ? `<div class="big">${ic('music')}The baton: ${esc(ev.track)}</div>` : `<div class="big">${ic('music')}Baton vote in the app</div>`;
+  if (ev.type === 'pyro') return `<div class="big">${ic('flame')}The crowd maxed the energy meter</div>`;
   return null;
 }
 function nextAlert() {

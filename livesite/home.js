@@ -1,30 +1,60 @@
-import { $, api, esc, money, when, toast, busy, every } from './common.js';
+// The home page: what's live or next (with its DJ competition), every other stream, shows in person, replays, artists, and alerts.
+import { $, api, esc, money, when, toast, busy, every, billing, soon } from './common.js';
+import { crowd } from './crowd.js';
+import { ic } from './icons.js';
 
+const lights = crowd($('#crowd'), { touch: $('#hero') });
+const priceOf = s => s.free ? 'Free' : s.ga.nyp ? `From ${money(Math.max(s.ga.price, 100))}` : money(s.ga.price);
+const watchUrl = s => '/watch/' + encodeURIComponent(s.slug);
 function card(s) {
-  const price = s.free ? 'Free' : s.ga.nyp ? `From ${money(Math.max(s.ga.price, 100))}` : money(s.ga.price);
+  const [name, sub] = billing(s);
   const tags = [
     s.status === 'live' ? '<span class="pill live">Live</span>' : '',
-    s.status === 'live' && s.watching ? `<span class="pill count">👥 ${s.watching}</span>` : '',
+    s.status === 'live' && s.watching ? `<span class="pill count">${ic('users')}${s.watching}</span>` : '',
     s.status === 'ended' && s.replay ? '<span class="pill">Replay</span>' : '',
     s.vip ? '<span class="pill vip">VIP</span>' : ''
   ].join('');
-  return `<a class="showcard ${s.status === 'live' ? 'is-live' : ''}" href="/watch/${encodeURIComponent(s.slug)}">
-    <div class="art" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(s.artist || s.title)}</div>`}<div class="tags">${tags}</div></div>
-    <div class="meta"><h3>${esc(s.artist || s.title)}</h3>${s.dj ? '<p class="djtag">Artist stream</p>' : ''}<p>${esc([s.title && s.title !== s.artist ? s.title : '', s.venue].filter(Boolean).join(' · '))}</p><p>${esc(when(s.startsAt))} · ${price}</p></div>
+  return `<a class="showcard ${s.status === 'live' ? 'is-live' : ''}" href="${watchUrl(s)}">
+    <div class="art" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(name)}</div>`}<div class="tags">${tags}</div></div>
+    <div class="meta"><h3>${esc(name)}</h3>${s.dj ? '<p class="djtag">Artist stream</p>' : ''}<p>${esc([sub, s.venue].filter(Boolean).join(' · '))}</p><p>${esc(when(s.startsAt))} · ${priceOf(s)}</p></div>
   </a>`;
 }
 
-async function load() {
-  try {
-    const { shows = [] } = await api('/api/public?a=shows');
-    const live = shows.filter(s => s.status === 'live'), up = shows.filter(s => s.status === 'scheduled'), past = shows.filter(s => s.status === 'ended');
-    $('#liveSec').hidden = !live.length; $('#liveShows').innerHTML = live.map(card).join('');
-    $('#upShows').innerHTML = up.length ? up.map(card).join('') : '<div class="empty">No streams on the calendar yet. <a href="#follow">Get an alert</a> and you\'ll hear first.</div>';
-    $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(card).join('');
-    const watching = live.reduce((a, s) => a + (s.watching || 0), 0);
-    if (live.length) $('#liveCount').innerHTML = `<span class="pill live">Live</span> ${watching} in the virtual crowd`;
-  } catch (e) { $('#upShows').innerHTML = `<div class="empty">${esc(e.message)}</div>` }
+/* ---------- the feature: what's live, or what's next ---------- */
+const TX = 'America/Chicago', parts = iso => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TX, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+const spots = c => { const a = [c.live.left ? `${c.live.left} live` : '', c.mix.left ? `${c.mix.left} mix` : ''].filter(Boolean); return a.length ? `${a.join(' and ')} spot${c.live.left + c.mix.left === 1 ? '' : 's'} left` : 'Full: join the waitlist' };
+const compRow = (c, name) => `<a class="fdj" href="/compete/${encodeURIComponent(c.slug)}">${ic('headphones')}<span><b>${esc(name || c.title)}</b><small>${esc(name ? spots(c) : `${c.when} · ${spots(c)}`)}</small></span><em>${c.approve ? 'Apply' : 'Sign up'}</em></a>`;
+function feature(s, c) {
+  const live = s.status === 'live', d = parts(s.startsAt), [name, sub] = billing(s), time = d.minute === '00' ? d.hour : `${d.hour}:${d.minute}`;
+  return `<article class="feat">
+    <a class="fart${s.poster ? '' : ' none'}" href="${watchUrl(s)}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(name)} flyer">` : esc(name)}</a>
+    <div class="fhead">${live ? `<span class="pill live">Live</span>${s.watching ? ` <span class="pill count">${ic('users')}${s.watching}</span>` : ''}` : `<span class="kick">${soon(s.startsAt)}</span>`}
+      <h2><a href="${watchUrl(s)}">${esc(name)}</a></h2><p>${esc([sub, s.venue, s.city].filter(Boolean).join(' · '))}</p></div>
+    <div class="fgo"><dl class="fwhen"><div><dt>${esc(d.weekday)}, ${esc(d.month)}</dt><dd>${esc(d.day)}</dd></div><div><dt>Texas time</dt><dd>${esc(time)} ${esc(d.dayPeriod)}</dd></div><div><dt>Ticket</dt><dd>${esc(priceOf(s).replace('From ', ''))}${s.ga && s.ga.nyp && !s.free ? '+' : ''}</dd></div></dl>
+      <div class="acts"><a class="btn ${live ? 'live' : 'primary'}" href="${watchUrl(s)}">${live ? 'Watch now' : s.free ? 'Get my free ticket' : 'Get my ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">${ic('vr')}VR</a></div>
+      ${c ? compRow(c, c.title === name ? 'DJs: enter the competition' : `DJs: enter ${c.title}`) : ''}</div>
+  </article>`;
 }
+
+// shows, then competitions (a competition that's the featured show is offered right there instead of twice)
+let shows = [], comps = [], drawn = '';
+function draw() {
+  const live = shows.filter(s => s.status === 'live'), up = shows.filter(s => s.status === 'scheduled'), past = shows.filter(s => s.status === 'ended');
+  const first = live[0] || up[0], rest = [...live, ...up].filter(s => s !== first), mine = first && comps.find(c => c.slug === first.slug), others = comps.filter(c => c !== mine);
+  const key = JSON.stringify([shows, comps]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
+  $('#feat').innerHTML = first ? feature(first, mine) : '<div class="empty">No streams on the calendar yet. <a href="#follow">Get an alert</a> and you\'ll hear first.</div>';
+  $('#moreSec').hidden = !rest.length; $('#upShows').innerHTML = rest.map(card).join('');
+  $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => compRow(c)).join('');
+  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(card).join('');
+  const watching = live.reduce((a, s) => a + (s.watching || 0), 0);
+  $('#liveCount').innerHTML = live.length ? `<span class="pill live">Live</span> ${watching ? `${watching} here now` : 'Right now'}` : 'Texas shows, live';
+  lights.set(watching);
+}
+async function load() {
+  try { shows = (await api('/api/public?a=shows')).shows || []; draw() }
+  catch (e) { if (!drawn) $('#feat').innerHTML = `<div class="empty">${esc(e.message)}</div>` }
+}
+async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (shows.length || drawn) draw() } catch { } }
 
 $('#followForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -63,18 +93,6 @@ async function loadTexas() {
   } catch { }
 }
 
-// DJ competitions with sign-ups open (api/compete.js): each card goes to its sign-up page
-async function loadComps() {
-  try {
-    const r = await api('/api/compete?a=list'), cs = (r.comps || []).slice(0, 6); if (!cs.length) return;
-    $('#compShows').innerHTML = cs.map(c => { const n = c.live.left + c.mix.left;
-      return `<a class="showcard" href="/compete/${encodeURIComponent(c.slug)}">
-      <div class="art" ${c.poster ? `style="background-image:url('${esc(c.poster)}')"` : ''}>${c.poster ? '' : `<div class="ph">${esc(c.title)}</div>`}<div class="tags"><span class="pill vip">${n ? `${n} spot${n === 1 ? '' : 's'} left` : 'Waitlist'}</span></div></div>
-      <div class="meta"><h3>${esc(c.title)}</h3><p>${esc(c.show && c.show !== c.title ? c.show : 'DJ competition')}</p><p>${esc(c.when)} · ${c.approve ? 'Apply for a spot' : 'Claim a spot'}</p></div></a>` }).join('');
-    $('#compSec').hidden = false;
-  } catch { }
-}
-
-load(); loadDjs(); loadTexas(); loadComps();
-every(60000, loadDjs);
+load(); loadComps(); loadDjs(); loadTexas();
+every(60000, () => { loadDjs(); return loadComps() });
 every(30000, load);

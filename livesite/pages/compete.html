@@ -4,80 +4,96 @@
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
 <title>DJ competitions · Manifest Texas Live</title>
-<meta name='description' content='Claim a spot in a Manifest Texas DJ competition. Play live from your own booth or send a mix. The crowd votes from the show and the VR venue, and industry judges score every set.'>
-<meta name='theme-color' content='#050607'>
+<meta name='description' content='Apply for a spot in a Manifest Texas DJ competition. Play live from your own booth or send a mix. The crowd votes from the show and the VR venue, and industry judges score every set.'>
+<meta name='theme-color' content='#060607'>
 <meta property='og:title' content='DJ competitions · Manifest Texas Live'>
-<meta property='og:description' content='Claim a spot. Play live from your own booth or send a mix. The crowd votes and industry judges score every set.'>
+<meta property='og:description' content='Apply for a spot. Play live from your own booth or send a mix. The crowd votes and industry judges score every set.'>
 <meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/apple-touch-icon.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/icons.js'>
 <style>
-.rhead { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.rhead img { height: 34px; width: auto; }
-.rhead b { font: 800 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 10px; border-left: 1px solid var(--line2); }
+.rhead { display: flex; justify-content: center; align-items: center; gap: 11px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.rhead img { height: 30px; width: auto; }
+.rhead b { padding-left: 11px; border-left: 1px solid var(--line2); font: 600 11px/1.5 var(--body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .rhead a { display: flex; align-items: center; min-height: 44px; }
-.cp { max-width: 640px; margin: 0 auto; padding: 0 16px 72px; }
-.cphero { text-align: center; padding: 22px 0 6px; }
-.cphero .kick { font: 800 12px/1.3 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); overflow-wrap: anywhere; }
-.cphero h1 { font-size: clamp(32px, 9vw, 52px); margin: 8px 0 6px; overflow-wrap: anywhere; }
-.cphero .sub { color: var(--steel); font-size: 15px; max-width: 480px; margin: 0 auto; overflow-wrap: anywhere; }
-.cpflyer { display: block; width: auto; max-width: 100%; max-height: min(46vh, 420px); margin: 18px auto 4px; border-radius: 16px; border: 1px solid var(--line2); object-fit: contain; background: var(--panel); }
-.cpspots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 2px; }
-.cpspot { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); font: 800 13px/1.1 var(--body); color: var(--chrome); }
-.cpspot.full { color: var(--muted); }
-.cpspot b { color: var(--vip); font-size: 15px; }
-.cpcard { margin: 18px 0; padding: 18px 16px; border-radius: 18px; border: 1px solid var(--line2); background: var(--panel); }
-.cpcard h2 { margin: 0 0 10px; font-size: 24px; }
-.cpcard p { margin: 0 0 10px; }
-.cpnote { white-space: pre-line; color: var(--chrome); font-size: 15px; }
-.cpsteps { margin: 0; padding-left: 22px; color: var(--steel); font-size: 15px; }
-.cpsteps li + li { margin-top: 6px; }
-.cpsteps b { color: var(--chrome); }
-.cphow { display: grid; gap: 10px; margin: 4px 0 12px; }
-.cpopt { position: relative; display: flex; gap: 12px; align-items: flex-start; min-height: 64px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--panel2); cursor: pointer; }
+.cp { max-width: 640px; margin: 0 auto; padding: 0 16px 60px; }
+.cp > .key { margin-top: 16px; }
+/* the top: the flyer, what it is, when, and the button that takes you to the form */
+.cphero { padding: 26px 0 8px; text-align: center; }
+.cphero h1 { margin: 12px 0 10px; font-size: clamp(38px, 11.4vw, 62px); overflow-wrap: anywhere; }
+.cphero .sub { max-width: 480px; margin: 0 auto; color: var(--steel); font-size: 15.5px; overflow-wrap: anywhere; }
+.cpflyer { display: block; width: auto; max-width: 100%; max-height: 440px; margin: 24px auto 0; border: 1px solid var(--line2); border-radius: var(--r); object-fit: contain; background: var(--panel); }
+.cpspots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 22px 0 18px; border: solid var(--line); border-width: 1px 0; }
+.cpspot { padding: 14px 6px 13px; border-left: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.cpspot:first-child { border-left: 0; }
+.cpspot > .i { display: block; width: 24px; height: 24px; margin: 0 auto 8px; color: var(--gold); stroke-width: 1.3; }
+.cpspot b { display: block; margin-bottom: 4px; color: var(--gold2); font: 400 30px/1 var(--display); white-space: nowrap; }
+.cpspot.full b { color: var(--muted); }
+.cpsec { padding: 30px 0 0; }
+.cpsec > h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 25px; }
+.cpsec > h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.cpnote { margin: 0; white-space: pre-line; font-size: 16px; line-height: 1.6; }
+.cpcard { margin: 30px 0 0; padding: 26px 18px 20px; border: 1px solid var(--line2); border-top-color: var(--gold3); border-radius: var(--r); background: radial-gradient(420px 220px at 50% 0, rgba(217,185,120,.08), transparent 75%), var(--panel); scroll-margin-top: 14px; }
+.cpcard h2 { margin: 0 0 6px; font-size: 29px; text-align: center; }
+.cpcard > p { margin: 0 0 20px; color: var(--steel); text-align: center; }
+.cpsteps { margin: 0; padding: 0; list-style: none; counter-reset: st; }
+.cpsteps li { counter-increment: st; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 15px; }
+.cpsteps li:first-child { padding-top: 2px; }
+.cpsteps li:last-child { border-bottom: 0; }
+.cpsteps li::before { content: counter(st, upper-roman); font: 400 25px/1 var(--display); color: var(--gold); text-align: center; }
+.cpsteps b { color: var(--chrome); font-weight: 600; }
+.cphow { display: grid; gap: 10px; margin: 2px 0 4px; }
+.cpopt { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 13px; align-items: center; min-height: 64px; padding: 15px 14px; border: 1px solid var(--line2); border-radius: var(--r); background: #0a0a0b; cursor: pointer; transition: border-color .18s, background .18s; }
 .cpopt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.cpopt .dot { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; }
-.cpopt input:checked ~ .dot { border-color: var(--vip); }
-.cpopt input:checked ~ .dot::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--vip); }
-.cpopt:has(input:checked) { border-color: var(--vip); }
-.cpopt:focus-within { outline: 2px solid var(--vip); outline-offset: 2px; }
-.cpopt .tx { flex: 1; min-width: 0; }
-.cpopt .tx b { display: block; color: var(--chrome); font-size: 16px; }
-.cpopt .tx small { display: block; color: var(--steel); font-size: 13.5px; margin-top: 3px; }
-.cpopt .left { flex: none; align-self: center; font: 800 12px/1.2 var(--body); color: var(--vip); text-align: right; max-width: 84px; }
+.cpopt > .i { width: 26px; height: 26px; margin: 0; color: var(--muted); stroke-width: 1.3; transition: color .18s; }
+.cpopt:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: var(--wash); }
+.cpopt:has(input:checked) > .i { color: var(--gold); }
+.cpopt:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.cpopt .tx b { display: block; font-size: 16px; font-weight: 600; }
+.cpopt .tx small { display: block; margin-top: 2px; color: var(--steel); font-size: 13.5px; line-height: 1.45; }
+.cpopt .left { font-size: 13px; line-height: 1.3; color: var(--gold2); text-align: right; }
 .cpopt .left.full { color: var(--muted); }
-.cpedge { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(240,199,102,.14); color: var(--vip); font: 800 10.5px/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; }
 .cphp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .cpdone { text-align: center; }
-.cpdone .ic { width: 54px; height: 54px; margin: 2px auto 10px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #04150b; font: 900 26px/1 var(--body); }
-.cpdone .ic.wait { background: var(--panel2); color: var(--vip); border: 1px solid var(--line2); }
-.cpdone h2 { margin-bottom: 6px; }
-.cpdone p { color: var(--steel); }
-.cpbtns { display: grid; gap: 10px; margin: 14px 0 4px; }
-.cpgets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cpgets div { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); font-size: 14px; color: var(--steel); }
-.cpgets b { display: block; color: var(--chrome); font-size: 15px; margin-bottom: 2px; }
-.cplist { display: grid; gap: 14px; margin: 18px 0; }
-.cpitem { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--panel); }
-.cpitem img, .cpitem .ph { width: 96px; height: 120px; border-radius: 12px; object-fit: cover; background: var(--panel2); border: 1px solid var(--line); }
-.cpitem .ph { display: grid; place-items: center; font-size: 30px; }
-.cpitem h3 { margin: 0 0 4px; font-size: 22px; overflow-wrap: anywhere; }
-.cpitem .when { color: var(--steel); font-size: 14px; margin: 0 0 8px; overflow-wrap: anywhere; }
-.cpitem .cpspots { justify-content: flex-start; margin: 0 0 10px; }
-.cpitem .cpspot { min-height: 30px; padding: 4px 10px; font-size: 12px; }
-.cpitem .row { gap: 8px; flex-wrap: wrap; }
-.cperr { text-align: center; padding: 48px 8px; }
+.cpdone .ic { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 16px; color: var(--gold2); }
+.cpdone .ic::before { content: ''; position: absolute; inset: 0; background: var(--foil); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+.cpdone .ic .i { width: 32px; height: 32px; margin: 0; stroke-width: 1.6; }
+.cpdone > p { margin: 8px auto 12px; max-width: 460px; }
+.cpbtns { display: grid; gap: 10px; margin: 16px 0 8px; }
+.cpgets { display: grid; }
+.cpgets div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 1px 14px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 14.5px; }
+.cpgets div:first-child { padding-top: 2px; }
+.cpgets div:last-child { border-bottom: 0; }
+.cpgets .i { grid-row: 1 / span 2; width: 27px; height: 27px; margin: 1px auto 0; color: var(--gold); stroke-width: 1.3; }
+.cpgets b { color: var(--chrome); font-size: 15.5px; font-weight: 600; }
+.cplist { display: grid; gap: 14px; margin: 26px 0 0; }
+.cpitem { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 14px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); }
+.cpitem img, .cpitem .ph { width: 112px; height: auto; max-height: 200px; border: 1px solid var(--line); border-radius: var(--r-sm); object-fit: contain; background: #09090a; }
+.cpitem .ph { display: grid; place-items: center; height: 140px; color: var(--gold); }
+.cpitem .ph .i { width: 38px; height: 38px; margin: 0; stroke-width: 1.1; }
+.cpitem .kick { font-size: 10.5px; }
+.cpitem h3 { margin: 8px 0 6px; font-size: 25px; overflow-wrap: anywhere; }
+.cpitem .when { margin: 0; color: var(--steel); font-size: 14px; overflow-wrap: anywhere; }
+.cpitem > div { align-self: center; }
+.cpitem > .cpspots, .cpitem > .row { grid-column: 1 / -1; }
+.cpitem > .cpspots { margin: 14px 0; }
+.cpitem .cpspot > .i { display: none; }
+.cpitem .row { flex-wrap: nowrap; }
+.cpitem .row .btn { flex: 1; }
+.cpfoot { margin: 34px 0 0; text-align: center; }
+.cpfoot a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 10px; color: var(--steel); font-size: 14px; }
+.cperr { padding: 64px 8px; text-align: center; }
 .cperr p { color: var(--steel); }
-@media (max-width: 380px) { .cpgets { grid-template-columns: 1fr; } .cpitem { grid-template-columns: 76px minmax(0, 1fr); } .cpitem img, .cpitem .ph { width: 76px; height: 96px; } }
 </style>
 </head>
 <body>
 <header class='rhead'><a href='/' aria-label='Manifest Texas Live home'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'></a><b>Compete</b></header>
 <main class='cp' id='cp'><div class='empty ld' style='margin:40px 0'>Opening…</div></main>
-<script type='module' src='/assets/compete.js?v=9e3e25fa05'></script>
+<script type='module' src='/assets/compete.js?v=284c5d1d3c'></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // link or its QR code. No ticket or login: the link is their key. The mix goes straight from this page to Mux, then into the entry;
 // uploading again replaces it, until it plays. The server side is api/lesson.js (upinfo, upmix).
 import { $, api, esc, toast, copy, when } from './common.js';
+import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const key = new URLSearchParams(location.search).get('k') || '';
@@ -36,14 +37,14 @@ function watch() {
 function stateHtml() {
   const e = info.entry;
   if (sending) return `<div class='upstate' role='status'><span class='ic'><span class='spin'></span></span><div><b>Uploading… <span data-pct>${pct}</span>%</b><span>Keep this page open until it says it's in.</span></div></div>`;
-  if (e.ok) return `<div class='upstate ok' role='status'><span class='ic'>✓</span><div><b>Your mix is in: ${esc(e.title)}${e.d ? ` · ${mmss(e.d)}` : ''}</b><span>It plays on the night. Upload again only to replace it.</span></div></div>`;
+  if (e.ok) return `<div class='upstate ok' role='status'><span class='ic'>${ic('check')}</span><div><b>Your mix is in: ${esc(e.title)}${e.d ? ` · ${mmss(e.d)}` : ''}</b><span>It plays on the night. Upload again only to replace it.</span></div></div>`;
   if (e.err) return `<div class='upstate bad' role='status'><span class='ic'>!</span><div><b>That upload didn't work</b><span>Try again below. An MP3 is the safest pick.</span></div></div>`;
   if (!e.wait) return `<div class='upstate' role='status'><span class='ic'><span class='spin'></span></span><div><b>Your mix is in. It's processing</b><span>That takes a minute or two. You can close this page.</span></div></div>`;
   return '';
 }
 function fileBits() {
   const l = root.querySelector('.upfile'), n = $('#upname'); if (!l || !n) return;
-  l.classList.toggle('has', !!file); l.querySelector('span').textContent = file ? '🎵 Pick a different file' : '🎵 Choose the mix';
+  l.classList.toggle('has', !!file); l.querySelector('span').innerHTML = ic('music') + (file ? 'Pick a different file' : 'Choose the mix');
   n.textContent = file ? `${file.name} · ${mb(file.size)}` : `MP3 is best. WAV, M4A, AIFF or FLAC work too, up to ${maxMB()} MB.`;
 }
 function paint() {

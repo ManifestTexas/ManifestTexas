@@ -1,6 +1,7 @@
 // Watch page extras: now playing, the tip goal and top fans, clip it, squads, go-live alerts, merch drops, sponsors,
 // replay chapters and Manifest Pass. Sits under the stage the way keep.js does, so watch.js does not change.
 import { $, api, esc, money, toast, store, busy, modal, share, copy, deviceId, every } from './common.js';
+import { ic } from './icons.js';
 import { alertsOn, pushReady, needsApp } from './alerts.js';
 import { msgSheet, rulesSheet } from './safety.js';
 
@@ -15,68 +16,68 @@ let d = null, el = null, timer = null, sqOpen = null, sqSince = 0, sqTimer = nul
 const css = document.createElement('style');
 css.textContent = `
 #xtra { display: grid; gap: 12px; margin: 0 0 14px; padding: 0 12px; }
-#xtra .np { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: linear-gradient(90deg, rgba(240,199,102,.16), rgba(240,199,102,.02)); border: 1px solid rgba(240,199,102,.35); font-size: 14px; }
+#xtra .np { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--r); background: linear-gradient(90deg, rgba(217,185,120,.16), rgba(217,185,120,.02)); border: 1px solid rgba(217,185,120,.35); font-size: 14px; }
 #xtra .np b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-#xtra .xcard { padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
-#xtra .xcard h3 { margin: 0 0 8px; font: 800 18px/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
-#xtra .bar { height: 12px; border-radius: 99px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
-#xtra .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f0c766, #ffdf8c); border-radius: 99px; transition: width .6s; }
+#xtra .xcard { padding: 14px 16px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
+#xtra .xcard h3 { margin: 0 0 8px; font: 400 18px/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+#xtra .bar { height: 12px; border-radius: 2px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
+#xtra .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ffdf8c); border-radius: 2px; transition: width .6s; }
 #xtra .gl { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--steel); }
 #xtra .top { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-#xtra .top span { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px; }
+#xtra .top span { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 2px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px; }
 #xtra .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #xtra .acts .btn { min-height: 48px; padding: 8px 6px; font-size: 14px; }
 #xtra .drop { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; }
 #xtra .drop.noimg { grid-template-columns: minmax(0, 1fr); }
-#xtra .drop img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; background: var(--panel2); }
+#xtra .drop img { width: 84px; height: 84px; object-fit: cover; border-radius: var(--r); background: var(--panel2); }
 #xtra .drop .row { gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 #xtra .drop select { min-height: 44px; }
 #xtra .sps { display: flex; gap: 10px; align-items: center; overflow-x: auto; padding-bottom: 2px; }
-#xtra .sps a { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 13px; min-height: 44px; }
+#xtra .sps a { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 13px; min-height: 44px; }
 #xtra .sps img { height: 28px; max-width: 96px; object-fit: contain; }
 #xtra .chap { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
-#xtra .chap.set b { color: #f0c766; }
+#xtra .chap.set b { color: var(--gold); }
 #xtra .chap small { color: var(--steel); flex: none; }
 .sqwrap .sqmsgs { height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
-.sqwrap .sqm { max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--panel2); font-size: 14px; overflow-wrap: anywhere; }
-.sqwrap .sqm.me { align-self: flex-end; background: rgba(240,199,102,.18); }
+.sqwrap .sqm { max-width: 85%; padding: 8px 12px; border-radius: var(--r); background: var(--panel2); font-size: 14px; overflow-wrap: anywhere; }
+.sqwrap .sqm.me { align-self: flex-end; background: rgba(217,185,120,.18); }
 .sqwrap .sqm.sys { align-self: center; background: none; color: var(--steel); font-size: 12px; }
 .sqwrap .sqf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .sqwrap .who { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; font-size: 13px; }
-.sqwrap .who span { padding: 4px 10px; border-radius: 99px; background: var(--panel2); }
+.sqwrap .who span { padding: 4px 10px; border-radius: 2px; background: var(--panel2); }
 `;
 document.head.appendChild(css);
 
 const mmss = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0') };
 const left = iso => { const ms = Date.parse(iso) - Date.now(); if (!(ms > 0)) return ''; const m = Math.floor(ms / 6e4); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm left' : m + 'm left' };
-const medal = i => ['👑', '🥈', '🥉'][i] || '🔥';
+const medal = i => i + 1;
 const player = () => document.querySelector('#player mux-player');
 
 function render() {
   if (!el || !d) return;
   const has = !!pass(), live = d.status === 'live', ended = d.status === 'ended';
   const parts = [];
-  if (d.np) parts.push(`<div class='np'><span>🎵</span><span class='steel'>Now playing</span><b>${esc(d.np)}</b></div>`);
+  if (d.np) parts.push(`<div class='np'><span>${ic('music')}</span><span class='steel'>Now playing</span><b>${esc(d.np)}</b></div>`);
   if (d.goal || d.top.length) {
     const pct = d.goal ? Math.min(100, Math.round(d.tips / d.goal.amount * 100)) : 0;
     parts.push(`<div class='xcard'><h3>${d.goal ? esc(d.goal.label || 'Tip goal') : 'Top fans'}</h3>
-      ${d.goal ? `<div class='bar' role='progressbar' aria-valuenow='${pct}' aria-valuemin='0' aria-valuemax='100'><i style='width:${pct}%'></i></div><div class='gl'><span>${esc(money(d.tips))} of ${esc(money(d.goal.amount))}</span><span>${pct >= 100 ? 'Goal hit! 🎉' : pct + '%'}</span></div>` : ''}
+      ${d.goal ? `<div class='bar' role='progressbar' aria-valuenow='${pct}' aria-valuemin='0' aria-valuemax='100'><i style='width:${pct}%'></i></div><div class='gl'><span>${esc(money(d.tips))} of ${esc(money(d.goal.amount))}</span><span>${pct >= 100 ? 'Goal hit' : pct + '%'}</span></div>` : ''}
       ${d.top.length ? `<div class='top'>${d.top.map((f, i) => `<span><b>${medal(i)}</b>${esc(f.name)} <small class='steel'>${esc(money(f.amount))}</small></span>`).join('')}</div>` : ''}</div>`);
   }
   if (live || !ended) {
     const acts = [];
-    if (live && has && d.clips) acts.push(`<button class='btn' data-x='clip'>✂️ Clip it</button>`);
-    if (has && !ended) acts.push(`<button class='btn' data-x='squad'>👥 Squad</button>`);
-    if (!ended && (pushReady() || needsApp())) acts.push(`<button class='btn' data-x='alert'>🔔 ${live ? 'Alerts' : 'Remind me'}</button>`);
+    if (live && has && d.clips) acts.push(`<button class='btn' data-x='clip'>${ic('clip')}Clip it</button>`);
+    if (has && !ended) acts.push(`<button class='btn' data-x='squad'>${ic('users')}Squad</button>`);
+    if (!ended && (pushReady() || needsApp())) acts.push(`<button class='btn' data-x='alert'>${ic('bell')}${live ? 'Alerts' : 'Remind me'}</button>`);
     if (acts.length) parts.push(`<div class='acts' style='grid-template-columns:repeat(${acts.length},minmax(0,1fr))'>${acts.join('')}</div>`);
   }
   for (const m of d.merch.filter(m => m.state === 'live' || (m.state === 'soldout' && live))) {
     parts.push(`<div class='xcard drop${m.img ? '' : ' noimg'}'>${m.img ? `<img src='${esc(m.img)}' alt='' loading='lazy' onerror='this.parentNode.classList.add(String.fromCharCode(110,111,105,109,103));this.remove()'>` : ''}<div>
-      <h3 style='margin:0'>${m.state === 'live' ? '⚡ Drop: ' : ''}${esc(m.name)}</h3>
+      <h3 style='margin:0'>${m.state === 'live' ? 'Drop: ' : ''}${esc(m.name)}</h3>
       <div class='small steel'>${esc(money(m.price))}${m.left != null ? ` · ${m.left} left` : ''}${m.endsAt ? ` · ${esc(left(m.endsAt))}` : ''}${m.note ? ` · ${esc(m.note)}` : ''}</div>
       ${m.state === 'soldout' ? `<p class='small' style='margin:8px 0 0'><b>Sold out</b></p>` : `<div class='row'>${m.sizes.length ? `<select data-size='${esc(m.id)}' aria-label='Size'>${m.sizes.map(z => `<option>${esc(z)}</option>`).join('')}</select>` : ''}<button class='btn vip' data-buy='${esc(m.id)}'>Buy</button></div>`}</div></div>`);
   }
-  if (ended && d.chapters.length && player()) parts.push(`<div class='xcard'><h3>Jump to</h3>${d.chapters.map(c => `<button class='chap ${c.kind}' data-t='${c.t}'><b>${c.kind === 'set' ? '🎤 ' : '🎵 '}${esc(c.name)}</b><small>${mmss(c.t)}</small></button>`).join('')}</div>`);
+  if (ended && d.chapters.length && player()) parts.push(`<div class='xcard'><h3>Jump to</h3>${d.chapters.map(c => `<button class='chap ${c.kind}' data-t='${c.t}'><b>${c.kind === 'set' ? ic('mic') : ic('music')}${esc(c.name)}</b><small>${mmss(c.t)}</small></button>`).join('')}</div>`);
   if (d.sponsors.length) parts.push(`<div><div class='small steel' style='margin-bottom:6px'>Presented by</div><div class='sps'>${d.sponsors.map(s => `<a href='${s.url ? `/api/fan?a=go&sp=${encodeURIComponent(s.id)}&show=${encodeURIComponent(d.id || '')}` : '#'}' ${s.url ? `target='_blank' rel='noopener'` : `data-nolink`}>${s.logo ? `<img src='${esc(s.logo)}' alt='${esc(s.name)}'>` : `<b>${esc(s.name)}</b>`}${s.tag ? `<span class='steel'>${esc(s.tag)}</span>` : ''}</a>`).join('')}</div></div>`);
   const html = parts.join('');
   if (html !== shown) { el.innerHTML = html; shown = html }
@@ -98,7 +99,7 @@ function passGate() {
   if (!buy || pass() || !d || !d.pass || document.getElementById('passgate')) return;
   const tok = store.get('mtl:member');
   const box = document.createElement('div'); box.id = 'passgate'; box.className = 'card'; box.style.margin = '12px 0';
-  box.innerHTML = tok ? `<b>🎟️ You have Manifest Pass</b><p class='small steel' style='margin:4px 0 10px'>Members watch every Manifest Texas show free, and keep it.</p><button class='btn vip block' data-member>Watch with my Pass</button>`
+  box.innerHTML = tok ? `<b>${ic('ticket')}You have Manifest Pass</b><p class='small steel' style='margin:4px 0 10px'>Members watch every Manifest Texas show free, and keep it.</p><button class='btn vip block' data-member>Watch with my Pass</button>`
     : `<b>Manifest Pass · ${esc(money(d.pass.price))}/month</b><p class='small steel' style='margin:4px 0 10px'>Every Manifest Texas stream, each show kept for good. Cancel anytime.</p><a class='btn block' href='/pass'>See Manifest Pass</a>`;
   buy.prepend(box);
 }
@@ -110,7 +111,7 @@ async function clipIt(b) {
     const p = player(), pdt = p && p.currentPdt instanceof Date ? p.currentPdt.getTime() : 0;
     const r = await F({ a: 'clip', pass: pass(), end: pdt || undefined });
     const url = location.origin + r.url;
-    modal(`<h2>Clipped! ✂️</h2><p class='steel'>The last 30 seconds, ready to share. It takes a few seconds to be playable.</p><div class='copybox'><code>${esc(url)}</code></div><div class='row' style='margin-top:12px'><button class='btn vip' data-share>Share</button><a class='btn' href='${esc(r.url)}' target='_blank'>Watch</a></div>`, {
+    modal(`<h2>Clipped</h2><p class='steel'>The last 30 seconds, ready to share. It takes a few seconds to be playable.</p><div class='copybox'><code>${esc(url)}</code></div><div class='row' style='margin-top:12px'><button class='btn vip' data-share>Share</button><a class='btn' href='${esc(r.url)}' target='_blank'>Watch</a></div>`, {
       onOpen: (sh) => sh.querySelector('[data-share]').addEventListener('click', () => share('My clip from ' + (document.title || 'Manifest Texas Live'), url))
     });
   } catch (x) { toast(x.message, true) }
@@ -210,7 +211,7 @@ async function returns() {
     try {
       const r = await F({ a: 'squad', do: 'codes', pass: pass(), session: sp });
       const links = r.codes.map(c => `${location.origin}/watch/${encodeURIComponent(slug)}?code=${c}${r.squad ? '&squad=' + r.squad : ''}`);
-      modal(`<h2>Tickets for your friends 🎟️</h2><p class='steel'>Send each friend one link. Each opens one ticket${r.squad ? ' and puts them in your squad' : ''}.</p>${links.map((l, i) => `<div class='copybox' style='margin-top:8px'><code>Friend ${i + 1}</code><button class='btn sm' data-l='${esc(l)}'>Send</button></div>`).join('')}<button class='btn block' style='margin-top:12px' data-all>Copy all links</button>`, {
+      modal(`<h2>Tickets for your friends</h2><p class='steel'>Send each friend one link. Each opens one ticket${r.squad ? ' and puts them in your squad' : ''}.</p>${links.map((l, i) => `<div class='copybox' style='margin-top:8px'><code>Friend ${i + 1}</code><button class='btn sm' data-l='${esc(l)}'>Send</button></div>`).join('')}<button class='btn block' style='margin-top:12px' data-all>Copy all links</button>`, {
         onOpen: sh => { sh.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) share('Your ticket', b.dataset.l); if (e.target.closest('[data-all]')) copy(links.join(' '), 'All links copied') }) }
       });
     } catch (x) { toast(x.message, true) }

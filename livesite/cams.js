@@ -5,6 +5,7 @@
 // After the show, the same strip holds crowd cam replays for VIP and Keep the show (keep.js sells it), in parts if a cam reconnected.
 // Sits beside watch.js the way lineup.js does, so watch.js does not change.
 import { $, $$, api, esc, toast, store, deviceId, every } from './common.js';
+import { ic } from './icons.js';
 import { mount } from './whep.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
@@ -20,7 +21,7 @@ let cams = [], locked = 0, strip = null, sig = '', timer = null, stopped = false
 let view = null, openId = '', openPid = '', tear = null, camSound = false, mainWasMuted = null, wideTimer = null;
 const srcKey = s => (s && (s.playbackId || s.url)) || '';
 const dur = sec => { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)} min` };
-const badge = c => c.replay ? dur(c.dur) : '👥 ' + c.watching;
+const badge = c => c.replay ? dur(c.dur) : ic('users') + c.watching;
 
 /* ---------- fan links: credit the creator who brought this fan in ---------- */
 (function refFromUrl() {
@@ -60,12 +61,12 @@ function paintStrip() {
     sig = next;
     strip.className = 'camstrip' + (locked ? ' locked' : '');
     strip.innerHTML = locked && replay
-      ? `<div class='cshead'><b>🎥 ${locked} crowd cam ${locked === 1 ? 'angle' : 'angles'} recorded</b><span class='pill vip'>Keep the show</span></div>
-         <p>Rewatch the night from the crowd, every creator's angle. Included with Keep the show and VIP.</p>${keepOffer ? `<button class='btn vip sm' type='button' data-gokeep>💾 Keep the show to unlock</button>` : ''}`
+      ? `<div class='cshead'><b>${ic('live')}${locked} crowd cam ${locked === 1 ? 'angle' : 'angles'} recorded</b><span class='pill vip'>Keep the show</span></div>
+         <p>Rewatch the night from the crowd, every creator's angle. Included with Keep the show and VIP.</p>${keepOffer ? `<button class='btn vip sm' type='button' data-gokeep>${ic('keep')}Keep the show to unlock</button>` : ''}`
       : locked
-      ? `<div class='cshead'><b>🎥 ${locked} crowd ${locked === 1 ? 'cam is' : 'cams are'} live</b><span class='pill vip'>VIP</span></div>
-         <p>VIP ticket holders can switch to cameras in the crowd and backstage.</p><button class='btn vip sm' type='button' data-govip>💎 Go VIP to unlock</button>`
-      : `<div class='cshead'><b>🎥 ${replay ? 'Crowd cam replays' : 'Crowd cams'}</b><span class='pill ${replay ? '' : 'live'}'>${cams.length} ${replay ? (cams.length === 1 ? 'angle' : 'angles') : 'live'}</span><span class='cshint'>Tap to switch</span></div><div class='csrow'>${cams.map(tileHtml).join('')}</div>`;
+      ? `<div class='cshead'><b>${ic('live')}${locked} crowd ${locked === 1 ? 'cam is' : 'cams are'} live</b><span class='pill vip'>VIP</span></div>
+         <p>VIP ticket holders can switch to cameras in the crowd and backstage.</p><button class='btn vip sm' type='button' data-govip>${ic('vip')}Go VIP to unlock</button>`
+      : `<div class='cshead'><b>${ic('live')}${replay ? 'Crowd cam replays' : 'Crowd cams'}</b><span class='pill ${replay ? '' : 'live'}'>${cams.length} ${replay ? (cams.length === 1 ? 'angle' : 'angles') : 'live'}</span><span class='cshint'>Tap to switch</span></div><div class='csrow'>${cams.map(tileHtml).join('')}</div>`;
   }
   for (const c of cams) {
     const t = strip.querySelector(`[data-cam='${c.id}']`); if (!t) continue;
@@ -98,10 +99,10 @@ function paintView() {
   view.querySelector('.cvname').textContent = c.name;
   view.querySelector('.cvsub').textContent = [c.angle, c.sponsor ? 'presented by ' + c.sponsor : ''].filter(Boolean).join(' · ');
   const parts = (c.parts || []).length;
-  view.querySelector('.cvn').textContent = c.replay ? dur(c.dur) + (parts > 1 ? ` · part ${part + 1} of ${parts}` : '') : '👥 ' + c.watching;
+  view.querySelector('.cvn').innerHTML = c.replay ? dur(c.dur) + (parts > 1 ? ` · part ${part + 1} of ${parts}` : '') : ic('users') + (+c.watching || 0);
   const pill = view.querySelector('.cvpill'); pill.textContent = c.replay ? 'Replay' : 'Live'; pill.classList.toggle('live', !c.replay);
   const pb = view.querySelector('[data-part]'); pb.hidden = parts < 2; pb.textContent = part + 1 < parts ? `Part ${part + 2} ›` : 'Part 1 ‹';
-  view.querySelector('[data-sound]').textContent = camSound ? '🎤 Cam mic on' : '🔊 Main stage sound';
+  view.querySelector('[data-sound]').innerHTML = camSound ? ic('mic') + 'Cam mic on' : ic('sound') + 'Main stage sound';
   view.querySelector('[data-next]').hidden = cams.length < 2;
 }
 function buildView() {
@@ -193,21 +194,21 @@ async function poll() {
 /* ---------- styles ---------- */
 const css = document.createElement('style');
 css.textContent = `
-.camstrip { margin: 10px 14px 0; padding: 12px; border-radius: 14px; border: 1px solid var(--line2); background: var(--panel); min-width: 0; overflow: hidden; }
-.camstrip.locked { border-color: rgba(240,199,102,.5); background: linear-gradient(160deg, rgba(240,199,102,.10), rgba(240,199,102,0) 60%), var(--panel); }
+.camstrip { margin: 10px 14px 0; padding: 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); min-width: 0; overflow: hidden; }
+.camstrip.locked { border-color: rgba(217,185,120,.5); background: linear-gradient(160deg, rgba(217,185,120,.10), rgba(217,185,120,0) 60%), var(--panel); }
 .camstrip.locked p { margin: 6px 0 10px; color: var(--steel); font-size: 14px; }
 .cshead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cshead b { font: 800 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.cshead b { font: 400 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
 .cshint { margin-left: auto; font-size: 12px; color: var(--muted); }
 .csrow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .csrow::-webkit-scrollbar { display: none; }
-.cstile { position: relative; flex: 0 0 108px; height: 150px; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: linear-gradient(160deg, #1e2126, #0b0c0e); color: #fff; text-align: left; scroll-snap-align: start; cursor: pointer; }
+.cstile { position: relative; flex: 0 0 108px; height: 150px; padding: 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line2); background: linear-gradient(160deg, #1e2126, #0b0c0e); color: #fff; text-align: left; scroll-snap-align: start; cursor: pointer; }
 .cstile.on { border-color: var(--live); box-shadow: 0 0 0 2px var(--live); }
 .csimg { position: absolute; inset: 0; background: center/cover no-repeat; }
 .cstile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.85) 100%); }
-.cslive { position: absolute; z-index: 1; top: 7px; left: 7px; padding: 3px 6px; border-radius: 4px; background: var(--live); font: 800 10px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.cslive { position: absolute; z-index: 1; top: 7px; left: 7px; padding: 3px 6px; border-radius: 4px; background: var(--live); font: 600 10px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
 .cslive.rp { background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.3); }
-.csn { position: absolute; z-index: 1; top: 7px; right: 7px; font-size: 11px; font-weight: 800; text-shadow: 0 1px 3px #000; }
+.csn { position: absolute; z-index: 1; top: 7px; right: 7px; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px #000; }
 .csmeta { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 8px; }
 .csmeta b { display: block; font-size: 14px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .csmeta span { display: block; font-size: 11px; color: #cfd5db; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -217,14 +218,14 @@ html.cvlock, html.cvlock body { overflow: hidden; }
 .camview .cvtop > * { pointer-events: auto; }
 .camview .cvx { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.5); color: #fff; font-size: 24px; line-height: 1; }
 .camview .cvt { min-width: 0; padding-top: 2px; }
-.camview .cvt b { font: 800 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.camview .cvt b { font: 400 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
 .camview .cvn { font-size: 13px; font-weight: 700; }
 .camview .cvsub { font-size: 12.5px; color: #cfd5db; margin-top: 3px; }
 .camview .cvplayer { position: relative; flex: 1; min-height: 0; }
 .camview .cvplayer mux-player, .camview .cvplayer video { width: 100%; height: 100%; --media-object-fit: contain; object-fit: contain; }
 .camview .cvbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: #000; }
 .camview .cvexpand, .camview .cvminix { display: none; }
-.camview.mini { inset: auto 10px calc(12px + env(safe-area-inset-bottom)) auto; width: min(40vw, 220px); aspect-ratio: 9/16; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6), 0 0 0 2px var(--live); }
+.camview.mini { inset: auto 10px calc(12px + env(safe-area-inset-bottom)) auto; width: min(40vw, 220px); aspect-ratio: 9/16; border-radius: var(--r); overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6), 0 0 0 2px var(--live); }
 .camview.mini.wide { width: min(58vw, 320px); aspect-ratio: 16/9; }
 .camview.mini .cvtop, .camview.mini .cvbar, .camview.mini .mtl-bug { display: none; }
 .camview.mini mux-player { --controls: none; }

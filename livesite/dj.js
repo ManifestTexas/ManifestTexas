@@ -2,6 +2,7 @@
 // SoundCloud to play right here, and a follow button.
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
 import { $, api, esc, money, when, toast, busy, share, store, every } from './common.js';
+import { ic } from './icons.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
@@ -44,7 +45,7 @@ const css = document.createElement('style');
 css.textContent = `
 #listen .players { display: grid; gap: 14px; }
 @media (min-width: 860px) { #listen .players.two { grid-template-columns: 1fr 1fr; align-items: start; } }
-#listen iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: 12px; background: #121212; }
+#listen iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; }
 #listen iframe.player.tall { height: 352px; }
 `;
 document.head.appendChild(css);
@@ -99,7 +100,7 @@ function draw(d) {
     ${L.soundcloud ? btn(L.soundcloud, 'SoundCloud') : ''}
     ${L.listen ? btn(L.listen, 'Listen') : ''}
     ${L.other ? btn(L.other, 'Website') : ''}
-    <button class="btn sm" id="shareBtn">↗ Share</button>
+    <button class="btn sm" id="shareBtn">${ic('share')}Share</button>
   </div>
   <div id="liveSec"></div>
   <section class="section" id="upSec"><h2>Upcoming streams</h2><div class="shows" id="upList"></div></section>

@@ -4,6 +4,7 @@
 // It works next to watch.js without changing it: it reads each message's who-token from the chat replies, and when the
 // server asks for the rules before a first message, it shows them and sends the message again once they're agreed.
 import { $, $$, api, esc, toast, store, modal } from './common.js';
+import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const pass = () => (store.get('mtl:pass:' + slug) || {}).pass || '';
@@ -21,7 +22,7 @@ const css = document.createElement('style');
 css.textContent = `
 #msgs .msg:not(.sys) { cursor: pointer; -webkit-tap-highlight-color: rgba(255,255,255,.06); }
 .sqm:not(.sys):not(.me) { cursor: pointer; }
-.safety .quote { margin: 8px 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--chrome); overflow-wrap: anywhere; }
+.safety .quote { margin: 8px 0 14px; padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--chrome); overflow-wrap: anywhere; }
 .safety .quote b { color: var(--steel); }
 .safety .stack { display: grid; gap: 8px; }
 .safety .rules { margin: 8px 0 12px; padding-left: 20px; color: var(--chrome); font-size: 15px; line-height: 1.5; }
@@ -82,8 +83,8 @@ async function metaOf(id) {
 const names = () => store.get(NAMES) || {};
 export function msgSheet({ name, text, w, report, after }) {
   const close = modal(`<div class='safety'><h3>This message</h3><div class='quote'><b>${esc(name || 'Someone')}:</b> ${esc(text || '')}</div>
-    <div class='stack'><button class='btn block' type='button' data-rep>🚩 Report message</button>
-    ${w ? `<button class='btn block' type='button' data-blk>🚫 Block ${esc(name || 'this person')}</button>` : ''}
+    <div class='stack'><button class='btn block' type='button' data-rep>${ic('flag')}Report message</button>
+    ${w ? `<button class='btn block' type='button' data-blk>${ic('ban')}Block ${esc(name || 'this person')}</button>` : ''}
     <button class='btn ghost block' type='button' data-close>Cancel</button></div></div>`, {
     onOpen: (sh, done) => {
       sh.querySelector('[data-rep]').addEventListener('click', () => {

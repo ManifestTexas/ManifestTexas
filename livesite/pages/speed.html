@@ -5,33 +5,33 @@
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
 <title>Venue internet check · Manifest Texas Live</title>
 <meta name='description' content="Check if this room's internet can stream a show on Manifest Texas Live. Run it on the phone or laptop you'll stream from, on the venue's Wi-Fi or a hotspot.">
-<meta name='theme-color' content='#050607'>
+<meta name='theme-color' content='#060607'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <link rel='modulepreload' href='/assets/common.js'>
 <style>
 .sp { max-width: 560px; margin: 0 auto; padding: 22px 14px 70px; text-align: center; }
 .sp h1 { font-size: clamp(38px, 11vw, 60px); margin: 10px 0 0; text-wrap: balance; }
 .sp .lead { color: var(--steel); margin: 10px auto 0; max-width: 460px; text-wrap: pretty; }
-.gauge { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 22px auto 6px; }
+.gauge { position: relative; overflow: hidden; width: min(78vw, 300px); aspect-ratio: 1; margin: 22px auto 6px; }
 .gauge svg { width: 100%; height: 100%; display: block; transform: rotate(135deg); }
 .gauge .track { stroke: var(--panel3); }
 .gauge .fill { stroke: var(--chrome); transition: stroke-dashoffset .35s var(--ease), stroke .3s; }
 .gauge.good .fill { stroke: var(--ok); } .gauge.ok .fill { stroke: var(--vip); } .gauge.low .fill { stroke: var(--warn); } .gauge.bad .fill { stroke: var(--bad); }
 .gauge .mid { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 4px; }
-.gauge .mid b { font: 900 clamp(54px, 18vw, 82px)/.9 var(--display); }
+.gauge .mid b { font: 400 clamp(54px, 18vw, 82px)/.9 var(--display); }
 .gauge .mid span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--steel); }
 .stat2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
 .stat2 div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 8px; }
-.stat2 b { display: block; font: 900 28px/1 var(--display); }
+.stat2 b { display: block; font: 400 28px/1 var(--display); }
 .stat2 span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
 .verdict { margin: 14px 0 0; padding: 16px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); text-align: left; }
 .verdict h2 { font-size: 26px; margin: 0 0 6px; }
 .verdict p { margin: 0; color: var(--steel); }
 .verdict.good { border-color: rgba(126,240,168,.5); } .verdict.good h2 { color: var(--ok); }
-.verdict.ok { border-color: rgba(240,199,102,.55); } .verdict.ok h2 { color: var(--vip); }
+.verdict.ok { border-color: rgba(217,185,120,.55); } .verdict.ok h2 { color: var(--vip); }
 .verdict.low { border-color: rgba(255,181,71,.55); } .verdict.low h2 { color: var(--warn); }
 .verdict.bad { border-color: rgba(255,107,107,.55); } .verdict.bad h2 { color: var(--bad); }
 .acts2 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }

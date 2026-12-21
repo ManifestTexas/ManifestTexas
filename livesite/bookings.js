@@ -152,18 +152,17 @@ app.addEventListener('click', async e => {
 const css = document.createElement('style');
 css.textContent = `
 body.bkmode #app > :not(.navtabs):not(#bkview) { display: none !important; }
-.navtabs .bkn { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--vip); color: var(--vip-ink); font-size: 12px; font-weight: 900; }
 #bkview .bkhead { display: flex; gap: 12px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin: 6px 0 10px; }
 #bkview .bkhead h2 { margin: 0 0 4px; }
 #bkview .bkhead p { margin: 0; }
 #bkview .bklist { display: grid; gap: 12px; }
 .bkc { padding: 14px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
-.bkc.isnew { border-color: rgba(240,199,102,.6); box-shadow: 0 0 0 1px rgba(240,199,102,.25); }
+.bkc.isnew { border-color: rgba(217,185,120,.6); box-shadow: 0 0 0 1px rgba(217,185,120,.25); }
 .bkc .bkh { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .bkc .bkh .grow { flex: 1; }
 .bkc h3 { font-size: 26px; margin: 10px 0 2px; }
 .bkc h3 small { font: 700 15px/1 var(--body); color: var(--steel); text-transform: none; letter-spacing: 0; }
-.bkc .bkw { font-weight: 800; }
+.bkc .bkw { font-weight: 600; }
 .bkc .bke { color: var(--vip); font-weight: 700; font-size: 14px; margin-top: 2px; }
 .bkc .bkp { font-size: 14px; color: var(--chrome); margin-top: 6px; }
 .bkc details { margin-top: 8px; }
@@ -175,8 +174,8 @@ body.bkmode #app > :not(.navtabs):not(#bkview) { display: none !important; }
 .bkc .bka { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .bkc .bks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .bkc .bks .grow { flex: 1; }
-.bkc .bks button { min-height: 34px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel2); color: var(--steel); font-weight: 800; font-size: 13px; }
-.bkc .bks button.on { background: var(--chrome); color: #000; border-color: var(--chrome); }
+.bkc .bks button { min-height: 34px; padding: 6px 12px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--steel); font-weight: 600; font-size: 13px; }
+.bkc .bks button.on { background: rgba(217,185,120,.13); color: var(--gold2); border-color: var(--gold); }
 .bkc .bks .del { background: none; border-color: transparent; color: var(--muted); }
 .bkc .bks .del.armed { color: var(--bad); border-color: var(--bad); }
 `;

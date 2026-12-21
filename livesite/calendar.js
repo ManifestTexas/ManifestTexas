@@ -3,7 +3,8 @@
 // list with Join buttons on the streams page, set times in the Schedule a stream form, and phone calendar alerts.
 // Runs next to admin.js and schedule.js and watches the page the way schedule.js does, so neither file changes.
 // Streams still save through /api/admin, soundchecks through /api/schedule; calendar files come from /api/calendar.
-import { $, $$, api, esc, toast, copy, store } from './common.js';
+import { $, $$, api, esc, toast, copy, store, billing } from './common.js';
+import { ic } from './icons.js';
 
 const DJ = location.pathname.startsWith('/studio');
 const TK = DJ ? 'mtl:dj' : 'mtl:admin';
@@ -74,7 +75,7 @@ let D = null, loading = null;
 function norm(s, sc) {
   const st = Date.parse(s.startsAt || '') || txToMs(s.startsLocal || '');
   const o = {
-    id: s.id, slug: s.slug || '', name: s.artist || s.title || 'Stream', title: s.title && s.title !== s.artist ? s.title : '',
+    id: s.id, slug: s.slug || '', name: billing(s)[0] || 'Stream', title: billing(s)[1],
     dj: s.owner ? (s.djName || '') : '', status: s.status || 'scheduled', hidden: s.published === false,
     venue: [s.venue, s.city].filter(Boolean).join(', '), lineup: Array.isArray(s.lineup) ? s.lineup : [], startMs: isFinite(st) ? st : 0
   };
@@ -136,16 +137,16 @@ body.calmode #app > :not(.navtabs):not(#calview) { display: none !important; }
 .calbar h1 { font-size: 30px; }
 .calbar .row { gap: 6px; }
 .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.calgrid .dow { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 0 0 4px; }
-.cday { min-height: 84px; padding: 5px 4px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--chrome); text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
-.cday.prime { background: linear-gradient(180deg, rgba(240,199,102,.09), rgba(240,199,102,0) 70%), var(--panel); }
+.calgrid .dow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 0 0 4px; }
+.cday { min-height: 84px; padding: 5px 4px 4px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); color: var(--chrome); text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
+.cday.prime { background: linear-gradient(180deg, rgba(217,185,120,.09), rgba(217,185,120,0) 70%), var(--panel); }
 .cday.out { opacity: .32; }
 .cday.past { opacity: .55; }
 .cday.sel { border-color: var(--chrome); box-shadow: inset 0 0 0 1px var(--chrome); opacity: 1; }
-.cday .n { font: 800 13px/1 var(--body); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.cday.today .n { background: var(--chrome); color: #000; }
+.cday .n { font: 600 13px/1 var(--body); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.cday.today .n { background: var(--gold); color: var(--vip-ink); }
 .cday .ev { display: block; font-size: 10.5px; line-height: 1.2; font-weight: 700; padding: 2px 4px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ev.show { background: rgba(255,45,85,.2); color: #ffb3c1; }
+.ev.show { background: rgba(230,43,76,.2); color: #ffb3c1; }
 .ev.live { background: var(--live); color: #fff; }
 .ev.sc { background: rgba(233,237,241,.1); color: var(--chrome); }
 .ev.tk { background: var(--panel3); color: var(--muted); }
@@ -156,7 +157,7 @@ body.calmode #app > :not(.navtabs):not(#calview) { display: none !important; }
 @media (max-width: 600px) {
   .cday { min-height: 54px; padding: 4px 3px; gap: 2px; }
   .cday .ev { font-size: 0; padding: 0; height: 5px; border-radius: 3px; }
-  .cday .ev.open { height: 5px; background: rgba(240,199,102,.55); }
+  .cday .ev.open { height: 5px; background: rgba(217,185,120,.55); }
   .cday .ev.more { display: none; }
   .calbar h1 { font-size: 24px; }
 }
@@ -164,27 +165,27 @@ body.calmode #app > :not(.navtabs):not(#calview) { display: none !important; }
 .calday h2 { margin-bottom: 4px; }
 .crow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .crow:last-of-type { border-bottom: 0; }
-.crow .ct b { display: block; font: 800 15px/1.1 var(--body); }
+.crow .ct b { display: block; font: 600 15px/1.1 var(--body); }
 .crow .ct small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; margin-top: 2px; }
 .crow h3 { font-size: 20px; margin: 6px 0 2px; }
 .crow .cb { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.crow.now { background: linear-gradient(90deg, rgba(240,199,102,.12), transparent); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+.crow.now { background: linear-gradient(90deg, rgba(217,185,120,.12), transparent); border-radius: var(--r); padding-left: 8px; padding-right: 8px; }
 .crow.muted h3 { color: var(--muted); }
 .crow .sets { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--steel); }
 .crow .sets b { color: var(--chrome); font-weight: 700; }
 .slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-.slots button { min-height: 38px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(240,199,102,.55); background: rgba(240,199,102,.08); color: var(--vip); font-weight: 800; }
+.slots button { min-height: 38px; padding: 7px 12px; border-radius: var(--r-sm); border: 1px solid rgba(217,185,120,.55); background: rgba(217,185,120,.08); color: var(--vip); font-weight: 600; }
 .slots button[disabled] { opacity: .4; text-decoration: line-through; border-color: var(--line2); color: var(--muted); background: none; }
 .upnext { margin: 0 0 14px; }
-.upnext .tip { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(240,199,102,.08); border: 1px solid rgba(240,199,102,.35); font-size: 13.5px; color: var(--chrome); }
+.upnext .tip { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r); background: rgba(217,185,120,.08); border: 1px solid rgba(217,185,120,.35); font-size: 13.5px; color: var(--chrome); }
 .alerts .row { margin-top: 10px; }
 .field.sets small { line-height: 1.4; }
 .setrows { display: grid; gap: 8px; margin: 4px 0; }
-.setrow { display: grid; grid-template-columns: minmax(0, 1fr) 118px 104px 40px; gap: 6px; align-items: center; }
-.setrow input[type=time] { width: 100%; min-height: 46px; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: #0a0b0d; color: var(--chrome); font-size: 16px; color-scheme: dark; }
+.setrow { display: grid; grid-template-columns: minmax(0, 1fr) 118px 104px 44px; gap: 6px; align-items: center; }
+.setrow input[type=time] { width: 100%; min-height: 46px; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: #09090a; color: var(--chrome); font-size: 16px; color-scheme: dark; }
 .setrow select { padding: 9px 8px; }
-.setrow .rm { min-height: 40px; padding: 0; width: 40px; }
-@media (max-width: 560px) { .setrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; } .setrow .sn { grid-column: 1 / -1; } }
+.setrow .rm { padding: 0; width: 44px; }
+@media (max-width: 560px) { .setrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } .setrow .sn { grid-column: 1 / -1; } }
 .setmsg { color: var(--warn) !important; }
 `;
   document.head.appendChild(st);
@@ -196,11 +197,11 @@ const icsLink = (s, label) => `<a class='btn sm ghost' href='/api/calendar?a=ics
 const statusPill = s => s.status === 'live' ? `<span class='pill live'>Live</span>` : s.status === 'ended' ? `<span class='pill'>Ended</span>` : `<span class='pill ok'>Scheduled</span>`;
 function rowHtml(e, withDate) {
   const s = e.s, when = `<div class='ct'><b>${withDate ? esc(dayShort(ymdOf(e.ms))) : esc(clock(e.ms))}</b><small>${withDate ? esc(clock(e.ms)) + ' · ' : ''}${esc(rel(e.ms))}</small></div>`;
-  if (e.k === 'taken' || e.k === 'takensc') return `<div class='crow muted'>${when}<div><span class='pill'>${e.k === 'taken' ? 'Booked' : '🎚 Soundcheck'}</span><h3>Another artist</h3><div class='small muted'>${e.k === 'taken' ? 'Pick a start at least 15 minutes away.' : 'This soundcheck slot is taken.'}</div></div></div>`;
+  if (e.k === 'taken' || e.k === 'takensc') return `<div class='crow muted'>${when}<div><span class='pill'>${e.k === 'taken' ? 'Booked' : ic('deck') + 'Soundcheck'}</span><h3>Another artist</h3><div class='small muted'>${e.k === 'taken' ? 'Pick a start at least 15 minutes away.' : 'This soundcheck slot is taken.'}</div></div></div>`;
   const now = isNow(e) && s.status !== 'ended', live = isLive(e);
   if (e.k === 'sc') {
     const btns = `<button class='btn sm primary' data-go='#show/${esc(s.id)}'>${DJ ? 'Open control room' : 'Join soundcheck'}</button>${icsLink(s, DJ ? 'Add to my calendar' : 'Add to calendar')}`;
-    return `<div class='crow ${now ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'><span class='pill'>🎚 Soundcheck</span>${now ? `<span class='pill vip'>Happening now</span>` : ''}</div>
+    return `<div class='crow ${now ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'><span class='pill'>${ic('deck')}Soundcheck</span>${now ? `<span class='pill vip'>Happening now</span>` : ''}</div>
       <h3>${esc(s.name)}</h3><div class='small steel'>${esc(clock(e.ms))} to ${esc(clock(e.end))} Texas time${s.dj && !DJ ? ' · DJ ' + esc(s.dj) : ''}</div></div><div class='cb'>${btns}</div></div>`;
   }
   const sets = s.sets.length ? `<ul class='sets'>${s.sets.map(x => `<li>${esc(clock(x.a))} to ${esc(clock(x.b))} · <b>${esc(x.name)}</b></li>`).join('')}</ul>` : '';
@@ -233,8 +234,8 @@ async function renderCal(force) {
     const slots = ymd >= t ? openSlots(d, ymd) : [], free = slots.filter(x => !x.taken).length;
     const tags = list.filter(e => e.k !== 'takensc').slice(0, 3).map(e => {
       const cls = e.k === 'sc' ? 'sc' : e.k === 'taken' ? 'tk' : isLive(e) ? 'live' : 'show';
-      const label = e.k === 'sc' ? '🎚 ' + clock(e.ms) : e.k === 'taken' ? clock(e.ms) + ' booked' : clock(e.ms) + ' ' + e.s.name;
-      return `<span class='ev ${cls}'>${esc(label)}</span>`;
+      const label = e.k === 'sc' ? clock(e.ms) : e.k === 'taken' ? clock(e.ms) + ' booked' : clock(e.ms) + ' ' + e.s.name;
+      return `<span class='ev ${cls}'>${e.k === 'sc' ? ic('deck') : ''}${esc(label)}</span>`;
     }).join('');
     const shown = list.filter(e => e.k !== 'takensc').length;
     const more = shown > 3 ? `<span class='ev more'>+${shown - 3} more</span>` : '';
@@ -245,7 +246,7 @@ async function renderCal(force) {
   calEl.innerHTML = `<div class='calbar'><h1>${esc(monthName(view.y, view.m))}</h1><div class='row'>
       <button class='btn sm' data-mon='-1' aria-label='Previous month'>‹</button><button class='btn sm' data-mon='0'>Today</button><button class='btn sm' data-mon='1' aria-label='Next month'>›</button></div></div>
     <div class='card' style='padding:10px'><div class='calgrid'>${dows}${cells}</div>
-      <div class='callegend'><span><i style='background:var(--live)'></i>Stream</span><span><i style='background:var(--panel3);border:1px solid var(--steel)'></i>Soundcheck</span>${DJ ? `<span><i style='background:var(--panel3)'></i>Booked by another artist</span>` : ''}<span><i style='background:rgba(240,199,102,.55)'></i>Open prime time (Thu to Sun, 7 to 9 PM Texas)</span></div></div>
+      <div class='callegend'><span><i style='background:var(--live)'></i>Stream</span><span><i style='background:var(--panel3);border:1px solid var(--steel)'></i>Soundcheck</span>${DJ ? `<span><i style='background:var(--panel3)'></i>Booked by another artist</span>` : ''}<span><i style='background:rgba(217,185,120,.55)'></i>Open prime time (Thu to Sun, 7 to 9 PM Texas)</span></div></div>
     <div class='card calday' id='calday'></div>
     <div class='card alerts' id='calalerts' style='margin-top:14px'>${alertsHtml || alertsCard()}</div>`;
   renderDay(d);
@@ -272,7 +273,7 @@ async function loadAlerts() {
   try {
     const r = await api('/api/calendar', { a: 'feedurl' }, auth());
     const box = $('#feedBtns', calEl); if (!box) return;
-    box.innerHTML = `<a class='btn sm primary' href='${esc(r.webcal)}'>📅 Add to iPhone calendar</a><button class='btn sm' data-copyfeed='${esc(r.url)}'>Copy link for Google Calendar</button>`;
+    box.innerHTML = `<a class='btn sm primary' href='${esc(r.webcal)}'>${ic('calendar')}Add to iPhone calendar</a><button class='btn sm' data-copyfeed='${esc(r.url)}'>Copy link for Google Calendar</button>`;
     alertsHtml = $('#calalerts', calEl).innerHTML;
   } catch (e) { const box = $('#feedBtns', calEl); if (box) box.innerHTML = `<span class='small' style='color:var(--bad)'>${esc(e.message)}</span>` }
 }
@@ -286,7 +287,7 @@ function mountUpNext() {
   if (h && h !== 'shows') return;
   const card = document.createElement('div');
   card.className = 'card upnext'; card.id = 'upnext';
-  card.innerHTML = `<div class='row' style='justify-content:space-between'><h2 style='margin:0'>Up next</h2><button class='btn sm' data-go='#cal'>📅 Open calendar</button></div><div id='upbody'><p class='muted small' style='margin:8px 0 0'>Checking the calendar…</p></div>`;
+  card.innerHTML = `<div class='row' style='justify-content:space-between'><h2 style='margin:0'>Up next</h2><button class='btn sm' data-go='#cal'>${ic('calendar')}Open calendar</button></div><div id='upbody'><p class='muted small' style='margin:8px 0 0'>Checking the calendar…</p></div>`;
   list.before(card);
   paintUpNext();
   clearInterval(upTimer);
@@ -300,8 +301,8 @@ async function paintUpNext() {
     .sort((a, b) => (isLive(b) - isLive(a)) || a.ms - b.ms).slice(0, 4);
   const soon = list.find(e => e.k === 'sc' && e.ms - t < 24 * HOUR);
   const tip = !soon ? '' : DJ
-    ? `<div class='tip'>🎚 <b>Before your soundcheck:</b> start OBS or Larix about 5 minutes early (don't press Go live), then open your control room and wait for <b>Receiving video</b>. Manifest Texas joins to check your sound and picture.</div>`
-    : `<div class='tip'>🎚 <b>At soundcheck time:</b> tap Join soundcheck. <b>Receiving video</b> should be green. Tap Preview stream and listen with headphones: level, picture, and sound lined up with the video.</div>`;
+    ? `<div class='tip'>${ic('deck')}<b>Before your soundcheck:</b> start OBS or Larix about 5 minutes early (don't press Go live), then open your control room and wait for <b>Receiving video</b>. Manifest Texas joins to check your sound and picture.</div>`
+    : `<div class='tip'>${ic('deck')}<b>At soundcheck time:</b> tap Join soundcheck. <b>Receiving video</b> should be green. Tap Preview stream and listen with headphones: level, picture, and sound lined up with the video.</div>`;
   body.innerHTML = list.length ? list.map(e => rowHtml(e, true)).join('') + tip
     : `<p class='muted small' style='margin:8px 0 0'>Nothing booked in the next 7 days. Open the calendar to ${DJ ? 'pick a night' : 'see open nights'}.</p>`;
 }
@@ -327,7 +328,7 @@ function setTimes(f) {
     return `<div class='setrow'><input type='text' class='sn' maxlength='50' placeholder='${i ? 'Next act' : 'First act or headliner'}' value='${esc(r.name)}' aria-label='Act name'>
       <input type='time' class='st' step='300' value='${esc(r.start)}' aria-label='Set starts (Texas time)'>
       <select class='sl' aria-label='Set length'>${lens.map(n => `<option value='${n}' ${n === r.mins ? 'selected' : ''}>${lenLabel(n)}</option>`).join('')}</select>
-      <button type='button' class='btn sm ghost rm' aria-label='Remove this act'>✕</button></div>`;
+      <button type='button' class='btn sm ghost rm ic1' aria-label='Remove this act'>${ic('close')}</button></div>`;
   };
   const paint = () => { rowsEl.innerHTML = rows.map(rowHtml1).join('') };
   const read = () => $$('.setrow', rowsEl).map(el => ({ name: $('.sn', el).value.trim(), start: $('.st', el).value, mins: +$('.sl', el).value || 60 }));

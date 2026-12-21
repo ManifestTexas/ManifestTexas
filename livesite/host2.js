@@ -1,6 +1,7 @@
 // Show extras in the control room (and the DJ Studio for a DJ's own streams): tip goal, setlist / now playing,
 // go-live alert, sponsors and merch drops on each show's page, and Manifest Pass on the Email & fans tab.
 import { $, api, esc, money, toast, store, busy, copy, when } from './common.js';
+import { ic } from './icons.js';
 
 const DJ = location.pathname.startsWith('/studio');
 const app = $('#app');
@@ -14,18 +15,18 @@ css.textContent = `
 #xhost, #passcard { margin-top: 14px; }
 #xhost details, #passcard details, #safecard details { border-top: 1px solid var(--line); padding: 10px 0; }
 #xhost details:first-of-type { border-top: 0; }
-#xhost summary, #passcard summary, #safecard summary { cursor: pointer; font-weight: 800; font-size: 15px; min-height: 32px; display: flex; align-items: center; }
+#xhost summary, #passcard summary, #safecard summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 32px; display: flex; align-items: center; }
 #xhost .xr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 8px; }
 #xhost .xr .field, #passcard .xr .field, #safecard .xr .field { margin: 0; }
 #xhost .li, #safecard .li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 #xhost .li small, #safecard .li small { color: var(--steel); display: block; }
 #xhost .li .grow, #safecard .li .grow { min-width: 0; overflow-wrap: anywhere; }
 #xhost .bar { height: 10px; border-radius: 99px; background: var(--panel2); overflow: hidden; margin: 8px 0 4px; }
-#xhost .bar i { display: block; height: 100%; background: #f0c766; }
+#xhost .bar i { display: block; height: 100%; background: var(--gold); }
 #xhost .grid2, #passcard .grid2 { gap: 10px; }
 #passcard .nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-#passcard .nums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
-#passcard .nums b { display: block; font: 900 22px/1 var(--display); }
+#passcard .nums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); }
+#passcard .nums b { display: block; font: 400 22px/1 var(--display); }
 #passcard .nums span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
 `;
 document.head.appendChild(css);
@@ -51,23 +52,23 @@ function render() {
   const g = x.goal, pct = g ? Math.min(100, Math.round(x.tips / g.amount * 100)) : 0, live = x.status === 'live';
   const sec = (k, title, body) => `<details data-k='${k}' ${open.has(k) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
   let html = `<h2 style='margin:0 0 4px'>Show extras</h2><p class='small steel' style='margin:0 0 6px'>Everything here shows up on the watch page${DJ ? '' : ' and the venue screen'} right away.</p>`;
-  html += sec('goal', '🎯 Tip goal & top fans', `
+  html += sec('goal', ic('target') + 'Tip goal & top fans', `
     ${g ? `<div class='bar'><i style='width:${pct}%'></i></div><div class='small steel'>${esc(money(x.tips))} of ${esc(money(g.amount))} · ${x.tipCount} tip${x.tipCount === 1 ? '' : 's'}</div>` : `<p class='small steel' style='margin:4px 0'>Tips so far: ${esc(money(x.tips))}. Set a goal and fans see a bar fill up.</p>`}
     <form class='xr' data-f='goal'><div class='grid2'><label class='field'><span>Goal ($)</span><input name='amount' type='number' min='0' step='1' inputmode='numeric' value='${g ? g.amount / 100 : ''}' placeholder='500'></label><label class='field'><span>What it's for</span><input name='label' maxlength='60' value='${esc(g ? g.label : '')}' placeholder='Encore goal'></label></div><button class='btn primary'>Save</button></form>
-    ${x.top.length ? `<div style='margin-top:8px'>${x.top.map((f, i) => `<div class='li'><span>${['👑', '🥈', '🥉'][i] || '🔥'} ${esc(f.name)}</span><b>${esc(money(f.amount))}</b></div>`).join('')}</div>` : ''}`);
-  html += sec('rep', `🚩 Chat reports${reps.length ? ` · ${reps.length}` : ''}`, `${repHtml(reps)}<p class='fine' style='margin:6px 0 0'>Apple and Google expect reports handled within 24 hours.</p>`);
-  html += sec('np', '🎵 Now playing & setlist', `
+    ${x.top.length ? `<div style='margin-top:8px'>${x.top.map((f, i) => `<div class='li'><span><b class='gold'>${i + 1}</b> ${esc(f.name)}</span><b>${esc(money(f.amount))}</b></div>`).join('')}</div>` : ''}`);
+  html += sec('rep', `${ic('flag')}Chat reports${reps.length ? ` · ${reps.length}` : ''}`, `${repHtml(reps)}<p class='fine' style='margin:6px 0 0'>Apple and Google expect reports handled within 24 hours.</p>`);
+  html += sec('np', ic('music') + 'Now playing & setlist', `
     <form class='xr' data-f='track'><label class='field'><span>Track playing now</span><input name='text' maxlength='90' placeholder='Artist - Song' autocomplete='off'></label><button class='btn primary'>Add</button></form>
     <p class='fine' style='margin:6px 0 0'>Fans see it live. After the show, each track and each set from the lineup becomes a chapter in the replay.</p>
-    ${x.setlist.map(t => `<div class='li'><div class='grow'>${esc(t.t)}<small>${esc(ct(t.at))}</small></div><button class='btn sm ghost' data-untrack='${esc(t.id)}' aria-label='Remove'>✕</button></div>`).join('')}`);
+    ${x.setlist.map(t => `<div class='li'><div class='grow'>${esc(t.t)}<small>${esc(ct(t.at))}</small></div><button class='btn sm ghost ic1' data-untrack='${esc(t.id)}' aria-label='Remove'>${ic('close')}</button></div>`).join('')}`);
   if (!DJ) {
-    html += sec('alert', '🔔 Go-live alerts', `<p class='small steel' style='margin:4px 0 8px'>${x.subs} phone${x.subs === 1 ? '' : 's'} signed up. The alert goes out by itself within a minute of going live, and people who tapped Remind me get a heads-up 15 minutes before.</p>${live ? `<button class='btn' data-alert>Send the go-live alert now</button>` : ''}`);
-    html += sec('sp', '🤝 Sponsors', `
+    html += sec('alert', ic('bell') + 'Go-live alerts', `<p class='small steel' style='margin:4px 0 8px'>${x.subs} phone${x.subs === 1 ? '' : 's'} signed up. The alert goes out by itself within a minute of going live, and people who tapped Remind me get a heads-up 15 minutes before.</p>${live ? `<button class='btn' data-alert>Send the go-live alert now</button>` : ''}`);
+    html += sec('sp', ic('deal') + 'Sponsors', `
       ${x.sponsors.length ? `<form data-f='showsp'>${x.sponsors.filter(s => !s.off).map(s => `<label class='check'><input type='checkbox' name='sp' value='${esc(s.id)}' ${s.on ? 'checked' : ''}><span>${esc(s.name)}${s.tag ? ` <small class='steel'>${esc(s.tag)}</small>` : ''}</span></label>`).join('')}<button class='btn sm primary' style='margin-top:8px'>Show these on this stream</button></form>
       <div style='margin-top:8px'>${x.sponsors.map(s => `<div class='li'><div class='grow'>${esc(s.name)}${s.off ? ' <small>(paused)</small>' : ''}</div><button class='btn sm' data-sprep='${esc(s.id)}'>Report link</button><button class='btn sm ghost' data-spoff='${esc(s.id)}' data-to='${s.off ? '0' : '1'}'>${s.off ? 'Unpause' : 'Pause'}</button></div>`).join('')}</div>` : `<p class='small steel'>No sponsors yet.</p>`}
       <details><summary class='small'>+ Add a sponsor</summary><form data-f='sp'><label class='field'><span>Name</span><input name='name' maxlength='60' required></label><div class='grid2'><label class='field'><span>Their link</span><input name='url' type='url' placeholder='https://'></label><label class='field'><span>Logo link</span><input name='logo' type='url' placeholder='https://…png'></label></div><label class='field'><span>Tagline</span><input name='tag' maxlength='80' placeholder='Protect your ears'></label><button class='btn primary'>Add sponsor</button></form></details>
       <p class='fine'>Each sponsor gets a private report link with views, people reached and taps.</p>`);
-    html += sec('merch', `🛍️ Merch drop${x.orders.length ? ` · ${x.orders.length} order${x.orders.length === 1 ? '' : 's'}` : ''}`, `
+    html += sec('merch', `${ic('bag')}Merch drop${x.orders.length ? ` · ${x.orders.length} order${x.orders.length === 1 ? '' : 's'}` : ''}`, `
       ${x.merch.map(i => `<div class='li'><div class='grow'><b>${esc(i.name)}</b> ${STATE[i.state] || ''}<small>${esc(money(i.price))} · ${i.sold} sold${i.stock ? ' of ' + i.stock : ''}${i.dropLocal ? ' · opens ' + esc(when(i.dropAt)) : ' · opens when you go live'}${i.mins ? ' · ' + i.mins + ' min' : ''}${i.off ? ' · hidden' : ''}</small></div><button class='btn sm ghost' data-moff='${esc(i.id)}' data-to='${i.off ? '0' : '1'}'>${i.off ? 'Show' : 'Hide'}</button></div>`).join('') || `<p class='small steel'>No items yet.</p>`}
       <details><summary class='small'>+ Add an item</summary><form data-f='merch'>
         <label class='field'><span>Item</span><input name='name' maxlength='60' required placeholder='Tour tee'></label>
@@ -77,7 +78,7 @@ function render() {
         <div class='grid2'><label class='field'><span>Drop opens (CT, blank = when you go live)</span><input name='dropAt' type='datetime-local'></label><label class='field'><span>Open for (minutes, 0 = until it ends)</span><input name='mins' type='number' min='0' step='1' value='0'></label></div>
         <label class='field'><span>Note</span><input name='note' maxlength='120' placeholder='Ships in 2 weeks'></label>
         <button class='btn primary'>Add item</button></form></details>
-      ${x.orders.length ? `<h3 style='margin:12px 0 4px;font-size:15px'>Orders · ${esc(money(x.revenue))}</h3>${x.orders.map((o, i) => `<div class='li'><div class='grow'><b>${esc(o.name || o.email)}</b> · ${o.qty} × ${esc(o.itemName)}${o.size ? ' (' + esc(o.size) + ')' : ''}<small>${esc([o.email, o.phone].filter(Boolean).join(' · '))}${o.ship ? '<br>' + esc([o.ship.line1, o.ship.line2, o.ship.city, o.ship.state, o.ship.postal_code].filter(Boolean).join(', ')) : ''}</small></div><button class='btn sm ${o.status === 'shipped' ? '' : 'primary'}' data-ship='${i}'>${o.status === 'shipped' ? 'Shipped ✓' : 'Mark shipped'}</button></div>`).join('')}` : ''}`);
+      ${x.orders.length ? `<h3 style='margin:12px 0 4px;font-size:15px'>Orders · ${esc(money(x.revenue))}</h3>${x.orders.map((o, i) => `<div class='li'><div class='grow'><b>${esc(o.name || o.email)}</b> · ${o.qty} × ${esc(o.itemName)}${o.size ? ' (' + esc(o.size) + ')' : ''}<small>${esc([o.email, o.phone].filter(Boolean).join(' · '))}${o.ship ? '<br>' + esc([o.ship.line1, o.ship.line2, o.ship.city, o.ship.state, o.ship.postal_code].filter(Boolean).join(', ')) : ''}</small></div><button class='btn sm ${o.status === 'shipped' ? '' : 'primary'}' data-ship='${i}'>${o.status === 'shipped' ? 'Shipped ' + ic('check') : 'Mark shipped'}</button></div>`).join('')}` : ''}`);
   }
   card.innerHTML = html;
 }
@@ -172,7 +173,7 @@ async function phoneRows() {
     const r = phoneCache[key] || (phoneCache[key] = await H(DJ ? { a: 'phone' } : { a: 'phone', id: key }));
     if (!r.moblin || box.querySelector('#phonerows')) return;
     const el = document.createElement('div'); el.id = 'phonerows';
-    el.innerHTML = `<div style='margin:12px 0 0;padding:12px 14px;border:1px solid rgba(240,199,102,.45);border-radius:12px;background:rgba(240,199,102,.06)'>
+    el.innerHTML = `<div style='margin:12px 0 0;padding:12px 14px;border:1px solid rgba(217,185,120,.45);border-radius: var(--r);background:rgba(217,185,120,.06)'>
         <b>Easiest: stream from your iPhone with Moblin (free)</b>
         <ol class='small' style='margin:8px 0 10px;padding-left:20px'><li>Get Moblin from the App Store and open it once.</li><li>On that iPhone, tap <b>Set up Moblin</b>, or scan the <b>QR code</b> with its camera. It adds this stream at 1080p with music-quality sound.</li><li>In Moblin, tap <b>Go Live</b>. When this page says <b>Receiving video</b>, preview, then go live.</li></ol>
         <div class='row' style='gap:8px;flex-wrap:wrap'><a class='btn sm primary' href='${MOBLIN_APP}' target='_blank' rel='noopener'>Get Moblin</a><a class='btn sm' href='${esc(r.moblin)}'>Set up Moblin</a><button type='button' class='btn sm' data-setupqr='moblin'>QR code</button></div></div>
@@ -197,13 +198,13 @@ function renderSafety() {
   const openDel = sd.deletes.filter(r => r.st !== 'done');
   sc.innerHTML = `<h2 style='margin:0'>Safety & privacy</h2>
     <p class='small steel' style='margin:6px 0 0'>${sd.reports.length} open chat report${sd.reports.length === 1 ? '' : 's'} · ${openDel.length} deletion request${openDel.length === 1 ? '' : 's'} · ${sd.banned} banned from all chats</p>
-    ${sd.reports.length ? `<details open><summary>🚩 Chat reports</summary>${sd.reports.map(r => `<div class='li'><div class='grow'><b>${esc(r.title)}</b> · ${esc(r.name || 'Someone')}: ${esc(r.text)}<small>${esc(r.why)} · ${r.count} report${r.count === 1 ? '' : 's'} · ${esc(ago(r.at))}</small></div><a class='btn sm' href='#show/${esc(r.show)}'>Review</a></div>`).join('')}</details>` : ''}
-    <details ${openDel.length ? 'open' : ''}><summary>🗑️ Data deletion requests${openDel.length ? ' · ' + openDel.length : ''}</summary>
+    ${sd.reports.length ? `<details open><summary>${ic('flag')}Chat reports</summary>${sd.reports.map(r => `<div class='li'><div class='grow'><b>${esc(r.title)}</b> · ${esc(r.name || 'Someone')}: ${esc(r.text)}<small>${esc(r.why)} · ${r.count} report${r.count === 1 ? '' : 's'} · ${esc(ago(r.at))}</small></div><a class='btn sm' href='#show/${esc(r.show)}'>Review</a></div>`).join('')}</details>` : ''}
+    <details ${openDel.length ? 'open' : ''}><summary>${ic('trash')}Data deletion requests${openDel.length ? ' · ' + openDel.length : ''}</summary>
       ${sd.mail ? '' : `<p class='small steel' style='margin:6px 0'>Email isn't set up, so people can't confirm by link. Email each person from anthonyjones@manifesttexas.com to make sure the request is theirs, then press Delete their data. Answer within 30 days.</p>`}
-      ${sd.deletes.length ? sd.deletes.map(r => `<div class='li'><div class='grow'><b>${esc(r.email || 'Deleted')}</b> · ${esc(DST[r.st] || r.st)}<small>Asked ${esc(ago(r.at))}${r.done.length ? ' · Removed: ' + esc(r.done.join(', ')) : ''}</small>${r.todo.length ? `<small style='color:#f0c766'>To do: ${esc(r.todo.join(' '))}</small>` : ''}</div>
+      ${sd.deletes.length ? sd.deletes.map(r => `<div class='li'><div class='grow'><b>${esc(r.email || 'Deleted')}</b> · ${esc(DST[r.st] || r.st)}<small>Asked ${esc(ago(r.at))}${r.done.length ? ' · Removed: ' + esc(r.done.join(', ')) : ''}</small>${r.todo.length ? `<small style='color:var(--gold)'>To do: ${esc(r.todo.join(' '))}</small>` : ''}</div>
         ${r.st !== 'done' ? `<div class='row' style='gap:6px;flex-wrap:wrap;justify-content:flex-end'><button class='btn sm primary' data-del='${esc(r.id)}' data-do='run'>${r.st === 'review' ? 'Run again' : 'Delete their data'}</button><button class='btn sm ghost' data-del='${esc(r.id)}' data-do='close'>Mark done</button></div>` : ''}</div>`).join('') : `<p class='small steel'>None yet. People ask at <b>${esc(location.origin)}/delete-account</b>.</p>`}
     </details>
-    <details><summary>🚫 Words not allowed in chat</summary>
+    <details><summary>${ic('ban')}Words not allowed in chat</summary>
       <p class='small steel' style='margin:6px 0'>Slurs and telling people to hurt themselves are always blocked. Add any other words or names here, separated by commas.</p>
       <form data-words class='xr' style='grid-template-columns:1fr'><label class='field'><span>Extra words</span><textarea name='w' rows='3' maxlength='4000' placeholder='word, another word'>${esc(sd.words.join(', '))}</textarea></label><button class='btn primary'>Save words</button></form>
     </details>
@@ -301,7 +302,7 @@ async function newSession(b) {
 let sessId = null, sessShow = null, sessCard = null, sessBusy = false;
 function sessCardHtml(s) {
   const on = s.kind === 'session';
-  return `<h2 style='margin:0 0 4px'>🎙 Recording session</h2>
+  return `<h2 style='margin:0 0 4px'>${ic('mic')}Recording session</h2>
     <p class='small steel' style='margin:0 0 8px'>Sell tickets to watch you record. Fans get a studio banner, the VR venue opens in the studio, and the music stays private.</p>
     <form data-sess><label class='check'><input type='checkbox' name='on' ${on ? 'checked' : ''}><span>This is a recording session (unreleased music)</span></label>
     <label class='check'><input type='checkbox' name='clips' ${on && s.noClips === false ? 'checked' : ''}><span>Let fans make clips</span></label>
@@ -310,9 +311,9 @@ function sessCardHtml(s) {
 }
 function sessionPlace() {
   // the button on My streams / Shows
-  const anchor = document.getElementById('quickLive') || document.getElementById('practiceBtn');
+  const anchor = document.getElementById('practiceBtn') || document.getElementById('quickLive');
   if (anchor && !document.getElementById('sessBtn')) {
-    const b = document.createElement('button'); b.className = 'btn'; b.id = 'sessBtn'; b.textContent = '🎙 Recording session';
+    const b = document.createElement('button'); b.className = 'btn'; b.id = 'sessBtn'; b.type = 'button'; b.innerHTML = `${ic('mic')}<span>Recording session</span><small>Fans pay to watch unreleased music get made</small>`;
     b.title = 'Sell tickets to watch you record unreleased music'; b.addEventListener('click', () => newSession(b)); anchor.after(b);
   }
   const m = /^#(show|edit)[/]([A-Za-z0-9_-]+)$/.exec(location.hash);
@@ -321,8 +322,8 @@ function sessionPlace() {
     const f = app.querySelector('form');
     if (f && sessShow.kind === 'session' && !document.getElementById('sessNote')) {
       const n = document.createElement('div'); n.id = 'sessNote'; n.className = 'card';
-      n.style.cssText = 'margin-bottom:12px;border-color:rgba(255,77,77,.45);background:rgba(255,59,59,.06)';
-      n.innerHTML = `<b>🎙 Recording session</b><p class='small steel' style='margin:4px 0 0'>Fans buy a ticket to watch you record. Set a ticket price, add a flyer and tick Published. Clips and replays are off unless you turn them on in the control room.</p>`;
+      n.style.cssText = 'margin-bottom:12px;border-color:var(--hair)';
+      n.innerHTML = `<b>${ic('mic')}Recording session</b><p class='small steel' style='margin:4px 0 0'>Fans buy a ticket to watch you record. Set a ticket price, add a flyer and tick Published. Clips and replays are off unless you turn them on in the control room.</p>`;
       f.before(n);
     }
     return;
@@ -380,14 +381,14 @@ function albHtml() {
   const note = !a ? 'Add your record after the show and it goes up in the VR Vinyl Room, with links to listen. Singles and albums each get their own section there. Big names bring fans back to the room.'
     : st === 'ended' ? `In the ${was === 'single' ? 'Singles' : 'Albums'} section of the VR Vinyl Room now. Fans can grab it from the ${was === 'single' ? 'Singles' : 'Albums'} crates and play it.` : `Saved. It goes up in the ${was === 'single' ? 'Singles' : 'Albums'} section of the Vinyl Room when this show ends.`;
   const pick = (k, label) => `<button type='button' class='btn sm ${kind === k ? 'primary' : 'ghost'}' data-albkind='${k}' aria-pressed='${kind === k}'>${label}</button>`;
-  return `<h2 style='margin:0 0 4px'>📀 Your record for the Vinyl Room</h2>
+  return `<h2 style='margin:0 0 4px'>${ic('record')}Your record for the Vinyl Room</h2>
     <p class='small steel' style='margin:0 0 10px'>${note}</p>
     <form data-alb style='display:grid;gap:10px'>
       <div>
         <div class='small' style='font-weight:700;margin:0 0 6px'>What is this record?</div>
-        <div role='group' aria-label='What is this record?' style='display:flex;gap:8px;flex-wrap:wrap'>${pick('album', '💿 Album or EP')}${pick('single', '🎵 Single')}</div>
+        <div role='group' aria-label='What is this record?' style='display:flex;gap:8px;flex-wrap:wrap'>${pick('album', ic('record') + 'Album or EP')}${pick('single', ic('music') + 'Single')}</div>
         <p class='small steel' style='margin:6px 0 0'>${one ? 'One song (add a B-side if you have one). It goes in the Singles section.' : 'A full record or an EP. It goes in the Albums section.'}</p>
-        ${a && was !== kind ? `<p class='small' data-albunsaved style='margin:6px 0 0;color:#f0c766'>Not saved yet. Tap Save ${W} to move it to the ${Sec} section.</p>` : ''}
+        ${a && was !== kind ? `<p class='small' data-albunsaved style='margin:6px 0 0;color:var(--gold)'>Not saved yet. Tap Save ${W} to move it to the ${Sec} section.</p>` : ''}
       </div>
       <div style='display:flex;gap:12px;align-items:center'>
         <div style='width:96px;height:96px;border-radius:8px;border:1px dashed var(--line2);background:#000 center/cover no-repeat${src ? `;background-image:url("${src.replace(/"/g, '')}")` : ''};flex:none'></div>
@@ -398,9 +399,9 @@ function albHtml() {
       <div class='row'><button class='btn sm primary' type='submit'>Save ${W}</button>${a ? `<button class='btn sm ghost' type='button' data-albdel>Remove</button>` : ''}</div>
     </form>
     <div style='margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)'>
-      <h3 style='margin:0 0 4px;font-size:17px'>🎶 Songs that play in the Vinyl Room</h3>
+      <h3 style='margin:0 0 4px;font-size:17px'>${ic('music')}Songs that play in the Vinyl Room</h3>
       <p class='small steel' style='margin:0 0 10px'>${one ? 'Upload the single. When a fan grabs your record and puts it on a record player, it plays right in the room.' : "Upload the album's songs. When a fan grabs your record and puts it on a record player, they play right in the room, in this order."}</p>
-      ${one && nt > 2 ? `<p class='small' style='margin:0 0 10px;color:#f0c766'>A single usually has one or two songs. Have more? Switch this to Album or EP.</p>` : ''}
+      ${one && nt > 2 ? `<p class='small' style='margin:0 0 10px;color:var(--gold)'>A single usually has one or two songs. Have more? Switch this to Album or EP.</p>` : ''}
       ${albTracksHtml()}
       <label class='small' style='display:flex;gap:8px;align-items:flex-start;margin:10px 0'><input type='checkbox' data-albrights ${albRights ? 'checked' : ''} style='margin-top:3px'><span>I own this music or have the rights to share it here.</span></label>
       <label class='btn sm' style='cursor:pointer'>＋ Add songs<input type='file' data-albsongs accept='audio/*,.mp3,.m4a,.wav,.aac,.flac' multiple hidden></label>
@@ -413,9 +414,9 @@ function albTracksHtml() {
   if (!list.length) return `<p class='small muted' style='margin:0'>No songs yet.</p>`;
   const mmss = d => d ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}` : '';
   return `<ol style='margin:0;padding-left:20px;display:grid;gap:6px'>${list.map((t, i) => {
-    const st = albUp[t.id] != null ? `Uploading ${albUp[t.id]}%` : t.err ? '⚠️ Upload failed. Remove it and try again.' : t.ok ? `✓ Ready${t.dur ? ' · ' + mmss(t.dur) : ''}` : 'Processing…';
+    const st = albUp[t.id] != null ? `Uploading ${albUp[t.id]}%` : t.err ? ic('alert') + 'Upload failed. Remove it and try again.' : t.ok ? `${ic('check')}Ready${t.dur ? ' · ' + mmss(t.dur) : ''}` : 'Processing…';
     return `<li><div style='display:flex;gap:8px;align-items:center'><span style='flex:1;min-width:0'><b>${esc(t.t)}</b><br><span class='small ${t.err ? '' : 'steel'}'>${st}</span></span>
-      <button class='btn sm ghost' type='button' data-albmv='${t.id}' data-dir='-1' ${i ? '' : 'disabled'} aria-label='Move up'>↑</button><button class='btn sm ghost' type='button' data-albmv='${t.id}' data-dir='1' ${i < list.length - 1 ? '' : 'disabled'} aria-label='Move down'>↓</button><button class='btn sm ghost' type='button' data-albrm='${t.id}' aria-label='Remove song'>✕</button></div></li>` }).join('')}</ol>`;
+      <button class='btn sm ghost ic1' type='button' data-albmv='${t.id}' data-dir='-1' ${i ? '' : 'disabled'} aria-label='Move up'>↑</button><button class='btn sm ghost' type='button' data-albmv='${t.id}' data-dir='1' ${i < list.length - 1 ? '' : 'disabled'} aria-label='Move down'>↓</button><button class='btn sm ghost ic1' type='button' data-albrm='${t.id}' aria-label='Remove song'>${ic('close')}</button></div></li>` }).join('')}</ol>`;
 }
 function albRedraw() { if (!albCard) return; const keep = albForm(); albCard.innerHTML = albHtml(); albFill(keep) }
 function albPollOn() {
@@ -477,7 +478,7 @@ function albPlace() {
         const kind = albNow(), name = f.atitle.value.trim().replace(ALB_SFX, '').trim(), What = kind === 'single' ? 'Single' : 'Album';
         albData = await H({ a: 'album', id: albId, do: 'save', title: kind === 'single' && name ? name + ' - Single' : name, kind, links, art: albArt || undefined });
         albArt = ''; albKind = null; albCard.innerHTML = albHtml();
-        toast(albData.status === 'ended' ? `${What} is up in the Vinyl Room 📀` : `${What} saved. It goes up when the show ends.`);
+        toast(albData.status === 'ended' ? `${What} is up in the Vinyl Room` : `${What} saved. It goes up when the show ends.`);
       } catch (x) { toast(x.message, true); busy(b, false) } finally { albBusy = false }
     });
   }
@@ -532,7 +533,7 @@ try {
       if (f !== forForm) { forForm = f; streams = null }           // a fresh form: look up which times are taken again
       // schedule.js calls anything after 9 PM "outside prime time", which reads like an error. Late night is fine.
       const hint = document.getElementById('tzHint'), hm = (f.startsLocal.value || '').slice(11, 16);
-      if (hint && hm && (hm > '21:00' || hm < '02:01') && /Outside prime time/.test(hint.textContent)) hint.textContent = hint.textContent.replace(/Outside prime time \([^)]*\)/, '🌙 Late night');
+      if (hint && hm && (hm > '21:00' || hm < '02:01') && /Outside prime time/.test(hint.textContent)) hint.textContent = hint.textContent.replace(/Outside prime time \([^)]*\)/, 'Late night');
       const list = await load(), d = day.dataset.day, now = Date.now();
       if (!times.isConnected) return;
       const key = d + '|' + f.startsLocal.value + '|' + list.length;
@@ -584,7 +585,7 @@ try {
         <label class="check hidden" id="dsSure" style="margin-top:12px"><input type="checkbox" id="dsOk"> <span>I understand the people holding tickets lose this show</span></label>
         <p class="err" id="dsErr" role="alert" style="margin-top:10px"></p>
         <div style="display:grid;gap:8px;margin-top:6px">
-          <button class="btn block" type="button" id="dsGo" style="background:#e5484d;border-color:#e5484d;color:#fff">Delete this show</button>
+          <button class="btn block" type="button" id="dsGo" style="background:#c7303d;border-color:#c7303d;color:#fff">Delete this show</button>
           <button class="btn ghost block" type="button" data-close>Keep it</button>
         </div>`, {
         onOpen: (sh, close) => {
@@ -685,9 +686,9 @@ try {
     const css = document.createElement('style');
     css.textContent = `.fx-bad{outline:2px solid #ff5d6c!important;outline-offset:1px}
 .fx-msg{display:block;margin:6px 0 0;color:#ff9aa3;font:700 13px/1.35 Archivo,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:left}
-.fx-sum{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,93,108,.55);border-radius:12px;background:rgba(255,93,108,.12);color:#ffe1e4;font:600 14px/1.45 Archivo,system-ui,sans-serif;text-align:left}
+.fx-sum{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,93,108,.55);border-radius: var(--r);background:rgba(255,93,108,.12);color:#ffe1e4;font:600 14px/1.45 Archivo,system-ui,sans-serif;text-align:left}
 .fx-sum b{color:#fff}.fx-sum ul{margin:6px 0 0;padding-left:18px}.fx-sum li{margin:2px 0}
-.fx-sum button{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer;min-height:0}`;
+.fx-sum button{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;font-weight: 600;color:#fff;text-decoration:underline;cursor:pointer;min-height:0}`;
     document.head.appendChild(css);
 
     const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';

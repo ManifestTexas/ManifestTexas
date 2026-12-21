@@ -2,6 +2,7 @@
 // as soon as they sign up or log in, then opens a new stream with the invite's date, title and venue filled in.
 // Sits beside admin.js on /studio, so admin.js does not change.
 import { $, api, esc, toast, store } from './common.js';
+import { ic } from './icons.js';
 
 const IK = 'mtl:djinv', FK = 'mtl:djinv:fill', TK = 'mtl:dj';
 const app = $('#app');
@@ -19,7 +20,7 @@ async function peek() {
   try { inv = await api('/api/creator?x=djinv', { a: 'peek', t }) }
   catch (e) { if (e.status === 404) { store.del(IK); t = ''; banner(`<b>This invite link no longer works.</b><span>Ask Manifest Texas to send you a new one.</span>`, 'bad') } return }
   const show = [inv.title, inv.when, [inv.venue, inv.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  banner(`<span class='djk'>🎧 You're invited</span><b>Stream on Manifest Texas Live${inv.title ? ': ' + esc(inv.title) : ''}</b>
+  banner(`<span class='djk'>${ic('headphones')}You're invited</span><b>Stream on Manifest Texas Live${inv.title ? ': ' + esc(inv.title) : ''}</b>
     ${show ? `<span>${esc(show)}</span>` : ''}${inv.note ? `<span class='djn'>${esc(inv.note)}</span>` : ''}
     <span>${store.get(TK) ? 'Hang tight, setting you up…' : 'Sign up below and you are approved right away. Already have an artist account? Log in and the invite applies.'}</span>`);
   tick();
@@ -31,8 +32,8 @@ async function redeem() {
     const r = await api('/api/creator?x=djinv', { a: 'redeem', t }, { headers: { authorization: 'Bearer ' + store.get(TK) } });
     store.del(IK); t = '';
     store.set(FK, { ...r.fill, at: Date.now() });
-    banner(`<span class='djk'>✅ You're approved</span><b>Your show is ready to set up</b><span>Check the details, pick your soundcheck time, and tap Save.</span>`, 'ok');
-    toast(`You're approved 🎧`);
+    banner(`<span class='djk'>${ic('check')}You're approved</span><b>Your show is ready to set up</b><span>Check the details, pick your soundcheck time, and tap Save.</span>`, 'ok');
+    toast(`You're approved`);
     if (location.hash === '#edit/new') location.hash = '#shows';
     setTimeout(() => { location.hash = '#edit/new' }, 50);
     setTimeout(() => { if (bar) { bar.remove(); bar = null } }, 20000);
@@ -69,9 +70,9 @@ function tick() {
 
 const css = document.createElement('style');
 css.textContent = `
-.djinvbar { max-width: 560px; margin: 16px auto 0; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--vip); background: linear-gradient(160deg, rgba(240,199,102,.14), rgba(240,199,102,0) 60%), var(--panel); display: grid; gap: 4px; text-align: center; }
-.djinvbar .djk { font: 800 12px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
-.djinvbar b { font: 800 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.djinvbar { max-width: 560px; margin: 16px auto 0; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--vip); background: linear-gradient(160deg, rgba(217,185,120,.14), rgba(217,185,120,0) 60%), var(--panel); display: grid; gap: 4px; text-align: center; }
+.djinvbar .djk { font: 600 12px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
+.djinvbar b { font: 400 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .djinvbar span { font-size: 14px; color: var(--steel); }
 .djinvbar .djn { color: var(--chrome); font-style: italic; }
 .djinvbar.ok { border-color: var(--ok); background: linear-gradient(160deg, rgba(126,240,168,.12), rgba(126,240,168,0) 60%), var(--panel); }

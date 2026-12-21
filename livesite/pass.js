@@ -9,7 +9,7 @@ const clean = () => history.replaceState(null, '', location.pathname);
 
 async function main() {
   try {
-    if (q.get('joined')) { const r = await P({ do: 'claim', session: q.get('joined') }); store.set('mtl:member', r.token); clean(); toast('Welcome to Manifest Pass 🎉') }
+    if (q.get('joined')) { const r = await P({ do: 'claim', session: q.get('joined') }); store.set('mtl:member', r.token); clean(); toast('Welcome to Manifest Pass') }
     else if (q.get('add')) { const r = await P({ do: 'redeem', t: q.get('add') }); store.set('mtl:member', r.token); clean(); toast('This phone is signed in to Manifest Pass.') }
     else if (q.get('m')) { store.set('mtl:member', q.get('m')); clean() }
   } catch (e) { clean(); toast(e.message, true) }
@@ -21,8 +21,8 @@ async function main() {
   if (r.member) return memberView(r.member, c);
   if (!c.on) { app.innerHTML = `<div class='card' style='max-width:520px;margin:30px auto'><h1>Manifest Pass</h1><p class='steel'>Coming soon: one monthly membership for every Manifest Texas live stream.</p><a class='btn primary' href='/'>See shows</a></div>`; return }
   app.innerHTML = `<div style='max-width:560px;margin:0 auto'>
-    <div class='card' style='border-color:rgba(240,199,102,.5)'><h1 style='margin:0'>Manifest Pass</h1>
-      <div style='font:900 44px/1 var(--display);margin:12px 0 2px'>${esc(money(c.price))}<span class='steel' style='font-size:18px'> / month</span></div>
+    <div class='card' style='border-color:rgba(217,185,120,.5)'><h1 style='margin:0'>Manifest Pass</h1>
+      <div style='font: 400 44px/1 var(--display);margin:12px 0 2px'>${esc(money(c.price))}<span class='steel' style='font-size:18px'> / month</span></div>
       <p class='steel'>${esc(c.perks)}</p>
       <ul class='small' style='margin:0 0 14px;padding-left:18px;line-height:1.7'><li>Watch every Manifest Texas live stream</li><li>Every show is yours to keep: replays and crowd cams for good</li><li>Cancel anytime</li></ul>
       <form id='jf'><label class='field'><span>Email</span><input name='email' type='email' autocomplete='email' required></label><label class='field'><span>Name</span><input name='name' autocomplete='name' maxlength='30'></label><button class='btn vip block'>Join Manifest Pass</button></form>
@@ -36,7 +36,7 @@ async function main() {
 function memberView(m, c) {
   const token = store.get('mtl:member');
   app.innerHTML = `<div style='max-width:560px;margin:0 auto'>
-    <div class='card' style='border-color:rgba(240,199,102,.5)'><span class='pill ok'>Member</span><h1 style='margin:10px 0 2px'>You're in${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}</h1>
+    <div class='card' style='border-color:rgba(217,185,120,.5)'><span class='pill ok'>Member</span><h1 style='margin:10px 0 2px'>You're in${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}</h1>
       <p class='steel'>Member since ${esc(when(new Date(m.since).toISOString(), { noTime: true }))}${m.cancel && m.until ? ` · ends ${esc(when(new Date(m.until).toISOString(), { noTime: true }))}` : ''}. Open any Manifest Texas show and tap <b>Watch with my Pass</b>.</p>
       <a class='btn vip block' href='/'>See shows</a></div>
     <div class='card'><h2>Your other phone or laptop</h2><p class='small steel'>Make a sign-in link and open it there. It works once, for 30 minutes.</p><button class='btn block' id='add'>Make a sign-in link</button></div>

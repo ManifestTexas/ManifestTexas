@@ -6,24 +6,25 @@
 <title>Upload your mix · Manifest Texas Live</title>
 <meta name='robots' content='noindex, nofollow'>
 <meta name='referrer' content='no-referrer'>
-<meta name='theme-color' content='#050607'>
+<meta name='theme-color' content='#060607'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/apple-touch-icon.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/icons.js'>
 <style>
 .rhead { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.rhead img { height: 34px; width: auto; }
-.rhead b { font: 800 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 10px; border-left: 1px solid var(--line2); }
+.rhead img { height: 30px; width: auto; }
+.rhead b { padding-left: 11px; border-left: 1px solid var(--line2); font: 600 11px/1.5 var(--body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .up { max-width: 560px; margin: 0 auto; padding: 0 16px 64px; }
 .uphead { text-align: center; padding: 22px 0 6px; }
-.uphead .kick { font: 800 12px/1.3 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); overflow-wrap: anywhere; }
+.uphead .kick { font: 600 12px/1.3 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); overflow-wrap: anywhere; }
 .uphead h1 { font-size: clamp(30px, 8vw, 46px); margin: 8px 0 6px; }
 .uphead .sub { color: var(--steel); font-size: 14px; max-width: 440px; margin: 0 auto; overflow-wrap: anywhere; }
-.upstate { margin: 18px 0; padding: 16px; border-radius: 18px; border: 1px solid var(--line2); background: var(--panel); display: flex; gap: 12px; align-items: flex-start; }
-.upstate .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 900 17px/1 var(--body); background: var(--panel2); color: var(--steel); }
+.upstate { margin: 18px 0; padding: 16px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); display: flex; gap: 12px; align-items: flex-start; }
+.upstate .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 600 17px/1 var(--body); background: var(--panel2); color: var(--steel); }
 .upstate.ok { border-color: rgba(126,240,168,.45); }
 .upstate.ok .ic { background: var(--ok); color: #04150b; }
 .upstate.bad { border-color: rgba(255,107,107,.5); }
@@ -32,15 +33,15 @@
 .upstate span { display: block; color: var(--steel); font-size: 14px; margin-top: 3px; }
 .upstate .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line2); border-top-color: var(--vip); animation: upspin .9s linear infinite; }
 @keyframes upspin { to { transform: rotate(360deg) } }
-.upcard { margin: 18px 0; padding: 18px 16px; border-radius: 18px; border: 1px solid var(--line2); background: var(--panel); }
+.upcard { margin: 18px 0; padding: 18px 16px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); }
 .upcard h2 { margin: 0 0 12px; font-size: 22px; }
-.upfile { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 14px; border: 1.5px dashed var(--line2); background: var(--panel2); color: var(--chrome); font: 800 15px/1.2 var(--body); cursor: pointer; text-align: center; padding: 10px 14px; margin: 0 0 6px; }
+.upfile { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: var(--r); border: 1.5px dashed var(--line2); background: var(--panel2); color: var(--chrome); font: 600 15px/1.2 var(--body); cursor: pointer; text-align: center; padding: 10px 14px; margin: 0 0 6px; }
 .upfile:focus-within { outline: 2px solid var(--vip); outline-offset: 2px; }
 .upfile input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .upfile.has { border-style: solid; border-color: var(--vip); }
 .upname { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--steel); overflow-wrap: anywhere; }
 .upbar { height: 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; margin: 4px 0 8px; }
-.upbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f6dc94, #f0c766); transition: width .3s; }
+.upbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f6dc94, var(--gold)); transition: width .3s; }
 .uppct { font-size: 14px; color: var(--chrome); margin: 0 0 4px; }
 .upmore { margin: 18px 0 0; text-align: center; color: var(--steel); font-size: 14px; }
 .upmore .btn { margin-top: 8px; }
@@ -51,6 +52,6 @@
 <body>
 <header class='rhead'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Upload</b></header>
 <main class='up' id='up'><div class='empty ld' style='margin:40px 0'>Opening your upload page…</div></main>
-<script type='module' src='/assets/upload.js?v=df7eecd6e0'></script>
+<script type='module' src='/assets/upload.js?v=ca2bf77e1d'></script>
 </body>
 </html>

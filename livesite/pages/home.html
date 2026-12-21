@@ -5,7 +5,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
 <title>Manifest Texas Live · Texas shows, live on your phone</title>
 <meta name='description' content='Watch Manifest Texas shows and artist recording sessions live from anywhere. Virtual tickets, live chat, VIP meet &amp; greets, and shoutouts from the stage.'>
-<meta name='theme-color' content='#050607'>
+<meta name='theme-color' content='#060607'>
 <link rel='manifest' href='/manifest.webmanifest'>
 <meta name='mobile-web-app-capable' content='yes'>
 <meta name='apple-mobile-web-app-capable' content='yes'>
@@ -29,52 +29,121 @@
 <meta name='twitter:description' content='Texas shows, live on your phone. Join the virtual crowd.'>
 <meta name='twitter:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/crowd.js'>
+<link rel='modulepreload' href='/assets/icons.js'>
 <style>
-/* home: one clean flow (hero → shows → ways in → recording sessions → alerts) */
-.hero.slim { padding: 54px 0 36px; text-align: center; }
-.hero.slim .wrap { display: flex; flex-direction: column; align-items: center; }
-.hero.slim h1 { margin-top: 16px; }
-.hero.slim p { margin: 14px auto 0; text-align: center; }
-.hero .cta2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-.hero .sub2 { margin-top: 10px; }
-#shows, #sessions, #follow, #ways { scroll-margin-top: 64px; }
-.sec-h { text-align: center; margin: 0 auto 18px; max-width: 680px; }
-.sec-h .kick { display: inline-block; font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.sec-h h2 { font-size: clamp(30px, 5.5vw, 46px); font-weight: 900; margin: 8px 0 0; }
-.sec-h p { margin: 8px 0 0; color: var(--steel); }
-.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 900px) { .ways { grid-template-columns: minmax(0, 1fr); } }
-.way { display: flex; flex-direction: column; padding: 22px 20px 20px; border-radius: 18px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0) 60%), var(--panel); text-decoration: none; transition: border-color .15s, transform .15s var(--ease); }
-.way:hover { border-color: var(--steel); transform: translateY(-2px); }
-.way .tag { font: 800 11.5px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
-.way h3 { font: 900 30px/1.05 var(--display); color: var(--chrome); margin: 10px 0 8px; }
-.way p { color: var(--steel); font-size: 15px; margin: 0; flex: 1; }
-.way .go { margin-top: 16px; font-weight: 800; font-size: 14px; color: var(--chrome); }
-.way .go small { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); }
-.sess { position: relative; overflow: hidden; padding: 38px 20px 30px; border-radius: 22px; border: 1px solid rgba(255,77,77,.32); background: radial-gradient(900px 340px at 50% -20%, rgba(255,59,59,.16), transparent 60%), linear-gradient(180deg, #120a0a, #08090b); text-align: center; }
-.sess .kick { display: inline-flex; align-items: center; gap: 8px; font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #ff6b6b; }
-.sess .kick i { width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: sessP 1.6s ease-in-out infinite; }
-@keyframes sessP { 50% { opacity: .35 } }
-.sess h2 { font-size: clamp(36px, 7vw, 62px); font-weight: 900; margin: 12px 0 0; background: linear-gradient(180deg, #fff 0%, #c3ccd4 48%, #6f7a84 60%, #eef3f7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sess .intro { max-width: 640px; margin: 12px auto 0; color: var(--steel); font-size: 16px; }
-.sgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px auto 0; max-width: 1100px; text-align: left; }
-@media (max-width: 980px) { .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
-.sgrid > div { padding: 16px 16px 15px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(10,11,13,.75); }
-.sgrid .ic { font-size: 22px; line-height: 1; }
-.sgrid b { display: block; margin: 9px 0 3px; font-size: 15.5px; color: var(--chrome); }
-.sgrid span { display: block; font-size: 14px; color: var(--steel); }
-.sess .how { max-width: 700px; margin: 18px auto 0; color: var(--muted); font-size: 14px; }
-.sess .how b { color: var(--chrome); }
-.sess .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
-.alerts { text-align: center; padding: 30px 20px; border-radius: 22px; border: 1px solid var(--line2); background: var(--panel); }
-.alerts .follow { max-width: 620px; margin: 16px auto 0; text-align: left; }
-.alerts .fine { max-width: 620px; margin: 12px auto 0; }
-#liveSec > h2, #shows > h2, #pastSec > h2, #djSec > h2 { justify-content: center; text-align: center; }
-.foot .wrap { text-align: center; }
+/* home: the crowd (hero) → what's next → every show → competitions → in person → who it's for → recording sessions → alerts */
+.hero.home { padding: 0; border-bottom: 0; background: radial-gradient(640px 520px at 50% 240px, rgba(217,185,120,.13), transparent 70%); text-align: center; -webkit-user-select: none; user-select: none; }
+.hero.home > .key { width: min(100% - 32px, 1208px); margin: 16px auto 0; }
+.hero .seal { position: relative; display: grid; place-items: center; width: min(88vw, 340px); aspect-ratio: 1; margin: 22px auto 0; }
+.hero .seal .ring { position: absolute; inset: 0; animation: turn 240s linear infinite; }
+.hero .seal > div:last-child { position: relative; padding-bottom: 6px; }
+.hero .seal h1 { font-size: clamp(35px, 10.6vw, 42px); line-height: 1.1; letter-spacing: .05em; }
+.hero .seal h1 span { display: block; }
+.hero .seal .kick { display: block; margin: 0 0 14px; font-size: 10.5px; }
+.hero .seal .kick .pill { margin-right: 5px; letter-spacing: .13em; }
+.hero.home p { margin: 20px auto 0; padding: 0 16px; max-width: 430px; font-size: 16px; }
+.hero .cta2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 0; padding: 0 16px; }
+.hero .cta2 .btn { flex: 1 1 150px; max-width: 220px; }
+#crowd { display: block; width: 100%; height: 128px; margin-top: 18px; touch-action: pan-y; }
+#shows, #sessions, #follow, #ways, #compSec { scroll-margin-top: 64px; }
+/* what's next: one show, given the room it deserves */
+.feat { position: relative; display: grid; grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 18px 16px; }
+.feat .fart { grid-row: 1; display: block; align-self: start; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.feat .fart img { width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+.feat .fart.none { position: relative; aspect-ratio: 4/5; display: grid; place-items: center; padding: 22%; font: 400 clamp(15px, 4vw, 26px)/1.2 var(--display); letter-spacing: .05em; text-transform: uppercase; text-align: center; text-decoration: none; color: var(--gold2); }
+.feat .fart.none::before { content: ''; position: absolute; inset: 7%; background: var(--foil); opacity: .5; -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+.feat .fhead { align-self: center; min-width: 0; }
+.feat .fhead h2 { margin: 10px 0 8px; font-size: clamp(27px, 8vw, 34px); overflow-wrap: anywhere; }
+.feat .fhead h2 a { text-decoration: none; }
+.feat .fhead p { margin: 0; color: var(--steel); font-size: 14.5px; }
+.feat .fgo { grid-column: 1 / -1; }
+.fwhen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; border: solid var(--line); border-width: 1px 0; }
+.fwhen div { padding: 13px 6px 12px; text-align: center; border-left: 1px solid var(--line); }
+.fwhen div:first-child { border-left: 0; }
+.fwhen dt { font-size: 12.5px; color: var(--muted); }
+.fwhen dd { margin: 4px 0 0; font: 400 26px/1.1 var(--display); text-transform: uppercase; white-space: nowrap; color: var(--gold2); }
+.feat .acts { display: flex; gap: 10px; }
+.feat .acts .btn { flex: 1; }
+.feat .acts .btn:not(.primary):not(.live) { flex: 0 1 auto; }
+.fdj { display: flex; align-items: center; gap: 13px; margin-top: 12px; padding: 13px 14px; border: 1px solid var(--hair); border-radius: var(--r); background: var(--wash); text-decoration: none; transition: background .18s; }
+.fdj:hover { background: rgba(217,185,120,.13); }
+.fdj > .i { width: 25px; height: 25px; margin: 0; color: var(--gold); stroke-width: 1.3; }
+.fdj span { flex: 1; min-width: 0; }
+.fdj b { display: block; font-size: 15px; font-weight: 600; }
+.fdj small { display: block; color: var(--steel); font-size: 13px; line-height: 1.4; }
+.fdj em { flex: none; color: var(--gold2); font-style: normal; font-size: 14px; font-weight: 600; }
+@media (min-width: 720px) {
+  .hero .seal { width: 420px; margin-top: 28px; }
+  .hero .seal h1 { font-size: 50px; }
+  .hero .seal .kick { font-size: 11.5px; }
+  #crowd { height: 170px; }
+  .hero .cta2 .btn { flex: none; min-width: 200px; }
+  .feat { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 0 52px; align-items: center; }
+  .feat .fart { grid-row: 1 / 3; width: fit-content; justify-self: center; }
+  .feat .fart img { width: auto; max-width: 100%; max-height: 680px; }
+  .feat .fhead { align-self: end; padding-bottom: 26px; }
+  .feat .fhead h2 { font-size: clamp(42px, 5.4vw, 72px); line-height: 1; }
+  .feat .fhead p { font-size: 17px; }
+  .feat .fgo { grid-column: 2; align-self: start; max-width: 520px; }
+  .fwhen dd { font-size: 36px; }
+}
+.comps { display: grid; gap: 10px; }
+.comps .fdj { margin: 0; }
+/* who it's for: a quiet list on a phone, three columns on a computer */
+.ways { display: grid; border-top: 1px solid var(--line); }
+.way { display: grid; grid-template-columns: 34px minmax(0, 1fr) 14px; gap: 2px 14px; align-items: start; padding: 20px 2px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.way > .i:first-child { grid-row: 1 / span 4; width: 30px; height: 30px; margin: 1px 0 0; color: var(--gold); stroke-width: 1.2; }
+.way > .i:last-child { grid-row: 1 / span 4; grid-column: 3; align-self: center; width: 14px; height: 14px; margin: 0; color: var(--muted); transform: rotate(90deg); }
+.way .tag { grid-column: 2; font-size: 13px; color: var(--gold); }
+.way h3 { grid-column: 2; font-size: 22px; margin: 2px 0 4px; }
+.way p { grid-column: 2; margin: 0; color: var(--steel); font-size: 14.5px; }
+.way small { grid-column: 2; margin-top: 6px; color: var(--muted); font-size: 13px; }
+.way:hover h3 { color: var(--gold2); }
+@media (min-width: 900px) {
+  .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .way { display: flex; flex-direction: column; gap: 4px; padding: 30px 30px 28px; border-bottom: 0; border-left: 1px solid var(--line); }
+  .way:first-child { border-left: 0; padding-left: 2px; }
+  .way > .i:first-child { width: 36px; height: 36px; margin-bottom: 14px; }
+  .way > .i:last-child { display: none; }
+  .way h3 { font-size: 26px; }
+  .way p { flex: 1; font-size: 15px; }
+}
+/* recording sessions */
+.sess { border: 1px solid var(--line2); border-radius: var(--r); background: radial-gradient(680px 300px at 50% 0, rgba(217,185,120,.12), transparent 70%), var(--panel); }
+.sess .key { border-top: 0; }
+.sess .in { padding: 34px 18px 30px; text-align: center; }
+.sess h2 { font-size: clamp(34px, 9vw, 62px); margin: 12px 0 0; }
+.sess .intro { max-width: 600px; margin: 14px auto 0; color: var(--steel); font-size: 16px; }
+.sgrid { display: grid; gap: 0; margin: 24px auto 0; max-width: 1080px; text-align: left; border-top: 1px solid var(--line); }
+.sgrid > div { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.sgrid .i { grid-row: 1 / span 2; width: 26px; height: 26px; margin: 1px 0 0; color: var(--gold); stroke-width: 1.3; }
+.sgrid b { font-size: 15.5px; font-weight: 600; }
+.sgrid span { font-size: 14px; color: var(--steel); }
+@media (min-width: 760px) {
+  .sess .in { padding: 50px 40px 46px; }
+  .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; border-top: 0; }
+  .sgrid > div { border-bottom: 0; border-top: 1px solid var(--line); }
+}
+.sess .how { max-width: 640px; margin: 20px auto 0; color: var(--muted); font-size: 14px; }
+.sess .how b { color: var(--chrome); font-weight: 600; }
+.sess .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.sess .acts .btn { flex: 1 1 220px; max-width: 320px; }
+/* alerts */
+.alerts { padding: 6px 0 4px; }
+.alerts h2 { font-size: clamp(27px, 7vw, 44px); }
+.alerts > p { margin: 10px 0 20px; color: var(--steel); }
+.alerts .follow { max-width: 760px; }
+.alerts .fine { max-width: 640px; margin: 14px 0 0; }
+.foot { border-top: 0; padding-top: 0; }
+.foot .key { margin-bottom: 26px; }
+.foot nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.foot nav a { font-size: 14.5px; }
+.foot p { margin: 18px 0 0; }
+@media (min-width: 720px) { .foot nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -86,52 +155,56 @@
   <a class='btn sm' href='#follow'>Get alerts</a>
 </header>
 
-<section class='hero slim'>
-  <div class='wrap'>
-    <span class='pill count' id='liveCount'>Texas shows · on your phone</span>
-    <h1>Join the<br>virtual crowd</h1>
-    <p>Watch the show live from anywhere: chat with the crowd, wave to the room, and catch a shoutout from the stage.</p>
-    <div class='cta2'><a class='btn primary' href='#shows'>See upcoming shows</a><a class='btn' href='/vr'>🥽 Enter the VR venue</a></div>
-    <span class='small muted sub2'>On your phone, computer or Meta Quest</span>
+<section class='hero home' id='hero'>
+  <div class='key' aria-hidden='true'></div>
+  <div class='seal'>
+    <div class='ring' aria-hidden='true'></div>
+    <div><span class='kick' id='liveCount'>Texas shows, live</span><h1 class='foil'><span>Join the</span> <span>virtual</span> <span>crowd</span></h1></div>
   </div>
+  <p>Watch the show live from anywhere: chat with the crowd, wave to the room, and catch a shoutout from the stage.</p>
+  <div class='cta2'><a class='btn primary' href='#shows'>See the shows</a><a class='btn' href='/vr'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg>Step into VR</a></div>
+  <canvas id='crowd' aria-hidden='true'></canvas>
 </section>
 
 <main class='wrap'>
-  <section class='section' id='liveSec' hidden><h2><span class='pill live'>Live</span> Happening now</h2><div class='shows' id='liveShows'></div></section>
-  <section class='section' id='shows'><h2>Upcoming streams</h2><div class='shows' id='upShows'><div class='empty ld'>Loading shows…</div></div></section>
-  <section class='section' id='compSec' hidden><h2>DJ competitions</h2><p class='secsub'>DJs: claim a spot and play live from your own booth or send a mix. The crowd votes from the show and the VR venue. <a href='/compete'>All competitions</a></p><div class='shows' id='compShows'></div></section>
-  <section class='section' id='txSec' hidden><h2>In person across Texas</h2><p class='secsub'>Manifest Texas shows on the calendar. Grab a ticket for the room, or watch here when it streams.</p><div class='shows' id='txShows'></div></section>
-  <section class='section' id='pastSec' hidden><h2>Replays &amp; past shows</h2><div class='shows' id='pastShows'></div></section>
-  <section class='section' id='djSec' hidden><h2>Artists streaming on Manifest Texas</h2><div class='djrow' id='djList'></div></section>
+  <section class='section' id='shows'><div id='feat'><div class='empty ld' style='min-height:320px'></div></div></section>
+  <section class='section' id='moreSec' hidden><h2>More streams</h2><div class='shows rail' id='upShows'></div></section>
+  <section class='section' id='compSec' hidden><h2>DJ competitions</h2><p class='secsub'>Play live from your own booth or send a mix. The crowd votes from the show and the VR venue, and industry judges score every set.</p><div class='comps' id='compShows'></div></section>
+  <section class='section' id='txSec' hidden><h2>In person across Texas</h2><p class='secsub'>Grab a ticket for the room, or watch here when it streams.</p><div class='shows rail' id='txShows'></div></section>
+  <section class='section' id='pastSec' hidden><h2>Replays and past shows</h2><div class='shows rail' id='pastShows'></div></section>
+  <section class='section' id='djSec' hidden><h2>Artists on Manifest Texas</h2><div class='djrow' id='djList'></div></section>
 
   <section class='section' id='ways'>
-    <div class='sec-h'><span class='kick'>Bring your crowd</span><h2>Built for the whole scene</h2></div>
+    <h2>Built for the whole scene</h2>
     <div class='ways'>
-      <a class='way' href='/artists'><span class='tag'>Artists</span><h3>Stream your shows</h3><p>Your own channel. Sell virtual tickets to shows and recording sessions, take tips, and get paid straight to your bank. Your team gets its own login.</p><span class='go'>How it works →<small>Rappers, singers, DJs, bands, comedians</small></span></a>
-      <a class='way' href='/creators'><span class='tag'>Creators</span><h3>Make the show your content</h3><p>Film from the crowd with a creator cam, or host a listening party in the VR venue. Tickets sold through your link are credited to you.</p><span class='go'>How it works →<small>Phone-only setup</small></span></a>
-      <a class='way' href='/book'><span class='tag'>Venues &amp; promoters</span><h3>Stream your venue</h3><p>Sell your show to a second crowd online. We run the stream and the tickets, and put the online crowd on your projector.</p><span class='go'>See packages →<small>From $400 a night</small></span></a>
+      <a class='way' href='/artists'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M9 21h6"/></svg><span class='tag'>Artists</span><h3>Stream your shows</h3><p>Your own channel. Sell virtual tickets to shows and recording sessions, take tips, and get paid straight to your bank. Your team gets its own login.</p><small>Rappers, singers, DJs, bands, comedians</small><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg></a>
+      <a class='way' href='/creators'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 8h4.2L9 5.3h6L16.8 8H21v11.5H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class='tag'>Creators</span><h3>Make the show your content</h3><p>Film from the crowd with a creator cam, or host a listening party in the VR venue. Tickets sold through your link are credited to you.</p><small>All you need is your phone</small><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg></a>
+      <a class='way' href='/book'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 9.5 12 4l9 5.5zM5.5 9.5V17M10 9.5V17M14 9.5V17M18.5 9.5V17M4 17h16M3 20h18"/></svg><span class='tag'>Venues and promoters</span><h3>Stream your venue</h3><p>Sell your show to a second crowd online. We run the stream and the tickets, and put the online crowd on your projector.</p><small>From $400 a night</small><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg></a>
     </div>
   </section>
 
   <section class='section' id='sessions'>
     <div class='sess'>
-      <span class='kick'><i></i>New · Recording sessions</span>
-      <h2>Get paid to record</h2>
-      <p class='intro'>Artists can now sell tickets to their recording sessions. Fans pay to watch unreleased music get made, live from your studio, and step inside our virtual studio to hear it first.</p>
+      <div class='key' aria-hidden='true'></div>
+      <div class='in'>
+      <span class='kick'>Recording sessions</span>
+      <h2 class='foil'>Get paid to record</h2>
+      <p class='intro'>Artists can sell tickets to their recording sessions. Fans pay to watch unreleased music get made, live from your studio, and step inside our virtual studio to hear it first.</p>
       <div class='sgrid'>
-        <div><span class='ic'>💵</span><b>Earn from studio time</b><span>Set your price, add a VIP tier, and take tips while you work.</span></div>
-        <div><span class='ic'>🥽</span><b>A virtual studio</b><span>Fans watch on any screen, or walk into the VR studio under the ON AIR sign.</span></div>
-        <div><span class='ic'>💬</span><b>Fans in the room</b><span>Live chat and shoutouts. Hear what fans think before a track drops.</span></div>
-        <div><span class='ic'>🔒</span><b>Your music stays private</b><span>No clips or replays unless you allow them. Each viewer's name is on the video, so a leak traces to a ticket.</span></div>
+        <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.7"/><path d="M6 10v4M18 10v4"/></svg><b>Earn from studio time</b><span>Set your price, add a VIP tier, and take tips while you work.</span></div>
+        <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg><b>A virtual studio</b><span>Fans watch on any screen, or walk into the VR studio under the ON AIR sign.</span></div>
+        <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 5h16v11.5H9.5L4 20.5z"/></svg><b>Fans in the room</b><span>Live chat and shoutouts. Hear what fans think before a track drops.</span></div>
+        <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="4.8" y="10.5" width="14.4" height="10" rx="1.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5v2"/></svg><b>Your music stays private</b><span>No clips or replays unless you allow them. Each viewer's name is on the video, so a leak traces to a ticket.</span></div>
       </div>
-      <p class='how'><b>How it works:</b> tap <b>🎙 Recording session</b> in your Artist Studio, set a price and date, and go live from your phone. We handle tickets, the crowd and payouts.</p>
-      <div class='acts'><a class='btn primary' href='/studio?apply=1'>Start selling your sessions</a><a class='btn' href='/vr?stage=studio&amp;session=1'>🎙 Peek inside the studio</a></div>
+      <p class='how'>Tap <b>Recording session</b> in your Artist Studio, set a price and date, and go live from your phone. We handle tickets, the crowd and payouts.</p>
+      <div class='acts'><a class='btn primary' href='/studio?apply=1'>Start selling your sessions</a><a class='btn' href='/vr?stage=studio&amp;session=1'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M9 21h6"/></svg>Peek inside the studio</a></div>
+      </div>
     </div>
   </section>
 
   <section class='section' id='follow'>
     <div class='alerts'>
-      <div class='sec-h' style='margin-bottom:0'><span class='kick'>Never miss a set</span><h2>Get an alert when we go live</h2><p>New shows, ticket drops and go-live alerts, straight to your inbox.</p></div>
+      <h2>Get an alert when we go live</h2><p>New shows, ticket drops and go-live alerts, straight to your inbox.</p>
       <form class='follow' id='followForm'>
         <label class='field'><span>First name</span><input type='text' name='name' autocomplete='given-name' maxlength='30'></label>
         <label class='field'><span>Email</span><input type='email' name='email' autocomplete='email' required></label>
@@ -141,8 +214,10 @@
     </div>
   </section>
 </main>
-<footer class='foot'><div class='wrap'>© Manifest Texas · <a href='https://manifesttexas.com'>manifesttexas.com</a> · <a href='/how-to-buy'>How to get a ticket</a> · <a href='/vr'>VR venue</a> · <a href='/artists'>For artists</a> · <a href='/studio'>Artist Studio</a> · <a href='/guide'>Streaming guide</a> · <a href='/book'>Book a stream</a> · <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href='/delete-account'>Delete my data</a></div></footer>
-<script type='module' src='/assets/home.js?v=a0de98d17d'></script>
-<script type='module' src='/assets/app-mode.js?v=9df1db92d7'></script>
+<footer class='foot'><div class='wrap'><div class='key' aria-hidden='true'></div>
+  <nav aria-label='More'><a href='/how-to-buy'>How to get a ticket</a><a href='/vr'>VR venue</a><a href='/compete'>DJ competitions</a><a href='/guide'>Streaming guide</a><a href='/artists'>For artists</a><a href='/studio'>Artist Studio</a><a href='/creators'>For creators</a><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>manifesttexas.com</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a><a href='/delete-account'>Delete my data</a></nav>
+  <p>© Manifest Texas</p></div></footer>
+<script type='module' src='/assets/home.js?v=bdd46ef6f7'></script>
+<script type='module' src='/assets/app-mode.js?v=24804a9367'></script>
 </body>
 </html>

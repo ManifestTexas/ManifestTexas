@@ -1,4 +1,5 @@
 import { $, $$, api, esc, toast } from './common.js';
+import { ic } from './icons.js';
 
 // The sample show (/sample?artist=Name): a self-running walk-through of a night on Manifest Texas Live with made-up fans.
 // The fan view (camera angles, chat, tips, waves), the venue screen, the crowd by city, the VIP room, creator cams,
@@ -85,9 +86,9 @@ function trkHype(b) {
 const sndB = $('#snd');
 function soundOn() {
   if (!TRK.el) { const a = new Audio(); a.src = TRK.src; a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); TRK.el = a;
-    a.addEventListener('playing', () => { sndB.classList.remove('big'); sndB.textContent = '🔊'; sndB.setAttribute('aria-label', 'Turn the sound off'); sndB.setAttribute('aria-pressed', 'true') });
-    a.addEventListener('pause', () => { sndB.textContent = '🔇'; sndB.setAttribute('aria-label', 'Turn the sound on'); sndB.setAttribute('aria-pressed', 'false') });
-    a.addEventListener('error', () => { sndB.textContent = '🔇'; say('The sound didn’t load. The show keeps going without it.', 'sys') }) }
+    a.addEventListener('playing', () => { sndB.classList.remove('big'); sndB.innerHTML = ic('sound', 'alone'); sndB.setAttribute('aria-label', 'Turn the sound off'); sndB.setAttribute('aria-pressed', 'true') });
+    a.addEventListener('pause', () => { sndB.innerHTML = ic('mute', 'alone'); sndB.setAttribute('aria-label', 'Turn the sound on'); sndB.setAttribute('aria-pressed', 'false') });
+    a.addEventListener('error', () => { sndB.innerHTML = ic('mute', 'alone'); say('The sound didn’t load. The show keeps going without it.', 'sys') }) }
   TRK.want = true; const p = TRK.el.play(); if (p && p.catch) p.catch(() => { TRK.want = false });
 }
 function soundOff() { TRK.want = false; if (TRK.el) TRK.el.pause() }
@@ -98,14 +99,14 @@ function musicTick() {
   const e = TRK.el; if (!e || e.paused || e.readyState < 3) { MU.on = false; return }
   const b = e.currentTime * TRK.bpm / 60; if (b + 60 < TRK.lb) TRK.n++; TRK.lb = b;
   MU.on = true; MU.beat = TRK.n * TRK.beats + b; MU.pulse = Math.pow(1 - (b % 1), 3); MU.hype = trkHype(b); MU.drop = b >= TRK.drop && b < 66;
-  if (b >= 22 && b < TRK.drop && TRK.built !== TRK.n) { TRK.built = TRK.n; say(`${who(pick(NAMES))} here it comes 👀`); setTimeout(() => say(`${who(pick(NAMES))} WAIT FOR IT`), 2600); event('🎧 The build… wait for it'); $('#np').textContent = 'The build' }
+  if (b >= 22 && b < TRK.drop && TRK.built !== TRK.n) { TRK.built = TRK.n; say(`${who(pick(NAMES))} here it comes 👀`); setTimeout(() => say(`${who(pick(NAMES))} WAIT FOR IT`), 2600); event('The build… wait for it'); $('#np').textContent = 'The build' }
   if (b >= TRK.drop && b < 66 && TRK.dropped !== TRK.n) { TRK.dropped = TRK.n; MU.flash = 1; dropHit() }
   if (b >= 66 && b < 70 && $('#np').textContent === 'THE DROP') $('#np').textContent = TRACKS[ti % TRACKS.length];
 }
 const CF = [];
 function dropHit() {
-  say('💥 The drop. The room and everyone at home went off.', 'sys'); event('💥 The drop hit · the room went off'); $('#np').textContent = 'THE DROP';
-  const p = $('#pop'); p.textContent = '💥 THE DROP'; p.classList.add('on'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('on'), 2200);
+  say('The drop. The room and everyone at home went off.', 'sys'); event('The drop hit · the room went off'); $('#np').textContent = 'THE DROP';
+  const p = $('#pop'); p.textContent = 'THE DROP'; p.classList.add('on'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('on'), 2200);
   DROPL.slice().sort(() => Math.random() - 0.5).slice(0, 5).forEach((l, i) => setTimeout(() => say(`${who(pick(NAMES))} ${esc(l)}`), 250 + i * 420));
   setTimeout(() => tip(pick(NAMES), 2000, 'THAT DROP'), 1500); setTimeout(() => tip(pick(NAMES), 1000, 'run it back'), 3400);
   if (!still) for (let i = 0; i < 140; i++) CF.push({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, r: Math.random() * 6.28, c: COLORS[i % COLORS.length], s: 5 + Math.random() * 6 });
@@ -220,7 +221,7 @@ function chat() {
   const line = r < 0.12 ? `${cityPick()} checking in 👋` : r < 0.22 ? `${artist} 🐐` : r < 0.28 ? `${artist} sounds even better live` : pick(LINES);
   say(`${vip ? vipBadge : ''}${who(n)} ${esc(line)}`);
 }
-const GOALS = [[30000, '🎯 Encore goal'], [60000, '🎯 Second encore'], [100000, '🎯 Afterparty set']];
+const GOALS = [[30000, 'Encore goal'], [60000, 'Second encore'], [100000, 'Afterparty set']];
 let gi = 0, goalHave = 0, popT = 0;
 function paintGoal() {
   const [need, name] = GOALS[gi], w = Math.min(100, goalHave / need * 100) + '%';
@@ -232,9 +233,9 @@ function tip(n, amt, note) {
   const you = n === 'You';
   say(`<span class="amt">${money(amt)}</span>${you && youVip ? vipBadge : ''}${who(n)} <span>${esc(note)}</span>`, 'tip');
   const p = $('#pop'); p.textContent = `${n === 'You' ? 'You' : n} tipped ${money(amt)}`; p.classList.add('on'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('on'), 2600);
-  event(`🔥 ${n} tipped ${money(amt)}${note ? ': ' + note : ''}`);
+  event(`${n} tipped ${money(amt)}${note ? ': ' + note : ''}`);
   goalHave += amt;
-  if (goalHave >= GOALS[gi][0]) { say(`${GOALS[gi][1]} hit! ${esc(artist)} owes the crowd one more 🎉`, 'sys'); event(`${GOALS[gi][1]} hit!`); goalHave = 0; gi = (gi + 1) % GOALS.length }
+  if (goalHave >= GOALS[gi][0]) { say(`${GOALS[gi][1]} hit! ${esc(artist)} owes the crowd one more`, 'sys'); event(`${GOALS[gi][1]} hit!`); goalHave = 0; gi = (gi + 1) % GOALS.length }
   paintGoal();
 }
 function autoTip() { tip(pick(NAMES), pick([500, 500, 1000, 1000, 2000, 5000]), pick(['for the encore!', 'from ' + cityPick(), 'play it again', 'goat 🐐', ''])) }
@@ -268,23 +269,23 @@ function crowd() {
   $('#cities').innerHTML = rows.map(([c, n]) => `<div class="crow"><span>${esc(c)}</span><div class="cbar"><i style="width:${(n / top * 100).toFixed(1)}%"></i></div><b>${n}</b></div>`).join('');
   $('#moreCities').textContent = extra ? `+ ${extra} more cities` : '';
   const total = rows.filter(r => r[1] > 0).length + extra;
-  $('#watching').textContent = `👥 ${watching.toLocaleString()} watching`;
+  $('#watching').innerHTML = `${ic('users')}${watching.toLocaleString()} watching`;
   $('#vcount').textContent = `${watching.toLocaleString()} watching from home`;
   $('#sWatch').textContent = watching.toLocaleString(); $('#sCities').textContent = total;
 }
 function join() {
   const n = pick(NAMES), c = cityPick(), box = $('#joins');
   const d = document.createElement('div'); d.className = 'join';
-  d.innerHTML = `<div class="ava" style="background:${avaBg(n)}">${esc(n[0])}</div><div class="grow"><b>${esc(n)}</b> joined<small>${esc(c)}${Math.random() < 0.2 ? ' · VIP 💎' : ''}</small></div><button class="btn sm" type="button" data-shout="${esc(n)}" data-city="${esc(c)}" aria-label="Send ${esc(n)} a shoutout">📣</button>`;
+  d.innerHTML = `<div class="ava" style="background:${avaBg(n)}">${esc(n[0])}</div><div class="grow"><b>${esc(n)}</b> joined<small>${esc(c)}${Math.random() < 0.2 ? ' · VIP' : ''}</small></div><button class="btn sm" type="button" data-shout="${esc(n)}" data-city="${esc(c)}" aria-label="Send ${esc(n)} a shoutout">${ic('megaphone', 'alone')}</button>`;
   box.prepend(d);
   while (box.children.length > 5) box.lastChild.remove();
 }
 $('#joins').addEventListener('click', e => {
   const b = e.target.closest('[data-shout]'); if (!b || b.disabled) return;
   const n = b.dataset.shout, c = b.dataset.city;
-  b.disabled = true; b.textContent = 'Sent ✓';
-  say(`📣 ${esc(artist)}: shoutout to ${esc(n)} in ${esc(c)}!`, 'sys');
-  event(`📣 Shoutout to ${n} in ${c}!`);
+  b.disabled = true; b.textContent = 'Sent';
+  say(`${esc(artist)}: shoutout to ${esc(n)} in ${esc(c)}!`, 'sys');
+  event(`Shoutout to ${n} in ${c}!`);
   toast(`Shoutout sent. It pops up full-screen on ${n}'s phone and on the venue screen.`);
 });
 
@@ -293,7 +294,7 @@ const VIPS = ['Ray', 'Tori', 'Marcus', 'Gabby', 'Luis'];
 let talk = 0;
 function callGrid() {
   const tiles = [[artist, true], ...VIPS.map(v => [v, false])];
-  $('#callg').innerHTML = tiles.map(([n, big], i) => `<div class="tile${big ? ' big' : ''}${i === talk ? ' talk' : ''}" style="--g:${big ? 'radial-gradient(90% 80% at 50% 15%, #9a7426, #241a06)' : camBg(n)}"><div class="sil" aria-hidden="true"></div><span class="nm">${big ? '🎤 ' : '💎 '}${esc(n)}</span></div>`).join('');
+  $('#callg').innerHTML = tiles.map(([n, big], i) => `<div class="tile${big ? ' big' : ''}${i === talk ? ' talk' : ''}" style="--g:${big ? 'radial-gradient(90% 80% at 50% 15%, #9a7426, #241a06)' : camBg(n)}"><div class="sil" aria-hidden="true"></div><span class="nm">${big ? ic('mic') : ic('vip')}${esc(n)}</span></div>`).join('');
 }
 function callTick() {
   const s = Math.floor((Date.now() - t0) / 1000) + 734;
@@ -334,22 +335,22 @@ function live() {
   $('#dLink').textContent = Math.round(tix * 0.08).toLocaleString();
   $('#sTix').textContent = (tix + vip).toLocaleString(); $('#sMoney').textContent = dollars(gross);
   const box = $('#sales'), add = [];
-  if (vip > shown.vip) add.push(`💎 VIP · ${esc(pick(NAMES))}`, N.vip);
-  else if (tix > shown.tix) add.push(`🎟 Ticket · ${esc(pick(NAMES))}`, N.ga);
-  else if (tips > shown.tips + 500) add.push(`🔥 Tip · ${esc(pick(NAMES))}`, tips - shown.tips);
+  if (vip > shown.vip) add.push(`${ic('vip')}VIP · ${esc(pick(NAMES))}`, N.vip);
+  else if (tix > shown.tix) add.push(`${ic('ticket')}Ticket · ${esc(pick(NAMES))}`, N.ga);
+  else if (tips > shown.tips + 500) add.push(`${ic('tip')}Tip · ${esc(pick(NAMES))}`, tips - shown.tips);
   if (add.length && box) {
     const d = document.createElement('div'); d.className = 'sale'; d.innerHTML = `<span>${add[0]}</span><b>${money(add[1] || 0)}</b>`;
     box.prepend(d); while (box.children.length > 4) box.lastChild.remove();
   }
-  shown = { tix, vip, tips: add[0] && add[0].startsWith('🔥') ? tips : shown.tips };
+  shown = { tix, vip, tips: add[0] && add[0].includes('Tip · ') ? tips : shown.tips };
 }
 
 /* ---------- try it ---------- */
 $('#aWave').addEventListener('click', () => {
   holdUntil = Date.now() + 9000;
   showWave('You', '', `Hey ${artist}! 👋`, true);
-  say(`${youVip ? vipBadge : ''}${who('You')}'s wave is on the venue screen 👋`, 'sys');
-  event('👋 A new wave from home');
+  say(`${youVip ? vipBadge : ''}${who('You')}'s wave is on the venue screen`, 'sys');
+  event('A new wave from home');
   toast('Your wave is on the venue screen. See it under "The room".');
 });
 $('#aTip').addEventListener('click', () => tip('You', 500, 'from the demo 🔥'));
@@ -365,8 +366,8 @@ $('#sendPitch').addEventListener('click', async () => {
   } catch (e) { if (e && e.name !== 'AbortError') toast('Couldn’t open sharing here. Copy the address bar instead.', true) }
 });
 $('#aVip').addEventListener('click', e => {
-  youVip = true; e.currentTarget.disabled = true; e.currentTarget.textContent = '💎 VIP ✓';
-  say(`${vipBadge}${who('You')} upgraded to VIP 💎`, 'sys');
+  youVip = true; e.currentTarget.disabled = true; e.currentTarget.innerHTML = ic('vip') + 'VIP';
+  say(`${vipBadge}${who('You')} upgraded to VIP`, 'sys');
   toast('VIPs get a gold badge, the meet & greet, and keep the show for good.');
 });
 $('#say').addEventListener('submit', e => {

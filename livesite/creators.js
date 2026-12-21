@@ -1,7 +1,8 @@
 // Creator cams, on each show's control room page (/admin#show/ID): invite a content creator by email, see who is live,
 // watch their cam, choose who can switch to crowd cams (everyone with a ticket, VIP only, or off), and see tickets from their fan links.
 // Sits under the control room the way reports.js does, so admin.js does not change.
-import { $, $$, api, esc, toast, copy, share, store, modal, every } from './common.js';
+import { $, $$, api, esc, toast, copy, share, store, modal, every, billing } from './common.js';
+import { ic } from './icons.js';
 import { mount } from './whep.js';
 
 const app = $('#app');
@@ -16,7 +17,7 @@ let el = null, cur = null, data = null, busy = false, removeArm = null, timer = 
 
 /* ---------- the invite, written for their Mail app ---------- */
 function inviteMail(c) {
-  const sh = data.show, name = sh.artist || sh.title || 'the show';
+  const sh = data.show, name = billing(sh)[0] || 'the show';
   const day = sh.startsAt ? new Date(sh.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' }) : '';
   const lines = [
     `Hi ${c.name.split(' ')[0]},`, '',
@@ -48,8 +49,8 @@ function rowHtml(c) {
       <div class='fine'>Link taps ${c.clicks} · Tickets ${c.tickets}${c.vip ? ' (' + c.vip + ' VIP)' : ''} · Peak watching ${c.peak}${c.sent ? ' · invite emailed' : ''}</div></div></div>
     <label class='check cmon'><input type='checkbox' data-on ${c.on ? 'checked' : ''}><span>Show this cam to fans</span></label>
     <div class='cma'>
-      ${c.live ? `<button class='btn sm live' type='button' data-watch>▶ Watch</button>` : ''}
-      ${!c.live && c.replays && c.replays.length ? `<button class='btn sm' type='button' data-replay>▶ Replay</button>` : ''}
+      ${c.live ? `<button class='btn sm live' type='button' data-watch>${ic('play')}Watch</button>` : ''}
+      ${!c.live && c.replays && c.replays.length ? `<button class='btn sm' type='button' data-replay>${ic('play')}Replay</button>` : ''}
       <a class='btn sm primary' href='${esc(inviteMail(c))}' data-mail>Email invite</a>
       ${data.canSend ? `<button class='btn sm' type='button' data-send>Send now</button>` : ''}
       <button class='btn sm' type='button' data-share>Share invite</button>
@@ -133,9 +134,9 @@ function onClick(e) {
   if (e.target.closest('[data-watch]')) { if (c.src) watchModal(c); else toast('This cam is still connecting. Try again in a few seconds.'); return }
   if (e.target.closest('[data-replay]')) { watchModal(c, c.replays); return }
   if (e.target.closest('[data-copy]')) { copy(c.link, 'Invite link copied. Only send it to ' + c.name.split(' ')[0]); return }
-  if (e.target.closest('[data-share]')) { share(`Your crowd cam login · ${data.show.artist || data.show.title}`, c.link); return }
+  if (e.target.closest('[data-share]')) { share(`Your crowd cam login · ${billing(data.show)[0]}`, c.link); return }
   if (e.target.closest('[data-camqr]')) {   // their link as a code they scan with the phone they'll film or stream from (setupqr.js)
-    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], data.show.artist || data.show.title)).catch(() => toast('The QR code could not open. Check your connection.', true));
+    import('./setupqr.js').then(m => m.linkQR(c.fid || /booth/i.test(c.angle || '') ? 'booth' : 'cam', c.link, c.name.split(' ')[0], billing(data.show)[0])).catch(() => toast('The QR code could not open. Check your connection.', true));
     return;
   }
   if (e.target.closest('[data-ref]')) { copy(c.refLink, 'Fan link copied'); return }
@@ -177,11 +178,11 @@ css.textContent = `
 #camcard .cmwho > span { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); margin-bottom: 8px; }
 #camcard .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 #camcard .cmnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
-#camcard .cmnums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-#camcard .cmnums b { display: block; font: 900 28px/1 var(--display); }
+#camcard .cmnums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
+#camcard .cmnums b { display: block; font: 400 28px/1 var(--display); }
 #camcard .cmnums span { display: block; margin-top: 4px; font-size: 11px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
 #camcard .cmlist { display: grid; gap: 10px; }
-#camcard .cm { padding: 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel2); }
+#camcard .cm { padding: 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); }
 #camcard .cm.islive { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); }
 #camcard .cmh .grow { min-width: 0; word-break: break-word; }
 #camcard .cmh .pill { margin: 2px 0 0 4px; vertical-align: 2px; }
@@ -192,9 +193,9 @@ css.textContent = `
 #camcard .cmdel { color: var(--bad); }
 #camcard .cmform { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 #camcard .cmform h3 { font-size: 20px; margin: 0 0 10px; }
-.cmpv { position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
+.cmpv { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; }
 .cmpv mux-player, .cmpv video { width: 100%; height: 100%; --media-object-fit: contain; object-fit: contain; }
-#camcard .cmweb { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line2); }
+#camcard .cmweb { margin-top: 12px; padding: 10px 12px; border-radius: var(--r); border: 1px dashed var(--line2); }
 #camcard .cmweb summary { cursor: pointer; font-weight: 700; font-size: 14px; }
 #camcard .cmweb ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 `;

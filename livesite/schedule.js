@@ -2,6 +2,7 @@
 // Runs next to admin.js: it watches the page, adds the picker to the "Schedule a stream" form, and shows
 // each stream's soundcheck in the streams list. Soundchecks are saved through /api/schedule.
 import { $, $$, api, esc, when, toast } from './common.js';
+import { ic } from './icons.js';
 
 const DJ = location.pathname.startsWith('/studio');
 const TK = DJ ? 'mtl:dj' : 'mtl:admin';
@@ -45,8 +46,8 @@ async function enhanceList() {
   const map = r.soundchecks || {};
   for (const { id, status, el } of rows) {
     const sc = map[id];
-    if (sc) { el.className = 'small steel'; el.textContent = `🎚 Soundcheck ${when(sc.at)}` }
-    else if (!['live', 'ended'].includes(status)) el.textContent = '🎚 No soundcheck booked yet';
+    if (sc) { el.className = 'small steel'; el.innerHTML = `${ic('deck')}Soundcheck ${when(sc.at)}` }
+    else if (!['live', 'ended'].includes(status)) el.innerHTML = ic('deck') + 'No soundcheck booked yet';
   }
 }
 
@@ -108,8 +109,8 @@ function picker(f, showId, origStart) {
     const el = $('#tzHint'), v = startIn.value, ms = txToMs(v);
     if (!isFinite(ms)) { el.textContent = ''; return }
     const bits = [`${clock(ms, 'America/New_York')} ET`, `${clock(ms, 'America/Denver')} MT`, `${clock(ms, 'America/Los_Angeles')} PT`];
-    bits.push(isPrime(v) ? '⭐ Prime time' : 'Outside prime time (Thu–Sun, 7–9 PM is best)');
-    if (streamTaken(v)) bits.push('⚠️ Another stream starts around then');
+    bits.push(isPrime(v) ? 'Prime time' : 'Outside prime time (Thu–Sun, 7–9 PM is best)');
+    if (streamTaken(v)) bits.push('Another stream starts around then');
     el.textContent = bits.join(' · ');
   }
   function problem() {

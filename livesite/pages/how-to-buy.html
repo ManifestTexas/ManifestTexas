@@ -5,7 +5,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
 <title>How to get a virtual ticket · Manifest Texas Live</title>
 <meta name='description' content='Watch Manifest Texas shows live from anywhere. How to get a virtual ticket in about a minute: open the show, pick a ticket, pay with Apple Pay, Google Pay or a card, and you are in.'>
-<meta name='theme-color' content='#050607'>
+<meta name='theme-color' content='#060607'>
 <meta property='og:type' content='website'>
 <meta property='og:site_name' content='Manifest Texas Live'>
 <meta property='og:title' content='How to get a virtual ticket · Manifest Texas Live'>
@@ -14,8 +14,8 @@
 <meta property='og:image' content='https://manifesttexas.com/assets/img/share-manifest-texas-live.jpg'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <style>
 .hb { max-width: 1040px; margin: 0 auto; padding: 0 16px 90px; }
 .hb h1, .hb h2, .hb h3 { text-wrap: balance; }
@@ -24,14 +24,14 @@
 .hhero h1 { font-size: clamp(44px, 12.5vw, 88px); margin: 12px 0 0; line-height: .95; }
 .hhero .lead { color: var(--steel); max-width: 560px; margin: 14px auto 0; font-size: 16.5px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px auto 0; max-width: 640px; }
-.chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); font-size: 13.5px; color: var(--chrome); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 2px; border: 1px solid var(--line2); background: var(--panel); font-size: 13.5px; color: var(--chrome); }
 .chip i { font-style: normal; }
 .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 .jump .btn { min-height: 44px; }
 
 .sec { margin-top: 56px; scroll-margin-top: 70px; }
 .sh { text-align: center; max-width: 660px; margin: 0 auto 22px; }
-.sh .k { font: 800 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
+.sh .k { font: 600 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
 .sh h2 { font-size: clamp(32px, 9vw, 54px); margin: 10px 0 8px; }
 .sh p { margin: 0; color: var(--steel); }
 
@@ -39,10 +39,10 @@
 .steps { display: grid; gap: 44px; }
 .step { display: grid; gap: 20px; align-items: center; justify-items: center; text-align: center; }
 .step .txt { max-width: 460px; }
-.step .n { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; background: var(--vip); color: var(--vip-ink); font: 900 24px/1 var(--display); }
+.step .n { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; background: var(--vip); color: var(--vip-ink); font: 400 24px/1 var(--display); }
 .step h3 { font-size: clamp(28px, 7.5vw, 40px); margin: 0 0 8px; }
 .step p { color: var(--steel); margin: 0; font-size: 16px; }
-.step .tip { margin-top: 12px; display: inline-block; text-align: left; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; color: var(--chrome); }
+.step .tip { margin-top: 12px; display: inline-block; text-align: left; padding: 10px 14px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); font-size: 14px; color: var(--chrome); }
 @media (min-width: 860px) {
   .step { grid-template-columns: minmax(0, 1fr) 300px; justify-items: start; text-align: left; gap: 48px; }
   .step .n { margin: 0 0 12px; }
@@ -54,48 +54,48 @@
 /* phone mockups ("screenshot concepts" of the real screens) */
 .ph { width: 264px; aspect-ratio: 9 / 18.6; padding: 9px; border-radius: 40px; background: linear-gradient(150deg, #3a3f46, #101114 45%, #24272c); box-shadow: 0 34px 70px rgba(0,0,0,.65), 0 0 0 1px #4a5058 inset, 0 0 60px rgba(233,237,241,.06); position: relative; flex: none; }
 .scr { position: relative; height: 100%; border-radius: 32px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; font-size: 11px; line-height: 1.35; text-align: left; color: var(--chrome); }
-.scr::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 76px; height: 22px; border-radius: 14px; background: #000; z-index: 5; }
+.scr::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 76px; height: 22px; border-radius: var(--r); background: #000; z-index: 5; }
 .sb { height: 38px; flex: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 22px 4px; font: 700 10.5px/1 var(--body); color: var(--chrome); }
 .mbar { flex: none; display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
 .mbar img { height: 15px; width: auto; }
-.mbar b { font: 800 9.5px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 7px; border-left: 1px solid var(--line2); }
-.mbar .t { margin-left: auto; font: 800 11px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.mbar b { font: 400 9.5px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 7px; border-left: 1px solid var(--line2); }
+.mbar .t { margin-left: auto; font: 400 11px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
 .mb { flex: 1; min-height: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.mp { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 99px; font: 800 8.5px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; background: var(--panel3); color: var(--steel); white-space: nowrap; }
+.mp { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 2px; font: 600 8.5px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; background: var(--panel3); color: var(--steel); white-space: nowrap; }
 .mp.live { background: var(--live); color: #fff; }
 .mp.vip { background: var(--vip); color: var(--vip-ink); }
-.mh { font: 900 26px/.95 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.mh { font: 400 26px/.95 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 .ms { color: var(--steel); font-size: 10.5px; }
-.mbtn { position: relative; display: flex; justify-content: center; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font: 800 11.5px/1 var(--body); background: var(--chrome); color: #000; }
+.mbtn { position: relative; display: flex; justify-content: center; align-items: center; min-height: 34px; padding: 0 12px; border-radius: var(--r-sm); font: 600 11.5px/1 var(--body); background: var(--foil-b); color: var(--vip-ink); }
 .mbtn.gh { background: var(--panel2); color: var(--chrome); border: 1px solid var(--line2); }
 .mbtn.gold { background: var(--vip); color: var(--vip-ink); }
 .tap { position: absolute; right: 18%; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 0 7px rgba(255,255,255,.18); animation: tap 1.8s var(--ease) infinite; pointer-events: none; }
 @keyframes tap { 0%, 100% { transform: scale(.85); opacity: .95; } 50% { transform: scale(1.12); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .tap { animation: none; } }
-.mposter { height: 128px; border-radius: 12px; position: relative; overflow: hidden; background: radial-gradient(80% 90% at 70% 10%, rgba(255,45,85,.55), transparent 60%), radial-gradient(70% 80% at 10% 90%, rgba(120,90,255,.55), transparent 60%), #120d18; display: flex; align-items: flex-end; padding: 10px; }
+.mposter { height: 128px; border-radius: var(--r); position: relative; overflow: hidden; background: radial-gradient(80% 90% at 70% 10%, rgba(230,43,76,.55), transparent 60%), radial-gradient(70% 80% at 10% 90%, rgba(120,90,255,.55), transparent 60%), #120d18; display: flex; align-items: flex-end; padding: 10px; }
 .mposter .mh { font-size: 34px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
 .mposter .mp { position: absolute; top: 9px; left: 9px; }
-.mcard { border-radius: 12px; border: 1px solid var(--line); background: var(--panel); padding: 9px; display: grid; gap: 6px; }
+.mcard { border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); padding: 9px; display: grid; gap: 6px; }
 .mrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.mtier { position: relative; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); padding: 10px; }
+.mtier { position: relative; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); padding: 10px; }
 .mtier.on { border-color: var(--chrome); box-shadow: 0 0 0 1px var(--chrome) inset; }
-.mtier.v { border-color: rgba(240,199,102,.55); background: linear-gradient(160deg, rgba(240,199,102,.14), rgba(240,199,102,0) 60%), var(--panel); }
-.mtier .nm { font: 800 9px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--steel); }
-.mtier .pr { display: block; font: 900 26px/1 var(--display); margin: 5px 0 4px; }
+.mtier.v { border-color: rgba(217,185,120,.55); background: linear-gradient(160deg, rgba(217,185,120,.14), rgba(217,185,120,0) 60%), var(--panel); }
+.mtier .nm { font: 600 9px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--steel); }
+.mtier .pr { display: block; font: 400 26px/1 var(--display); margin: 5px 0 4px; }
 .mtier.v .pr { color: var(--vip); }
 .mfld { display: grid; gap: 4px; }
-.mfld span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); font-weight: 800; }
+.mfld span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); font-weight: 600; }
 .mfld div { min-height: 30px; display: flex; align-items: center; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel2); font-size: 11.5px; }
 .mchk { display: flex; gap: 6px; align-items: flex-start; font-size: 10px; color: var(--steel); }
-.mchk i { flex: none; width: 13px; height: 13px; border-radius: 4px; background: var(--chrome); color: #000; font: 900 9px/13px var(--body); text-align: center; font-style: normal; }
+.mchk i { flex: none; width: 13px; height: 13px; border-radius: 2px; background: var(--gold); color: var(--vip-ink); font: 600 9px/13px var(--body); text-align: center; font-style: normal; }
 .mfine { font-size: 9px; color: var(--muted); text-align: center; }
 /* the card checkout is Stripe's page: light, like the real one */
 .scr.light { background: #f6f8fa; color: #1a1f36; }
 .scr.light .sb { color: #1a1f36; }
 .ck { flex: 1; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 9px; }
 .ck .who { display: flex; align-items: center; gap: 7px; font: 700 11px/1 var(--body); color: #4f566b; }
-.ck .who i { width: 18px; height: 18px; border-radius: 5px; background: #050607; display: grid; place-items: center; font: 900 9px/1 var(--display); color: #e9edf1; font-style: normal; }
-.ck .amt { font: 800 30px/1 var(--body); letter-spacing: -.02em; color: #1a1f36; }
+.ck .who i { width: 18px; height: 18px; border-radius: 5px; background: #050607; display: grid; place-items: center; font: 400 9px/1 var(--display); color: #e9edf1; font-style: normal; }
+.ck .amt { font: 600 30px/1 var(--body); letter-spacing: -.02em; color: #1a1f36; }
 .ck .ln { font-size: 10.5px; color: #4f566b; }
 .ck .apay { position: relative; height: 38px; border-radius: 8px; background: #000; color: #fff; display: grid; place-items: center; font: 700 13px/1 -apple-system, 'Helvetica Neue', Arial, sans-serif; }
 .ck .or { display: flex; align-items: center; gap: 8px; font-size: 9.5px; color: #8792a2; }
@@ -122,13 +122,13 @@
 .mact .mbtn { min-height: 30px; font-size: 10px; padding: 0 4px; }
 .mchat { display: grid; gap: 5px; }
 .mchat div { font-size: 10.5px; }
-.mchat b { font-weight: 800; margin-right: 4px; }
-.mchat .t { padding: 5px 8px; border-radius: 9px; background: rgba(240,199,102,.12); border: 1px solid rgba(240,199,102,.35); }
-.mtabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line); font: 800 9px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--steel); padding-bottom: 6px; }
+.mchat b { font-weight: 600; margin-right: 4px; }
+.mchat .t { padding: 5px 8px; border-radius: 9px; background: rgba(217,185,120,.12); border: 1px solid rgba(217,185,120,.35); }
+.mtabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line); font: 600 9px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--steel); padding-bottom: 6px; }
 .mtabs b { color: var(--chrome); }
 .mmodal { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; z-index: 3; }
-.mmodal .sheet { width: 100%; border-radius: 18px 18px 0 0; background: var(--panel); border-top: 1px solid var(--line2); padding: 14px 12px 22px; display: grid; gap: 9px; }
-.mmodal h4 { margin: 0; font: 900 20px/1 var(--display); text-transform: uppercase; }
+.mmodal .sheet { width: 100%; border-radius: var(--r) var(--r) 0 0; background: var(--panel); border-top: 1px solid var(--line2); padding: 14px 12px 22px; display: grid; gap: 9px; }
+.mmodal h4 { margin: 0; font: 400 20px/1 var(--display); text-transform: uppercase; }
 
 /* extra cards */
 .grid3 { display: grid; gap: 12px; }
@@ -146,14 +146,14 @@
 .ven > * { min-width: 0; }
 .vlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .vlist li { display: flex; gap: 12px; align-items: flex-start; }
-.vlist li i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--panel2); border: 1px solid var(--line); font-style: normal; font-size: 17px; }
+.vlist li i { flex: none; width: 34px; height: 34px; border-radius: var(--r); display: grid; place-items: center; background: var(--panel2); border: 1px solid var(--line); font-style: normal; font-size: 17px; }
 .vlist li b { display: block; }
 .vlist li span { color: var(--steel); font-size: 14.5px; }
 .poster { text-align: center; }
-.poster .pick { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); margin-bottom: 12px; }
-.poster .pick button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--steel); font: 800 13px/1 var(--body); }
-.poster .pick button.on { background: var(--chrome); color: #000; }
-.poster .pv { position: relative; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); background: #0b0c0e; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.poster .pick { display: inline-flex; gap: 6px; padding: 4px; border-radius: 2px; background: var(--panel2); border: 1px solid var(--line); margin-bottom: 12px; }
+.poster .pick button { min-height: 44px; padding: 0 14px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--steel); font: 600 13px/1 var(--body); }
+.poster .pick button.on { background: rgba(217,185,120,.13); color: var(--gold2); }
+.poster .pv { position: relative; margin: 0 auto; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line2); background: #0b0c0e; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 .poster .pv img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .poster .pv.port { width: min(100%, 360px); aspect-ratio: 4 / 5; }
 .poster .pv.land { width: 100%; aspect-ratio: 16 / 9; }
@@ -168,7 +168,7 @@
 .faq summary::after { content: '+'; flex: none; font: 400 24px/1 var(--body); color: var(--steel); transition: transform .2s var(--ease); }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { margin: 0; padding: 0 16px 16px; color: var(--steel); }
-.endc { text-align: center; border-color: rgba(240,199,102,.55); background: linear-gradient(160deg, rgba(240,199,102,.14), rgba(240,199,102,0) 60%), var(--panel); padding: 26px 16px; }
+.endc { text-align: center; border-color: rgba(217,185,120,.55); background: linear-gradient(160deg, rgba(217,185,120,.14), rgba(217,185,120,0) 60%), var(--panel); padding: 26px 16px; }
 .endc h2 { font-size: clamp(30px, 8vw, 48px); margin: 0 0 8px; }
 .endc p { color: var(--steel); margin: 0 auto 16px; max-width: 480px; }
 .endc .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -190,7 +190,7 @@
   <span class='pill vip'>Virtual tickets</span>
   <h1>Watch the show live from anywhere</h1>
   <p class='lead'>Getting a virtual ticket takes about a minute. No app and no account: just your phone, your email and Apple Pay, Google Pay or a card.</p>
-  <div class='chips'><span class='chip'><i>📱</i>Any phone or computer</span><span class='chip'><i>💳</i>Apple Pay · Google Pay · card</span><span class='chip'><i>⏱</i>About a minute</span></div>
+  <div class='chips'><span class='chip'><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10.8 18.3h2.4"/></svg></i>Any phone or computer</span><span class='chip'><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 7.5h15A1.5 1.5 0 0 1 20.5 9v9a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18zM4 7.5v-.8a1.5 1.5 0 0 1 1.2-1.5L16.5 3v4.5"/><circle cx="16.6" cy="13.5" r="1.1"/></svg></i>Apple Pay · Google Pay · card</span><span class='chip'><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></svg></i>About a minute</span></div>
   <nav class='jump' aria-label='On this page'><a class='btn sm' href='#steps'>Fans: get a ticket</a><a class='btn sm' href='#venues'>Venues</a><a class='btn sm' href='#faq'>Questions</a></nav>
 </section>
 
@@ -206,7 +206,7 @@
         <div class='mb'>
           <div class='mposter'><span class='mp live'>● Live</span><span class='mh'>NOVA</span></div>
           <div><div class='mh' style='font-size:20px'>NOVA</div><div class='ms'>Austin, TX · Tonight, 9:00 PM CT</div></div>
-          <div class='mrow'><span class='mp'>👥 1,204 watching</span><span class='mp vip'>VIP</span></div>
+          <div class='mrow'><span class='mp'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/></svg>1,204 watching</span><span class='mp vip'>VIP</span></div>
           <div class='mbtn'>Get your ticket<span class='tap'></span></div>
           <div class='mcard' style='opacity:.55'><div class='mrow'><b style='font-size:11.5px'>Next Friday</b><span class='mp'>Soon</span></div><div class='ms'>Dallas, TX · 10:00 PM CT</div></div>
         </div></div></div>
@@ -221,22 +221,22 @@
           <div class='mrow' style='justify-content:flex-start;gap:5px'><span class='mp live'>● Live</span><span class='mp vip'>VIP available</span></div>
           <div class='mh'>NOVA</div><div class='ms'>Austin, TX · Tonight, 9:00 PM CT</div>
           <div class='mtier on'><span class='nm'>Virtual ticket</span><span class='pr'>$10</span><span class='ms'>Watch live · chat · virtual crowd · wave to the venue screen</span><span class='tap' style='right:12%'></span></div>
-          <div class='mtier v'><span class='nm'>💎 VIP virtual ticket</span><span class='pr'>$35</span><span class='ms'>Everything above, plus a VIP badge, the meet &amp; greet and keep the show</span></div>
+          <div class='mtier v'><span class='nm'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M6.5 4.5h11l4 5L12 20.5 2.5 9.5zM2.5 9.5h19M9 9.5l3 11 3-11M9 9.5l1.5-5M15 9.5l-1.5-5"/></svg>VIP virtual ticket</span><span class='pr'>$35</span><span class='ms'>Everything above, plus a VIP badge, the meet &amp; greet and keep the show</span></div>
         </div></div></div>
     </div>
 
     <div class='step'>
       <div class='txt'><div class='n'>3</div><h3>Add your name and email</h3>
         <p>Your first name shows in the chat. Your email is how you get back in on any device. Then tap <b>Get my ticket</b>.</p>
-        <div class='tip'>🎟 Free show? The button says <b>Get free access</b> and there's nothing to pay.</div></div>
+        <div class='tip'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14.5 7v1.8M14.5 11.1v1.8M14.5 15.2V17"/></svg>Free show? The button says <b>Get free access</b> and there's nothing to pay.</div></div>
       <div class='ph' aria-label='Phone screen: name and email'><div class='scr'><div class='sb'><span>9:41</span><span>●●● ◔</span></div>
         <div class='mbar'><img src='/assets/img/logo-manifest-texas-sm.png' alt=''><b>Live</b><span class='t'>NOVA</span></div>
         <div class='mb'>
-          <div class='mtier on' style='padding:8px 10px'><div class='mrow'><span class='nm'>Virtual ticket</span><b style='font:900 18px/1 var(--display)'>$10</b></div></div>
+          <div class='mtier on' style='padding:8px 10px'><div class='mrow'><span class='nm'>Virtual ticket</span><b style='font: 400 18px/1 var(--display)'>$10</b></div></div>
           <div class='mcard' style='gap:9px'>
             <label class='mfld'><span>First name</span><div>Jess</div></label>
             <label class='mfld'><span>Email</span><div>jess@email.com</div></label>
-            <div class='mchk'><i>✓</i>Email me show alerts and drops from Manifest Texas</div>
+            <div class='mchk'><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="m4.5 12.7 4.8 4.8L19.5 7"/></svg></i>Email me show alerts and drops from Manifest Texas</div>
             <div class='mbtn'>Get my ticket · $10<span class='tap' style='right:5%'></span></div>
             <div class='mrow' style='font-size:9.5px;color:var(--steel)'><span>Already have a ticket?</span><span>Guest-list code?</span></div>
             <div class='mfine'>Secure checkout by Stripe</div>
@@ -256,19 +256,19 @@
           <div class='f'><div>jess@email.com</div><div>1234 1234 1234 1234</div><div class='two'><span>MM / YY</span><span>CVC</span></div></div>
           <div style='font-size:10px;color:#4f566b'>Add promotion code</div>
           <div class='pay'>Pay $10.00</div>
-          <div class='lock'>🔒 Powered by Stripe</div>
+          <div class='lock'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="4.8" y="10.5" width="14.4" height="10" rx="1.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5v2"/></svg>Powered by Stripe</div>
         </div></div></div>
     </div>
 
     <div class='step'>
       <div class='txt'><div class='n'>5</div><h3>You're in</h3>
         <p>The show opens right away. Chat with the crowd, switch camera angles, send a tip to the artist, or wave and see it pop up on the screen inside the venue.</p>
-        <div class='tip'>📱 Watching on another phone, or came back later? Tap <b>Already have a ticket?</b> and enter the same email.</div></div>
+        <div class='tip'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10.8 18.3h2.4"/></svg>Watching on another phone, or came back later? Tap <b>Already have a ticket?</b> and enter the same email.</div></div>
       <div class='ph' aria-label='Phone screen: watching the show'><div class='scr'><div class='sb'><span>9:41</span><span>●●● ◔</span></div>
         <div class='mbar'><img src='/assets/img/logo-manifest-texas-sm.png' alt=''><b>Live</b><span class='t'>NOVA</span></div>
-        <div class='mvid'><span class='bm a'></span><span class='bm b'></span><span class='dj'></span><span class='crowd'></span><div class='tl'><span class='mp live'>● Live</span><span class='mp'>👥 1,204</span></div><span class='mp cam'>Crowd cam</span></div>
+        <div class='mvid'><span class='bm a'></span><span class='bm b'></span><span class='dj'></span><span class='crowd'></span><div class='tl'><span class='mp live'>● Live</span><span class='mp'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/></svg>1,204</span></div><span class='mp cam'>Crowd cam</span></div>
         <div class='mb'>
-          <div class='mact'><div class='mbtn gh'>🔥 Tip</div><div class='mbtn gh'>👋 Wave</div><div class='mbtn gh'>↗ Share</div></div>
+          <div class='mact'><div class='mbtn gh'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 2.9 5.7 1.4 5.7 4.3 0 1.4-1.3 2.2-2.9 2.2-1.5 0-2.6-.6-3-1.7M12 6v1.7M12 16.3V18"/></svg>Tip</div><div class='mbtn gh'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11M10.8 11V4.4a1.4 1.4 0 0 1 2.8 0V11M13.6 11V5.8a1.4 1.4 0 0 1 2.8 0V12M16.4 12V8.4a1.4 1.4 0 0 1 2.8 0V14a7 7 0 0 1-7 7c-3 0-4.6-1.3-6.1-3.8l-2-3.3a1.45 1.45 0 0 1 2.4-1.6L8 14.4"/></svg>Wave</div><div class='mbtn gh'>↗ Share</div></div>
           <div class='mtabs'><b>Chat</b><span>Crowd</span><span>VIP</span></div>
           <div class='mchat'>
             <div><b style='color:#8ecbff'>Marcus</b>sound is clean 🔊</div>
@@ -285,10 +285,10 @@
 <section class='sec' id='more'>
   <div class='sh'><div class='k'>Good to know</div><h2>The extras</h2></div>
   <div class='grid3'>
-    <div class='card xc'><div class='ic'>💎</div><h3>VIP</h3><p>A gold badge in chat, the video meet &amp; greet with the artist when it opens, and the show to keep for good.</p></div>
-    <div class='card xc'><div class='ic'>⏪</div><h3>Replays</h3><p>If the show has a replay, your ticket includes it for 48 hours after. Tap <b>Keep the show</b> to keep it for good.</p></div>
-    <div class='card xc'><div class='ic'>🎟</div><h3>Guest list</h3><p>Got a code from the artist or Manifest Texas? Tap <b>Have a guest-list code?</b> under the ticket button.</p></div>
-    <div class='card xc'><div class='ic'>👥</div><h3>Squad</h3><p>Once you're in, tap <b>Squad</b> to get tickets for friends and watch together in your own squad chat.</p></div>
+    <div class='card xc'><div class='ic'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M6.5 4.5h11l4 5L12 20.5 2.5 9.5zM2.5 9.5h19M9 9.5l3 11 3-11M9 9.5l1.5-5M15 9.5l-1.5-5"/></svg></div><h3>VIP</h3><p>A gold badge in chat, the video meet &amp; greet with the artist when it opens, and the show to keep for good.</p></div>
+    <div class='card xc'><div class='ic'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4M7 21l-3-3 3-3"/></svg></div><h3>Replays</h3><p>If the show has a replay, your ticket includes it for 48 hours after. Tap <b>Keep the show</b> to keep it for good.</p></div>
+    <div class='card xc'><div class='ic'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14.5 7v1.8M14.5 11.1v1.8M14.5 15.2V17"/></svg></div><h3>Guest list</h3><p>Got a code from the artist or Manifest Texas? Tap <b>Have a guest-list code?</b> under the ticket button.</p></div>
+    <div class='card xc'><div class='ic'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/></svg></div><h3>Squad</h3><p>Once you're in, tap <b>Squad</b> to get tickets for friends and watch together in your own squad chat.</p></div>
   </div>
 </section>
 
@@ -297,11 +297,11 @@
   <div class='ven'>
     <div class='card'>
       <ul class='vlist'>
-        <li><i>📣</i><div><b>Share the show link</b><span>Post it in your stories and on your event page next to the door tickets. Anyone who can't make it can still buy in.</span></div></li>
-        <li><i>🖼</i><div><b>Put the poster up</b><span>Show it on the screens and at the door before the show. The code takes people straight to the shows.</span></div></li>
-        <li><i>📺</i><div><b>Run the venue screen</b><span>Waves, tips and shoutouts from fans at home pop up live on your projector, so the room feels the online crowd.</span></div></li>
-        <li><i>📶</i><div><b>Check the room's internet</b><span>Before streaming, run the <a href='/speed'>venue internet check</a> on the Wi-Fi you'll use.</span></div></li>
-        <li><i>🔗</i><div><b>Send people this page</b><span>manifesttexaslive.com/how-to-buy walks anyone through it.</span></div></li>
+        <li><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 10v4l3 .6L18 19V5L7 9.4zM7 14.6 8.3 20h3l-1.2-4.2M20.5 10.5v3"/></svg></i><div><b>Share the show link</b><span>Post it in your stories and on your event page next to the door tickets. Anyone who can't make it can still buy in.</span></div></li>
+        <li><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16.5V20"/></svg></i><div><b>Put the poster up</b><span>Show it on the screens and at the door before the show. The code takes people straight to the shows.</span></div></li>
+        <li><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16.5V20"/></svg></i><div><b>Run the venue screen</b><span>Waves, tips and shoutouts from fans at home pop up live on your projector, so the room feels the online crowd.</span></div></li>
+        <li><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 10.5v3M8 7v10M12 4v16M16 7v10M20 10.5v3"/></svg></i><div><b>Check the room's internet</b><span>Before streaming, run the <a href='/speed'>venue internet check</a> on the Wi-Fi you'll use.</span></div></li>
+        <li><i><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="m9.7 14.3 4.6-4.6M8.2 11.2l-2.5 2.5a3.25 3.25 0 0 0 4.6 4.6l2.5-2.5M15.8 12.8l2.5-2.5a3.25 3.25 0 0 0-4.6-4.6l-2.5 2.5"/></svg></i><div><b>Send people this page</b><span>manifesttexaslive.com/how-to-buy walks anyone through it.</span></div></li>
       </ul>
     </div>
     <div class='card poster' id='poster'>
@@ -340,40 +340,46 @@
   const QR = ["fe19fbf8", "82782208", "baaa8ae8", "bab8d2e8", "baa71ae8", "82e7ca08", "feaaabf8", "00ed3000", "be134be0", "f1b9bf88", "47180980", "5c828650", "ce58e060", "28f77f88", "f78fc060", "99552110", "2b735860", "e171bba8", "a2086da0", "b12a8a90", "a218cfb8", "008f68f8", "fe7fdae0", "82c51880", "badb4fa8", "bae1e060", "ba9413f0", "827499d0", "feea3520"];
   const logo = new Image(); logo.src = '/assets/img/logo-manifest-texas-sm.png';
   const ready = Promise.all([new Promise(r => { if (logo.complete) r(); else { logo.onload = r; logo.onerror = r } }),
-    document.fonts ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('800 30px "Archivo"')]).catch(() => {}) : null]);
-  const D = '"Big Shoulders Display", "Arial Narrow", Arial, sans-serif', BODY = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+    document.fonts ? Promise.all([document.fonts.load('400 100px "Manifest Serif"'), document.fonts.load('600 30px "Archivo"')]).catch(() => {}) : null]);
+  const D = '"Manifest Serif", Didot, Georgia, serif', BODY = 'Archivo, "Helvetica Neue", Arial, sans-serif';
   const bits = QR.map(h => [...h].flatMap(c => [...parseInt(c, 16).toString(2).padStart(4, '0')].map(Number)));
   function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath() }
   function fit(x, text, font, size, max) { let s = size; do { x.font = font.replace('#', s); s -= 2 } while (x.measureText(text).width > max && s > 10); }
-  function chromeText(x, text, cx, y, size) { const g = x.createLinearGradient(0, y - size * .9, 0, y); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#a3acb5'); x.fillStyle = g; x.fillText(text, cx, y) }
+  function foilText(x, text, cx, y, size) { const g = x.createLinearGradient(0, y - size * .82, 0, y); g.addColorStop(0, '#f8ebc6'); g.addColorStop(.45, '#dfc286'); g.addColorStop(.52, '#eed9a6'); g.addColorStop(1, '#b18b4c'); x.fillStyle = g; x.fillText(text, cx, y) }
+  // the flyer's Greek-key band between two fine rules
+  function band(x, x0, x1, y) {
+    const n = Math.round((x1 - x0) / 30); x.save(); x.strokeStyle = '#d9b978'; x.globalAlpha = .85; x.lineWidth = 2.5; x.beginPath();
+    for (let i = 0; i < n; i++) { const a = x0 + i * 30 + 1.25; x.moveTo(a, y + 25); x.lineTo(a, y); x.lineTo(a + 22.5, y); x.lineTo(a + 22.5, y + 15); x.lineTo(a + 15, y + 15); x.lineTo(a + 15, y + 7.5); x.lineTo(a + 7.5, y + 7.5); x.lineTo(a + 7.5, y + 22.5); x.lineTo(a + 30, y + 22.5) }
+    x.stroke(); x.globalAlpha = .5; x.lineWidth = 2; for (const r of [y - 11, y + 35]) { x.beginPath(); x.moveTo(x0, r); x.lineTo(x0 + n * 30, r); x.stroke() } x.restore();
+  }
   function draw(kind) {
     const land = kind === 'land', W = land ? 1920 : 1080, H = land ? 1080 : 1350;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-    const g = x.createRadialGradient(W / 2, -H * .1, 40, W / 2, H * .35, Math.max(W, H)); g.addColorStop(0, '#2a2d33'); g.addColorStop(.5, '#0c0d10'); g.addColorStop(1, '#050607');
+    const g = x.createRadialGradient(W / 2, -H * .1, 40, W / 2, H * .35, Math.max(W, H)); g.addColorStop(0, '#2b2415'); g.addColorStop(.5, '#0d0c0a'); g.addColorStop(1, '#060607');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.strokeStyle = 'rgba(233,237,241,.22)'; x.lineWidth = 3; rr(x, 24, 24, W - 48, H - 48, 28); x.stroke();
+    band(x, 60, W - 60, 40); band(x, 60, W - 60, H - 64);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     const cx = W / 2;
-    const L = land ? { logo: 320, ly: 48, h1: 104, h1y: 298, one: true, sub: 0, qr: 360, qy: 334, scan: 766, sy: 834, sl: 904, url: 1000 }
-                   : { logo: 400, ly: 64, h1: 118, h1y: 474, one: false, sub: 540, qr: 400, qy: 580, scan: 1046, sy: 1110, sl: 1188, url: 1284 };
+    const L = land ? { logo: 270, ly: 92, h1: 100, h1y: 322, one: true, sub: 0, qr: 330, qy: 360, scan: 756, sy: 820, sl: 888, url: 970 }
+                   : { logo: 330, ly: 96, h1: 112, h1y: 476, one: false, sub: 540, qr: 390, qy: 574, scan: 1030, sy: 1092, sl: 1166, url: 1248 };
     if (logo.naturalWidth) { const lw = L.logo, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, cx - lw / 2, L.ly, lw, lh) }
-    if (L.one) { fit(x, 'WATCH LIVE FROM ANYWHERE', `900 #px ${D}`, L.h1, W - 200); chromeText(x, 'WATCH LIVE FROM ANYWHERE', cx, L.h1y, L.h1) }
-    else { x.font = `900 ${L.h1}px ${D}`; chromeText(x, 'WATCH LIVE', cx, L.h1y - L.h1 * .95, L.h1); chromeText(x, 'FROM ANYWHERE', cx, L.h1y, L.h1);
-      x.font = `400 34px ${BODY}`; x.fillStyle = '#a3acb5'; x.fillText('Virtual tickets for this show on Manifest Texas Live', cx, L.sub) }
+    if (L.one) { fit(x, 'WATCH LIVE FROM ANYWHERE', `400 #px ${D}`, L.h1, W - 200); foilText(x, 'WATCH LIVE FROM ANYWHERE', cx, L.h1y, L.h1) }
+    else { x.font = `400 ${L.h1}px ${D}`; foilText(x, 'WATCH LIVE', cx, L.h1y - L.h1 * .95, L.h1); foilText(x, 'FROM ANYWHERE', cx, L.h1y, L.h1);
+      x.font = `400 32px ${BODY}`; x.fillStyle = '#b6b0a6'; x.fillText('Virtual tickets for this show on Manifest Texas Live', cx, L.sub) }
     // the code, on white with its quiet zone
     const n = bits.length, box = L.qr, pad = box * .07, cell = (box - pad * 2) / n, bx = cx - box / 2;
-    x.fillStyle = '#fff'; rr(x, bx, L.qy, box, box, 28); x.fill();
+    x.fillStyle = '#fff'; rr(x, bx, L.qy, box, box, 8); x.fill();
     x.fillStyle = '#050607';
     bits.forEach((row, yy) => row.forEach((d, xx) => { if (d && xx < n) x.fillRect(Math.floor(bx + pad + xx * cell), Math.floor(L.qy + pad + yy * cell), Math.ceil(cell), Math.ceil(cell)) }));
-    x.font = `800 ${land ? 38 : 40}px ${BODY}`; x.fillStyle = '#f0c766'; x.fillText('SCAN TO GET YOUR TICKET', cx, L.scan);
+    x.font = `600 ${land ? 28 : 28}px ${BODY}`; try { x.letterSpacing = '6px' } catch { } x.fillStyle = '#dfc286'; x.fillText('SCAN TO GET YOUR TICKET', cx + 3, L.scan); try { x.letterSpacing = '0px' } catch { }
     const steps = ['Scan the code', 'Pick your ticket', 'Pay & watch'], colW = land ? 440 : 320;
     steps.forEach((s, i) => {
       const sx = cx + (i - 1) * colW;
-      x.fillStyle = '#f0c766'; x.beginPath(); x.arc(sx, L.sy, 30, 0, Math.PI * 2); x.fill();
-      x.fillStyle = '#1a1404'; x.font = `900 38px ${D}`; x.fillText(String(i + 1), sx, L.sy + 13);
-      x.fillStyle = '#e9edf1'; fit(x, s, `700 #px ${BODY}`, land ? 32 : 28, colW - 24); x.fillText(s, sx, L.sl);
+      x.strokeStyle = '#d9b978'; x.lineWidth = 2; x.beginPath(); x.arc(sx, L.sy, 29, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#f1e1b4'; x.font = `400 36px ${D}`; x.fillText(String(i + 1), sx, L.sy + 14);
+      x.fillStyle = '#f3efe7'; fit(x, s, `600 #px ${BODY}`, land ? 32 : 28, colW - 24); x.fillText(s, sx, L.sl);
     });
-    x.font = `800 ${land ? 46 : 48}px ${BODY}`; chromeText(x, 'manifesttexaslive.com', cx, L.url, land ? 46 : 48);
+    x.font = `600 ${land ? 40 : 42}px ${BODY}`; foilText(x, 'manifesttexaslive.com', cx, L.url, land ? 40 : 42);
     return c;
   }
   let kind = 'port', cur = null, file = null;
@@ -399,7 +405,7 @@
   });
   document.getElementById('share').addEventListener('click', async () => {
     const url = location.origin + '/how-to-buy', text = 'How to get a virtual ticket for Manifest Texas Live';
-    try { if (navigator.share) { await navigator.share({ title: text, url }); return } await navigator.clipboard.writeText(url); const b = document.getElementById('share'); b.textContent = 'Link copied ✓'; setTimeout(() => { b.textContent = 'Share this guide ↗' }, 2200) } catch (e) { }
+    try { if (navigator.share) { await navigator.share({ title: text, url }); return } await navigator.clipboard.writeText(url); const b = document.getElementById('share'); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share this guide ↗' }, 2200) } catch (e) { }
   });
 })();
 </script>

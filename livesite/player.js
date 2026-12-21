@@ -62,9 +62,9 @@ const BUG_CSS = `.mtl-bug{position:absolute;right:max(3%,12px);bottom:max(10%,50
 .mtl-bug .lg{position:relative;width:100%;aspect-ratio:400/164;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 .mtl-bug .lg img{width:100%;height:100%;display:block}
 .mtl-bug .sh{position:absolute;inset:0;-webkit-mask:url(${LOGO}) center/100% 100% no-repeat;mask:url(${LOGO}) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:mtlShine 10s 2s ease-in-out infinite}
-.mtl-bug .tg{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:#e0102f;color:#fff;font:800 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mtl-bug .tg{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:#e62b4c;color:#fff;font:600 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 .mtl-bug .tg i{width:5px;height:5px;border-radius:50%;background:#fff;animation:mtlDot 1.6s ease-in-out infinite}
-.mtl-bug.replay .tg{background:rgba(20,22,26,.78);color:#e9edf1}
+.mtl-bug.replay .tg{background:rgba(12,12,14,.8);color:#f3efe7}
 .mtl-bug.replay .tg i{display:none}
 @keyframes mtlIn{to{opacity:.9;transform:none}}
 @keyframes mtlShine{0%,78%{background-position:120% 0}100%{background-position:-20% 0}}
@@ -87,7 +87,7 @@ function addBug(box, live) {
 }
 
 /* Put the right player into `box`. Returns a function that tears it down. */
-export async function mountPlayer(box, src, { title = '', poster = '', accent = '#e9edf1' } = {}) {
+export async function mountPlayer(box, src, { title = '', poster = '', accent = '#d9b978' } = {}) {
   box.querySelectorAll('iframe,video,mux-player,.waitcard,.blocker,.mtl-bug').forEach(n => n.remove());
   if (src.kind === 'mux') {
     await loadScript(MUXP); castLater();

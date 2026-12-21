@@ -2,6 +2,7 @@
 // and what it made, and download the full show yourself. Regular tickets get the replay free for 48 hours; VIP includes it.
 // Sits under the creator cams card the way creators.js sits under the reports, so admin.js does not change.
 import { $, api, esc, money, toast, store, busy, every } from './common.js';
+import { ic } from './icons.js';
 
 const app = $('#app');
 const auth = () => ({ headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
@@ -30,7 +31,7 @@ function render() {
         <button class='btn primary' type='submit'>Save</button></div>
       <p class='fine' style='margin:0'>People without a ticket pay the ticket price plus this.</p>
     </form>
-    ${d.status === 'ended' && d.recorded ? `<button class='btn block' type='button' data-kdl style='margin-top:12px'>⬇ Download the full show</button>` : ''}
+    ${d.status === 'ended' && d.recorded ? `<button class='btn block' type='button' data-kdl style='margin-top:12px'>${ic('down')}Download the full show</button>` : ''}
     ${d.sales.length ? `<details class='kpsales'><summary>Who kept it (${d.sold})</summary><div>${d.sales.map(x => `<div class='kps'><span>${esc(x.name || x.email)}<small>${esc(x.email)}${x.ticket ? '' : ' · ticket included'}</small></span><b>${esc(money(x.amount))}</b></div>`).join('')}</div></details>` : ''}`;
 }
 async function load() {
@@ -66,10 +67,10 @@ async function onClick(e) {
 
 const css = document.createElement('style');
 css.textContent = `
-#keepcard2 { margin-top: 14px; border-color: rgba(240,199,102,.45); }
+#keepcard2 { margin-top: 14px; border-color: rgba(217,185,120,.45); }
 #keepcard2 .kpnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; }
-#keepcard2 .kpnums div { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-#keepcard2 .kpnums b { display: block; font: 900 26px/1 var(--display); overflow-wrap: anywhere; }
+#keepcard2 .kpnums div { padding: 10px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
+#keepcard2 .kpnums b { display: block; font: 400 26px/1 var(--display); overflow-wrap: anywhere; }
 #keepcard2 .kpnums span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
 #keepcard2 .kpform { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 #keepcard2 .kprow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-top: 8px; }

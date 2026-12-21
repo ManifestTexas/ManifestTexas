@@ -54,7 +54,7 @@ if (typeof N === 'function' && !window.__mtlIos) {
   };
   // A purchase that went through while the app was closed or waiting for approval (Ask to Buy): the app
   // confirms it with the server and hands the result here, so the ticket or membership lands on this phone.
-  window.__mtlRedeemed = o => { try { const url = land(o); toast('Your purchase went through 🎉'); setTimeout(() => { location.href = url }, 900) } catch { } };
+  window.__mtlRedeemed = o => { try { const url = land(o); toast('Your purchase went through'); setTimeout(() => { location.href = url }, 900) } catch { } };
   // Manifest Pass page: Apple's subscription terms under the Join button, and Restore for a new phone.
   if (location.pathname.replace(/[/]$/, '') === '/pass') {
     const addTerms = () => {
@@ -84,7 +84,7 @@ if (typeof N === 'function' && !window.__mtlIos) {
     const codes = JSON.parse(sessionStorage.getItem('mtl:sqcodes') || '[]'); sessionStorage.removeItem('mtl:sqcodes');
     const slug = location.pathname.split('/')[2] || '';
     const links = codes.map(c => `${location.origin}/watch/${slug}?code=${c}`);
-    if (links.length) setTimeout(() => modal(`<h2>Tickets for your friends 🎟️</h2><p class='steel'>Send each friend one link. Each opens one ticket.</p>${links.map((l, i) => `<div class='copybox' style='margin-top:8px'><code>Friend ${i + 1}</code><button class='btn sm' data-l='${esc(l)}'>Send</button></div>`).join('')}<button class='btn block' style='margin-top:12px' data-all>Copy all links</button>`, {
+    if (links.length) setTimeout(() => modal(`<h2>Tickets for your friends</h2><p class='steel'>Send each friend one link. Each opens one ticket.</p>${links.map((l, i) => `<div class='copybox' style='margin-top:8px'><code>Friend ${i + 1}</code><button class='btn sm' data-l='${esc(l)}'>Send</button></div>`).join('')}<button class='btn block' style='margin-top:12px' data-all>Copy all links</button>`, {
       onOpen: sh => sh.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) share('Your ticket', b.dataset.l); if (e.target.closest('[data-all]')) copy(links.join(' '), 'All links copied') })
     }), 500);
   }

@@ -1,6 +1,6 @@
 // The private ticket count page at /report?k=KEY, for an agent, manager or artist.
 // Only this show's numbers. Refreshes every minute.
-import { $, api, esc, every } from '/assets/common.js';
+import { $, api, esc, every, billing } from '/assets/common.js';
 
 const k = new URLSearchParams(location.search).get('k') || '';
 const box = $('#rep');
@@ -10,13 +10,13 @@ const time = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'America/Chi
 let last = null;
 
 function paint(d) {
-  const s = d.show, name = s.artist || s.title;
+  const s = d.show, name = billing(s)[0];
   const status = s.status === 'live' ? `<span class='pill live'>Live now</span>` : s.status === 'ended' ? `<span class='pill'>Show ended</span>` : `<span class='pill ok'>On sale</span>`;
   document.title = `${name} · virtual ticket report`;
   box.innerHTML = `<p class='kick'>Virtual ticket report${d.for ? ' · for ' + esc(d.for) : ''}</p>
     <div class='show${s.poster ? '' : ' noposter'}'><div class='poster' id='poster'></div>
       <div><div class='row'>${status}</div><h1 style='margin-top:8px'>${esc(name)}</h1>
-        <div class='sub'>${esc([s.title && s.title !== s.artist ? s.title : '', [s.venue, s.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}${s.startsAt ? '<br>' + esc(day(s.startsAt)) : ''}</div></div></div>
+        <div class='sub'>${esc([billing(s)[1], [s.venue, s.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}${s.startsAt ? '<br>' + esc(day(s.startsAt)) : ''}</div></div></div>
     <div class='big'><b>${d.tickets}</b><span>Virtual tickets sold</span></div>
     <div class='nums'>
       ${d.vip ? `<div><b>${d.vip}</b><span>VIP tickets</span></div>` : ''}

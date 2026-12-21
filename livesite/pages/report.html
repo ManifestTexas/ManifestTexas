@@ -6,31 +6,31 @@
 <title>Virtual ticket report · Manifest Texas Live</title>
 <meta name='robots' content='noindex, nofollow'>
 <meta name='referrer' content='no-referrer'>
-<meta name='theme-color' content='#050607'>
+<meta name='theme-color' content='#060607'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/apple-touch-icon.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=5a0e091a0c'>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
 <link rel='modulepreload' href='/assets/common.js'>
 <style>
 .rhead { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.rhead img { height: 34px; width: auto; }
-.rhead b { font: 800 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 10px; border-left: 1px solid var(--line2); }
+.rhead img { height: 30px; width: auto; }
+.rhead b { padding-left: 11px; border-left: 1px solid var(--line2); font: 600 11px/1.5 var(--body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .rep { max-width: 720px; margin: 0 auto; padding: 22px 16px 60px; }
-.rep .kick { font: 800 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); text-align: center; }
+.rep .kick { font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); text-align: center; }
 .rep .show { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin: 16px 0 8px; }
 .rep .show.noposter { grid-template-columns: minmax(0, 1fr); }
 .rep .noposter .poster { display: none; }
-.rep .poster { width: 96px; aspect-ratio: 4/5; border-radius: 12px; background: #0b0c0e center/cover; border: 1px solid var(--line); }
+.rep .poster { width: 96px; aspect-ratio: 4/5; border-radius: var(--r); background: #0b0c0e center/cover; border: 1px solid var(--line); }
 .rep h1 { font-size: clamp(30px, 7vw, 48px); }
 .rep .sub { color: var(--steel); margin-top: 6px; }
-.big { margin: 18px 0 12px; padding: 22px 18px; border-radius: 18px; text-align: center; border: 1px solid var(--vip); background: radial-gradient(500px 200px at 50% 0%, rgba(240,199,102,.16), transparent 70%), var(--panel); }
-.big b { display: block; font: 900 clamp(84px, 24vw, 140px)/.9 var(--display); background: linear-gradient(180deg, #fff 0%, #c3ccd4 48%, #6f7a84 60%, #eef3f7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.big span { display: block; margin-top: 8px; font: 800 13px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+.big { margin: 18px 0 12px; padding: 22px 18px; border-radius: var(--r); text-align: center; border: 1px solid var(--vip); background: radial-gradient(500px 200px at 50% 0%, rgba(217,185,120,.16), transparent 70%), var(--panel); }
+.big b { display: block; font: 400 clamp(84px, 24vw, 140px)/.9 var(--display); background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.big span { display: block; margin-top: 8px; font: 600 13px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
 .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.nums div { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
-.nums b { display: block; font: 900 34px/1 var(--display); }
+.nums div { padding: 14px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.nums b { display: block; font: 400 34px/1 var(--display); }
 .nums span { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
 .upd { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
 .note { margin-top: 26px; text-align: center; }
@@ -39,6 +39,6 @@
 <body>
 <header class='rhead'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></header>
 <main class='rep' id='rep'><div class='empty'>Loading the ticket count…</div></main>
-<script type='module' src='/assets/report.js?v=7cef0fb912'></script>
+<script type='module' src='/assets/report.js?v=4fa51f38e2'></script>
 </body>
 </html>

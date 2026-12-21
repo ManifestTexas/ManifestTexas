@@ -134,13 +134,13 @@ function tabBar() {
     document.body.appendChild(bar); document.documentElement.classList.add('has-tabbar');
     const st = document.createElement('style');
     st.textContent = `.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 8px calc(6px + var(--safe-b)); background: rgba(5,6,7,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px; text-decoration: none; color: var(--muted); font: 700 11px/1.1 var(--body); letter-spacing: .03em; text-align: center; }
+.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: var(--r); text-decoration: none; color: var(--muted); font: 700 11px/1.1 var(--body); letter-spacing: .03em; text-align: center; }
 .tabbar a svg { width: 24px; height: 24px; }
 .tabbar a.on { color: var(--chrome); }
 .tabbar a.on svg { color: var(--vip); }
 html.has-tabbar body { padding-bottom: calc(70px + var(--safe-b)); }
 html.has-tabbar .toast { bottom: calc(84px + var(--safe-b)); }
-@media (min-width: 760px) { .tabbar { left: 50%; right: auto; width: 480px; transform: translateX(-50%); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; } }`;
+@media (min-width: 760px) { .tabbar { left: 50%; right: auto; width: 480px; transform: translateX(-50%); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r) var(--r) 0 0; } }`;
     document.head.appendChild(st);
   }
   bar.innerHTML = tabs.map(([ic, href, label], i) => `<a href='${href}' class='${i === active ? 'on' : ''}' ${i === active ? `aria-current='page'` : ''}>${ICONS[ic]}<span>${label}</span></a>`).join('');

@@ -2,6 +2,7 @@
 // 48 hours, the full show download for keepers and VIP, and buying the show to keep after it ends (fans without a ticket).
 // Sits beside watch.js the way cams.js does, so watch.js does not change.
 import { $, $$, api, esc, money, toast, store, busy } from './common.js';
+import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const PK = 'mtl:pass:' + slug;
@@ -30,7 +31,7 @@ async function claim(cs) {
     }
   }
 }
-try { if (sessionStorage.getItem('mtl:keptmsg')) { sessionStorage.removeItem('mtl:keptmsg'); setTimeout(() => toast('You kept the show 💾 It is yours for good.'), 600) } } catch { }
+try { if (sessionStorage.getItem('mtl:keptmsg')) { sessionStorage.removeItem('mtl:keptmsg'); setTimeout(() => toast('You kept the show. It is yours for good.'), 600) } } catch { }
 
 /* ---------- drawing ---------- */
 function left(isoUntil) {
@@ -42,13 +43,13 @@ function left(isoUntil) {
 function stageCard() {
   if (st.host) return '';
   if (st.kept) {
-    const lead = st.vip ? `💎 VIP includes Keep the show: ${PERKS}.` : `This show is yours for good, with every crowd cam angle. Watch it anytime in the Manifest Live app.`;
-    if (st.status !== 'ended') return `<div class='keepc kept'><b>💾 You're keeping this show</b><p>${st.vip ? lead : 'After it ends: ' + PERKS + '.'}</p></div>`;
-    return `<div class='keepc kept'><b>💾 Yours to keep</b><p>${lead}</p>
-      ${st.recorded ? `<button class='btn block' type='button' data-kdl>⬇ Download the full show</button><p class='fine' style='margin:8px 0 0'>The first download takes a few minutes to get ready. Please don't repost it without the artist's OK.</p>` : ''}</div>`;
+    const lead = st.vip ? `${ic('vip')}VIP includes Keep the show: ${PERKS}.` : `This show is yours for good, with every crowd cam angle. Watch it anytime in the Manifest Live app.`;
+    if (st.status !== 'ended') return `<div class='keepc kept'><b>${ic('keep')}You're keeping this show</b><p>${st.vip ? lead : 'After it ends: ' + PERKS + '.'}</p></div>`;
+    return `<div class='keepc kept'><b>${ic('keep')}Yours to keep</b><p>${lead}</p>
+      ${st.recorded ? `<button class='btn block' type='button' data-kdl>${ic('down')}Download the full show</button><p class='fine' style='margin:8px 0 0'>The first download takes a few minutes to get ready. Please don't repost it without the artist's OK.</p>` : ''}</div>`;
   }
   if (!st.offer || !st.ticket) return '';
-  const head = st.status === 'live' ? `💾 Keep tonight's show` : '💾 Keep the show';
+  const head = st.status === 'live' ? `${ic('keep')}Keep tonight's show` : ic('keep') + 'Keep the show';
   const timer = st.status === 'live' ? `Your ticket's replay lasts ${st.freeHours} hours after the show.` : st.freeOpen ? `Your free replay ends in <span data-kleft>${esc(left(st.freeUntil))}</span>.` : 'Your free replay ended.';
   return `<div class='keepc'><b>${head}</b><p>${timer} Keep the show to get ${PERKS}.</p>
     <button class='btn vip block' type='button' data-kbuy>Keep the show · ${money(st.price)}</button></div>`;
@@ -76,7 +77,7 @@ function gateKeep(gate) {
   if (!form || !cd || !st.offer || st.status !== 'ended') return;
   if (!$('#keepinfo', gate)) {
     const info = document.createElement('div'); info.id = 'keepinfo'; info.className = 'keepc';
-    info.innerHTML = `<b>💾 Get the show to keep · ${money(st.total)}</b><p>${PERKS[0].toUpperCase() + PERKS.slice(1)}. Have a ticket? Open it first with Already have a ticket? below, and keeping it is just ${money(st.price)}.</p>`;
+    info.innerHTML = `<b>${ic('keep')}Get the show to keep · ${money(st.total)}</b><p>${PERKS[0].toUpperCase() + PERKS.slice(1)}. Have a ticket? Open it first with Already have a ticket? below, and keeping it is just ${money(st.price)}.</p>`;
     cd.after(info);
   }
   if (!st.freeOpen) {
@@ -89,7 +90,7 @@ function gateKeep(gate) {
   if (!$('#keepBuy', form)) {
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'keepBuy'; b.className = 'btn vip block'; b.style.marginTop = '8px';
-    b.textContent = `💾 Get the show to keep · ${money(st.total)}`;
+    b.innerHTML = `${ic('keep')}Get the show to keep · ${money(st.total)}`;
     b.addEventListener('click', () => {
       if (!form.email.value || !form.email.checkValidity()) { form.email.reportValidity(); return }
       buy(b, { email: form.email.value, name: form.name ? form.name.value : '' });
@@ -145,14 +146,14 @@ async function load() {
 const css = document.createElement('style');
 css.textContent = `
 #keepcard { margin: 12px 14px 14px; }
-.keepc { padding: 14px; border-radius: 14px; border: 1px solid rgba(240,199,102,.55); background: linear-gradient(160deg, rgba(240,199,102,.12), rgba(240,199,102,0) 60%), var(--panel); }
-.keepc b { display: block; font: 800 20px/1.15 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.keepc { padding: 14px; border-radius: var(--r); border: 1px solid rgba(217,185,120,.55); background: linear-gradient(160deg, rgba(217,185,120,.12), rgba(217,185,120,0) 60%), var(--panel); }
+.keepc b { display: block; font: 400 20px/1.15 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .keepc p { margin: 6px 0 12px; color: var(--steel); font-size: 14px; }
 .keepc.kept { border-color: var(--line2); background: var(--panel); }
 #keepinfo { margin-top: 14px; }
 #keepinfo p { margin-bottom: 0; }
 .btn.pulse { animation: kpulse .5s ease-in-out 3; }
-@keyframes kpulse { 50% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(240,199,102,.35); } }
+@keyframes kpulse { 50% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(217,185,120,.35); } }
 `;
 document.head.appendChild(css);
 

@@ -1,7 +1,8 @@
 // The Manifest Texas Live app home (/app): what's live, your tickets, finding tickets by email, upcoming streams,
 // and how to put the app on your home screen. Tickets are the same ones the watch page saves on this phone.
 // Opens instantly from the last list it saw (even offline), then refreshes quietly. Times are shown in the fan's own time zone.
-import { $, $$, api, esc, money, toast, modal, busy, store, every } from '/assets/common.js';
+import { $, $$, api, esc, money, toast, modal, busy, store, every, billing } from '/assets/common.js';
+import { ic } from './icons.js';
 import { isApp, isIOS, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from '/assets/app-mode.js';
 
 const CACHE = 'mtl:app:shows', SEEN_LIVE = 'mtl:app:live';
@@ -19,7 +20,7 @@ function until(iso) {
   const h = Math.floor(m / 60); if (h < 24) return `Starts in ${h} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
   const d = Math.round(h / 24); return `Starts in ${d} ${d === 1 ? 'day' : 'days'}`;
 }
-const nameOf = (s, slug) => s ? (s.artist || s.title) : slug.replace(/-/g, ' ').replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1));
+const nameOf = (s, slug) => s ? (billing(s)[0]) : slug.replace(/-/g, ' ').replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1));
 const paintPosters = root => $$('[data-poster]', root).forEach(d => { const u = d.dataset.poster; if (u && !d.style.backgroundImage) d.style.backgroundImage = 'url(' + JSON.stringify(u) + ')' });
 const SHARE_ICON = `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3v12'/><path d='M7 8l5-5 5 5'/><path d='M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'/></svg>`;
 
@@ -53,9 +54,9 @@ function renderLive(mine) {
   const live = shows.filter(s => s.status === 'live');
   $('#liveSec').hidden = !live.length;
   $('#live').innerHTML = live.map(s => `<a class='livecard' href='${watchUrl(s.slug)}' data-poster='${esc(s.poster || '')}'><div class='shade'></div><div class='in'>
-    <div class='row'><span class='pill live'>Live</span>${s.watching ? `<span class='pill count'>👥 ${s.watching} watching</span>` : ''}</div>
-    <h3>${esc(s.artist || s.title)}</h3><p>${esc([s.title && s.title !== s.artist ? s.title : '', s.venue].filter(Boolean).join(' · '))}</p>
-    <span class='btn ${mine.has(s.slug) ? 'live' : 'primary'}'>${mine.has(s.slug) ? '▶ Watch now' : 'Get a ticket'}</span></div></a>`).join('');
+    <div class='row'><span class='pill live'>Live</span>${s.watching ? `<span class='pill count'>${ic('users')}${s.watching} watching</span>` : ''}</div>
+    <h3>${esc(billing(s)[0])}</h3><p>${esc([billing(s)[1], s.venue].filter(Boolean).join(' · '))}</p>
+    <span class='btn ${mine.has(s.slug) ? 'live' : 'primary'}'>${mine.has(s.slug) ? ic('play') + 'Watch now' : 'Get a ticket'}</span></div></a>`).join('');
 }
 
 /* ---------- my tickets ---------- */
@@ -65,9 +66,9 @@ function ticketRow(t, s) {
   const line = !s ? 'Saved on this phone' : live ? 'Live now' : s.status === 'ended' ? (s.replay ? 'Replay is up' : 'Show ended') : local(s.startsAt);
   return `<div class='tk ${t.tier === 'vip' ? 'isvip' : ''} ${live ? 'islive' : ''}' data-tk='${esc(t.slug)}'>
     <a class='tkmain' href='${watchUrl(t.slug)}'><div class='ph' data-poster='${esc((s && s.poster) || '')}'>${s && s.poster ? '' : esc(name.slice(0, 2).toUpperCase())}</div>
-      <div class='tkt'><div class='row' style='gap:6px'>${t.tier === 'vip' ? `<span class='pill vip'>💎 VIP</span>` : `<span class='pill count'>🎟 Ticket</span>`}${live ? `<span class='pill live'>Live</span>` : ''}</div>
+      <div class='tkt'><div class='row' style='gap:6px'>${t.tier === 'vip' ? `<span class='pill vip'>${ic('vip')}VIP</span>` : `<span class='pill count'>${ic('ticket')}Ticket</span>`}${live ? `<span class='pill live'>Live</span>` : ''}</div>
       <h3>${esc(name)}</h3><div class='s'>${esc(line)}</div>${soon ? `<div class='cd' data-until='${esc(s.startsAt)}'>${esc(until(s.startsAt))}</div>` : ''}<div class='kp' data-kp></div></div></a>
-    <div class='tka'><a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(t.slug)}'>${live ? '▶ Watch' : s && s.status === 'ended' && s.replay ? '▶ Replay' : 'Open'}</a>${soon ? `<a class='btn sm ghost' href='${remindUrl(t.slug)}' data-remind>⏰ Remind me</a>` : ''}</div>
+    <div class='tka'><a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(t.slug)}'>${live ? ic('play') + 'Watch' : s && s.status === 'ended' && s.replay ? ic('play') + 'Replay' : 'Open'}</a>${soon ? `<a class='btn sm ghost' href='${remindUrl(t.slug)}' data-remind>${ic('clock')}Remind me</a>` : ''}</div>
   </div>`;
 }
 function renderTickets() {
@@ -87,8 +88,8 @@ function paintKeep() {
   $$('[data-tk]').forEach(row => {
     const k = keepMap[row.dataset.tk], el = row.querySelector('[data-kp]'); if (!el) return;
     let txt = '', cls = '';
-    if (k && k.kept && k.status === 'ended' && k.replay) { txt = k.vip ? '💾 VIP: yours to keep' : '💾 Kept · watch anytime'; cls = 'ok' }
-    else if (k && k.kept && !k.vip && k.status !== 'ended') { txt = '💾 You are keeping this show'; cls = 'ok' }
+    if (k && k.kept && k.status === 'ended' && k.replay) { txt = k.vip ? 'VIP: yours to keep' : 'Kept · watch anytime'; cls = 'ok' }
+    else if (k && k.kept && !k.vip && k.status !== 'ended') { txt = 'You are keeping this show'; cls = 'ok' }
     else if (k && !k.kept && k.status === 'ended' && k.replay) {
       const l = k.freeOpen ? keepLeft(k.freeUntil) : '';
       txt = l ? `Free replay ends in ${l}${k.offer ? ' · keep it for ' + money(k.price) : ''}` : k.offer ? `Free replay ended · keep it for ${money(k.price)}` : 'Free replay ended';
@@ -110,8 +111,8 @@ async function loadKeep(force) {
 /* ---------- upcoming and replays ---------- */
 function card(s) {
   const tags = [s.status === 'live' ? `<span class='pill live'>Live</span>` : '', s.status === 'ended' && s.replay ? `<span class='pill'>Replay</span>` : '', s.vip ? `<span class='pill vip'>VIP</span>` : ''].join('');
-  return `<a class='showcard' href='${watchUrl(s.slug)}'><div class='art' data-poster='${esc(s.poster || '')}'>${s.poster ? '' : `<div class='ph'>${esc(s.artist || s.title)}</div>`}<div class='tags'>${tags}</div></div>
-    <div class='meta'><h3>${esc(s.artist || s.title)}</h3>${s.dj ? `<p class='djtag'>Artist stream</p>` : ''}<p>${esc([s.title && s.title !== s.artist ? s.title : '', s.venue].filter(Boolean).join(' · '))}</p><p>${esc(local(s.startsAt))} · ${esc(priceOf(s))}</p></div></a>`;
+  return `<a class='showcard' href='${watchUrl(s.slug)}'><div class='art' data-poster='${esc(s.poster || '')}'>${s.poster ? '' : `<div class='ph'>${esc(billing(s)[0])}</div>`}<div class='tags'>${tags}</div></div>
+    <div class='meta'><h3>${esc(billing(s)[0])}</h3>${s.dj ? `<p class='djtag'>Artist stream</p>` : ''}<p>${esc([billing(s)[1], s.venue].filter(Boolean).join(' · '))}</p><p>${esc(local(s.startsAt))} · ${esc(priceOf(s))}</p></div></a>`;
 }
 function renderShows() {
   const up = shows.filter(s => s.status === 'scheduled'), past = shows.filter(s => s.status === 'ended' && s.replay);
@@ -131,7 +132,7 @@ function liveAlerts(mine) {
   if (!s) { box.innerHTML = ''; box.dataset.slug = ''; return }
   if (box.dataset.slug === s.slug) return;
   box.dataset.slug = s.slug;
-  box.innerHTML = `<div class='livealert'><span class='pill live'>Live</span><div class='grow'><b>${esc(s.artist || s.title)} is live</b><span>Your ticket is ready</span></div><a class='btn sm live' href='${watchUrl(s.slug)}'>▶ Watch now</a><button type='button' aria-label='Close'>×</button></div>`;
+  box.innerHTML = `<div class='livealert'><span class='pill live'>Live</span><div class='grow'><b>${esc(billing(s)[0])} is live</b><span>Your ticket is ready</span></div><a class='btn sm live' href='${watchUrl(s.slug)}'>${ic('play')}Watch now</a><button type='button' aria-label='Close'>×</button></div>`;
   box.querySelector('button').addEventListener('click', () => { store.set('mtl:app:closed:' + s.slug, Date.now()); box.innerHTML = ''; box.dataset.slug = '' });
   if (fresh.some(x => x.slug === s.slug)) try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate([90, 50, 90]) } catch { }
 }
@@ -182,7 +183,7 @@ function renderCreator() {
   } catch { }
   const list = Object.values(out).sort((a, b) => String(a.startsAt || '').localeCompare(String(b.startsAt || '')));
   $('#camSec').hidden = !list.length;
-  $('#camList').innerHTML = list.map(v => `<a class='tk camtk' href='/creator?k=${encodeURIComponent(v.k)}'><div class='tkmain'><div class='ph'>🎥</div>
+  $('#camList').innerHTML = list.map(v => `<a class='tk camtk' href='/creator?k=${encodeURIComponent(v.k)}'><div class='tkmain'><div class='ph'>${ic('live')}</div>
     <div class='tkt'><span class='pill live'>Creator</span><h3>${esc(v.artist || 'Show')}</h3><div class='s'>${esc(v.startsAt ? local(v.startsAt) : '')}</div></div></div>
     <div class='tka'><span class='btn sm primary'>Open my cam</span></div></a>`).join('');
 }
@@ -193,14 +194,14 @@ function renderHost() {
   $('#hostSec').hidden = !on;
   if (!on) return;
   $('#hostBox').innerHTML = `<p class='steel' style='margin:0'>Your shows, bookings and teams across Manifest Texas Live and manifesttexas.com.</p>
-    <div class='acts'><a class='btn primary' href='/admin#shows'>Control room</a><a class='btn' href='/admin#cal'>📅 Booking calendar</a><a class='btn' href='/admin#bookings'>Venue stream bookings</a><a class='btn' href='/admin#djs'>Artists &amp; teams</a><a class='btn' href='/admin#venues'>Venues &amp; payouts</a><a class='btn' href='/admin#email'>Fans &amp; email</a><a class='btn' href='https://manifesttexas.com/#hq'>Manifest Texas HQ</a></div>`;
+    <div class='acts'><a class='btn primary' href='/admin#shows'>Control room</a><a class='btn' href='/admin#cal'>${ic('calendar')}Booking calendar</a><a class='btn' href='/admin#bookings'>Venue stream bookings</a><a class='btn' href='/admin#djs'>Artists &amp; teams</a><a class='btn' href='/admin#venues'>Venues &amp; payouts</a><a class='btn' href='/admin#email'>Fans &amp; email</a><a class='btn' href='https://manifesttexas.com/#hq'>Manifest Texas HQ</a></div>`;
 }
 
 /* ---------- artists (and their teams): apply, log in, or finish an invite ---------- */
 function renderDj() {
   const dj = store.get('mtl:dj'), inv = store.get('mtl:djinv');
   $('#djBox').innerHTML = `<p class='steel' style='margin:0'>${inv ? 'You have an invite to stream on Manifest Live. Finish signing up to book your show.' : dj ? 'Your Artist Studio: your streams, soundchecks, stream key and payouts.' : 'Stream your shows on Manifest Live: rappers, singers, DJs, bands and comedians. Sell virtual tickets, take tips, and get paid straight to your bank. Managers and agents log in here too.'}</p>
-    <div class='acts'>${inv ? `<a class='btn primary' href='/studio'>Finish your invite</a>` : dj ? `<a class='btn primary' href='/studio#shows'>Open Artist Studio</a><a class='btn' href='/studio#cal'>📅 Book on my calendar</a>` : `<a class='btn primary' href='/studio?apply=1'>Apply to stream</a><a class='btn' href='/studio'>Artist or team login</a>`}</div>`;
+    <div class='acts'>${inv ? `<a class='btn primary' href='/studio'>Finish your invite</a>` : dj ? `<a class='btn primary' href='/studio#shows'>Open Artist Studio</a><a class='btn' href='/studio#cal'>${ic('calendar')}Book on my calendar</a>` : `<a class='btn primary' href='/studio?apply=1'>Apply to stream</a><a class='btn' href='/studio'>Artist or team login</a>`}</div>`;
 }
 
 /* ---------- the show calendar (/app#calendar): every stream by day, with set times and reminders ---------- */
@@ -230,13 +231,13 @@ function calStart() {
 }
 function showRow(s, mine) {
   const live = s.status === 'live', sets = setsOf(s), timed = sets.some(x => x.time);
-  const pills = [live ? `<span class='pill live'>Live</span>` : s.status === 'ended' ? `<span class='pill'>${s.replay ? 'Replay' : 'Ended'}</span>` : '', mine ? `<span class='pill vip'>🎟 Your ticket</span>` : '', s.dj ? `<span class='pill'>Artist stream</span>` : ''].join('');
-  const btn = mine ? `<a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(s.slug)}'>${live ? '▶ Watch now' : s.status === 'ended' && s.replay ? '▶ Replay' : 'Open'}</a>`
-    : s.status === 'ended' && !s.replay ? '' : `<a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(s.slug)}'>${live ? '▶ Watch' : s.status === 'ended' ? '▶ Replay' : 'Get a ticket · ' + esc(priceOf(s))}</a>`;
+  const pills = [live ? `<span class='pill live'>Live</span>` : s.status === 'ended' ? `<span class='pill'>${s.replay ? 'Replay' : 'Ended'}</span>` : '', mine ? `<span class='pill vip'>${ic('ticket')}Your ticket</span>` : '', s.dj ? `<span class='pill'>Artist stream</span>` : ''].join('');
+  const btn = mine ? `<a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(s.slug)}'>${live ? ic('play') + 'Watch now' : s.status === 'ended' && s.replay ? ic('play') + 'Replay' : 'Open'}</a>`
+    : s.status === 'ended' && !s.replay ? '' : `<a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(s.slug)}'>${live ? ic('play') + 'Watch' : s.status === 'ended' ? ic('play') + 'Replay' : 'Get a ticket · ' + esc(priceOf(s))}</a>`;
   return `<div class='cs${live ? ' live' : ''}'><div class='ct'><b>${esc(clockLocal(s.ms))}</b><small>${esc(tzShort(s.ms))}</small></div>
-    <div style='min-width:0'>${pills ? `<div class='row' style='gap:6px'>${pills}</div>` : ''}<h3>${esc(s.artist || s.title)}</h3><div class='s'>${esc([s.title && s.title !== s.artist ? s.title : '', s.venue].filter(Boolean).join(' · '))}</div>
+    <div style='min-width:0'>${pills ? `<div class='row' style='gap:6px'>${pills}</div>` : ''}<h3>${esc(billing(s)[0])}</h3><div class='s'>${esc([billing(s)[1], s.venue].filter(Boolean).join(' · '))}</div>
       ${sets.length ? `<ul class='sets'>${sets.map(x => `<li>${x.time ? esc(x.time) + ' · ' : ''}<b>${esc(x.name)}</b></li>`).join('')}</ul>${timed && MYTZ !== 'America/Chicago' ? `<div class='fine' style='margin-top:4px'>Set times are Texas time.</div>` : ''}` : ''}</div>
-    <div class='acts'>${btn}${s.status === 'scheduled' ? `<a class='btn sm ghost' href='${remindUrl(s.slug)}' data-remind>⏰ Remind me</a>` : ''}</div></div>`;
+    <div class='acts'>${btn}${s.status === 'scheduled' ? `<a class='btn sm ghost' href='${remindUrl(s.slug)}' data-remind>${ic('clock')}Remind me</a>` : ''}</div></div>`;
 }
 function renderCal() {
   const box = $('#calView'); if (!box) return;
@@ -300,7 +301,7 @@ function findModal() {
       try { r = await api('/api/public', { a: 'restoreall', email }) }
       catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false); return }
       for (const t of r.tickets || []) { store.set('mtl:pass:' + t.slug, { pass: t.pass, tier: t.tier, name: t.name || '' }); found++ }
-      if (found) { close(); toast(found === 1 ? 'Found your ticket 🎟' : `Found ${found} tickets 🎟`); mirrorTickets(); renderAll(true); $('#tickets').scrollIntoView({ block: 'start', behavior: 'smooth' }) }
+      if (found) { close(); toast(found === 1 ? 'Found your ticket' : `Found ${found} tickets`); mirrorTickets(); renderAll(true); $('#tickets').scrollIntoView({ block: 'start', behavior: 'smooth' }) }
       else { f.querySelector('.err').textContent = look.length ? 'No tickets found for that email. Check it is the one you used at checkout.' : 'There are no shows on sale right now.'; busy(b, false) }
     })
   });
@@ -310,7 +311,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-remind]'))
 
 /* ---------- start ---------- */
 if (store.get('mtl:admin')) { $('#hostLink').textContent = 'Control room'; $('#hostLink').href = '/admin#shows' }
-if (bringTickets()) toast('Your tickets are here 🎟');
+if (bringTickets()) toast('Your tickets are here');
 renderInstall();
 renderCreator();
 renderHost();

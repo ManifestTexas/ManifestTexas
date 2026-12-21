@@ -6,6 +6,7 @@
 // The judges' panel (kind "panel"): a grid of up to four judges, each their own WebRTC player, sound only to start on a weak signal.
 // watch.js passes on the stage from its chat poll (api/live.js) as a 'mtl:stage' event. Sits beside watch.js like cams.js.
 import { $, esc, net } from './common.js';
+import { ic } from './icons.js';
 import { mount, mountWhep } from './whep.js';
 
 const FADE = 450, DEF_LAT = { whep: 0.6, mux: 6 };
@@ -21,15 +22,15 @@ css.textContent = `
 .stg-slot > video, .stg-slot > mux-player { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; --media-object-fit: contain; }
 .stg-slot .mtl-bug { display: none; }
 .stg-slot .stg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--steel, #a7adb5); font: 700 15px/1.3 var(--body, system-ui); text-align: center; padding: 20px; }
-.stg-chip { position: absolute; left: 10px; top: 10px; z-index: 5; display: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(8,9,11,.82); color: #fff; font: 800 13px/1 var(--body, system-ui); box-shadow: 0 2px 10px rgba(0,0,0,.5); cursor: pointer; }
+.stg-chip { position: absolute; left: 10px; top: 10px; z-index: 5; display: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: rgba(8,9,11,.82); color: #fff; font: 600 13px/1 var(--body, system-ui); box-shadow: 0 2px 10px rgba(0,0,0,.5); cursor: pointer; }
 .stg-chip.on { display: inline-flex; }
-#stgbar { display: none; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; border-bottom: 1px solid var(--line, #24272c); background: linear-gradient(90deg, rgba(255,59,59,.14), rgba(255,59,59,.02)); font-size: 14px; }
+#stgbar { display: none; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; border-bottom: 1px solid var(--line, #24272c); background: linear-gradient(90deg, rgba(230,43,76,.14), rgba(230,43,76,.02)); font-size: 14px; }
 #stgbar.on { display: flex; }
-#stgbar.next { background: linear-gradient(90deg, rgba(240,199,102,.16), rgba(240,199,102,.02)); }
-#stgbar small { flex: none; font: 800 11px/1 var(--body, system-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--steel, #a7adb5); }
-#stgbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 17px/1.1 var(--display, system-ui); text-transform: uppercase; letter-spacing: .02em; }
-#stgbar .cd { flex: none; min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(240,199,102,.2); color: #f0c766; font: 900 17px/1 var(--display, system-ui); font-variant-numeric: tabular-nums; }
-#stgbar .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+#stgbar.next { background: linear-gradient(90deg, rgba(217,185,120,.16), rgba(217,185,120,.02)); }
+#stgbar small { flex: none; font: 600 11px/1 var(--body, system-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--steel, #a7adb5); }
+#stgbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/1.1 var(--display, system-ui); text-transform: uppercase; letter-spacing: .02em; }
+#stgbar .cd { flex: none; min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(217,185,120,.2); color: var(--gold); font: 400 17px/1 var(--display, system-ui); font-variant-numeric: tabular-nums; }
+#stgbar .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); }
 .stg-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3px; padding: 3px; }
 .stg-panel.p1 > .stg-pt { grid-column: 1 / 5; grid-row: 1 / 3; }
 .stg-panel.p2 > .stg-pt { grid-column: span 2; grid-row: 1 / 3; }
@@ -37,10 +38,10 @@ css.textContent = `
 .stg-panel.p3 > .stg-pt:nth-child(3) { grid-column: 2 / 4; }
 .stg-pt { position: relative; overflow: hidden; border-radius: 6px; background: #0b0c0f; min-height: 0; }
 .stg-pt > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.stg-pt .stg-pn { position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; background: rgba(8,9,11,.78); color: #fff; font: 800 12px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stg-pt .stg-pn { position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 2px; background: rgba(8,9,11,.78); color: #fff; font: 600 12px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stg-pt .stg-pw { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--steel, #a7adb5); font: 700 13px/1.3 var(--body, system-ui); }
-.stg-pt.snd .stg-pw { color: #fff; font: 900 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); text-transform: uppercase; }
-.stg-plite { position: absolute; right: 10px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(8,9,11,.82); color: #fff; font: 800 12.5px/1 var(--body, system-ui); }`;
+.stg-pt.snd .stg-pw { color: #fff; font: 400 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); text-transform: uppercase; }
+.stg-plite { position: absolute; right: 10px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: rgba(8,9,11,.82); color: #fff; font: 600 12.5px/1 var(--body, system-ui); }`;
 document.head.appendChild(css);
 
 /* ---------- the main player (mounted by watch.js) ---------- */
@@ -76,7 +77,7 @@ function layer() {
   if (!S.layer || !S.layer.isConnected) {
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
     S.layer = document.createElement('div'); S.layer.className = 'stg-layer';
-    S.chip = document.createElement('button'); S.chip.type = 'button'; S.chip.className = 'stg-chip'; S.chip.textContent = '🔊 Tap for sound';
+    S.chip = document.createElement('button'); S.chip.type = 'button'; S.chip.className = 'stg-chip'; S.chip.innerHTML = ic('sound') + 'Tap for sound';
     S.chip.addEventListener('click', () => { const p = S.live && S.live.el; if (p) { try { p.muted = false; const q = p.play(); if (q && q.catch) q.catch(() => { }) } catch { } } S.sound = true; paintChip() });
     S.layer.appendChild(S.chip); b.appendChild(S.layer);
     if (S.live && S.live.box) S.layer.appendChild(S.live.box);   // watch.js redrew the player: put the guest back
@@ -121,7 +122,7 @@ function loadPanel(src, id, name, video) {
   o.mute = true;
   const part = t => {
     const el = document.createElement('div'); el.className = 'stg-pt' + (o.lite ? ' snd' : '');
-    el.innerHTML = `<div class='stg-pw'>${o.lite ? '🔊 ' + esc(t.n) : 'Connecting…'}</div><span class='stg-pn'>${esc(t.n)}</span>`;
+    el.innerHTML = `<div class='stg-pw'>${o.lite ? ic('sound') + esc(t.n) : 'Connecting…'}</div><span class='stg-pn'>${esc(t.n)}</span>`;
     box.appendChild(el);
     const p = { t, el, v: null, tear: null, tries: 0 };
     const go = () => {
@@ -135,7 +136,7 @@ function loadPanel(src, id, name, video) {
           p.v.addEventListener('playing', on, { once: true }); if (p.v.readyState >= 3 && !p.v.paused) on();
           try { const q = p.v.play(); if (q && q.catch) q.catch(() => { }) } catch { }
         }
-      }).catch(() => { const w = el.querySelector('.stg-pw'); if (w) w.textContent = o.lite ? '🔊 ' + t.n : 'Stepped out'; p.tries++; if (!o.dead) setTimeout(go, Math.min(15000, 2500 * p.tries)) });
+      }).catch(() => { const w = el.querySelector('.stg-pw'); if (w) w.innerHTML = o.lite ? ic('sound') + esc(t.n) : 'Stepped out'; p.tries++; if (!o.dead) setTimeout(go, Math.min(15000, 2500 * p.tries)) });
     };
     go(); o.parts.push(p);
   };

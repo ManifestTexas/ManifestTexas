@@ -14,7 +14,7 @@ const css = document.createElement('style');
 css.textContent = `
 .tipfee { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .tipfee > b { flex: 1 1 100%; font-size: 14px; }
-.tipfee select { width: auto; flex: 1 1 160px; min-width: 0; min-height: 44px; margin: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel2); color: inherit; font: inherit; }
+.tipfee select { width: auto; flex: 1 1 160px; min-width: 0; min-height: 44px; margin: 0; padding: 8px 10px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); color: inherit; font: inherit; }
 .tipfee .btn { flex: none; min-height: 44px; }
 .tipfee .tfnote { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--steel); }
 .tipfee .tfnote.loss { color: var(--warn, #ffb547); }

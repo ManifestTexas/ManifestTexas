@@ -23,7 +23,7 @@ css.textContent = `
 .mlinks .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .mlinks .row .fine { flex: 1 1 180px; margin: 0; }
 .mlinks .btn { flex: none; min-height: 44px; }
-#linksnudge { margin: 0 0 14px; border-color: rgba(240,199,102,.45); }
+#linksnudge { margin: 0 0 14px; border-color: rgba(217,185,120,.45); }
 #linksnudge h2 { margin: 0; font-size: 22px; }
 #linksnudge p { margin: 6px 0 12px; }
 #linksnudge .row { display: flex; flex-wrap: wrap; gap: 8px; }
