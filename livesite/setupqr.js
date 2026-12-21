@@ -2,9 +2,10 @@
 //   setupQR: the stream setup. The one-tap "Set up Moblin" / "set up Larix" links only work when they're tapped on the phone
 //     that streams; this shows the same link as a code the artist scans with that phone's camera (from the control room on a
 //     laptop, a second phone or a screenshot you text them). Used by host2.js (control room and DJ Studio) and creator.js.
-//   linkQR: a private https link as a code: a judge's board room, a DJ's booth, a DJ's upload page, a green room cam. The person
-//     scans it with their phone's camera and lands on their page; Send the link shares the same link for anyone not in the room.
-//     Used by lessonhost.js (judges and entries) and creators.js (the green room).
+//   linkQR: an https link as a code: a judge's board room, a DJ's booth, a DJ's upload page, a green room cam (all private), or a
+//     competition's public sign-up page. The person scans it with their phone's camera and lands on their page; Send the link
+//     shares the same link for anyone not in the room. Used by lessonhost.js (judges, entries, sign-ups), stagehost.js (the
+//     green room) and creators.js (crowd cams).
 import { modal, toast, esc } from './common.js';
 import { qrSvg, qrCanvas } from './qr.js';
 
@@ -56,7 +57,7 @@ export function setupQR(kind, link, name = '') {
   });
 }
 
-// what: 'judge' | 'booth' | 'upload' | 'cam'; link: their private https link; name: who it's for; event: the competition or show name
+// what: 'judge' | 'booth' | 'upload' | 'cam' | 'signup'; link: their https link; name: who it's for; event: the competition or show name
 const WHAT = {
   judge: {
     title: 'Scan for the board room', label: 'Board room code', file: 'board-room', share: 'your board room',
@@ -76,6 +77,12 @@ const WHAT = {
     note: n => `This code is ${n}'s upload key. Only give it to them.`,
     text: e => `Upload your mix for ${e} on Manifest Live here: no ticket or login. Keep it private: the link is your key.`
   },
+  signup: {   // public: the competition's sign-up page, for flyers, stories and the venue screen
+    title: 'Scan to sign up', label: 'DJ sign-up code', file: 'sign-up', share: 'DJ sign-ups', byEvent: true,
+    steps: () => ["Point your phone's camera at this code and tap the link.", 'Pick live or a mix and claim a spot. Your link comes by email.', 'Put it on flyers, in stories and on the venue screen: anyone can sign up from it.'],
+    note: () => 'This code is public, so share it anywhere.',
+    text: e => `DJs: sign up for ${e} on Manifest Texas Live. Play live from your own booth or send a mix, and the crowd votes.`
+  },
   cam: {
     title: 'Scan to open your cam', label: 'Cam code', file: 'cam', share: 'your cam',
     steps: () => ["On the phone you'll film with, point the camera at this code and tap the link.", 'Your cam page opens. Go live with This phone (no app), or with Moblin or Larix: one tap sets it up on that phone.', 'You wait in the green room until you\u2019re put on.'],
@@ -87,7 +94,8 @@ export function linkQR(what, link, name = '', event = '') {
   const W = WHAT[what] || WHAT.judge, who = String(name || '').trim() || 'this person', ev = String(event || '').trim() || 'the show';
   if (!link) return toast('That link is not ready yet. Try again in a moment.', true);
   sheet({
-    title: W.title, steps: W.steps(), link, label: W.label, file: `${W.file}${name ? '-' + slugOf(name) : ''}.png`, note: W.note(who),
+    title: W.title, steps: W.steps(), link, label: W.label, note: W.note(who),
+    file: `${W.file}${W.byEvent ? (event ? '-' + slugOf(event) : '') : name ? '-' + slugOf(name) : ''}.png`,
     send: {
       kind: 'link', label: 'Send the link', go: async () => {
         try { if (navigator.share) { await navigator.share({ title: `${ev}: ${W.share}`, text: W.text(ev), url: link }); return } }

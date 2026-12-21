@@ -64,6 +64,39 @@ async function act(body, b) {
   finally { if (b && b.isConnected) busy(b, false) }
 }
 
+/* ---------- Pre-show: sign-ups (api/compete.js) ---------- */
+// DJs claim a spot on /compete/SLUG and become entries; the spots are capped per kind, past that they wait on the waitlist
+const SU = body => api('/api/compete', body, auth());
+let su = null, suFor = '', suN = -1;
+const SET_MIN = 11;   // a 10-minute set and the handoff
+const suTime = (live, mix) => { const n = (+live || 0) + (+mix || 0), m = n * SET_MIN; return n ? `${n} sets at about 10 minutes each: a ${m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60 ? (m % 60) + ' min ' : ''}` : m + ' min '}show.` : 'Set the spots to open sign-ups.' };
+async function loadSu() {
+  const id = cur; if (!id || !contest()) return;
+  try { const r = await SU({ a: 'get', id }); if (id === cur) { su = r; paintSu() } } catch (e) { if (e.status !== 401) { const el = set && set.querySelector('[data-p=sulink]'); if (el) el.innerHTML = `<p class='err'>${esc(e.message)}</p>` } }
+}
+function paintSu() {
+  if (!set || !su) return;
+  const u = su.su, f = set.querySelector('[data-f=su]'), seen = JSON.stringify([u.on, u.live, u.mix, u.note]);
+  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) { f.on.checked = u.on; f.live.value = u.live; f.mix.value = u.mix; f.note.value = u.note; f.dataset.seen = seen }
+  suTimeLine();
+  const wl = su.wl || [];
+  part(set, '[data-p=sulink]', `${u.on ? `<div class='lsli'><div class='grow'><b>Sign-up page</b><small>${esc(u.link.replace(/^https:\/\//, ''))}</small></div><button type='button' class='btn sm' data-x='sushare'>Send link</button><button type='button' class='btn sm' data-x='suqr' aria-label='QR code for the sign-up page'>QR code</button></div>` : `<p class='fine' style='margin:0'>Sign-ups are closed. Tick Open sign-ups and save to get the page's link and QR code.</p>`}
+    <p class='small steel' style='margin:8px 0 0'>Taken: 🎥 live ${u.taken.live} of ${u.live} · 🎵 mix ${u.taken.mix} of ${u.mix} · green room ${u.room} of ${u.roomMax} booths${u.signedUp ? ` · ${u.signedUp} signed up on the page` : ''}</p>
+    ${u.mail ? '' : `<p class='fine' style='margin:4px 0 0'>Emails aren't switched on, so each DJ sees their link on screen when they sign up and saves it. You can always show their QR code from Entries.</p>`}
+    ${wl.length ? `<h4 style='margin:12px 0 4px'>Waitlist (${wl.length})</h4>${wl.map(w => `<div class='lsli'><div class='grow'><b>${esc(w.n)}</b><small>${w.how === 'live' ? '🎥 live' : '🎵 mix'} · ${esc([w.e, w.ig ? '@' + w.ig : '', w.city].filter(Boolean).join(' · '))}</small></div><button type='button' class='btn sm' data-wadd='${esc(w.id)}'>Add</button><button type='button' class='btn sm ghost' data-wdrop='${esc(w.id)}' aria-label='Remove ${esc(w.n)} from the waitlist'>✕</button></div>`).join('')}` : ''}`);
+}
+// how long the night runs with these spots (it updates as the numbers are typed)
+function suTimeLine() {
+  const f = set && set.querySelector('[data-f=su]'), tm = set && set.querySelector('[data-p=sutime]');
+  if (f && tm) tm.textContent = suTime(f.live.value, f.mix.value) + ' Viewers\u2019 data doesn\u2019t grow with the number of DJs: everyone watches one stage at a time.';
+}
+async function suAct(body, b) {
+  busy(b, true);
+  try { const r = await SU({ id: cur, ...body }); su = r; paintSu(); return r }
+  catch (e) { toast(e.message, true) }
+  finally { if (b && b.isConnected) busy(b, false) }
+}
+
 /* ---------- Pre-show: set it up ---------- */
 function setHtml() {
   return `<div data-p='head'></div>
@@ -101,6 +134,20 @@ function setHtml() {
         <p class='fine' style='margin:-4px 0 10px'>During a live set, fans vote on one of three: the DJ on stage has to land on it, and the next DJ opens with it.</p>
         <button class='btn sm primary'>Save</button>
       </form>
+      <div class='sep'></div>
+      <h3 style='margin:0 0 4px'>📝 Sign-ups</h3>
+      <p class='fine' style='margin:0 0 6px'>DJs claim a spot on the competition's own page and land in Entries right away: live (with their booth) or with a mix to upload. When the spots are full, they join the waitlist.</p>
+      <form data-f='su'>
+        <label class='check'><input type='checkbox' name='on'><span>Open sign-ups</span></label>
+        <div class='row' style='gap:10px;flex-wrap:wrap;align-items:flex-start'>
+          <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Live spots (16 most)</span><input name='live' type='number' min='0' max='16' step='1' inputmode='numeric'></label>
+          <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Mix spots</span><input name='mix' type='number' min='0' max='60' step='1' inputmode='numeric'></label>
+        </div>
+        <p class='fine' style='margin:0 0 10px' data-p='sutime'></p>
+        <label class='field'><span>Rules and prize (shown on the sign-up page)</span><textarea name='note' rows='3' maxlength='600' placeholder='10-minute sets. Original mixes only. The winner plays a live show at a partner venue.'></textarea></label>
+        <button class='btn sm primary'>Save sign-ups</button>
+      </form>
+      <div data-p='sulink' style='margin-top:8px'></div>
       <div class='sep'></div>
       <h3 style='margin:0 0 4px'>⚖️ The board (judges)</h3>
       <p class='fine' style='margin:0 0 6px'>Each judge gets a private link to the board room. They score each entry from 1 to 10 on their phone while it plays.</p>
@@ -146,6 +193,8 @@ function paintContestSet() {
     f.blind.checked = !!L.blind; f.baton.value = (L.baton || []).join('\n');
     const w = SPLITS.find(([v]) => Math.abs(v - (L.weight ?? 0.5)) < 0.05); f.weight.value = String(w ? w[0] : 0.5); f.dataset.seen = seen;
   }
+  const nE = (data.flips || []).length;
+  if (suFor !== cur || suN !== nE) { suFor = cur; suN = nE; loadSu() }
   const js = data.judges || [];
   part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli'><div class='grow'><b>${esc(j.n)}</b><small>Board room link${pnl && (pnl.judges || []).some(x => x.id === j.id && x.live) ? ' · 🎙 in the panel now' : ''}</small></div>
       <button type='button' class='btn sm' data-jshare='${esc(j.id)}'>Send link</button><button type='button' class='btn sm' data-jqr='${esc(j.id)}' aria-label='QR code for ${esc(j.n)}'>QR code</button><button type='button' class='btn sm ghost' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>✕</button></div>`).join('')
@@ -351,6 +400,10 @@ async function onClick(e) {
     return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.'));
   }
   if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
+  if (d.x === 'sushare' && su) return share(`DJs: sign up for ${ctitle()}`, su.su.link);
+  if (d.x === 'suqr' && su) return qr('signup', su.su.link, '');
+  if (d.wadd) return suAct({ a: 'add', wid: d.wadd }, b).then(r => { if (r && r.added) { load(); toast(`${r.added.n} is in${r.added.emailed ? ': their link is on its way by email' : ''}`); qr(r.added.how === 'live' ? 'booth' : 'upload', r.added.link, r.added.n) } });
+  if (d.wdrop) { const w = ((su && su.wl) || []).find(x => x.id === d.wdrop); if (!confirm(`Take ${w ? w.n : 'this DJ'} off the waitlist?`)) return; return suAct({ a: 'drop', wid: d.wdrop }, b) }
   if (d.jqr) { const j = (data.judges || []).find(x => x.id === d.jqr); if (j) qr('judge', j.link, j.n); return }
   if (d.eqr) {   // a live DJ: their booth (made now if it isn't yet); a mix: their own upload page
     const e = (data.flips || []).find(x => x.id === d.eqr); if (!e) return;
@@ -420,6 +473,11 @@ function onSubmit(e) {
   const b = f.querySelector('button');
   if (f.dataset.f === 'pack') return act({ a: 'setup', pack: f.pack.value.trim(), deadline: f.deadline.value }, b).then(r => r && toast('Saved'));
   if (f.dataset.f === 'contest') return act({ a: 'setup', title: f.title.value.trim(), weight: +f.weight.value, deadline: f.deadline.value, pack: f.pack.value.trim(), fanEntry: f.fanEntry.checked, blind: f.blind.checked, baton: f.baton.value }, b).then(r => r && toast('Saved'));
+  if (f.dataset.f === 'su') {
+    const was = su && su.su.on;
+    return suAct({ a: 'set', on: f.on.checked, live: +f.live.value || 0, mix: +f.mix.value || 0, note: f.note.value.trim() }, b)
+      .then(r => { if (r) { delete f.dataset.seen; paintSu(); toast(r.su.on ? (was ? 'Sign-ups saved' : 'Sign-ups are open. Send the link or show the QR code.') : 'Sign-ups are closed') } });
+  }
   if (f.dataset.f === 'judge') { const n = f.name.value.trim(); if (!n) return; return act({ a: 'judge', name: n }, b).then(r => { if (r) { f.reset(); toast(`${n} is on the board. Tap Send link to give them their board room.`) } }) }
   if (f.dataset.f === 'entry') return addEntry(f, b);
   if (f.dataset.f === 'step') { const t = f.step.value.trim(); if (!t) return; mark(t, b).then(() => { f.step.value = '' }) }
@@ -459,7 +517,9 @@ function sync() {
   if (!id || !cr) { if (set && set.isConnected) set.remove(); if (live) live.remove(); if (after) after.remove(); live = after = null; if (cur) { cur = null; data = null; D.stop(); clearInterval(timer); timer = null } return }
   if (cur !== id) {
     cur = id; data = null; lessons = null; mode = null; mix = {}; seekTo = 0; hear = false; for (const k of Object.keys(drawn)) delete drawn[k];
+    su = null; suFor = ''; suN = -1;
     if (set) set.remove(); set = document.createElement('section'); set.id = 'lsset'; set.className = 'card'; set.innerHTML = setHtml(); wire(set);
+    set.addEventListener('input', e => { if (e.target.closest('[data-f=su]')) suTimeLine() });
     if (live) { live.remove(); live = null } if (after) { after.remove(); after = null }
     load();
     clearInterval(timer); timer = every(4000, () => { if (cur && $('#cr', app)) return load() });

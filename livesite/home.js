@@ -63,6 +63,18 @@ async function loadTexas() {
   } catch { }
 }
 
-load(); loadDjs(); loadTexas();
+// DJ competitions with sign-ups open (api/compete.js): each card goes to its sign-up page
+async function loadComps() {
+  try {
+    const r = await api('/api/compete?a=list'), cs = (r.comps || []).slice(0, 6); if (!cs.length) return;
+    $('#compShows').innerHTML = cs.map(c => { const n = c.live.left + c.mix.left;
+      return `<a class="showcard" href="/compete/${encodeURIComponent(c.slug)}">
+      <div class="art" ${c.poster ? `style="background-image:url('${esc(c.poster)}')"` : ''}>${c.poster ? '' : `<div class="ph">${esc(c.title)}</div>`}<div class="tags"><span class="pill vip">${n ? `${n} spot${n === 1 ? '' : 's'} left` : 'Waitlist'}</span></div></div>
+      <div class="meta"><h3>${esc(c.title)}</h3><p>${esc(c.show && c.show !== c.title ? c.show : 'DJ competition')}</p><p>${esc(c.when)} · Claim a spot</p></div></a>` }).join('');
+    $('#compSec').hidden = false;
+  } catch { }
+}
+
+load(); loadDjs(); loadTexas(); loadComps();
 every(60000, loadDjs);
 every(30000, load);

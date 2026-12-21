@@ -65,6 +65,12 @@ section{margin-top:44px}
 .gets span{color:var(--mut);font-size:15px}
 /* the form */
 .card{background:var(--p1);border:1px solid var(--ln);border-radius:20px;padding:22px}
+.comps{display:grid;gap:12px}
+.comp{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;background:var(--p1);border:1px solid rgba(231,194,104,.45);border-radius:16px;padding:14px;color:var(--ink);text-decoration:none}
+.comp img,.comp .ph{width:84px;height:104px;border-radius:10px;object-fit:cover;background:var(--p2);display:grid;place-items:center;font-size:28px}
+.comp b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.comp span{display:block;color:var(--mut);font-size:14px;margin:3px 0 10px;overflow-wrap:anywhere}
+.comp i{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--on);font-style:normal;font-weight:800;font-size:15px}
 form{display:grid;gap:14px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--silver)}
@@ -108,8 +114,15 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--silv
     <p class="kick">Mix Competition · Sign-ups open</p>
     <h1>Your set.<br />Our venues.</h1>
     <p class="lead">DJs: stream your set live or send us a mix. We play it in our virtual venues for the crowd, the judges and your friends.</p>
-    <a class="btn gold" href="#join">Sign up to compete</a>
+    <a class="btn gold" href="#join" id="heroGo">Sign up to compete</a>
   </div>
+
+  <section id="open" aria-labelledby="o-h" hidden>
+    <h2 id="o-h">Claim a spot</h2>
+    <p class="cap" style="text-align:left;margin:0 0 12px">These competitions have sign-ups open on Manifest Texas Live. Your spot is saved the moment you sign up, and your link comes by email.</p>
+    <div class="comps" id="comps"></div>
+    <p class="cap" style="text-align:left">No date that works? Join the DJ list below and you'll hear about the next one first.</p>
+  </section>
 
   <section aria-labelledby="v-h">
     <h2 id="v-h">Where your set plays</h2>
@@ -201,6 +214,18 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--silv
 </footer>
 
 <script>
+// competitions with sign-ups open on Manifest Texas Live (api/compete.js there); each card goes to its sign-up page
+(() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  fetch('https://manifesttexaslive.com/api/compete?a=list').then(r => r.ok ? r.json() : null).then(j => {
+    const cs = ((j && j.comps) || []).slice(0, 4); if (!cs.length) return;
+    document.getElementById('comps').innerHTML = cs.map(c => { const n = c.live.left + c.mix.left;
+      return `<a class="comp" href="https://manifesttexaslive.com/compete/${encodeURIComponent(c.slug)}">${/^https:\/\//.test(c.poster || '') ? `<img src="${esc(c.poster)}" alt="" loading="lazy" />` : '<div class="ph" aria-hidden="true">🎧</div>'}
+        <div><b>${esc(c.title)}</b><span>${esc([c.when, n ? `${n} spot${n === 1 ? '' : 's'} left` : 'Full: join the waitlist'].filter(Boolean).join(' · '))}</span><i>${n ? 'Claim a spot' : 'Join the waitlist'}</i></div></a>` }).join('');
+    document.getElementById('open').hidden = false;
+    document.getElementById('heroGo').setAttribute('href', '#open');
+  }).catch(() => {});
+})();
 (() => {
   const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
   const say = m => { err.textContent = m; err.hidden = !m };
