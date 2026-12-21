@@ -39,6 +39,10 @@ td.e{word-break:break-all;font-weight:600}
 .x{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:4px 8px}
 .err{color:var(--red);font-weight:700}
 .how{margin-top:22px}
+.dj b{display:block}.dj small{color:var(--mut)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--p2);border:1px solid var(--ln)}
+.badge.live{background:#e7c268;border-color:#e7c268;color:#1a1408}
+@media(max-width:560px){.djt tr{display:block}.djt td{display:block;padding:2px 0}.djt td:first-child{padding-top:10px}}
 .how ol{padding-left:20px;margin:8px 0 0}
 @media(max-width:560px){thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--ln)}td{border:0;padding:2px 0}td.s,td.d{grid-column:1;color:var(--mut);font-size:14px;font-weight:400}td.r{grid-row:1;grid-column:2}}
 </style>
@@ -71,6 +75,11 @@ td.e{word-break:break-all;font-weight:600}
     <div class="chips" id="chips" role="group" aria-label="Filter by show" style="margin-top:16px"></div>
     <p class="sm mut" id="showing"></p>
     <div class="card" style="padding:4px 14px"><table><thead><tr><th>Email</th><th>Show</th><th>Signed up</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <section id="djs" class="card" style="margin-top:16px" hidden>
+      <div class="row" style="justify-content:space-between"><div><b>Mix competition DJs</b> <span class="sm mut" id="djn"></span></div><button class="btn sm" id="djcsv">Download DJs CSV</button></div>
+      <p class="sm mut" style="margin:4px 0 8px">From the sign-up page, <a href="/mix">manifesttexas.com/mix</a>. <span id="djsplit"></span></p>
+      <table class="djt"><thead><tr><th>DJ</th><th>Contact</th><th>Plays</th><th>Signed up</th></tr></thead><tbody id="djrows"></tbody></table>
+    </section>
     <div class="card how">
       <b>Send a blast in Mailchimp</b>
       <ol class="sm mut">
@@ -87,7 +96,7 @@ td.e{word-break:break-all;font-weight:600}
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }, del: k => { try { localStorage.removeItem(k) } catch (e) { } } };
-  let KEY = store.get('mtx-list-key') || '', ROWS = [], NAMES = { list: 'Get on the list (site)' }, VIEW = 'all';
+  let KEY = store.get('mtx-list-key') || '', ROWS = [], DJS = [], NAMES = { list: 'Get on the list (site)', 'mix-competition': 'Mix competition (DJs)' }, VIEW = 'all';
 
   const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) };
   const nameOf = id => NAMES[id] || id;
@@ -104,7 +113,7 @@ td.e{word-break:break-all;font-weight:600}
     return j;
   }
   async function load(body = {}) {
-    const j = await call(body); ROWS = j.rows || []; draw();
+    const j = await call(body); ROWS = j.rows || []; DJS = j.djs || []; draw(); drawDJs();
   }
 
   // One line per email (all shows), or per show when a show is picked.
@@ -131,6 +140,26 @@ td.e{word-break:break-all;font-weight:600}
       : `<tr><td colspan="4" class="mut">No sign-ups yet. They show up here as soon as fans RSVP on the site.</td></tr>`;
   }
 
+  // the mix competition's DJs: who they are, how to reach them, and whether they'll stream live or send a mix
+  const ig = h => h ? `<a href="https://www.instagram.com/${encodeURIComponent(h)}" target="_blank" rel="noopener">@${esc(h)}</a>` : '';
+  function drawDJs() {
+    $('djs').hidden = !DJS.length; if (!DJS.length) return;
+    const live = DJS.filter(d => d.how === 'stream').length;
+    $('djn').textContent = '· ' + DJS.length; $('djsplit').textContent = `${live} streaming live, ${DJS.length - live} sending a mix.`;
+    $('djrows').innerHTML = DJS.map(d => `<tr><td class="dj"><b>${esc(d.dj)}</b><small>${esc(d.name)}${d.city ? ' · ' + esc(d.city) : ''}</small></td>
+      <td class="sm"><a href="mailto:${esc(d.email)}">${esc(d.email)}</a>${d.phone ? '<br>' + esc(d.phone) : ''}${d.ig ? '<br>' + ig(d.ig) : ''}</td>
+      <td class="sm">${d.how === 'stream' ? '<span class="badge live">Live stream</span>' : '<span class="badge">Sends a mix</span>'}${d.link ? `<br><a href="${esc(d.link)}" target="_blank" rel="noopener">Their mix</a>` : ''}</td>
+      <td class="sm mut">${esc(fmt(d.at))}</td></tr>`).join('');
+  }
+  $('djcsv').addEventListener('click', () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', sp = n => { const p = String(n || '').trim().split(/\s+/); return [p[0] || '', p.slice(1).join(' ')] };
+    const head = ['Email Address', 'First Name', 'Last Name', 'DJ Name', 'Phone Number', 'Instagram', 'City', 'How They Play', 'Mix Link', 'Wants News', 'Signed Up'];
+    const lines = [head.map(q).join(',')].concat(DJS.map(d => [d.email, ...sp(d.name), d.dj, d.phone, d.ig ? '@' + d.ig : '', d.city, d.how === 'stream' ? 'Live stream' : 'Sends a mix', d.link, d.news ? 'Yes' : 'No', fmt(d.at)].map(q).join(',')));
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'manifest-texas-mix-competition-djs-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
   function show(on) { $('gate').hidden = on; $('view').hidden = !on }
 
   $('gate').addEventListener('submit', async e => {
@@ -147,7 +176,7 @@ td.e{word-break:break-all;font-weight:600}
     b.disabled = true; try { await load({ remove: { email: b.dataset.rm, show: b.dataset.show } }) } catch (er) { alert(er.message); b.disabled = false }
   });
   $('refresh').addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; try { await load() } catch (er) { alert(er.message) } b.disabled = false });
-  $('lock').addEventListener('click', () => { store.del('mtx-list-key'); KEY = ''; ROWS = []; $('key').value = ''; show(false) });
+  $('lock').addEventListener('click', () => { store.del('mtx-list-key'); KEY = ''; ROWS = []; DJS = []; $('key').value = ''; $('djs').hidden = true; show(false) });
   $('copy').addEventListener('click', async e => {
     const txt = [...new Set(current().map(r => r.email))].join('\n'); if (!txt) return;
     const b = e.currentTarget;

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mix Competition: DJ sign-up · Manifest Texas</title>
+<meta name="description" content="DJs: sign up for the Manifest Texas mix competition. Stream your set live or send a mix. Industry judges, a free recording of your stream, early access to our VR venues, and the winner plays a live show at a partner venue." />
+<link rel="canonical" href="https://manifesttexas.com/mix" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Manifest Texas" />
+<meta property="og:title" content="Manifest Texas Mix Competition · DJs, sign up" />
+<meta property="og:description" content="Stream your set live or send a mix. Industry judges, a free recording of your stream, early access to our VR venues, and the winner plays a partner venue." />
+<meta property="og:url" content="https://manifesttexas.com/mix" />
+<meta property="og:image" content="https://manifesttexas.com/assets/img/share-mix-competition.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#070709" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+<style>
+@font-face{font-family:"Big Shoulders Display";src:url("/assets/fonts/big-shoulders-display.woff") format("woff");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/assets/fonts/archivo.woff") format("woff");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--bg:#070709;--p1:#111215;--p2:#191b20;--ln:#2a2d34;--ink:#eef0f3;--mut:#a4a9b2;--silver:#cfd3d9;--gold:#e7c268;--gold2:#f3d892;--on:#16120a;--red:#ff6b5b;--hd:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 520px at 50% -160px,#2a2c33 0%,transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold2)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{display:flex;align-items:center;justify-content:center;padding:18px max(5vw,18px) 0;max-width:980px;margin:0 auto}
+.top img{display:block;width:150px;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:var(--on)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.6}
+.btn:focus-visible,input:focus-visible,.opt:focus-within{outline:2px solid var(--gold2);outline-offset:2px}
+.kick{margin:34px 0 8px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--hd);font-weight:900;text-transform:uppercase;font-size:clamp(54px,13vw,104px);line-height:.9;margin:0;letter-spacing:.01em;background:linear-gradient(180deg,#fff 0%,#c9ced6 55%,#8d939d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2.4vw,20px);color:var(--silver);max-width:640px;margin:16px auto 22px}
+.hero{text-align:center}
+h2{font-family:var(--hd);font-weight:800;text-transform:uppercase;font-size:clamp(30px,6vw,42px);line-height:1;margin:0 0 14px;letter-spacing:.02em;text-align:center}
+section{margin-top:44px}
+/* the venues */
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;margin:0 calc(-1 * max(5vw,18px));padding-left:max(5vw,18px);padding-right:max(5vw,18px);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{flex:none;width:min(78vw,300px);margin:0;scroll-snap-align:start;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:var(--p1)}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.strip figcaption{padding:9px 12px;font-size:14px;font-weight:700;color:var(--silver)}
+.cap{color:var(--mut);font-size:15px;margin:10px 0 0;text-align:center}
+/* how it works and what you get */
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tile{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.tile>b{display:block;font-size:18px;margin-bottom:4px}
+.tile p{margin:0;color:var(--mut)}
+.tile.edge{border-color:rgba(231,194,104,.55);background:linear-gradient(180deg,rgba(231,194,104,.08),transparent 60%),var(--p1)}
+.tag{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:var(--on)}
+.gets{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.gets li{display:flex;gap:12px;align-items:flex-start;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px}
+.gets svg{flex:none;width:22px;height:22px;margin-top:2px;color:var(--gold)}
+.gets b{display:block}
+.gets span{color:var(--mut);font-size:15px}
+/* the form */
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:20px;padding:22px}
+form{display:grid;gap:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--silver)}
+label small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=email],input[type=tel],input[type=url]{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:#0b0c0f;color:var(--ink);font:inherit;font-size:16px}
+input::placeholder{color:#6d727b}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-size:14px;font-weight:600;color:var(--silver);margin-bottom:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:#0b0c0f;cursor:pointer;color:var(--ink)}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--gold)}
+.opt span{display:grid;gap:2px;flex:1}
+.opt b{font-size:17px}
+.opt small{color:var(--mut);font-size:14px;font-weight:400}
+.opt i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap;margin-top:3px}
+.opt:has(input:checked){border-color:var(--gold);background:linear-gradient(180deg,rgba(231,194,104,.1),transparent 70%),#0b0c0f}
+.tog{display:flex;gap:10px;align-items:center;font-weight:400;color:var(--mut);min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--gold)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.err{margin:0;color:var(--red);font-weight:700}
+.fine{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.done{text-align:center;padding:18px 6px}
+.done .ok{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--on)}
+.done h3{font-family:var(--hd);font-size:38px;text-transform:uppercase;margin:0 0 6px;line-height:1}
+.done p{color:var(--silver);margin:0 auto 14px;max-width:460px}
+/* how to enter */
+.steps{margin:0;padding-left:20px;color:var(--silver)}
+.steps li{margin:6px 0}
+.steps b{color:var(--ink)}
+footer{margin:56px auto 0;padding:22px max(5vw,18px) calc(36px + env(safe-area-inset-bottom));max-width:980px;border-top:1px solid var(--ln);color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+footer a{color:var(--silver);text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/" aria-label="Manifest Texas home"><img src="/assets/img/logo-manifest-texas-sm.png" width="400" height="175" alt="Manifest Texas" /></a>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="kick">Mix Competition · Sign-ups open</p>
+    <h1>Your set.<br />Our venues.</h1>
+    <p class="lead">DJs: stream your set live or send us a mix. We play it in our virtual venues for the crowd, the judges and your friends.</p>
+    <a class="btn gold" href="#join">Sign up to compete</a>
+  </div>
+
+  <section aria-labelledby="v-h">
+    <h2 id="v-h">Where your set plays</h2>
+    <div class="strip">
+      <figure><img src="/assets/img/venues/sphere-v2.jpg" width="640" height="360" alt="The Sphere VR: a giant LED dome over the crowd" loading="lazy" /><figcaption>The Sphere VR</figcaption></figure>
+      <figure><img src="/assets/img/venues/skyline-v2.jpg" width="640" height="360" alt="Neon Skyline: a rooftop stage above the city" loading="lazy" /><figcaption>Neon Skyline</figcaption></figure>
+      <figure><img src="/assets/img/venues/temple-v2.jpg" width="640" height="360" alt="The Lost Temple: a stone sanctuary under the stars" loading="lazy" /><figcaption>The Lost Temple</figcaption></figure>
+      <figure><img src="/assets/img/venues/cyber-v2.jpg" width="640" height="360" alt="Cyber Dome: a faceted light canopy" loading="lazy" /><figcaption>Cyber Dome</figcaption></figure>
+      <figure><img src="/assets/img/venues/canyon-v2.jpg" width="640" height="360" alt="The Canyon: a red rock amphitheater at sundown" loading="lazy" /><figcaption>The Canyon</figcaption></figure>
+      <figure><img src="/assets/img/venues/crystal-v2.jpg" width="640" height="360" alt="The Crystal Palace: a glass pavilion" loading="lazy" /><figcaption>The Crystal Palace</figcaption></figure>
+    </div>
+    <p class="cap">Your friends watch from any of them on their phone. <a href="https://manifesttexaslive.com/vr">Look around the venues</a></p>
+  </section>
+
+  <section aria-labelledby="h-h">
+    <h2 id="h-h">How you enter</h2>
+    <div class="two">
+      <div class="tile"><b>Send a mix</b><p>No stream needed. We play your mix live in the virtual venues for the crowd and the judges.</p></div>
+      <div class="tile edge"><span class="tag">The edge</span><b>Stream it live</b><p>Let us feel the real, raw energy. DJs who stream their set live are more likely to win.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="g-h">
+    <h2 id="g-h">What you get</h2>
+    <ul class="gets">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><div><b>A free recording</b><span>of your stream</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"/><path d="M5 18v-5l4-3 3 3 3-6 4 4v7"/></svg><div><b>Industry judges</b><span>vote with the creator of the game, Manifest Texas</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a10 10 0 0 1 20 0v6a10 10 0 0 1-20 0z"/><path d="M8 12h.01M16 12h.01"/></svg><div><b>Beta test</b><span>the VR venues before anyone else</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4"/></svg><div><b>The winner plays live</b><span>at one of our partner venues</span></div></li>
+    </ul>
+  </section>
+
+  <section id="join" class="card" aria-labelledby="j-h">
+    <h2 id="j-h">Sign up</h2>
+    <form id="f" novalidate>
+      <div class="grid">
+        <label>Your name<input type="text" name="name" autocomplete="name" maxlength="80" required /></label>
+        <label>DJ name<input type="text" name="dj" autocomplete="nickname" maxlength="60" required /></label>
+        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required /></label>
+        <label><span>Phone <small>optional</small></span><input type="tel" name="phone" autocomplete="tel" maxlength="30" /></label>
+        <label><span>Instagram <small>optional</small></span><input type="text" name="ig" placeholder="@yourname" autocapitalize="off" autocorrect="off" maxlength="40" /></label>
+        <label>City<input type="text" name="city" autocomplete="address-level2" maxlength="60" /></label>
+      </div>
+      <fieldset>
+        <legend>How you'll play</legend>
+        <label class="opt"><input type="radio" name="how" value="stream" /><span><b>Stream it live</b><small>From your phone or laptop. You get the recording.</small></span><i>The edge</i></label>
+        <label class="opt"><input type="radio" name="how" value="upload" /><span><b>Send a mix</b><small>We play it live in the venues.</small></span></label>
+      </fieldset>
+      <label><span>Mix link <small>optional · SoundCloud, Mixcloud, YouTube or Google Drive. You can send it later.</small></span><input type="url" name="link" inputmode="url" autocapitalize="off" placeholder="https://" maxlength="300" /></label>
+      <label class="tog"><input type="checkbox" name="news" /> Send me Manifest Texas show drops and news</label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn gold block" id="go">Sign up</button>
+      <p class="err" id="err" role="alert" hidden></p>
+      <p class="fine">We'll email you the date, the rules and your link. Questions? <a href="mailto:anthonyjones@manifesttexas.com">anthonyjones@manifesttexas.com</a></p>
+    </form>
+    <div class="done" id="done" hidden>
+      <div class="ok" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h3>You're in<span id="dn"></span></h3>
+      <p id="dmsg">We'll email you the date, the rules and your link.</p>
+      <a class="btn" href="https://manifesttexaslive.com/vr">Look around the venues</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-h">
+    <h2 id="t-h">How to enter</h2>
+    <div class="two">
+      <div class="tile"><b>Send a mix</b>
+        <ol class="steps">
+          <li>Export it as an MP3, 200 MB at most.</li>
+          <li>Upload it on the competition's watch page with your ticket, or put your link on the form above and we add it.</li>
+          <li>On the night it plays on every fan's phone and on the big screen in the venues.</li>
+        </ol>
+      </div>
+      <div class="tile"><b>Stream it live</b>
+        <ol class="steps">
+          <li>We send you your booth link. Open it on the phone you'll stream with.</li>
+          <li>Go live with <b>Moblin</b> (iPhone) or <b>Larix</b> (Android) so your set is recorded. "This phone" works too, but it isn't recorded.</li>
+          <li>Wait in the green room. When you're up, the venues switch to you after a countdown.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="cap">Set up tips, mixer cables and fixes: the <a href="https://manifesttexaslive.com/guide">streaming guide</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <span>© Manifest Texas</span>
+  <nav aria-label="More"><a href="/">Shows</a><a href="https://manifesttexaslive.com">Watch live</a><a href="https://manifesttexaslive.com/vr">VR venues</a><a href="/artists">Artists</a><a href="https://www.instagram.com/manifesttexas">Instagram</a></nav>
+</footer>
+
+<script>
+(() => {
+  const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+  const say = m => { err.textContent = m; err.hidden = !m };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); say('');
+    const v = n => (f.elements[n].value || '').trim(), how = (f.querySelector('input[name=how]:checked') || {}).value || '';
+    if (!v('name')) return say('Add your name.');
+    if (!v('dj')) return say('Add your DJ name.');
+    if (!/^\S+@\S+\.\S+$/.test(v('email'))) return say("That email doesn't look right.");
+    if (!how) return say("Pick how you'll play: stream it live or send a mix.");
+    go.disabled = true; go.textContent = 'Signing you up…';
+    try {
+      const r = await fetch('/api/mix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: v('name'), dj: v('dj'), email: v('email'), phone: v('phone'), ig: v('ig'), city: v('city'), how, link: v('link'), news: f.elements.news.checked, website: v('website') }) });
+      let j = {}; try { j = await r.json() } catch (x) { }
+      if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+      document.getElementById('dn').textContent = ', ' + v('dj');
+      document.getElementById('dmsg').textContent = how === 'stream'
+        ? "We'll email you the date, the rules and your booth link. Stream with Moblin or Larix to get your recording."
+        : "We'll email you the date, the rules and how to send your mix.";
+      f.hidden = true; document.getElementById('done').hidden = false;
+      document.getElementById('join').scrollIntoView({ block: 'start' });
+    } catch (x) { say(x.message) }
+    go.disabled = false; go.textContent = 'Sign up';
+  });
+})();
+</script>
+</body>
+</html>
