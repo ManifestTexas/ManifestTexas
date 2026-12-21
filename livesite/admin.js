@@ -353,7 +353,7 @@ async function controlView(id) {
     else box.innerHTML = '<p class="muted small">No stream picked yet.</p><button class="btn sm" data-go="#edit/' + data.show.id + '">Pick a stream</button>';
   };
   $('#cr').addEventListener('click', async e => {
-    const tb = e.target.closest('[data-crtab]');
+    const tb = e.target.closest('#crtabs [data-crtab]'); // only the tab buttons: #app carries data-crtab too (for the CSS), so a bare [data-crtab] matched every tap
     if (tb) { setTab(tb.dataset.crtab, true); const bar = $('#crtabs'); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' }); return }
     const t = e.target.closest('button'); if (!t) return;
     const s = data && data.show;
