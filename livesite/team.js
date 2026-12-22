@@ -112,7 +112,7 @@ export async function memberTeam({ app, token, nav, setToken }) {
       <div class="card"><h2>Payouts</h2>${payCard}</div>
       <form class="card" id="acct"><h2>Your login</h2>
         <label class="field"><span>Your name</span><input type="text" name="name" maxlength="60" value="${esc(me.name)}"></label>
-        <details class="card" style="padding:12px;margin-bottom:12px"><summary>Change password</summary>
+        <details class="card" style="padding-inline:12px;margin-bottom:12px"><summary>Change password</summary>
           <label class="field"><span>Current password</span><input type="password" name="oldpw" autocomplete="current-password"></label>
           <label class="field"><span>New password</span><input type="password" name="newpw" autocomplete="new-password" minlength="8"></label></details>
         <button class="btn primary block">Save</button><p class="err"></p>

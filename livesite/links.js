@@ -13,10 +13,7 @@ const HIDE_KEY = 'mtl:linksnudge', HIDE_DAYS = 7;
 const css = document.createElement('style');
 css.textContent = `
 .mlinks { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.mlinks > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 40px; font-weight: 700; font-size: 14px; list-style: none; }
-.mlinks > summary::-webkit-details-marker { display: none; }
-.mlinks > summary::before { content: '▸'; color: var(--steel); }
-.mlinks[open] > summary::before { content: '▾'; }
+.mlinks > summary { gap: 6px 10px; font-weight: 700; font-size: 14px; }
 .mlinks > summary small { font-weight: 400; color: var(--steel); font-size: 12.5px; }
 .mlinks form { display: grid; gap: 10px; margin-top: 8px; }
 .mlinks .field { margin: 0; }

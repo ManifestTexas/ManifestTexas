@@ -15,7 +15,7 @@ css.textContent = `
 #xhost, #passcard { margin-top: 14px; }
 #xhost details, #passcard details, #safecard details { border-top: 1px solid var(--line); padding: 10px 0; }
 #xhost details:first-of-type { border-top: 0; }
-#xhost summary, #passcard summary, #safecard summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 32px; display: flex; align-items: center; }
+#xhost summary, #passcard summary, #safecard summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
 #xhost .xr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 8px; }
 #xhost .xr .field, #passcard .xr .field, #safecard .xr .field { margin: 0; }
 #xhost .li, #safecard .li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -404,8 +404,8 @@ function albHtml() {
       ${one && nt > 2 ? `<p class='small' style='margin:0 0 10px;color:var(--gold)'>A single usually has one or two songs. Have more? Switch this to Album or EP.</p>` : ''}
       ${albTracksHtml()}
       <label class='small' style='display:flex;gap:8px;align-items:flex-start;margin:10px 0'><input type='checkbox' data-albrights ${albRights ? 'checked' : ''} style='margin-top:3px'><span>I own this music or have the rights to share it here.</span></label>
-      <label class='btn sm' style='cursor:pointer'>＋ Add songs<input type='file' data-albsongs accept='audio/*,.mp3,.m4a,.wav,.aac,.flac' multiple hidden></label>
-      <span class='small muted' style='margin-left:8px'>MP3, M4A or WAV · up to 16 songs</span>
+      <div style='display:flex;align-items:center;gap:12px'><label class='btn sm' style='cursor:pointer;flex:none'>＋ Add songs<input type='file' data-albsongs accept='audio/*,.mp3,.m4a,.wav,.aac,.flac' multiple hidden></label>
+      <span class='small muted'>MP3, M4A or WAV, up to 16 songs</span></div>
     </div>`;
 }
 let albRights = false, albUp = {}, albPoll = null;

@@ -133,17 +133,23 @@ function beams(s, n, y0, spread, alpha) {
   }
   cx.globalCompositeOperation = 'source-over';
 }
-function performer(x, y, k, s, glow) {
-  const sway = Math.sin(s * 2.1) * 6 * k, bob = Math.abs(Math.sin(s * 4.2)) * 5 * k, X = x + sway, Y = y - bob;
-  cx.save(); cx.fillStyle = '#000'; cx.strokeStyle = '#000'; cx.lineCap = 'round';
-  if (glow) { cx.shadowColor = glow; cx.shadowBlur = 28 * k }
-  cx.beginPath(); cx.moveTo(x - 20 * k, y); cx.lineTo(X - 7 * k, Y - 95 * k); cx.lineTo(X + 7 * k, Y - 95 * k); cx.lineTo(x + 20 * k, y); cx.closePath(); cx.fill();
-  cx.fillRect(X - 27 * k, Y - 175 * k, 54 * k, 88 * k);
-  cx.beginPath(); cx.arc(X, Y - 196 * k, 19 * k, 0, Math.PI * 2); cx.fill();
-  cx.lineWidth = 12 * k; cx.beginPath(); cx.moveTo(X + 22 * k, Y - 165 * k); cx.lineTo(X + 34 * k, Y - 205 * k); cx.stroke();
-  const up = Math.abs(Math.sin(s * 4.2));
-  cx.beginPath(); cx.moveTo(X - 22 * k, Y - 165 * k); cx.lineTo(X - 52 * k, Y - (215 + 40 * up) * k); cx.stroke();
-  cx.restore();
+// The screen on the stage. It says "Your stream here" until an artist's name is typed in; then it's theirs.
+try { document.fonts.load("400 60px 'Manifest Serif'", 'YOUR STREAM') } catch { }
+function screen(x, y, w, s) {
+  const h = w * 9 / 16, mid = x + w / 2, p = MU.on ? MU.pulse * MU.hype : 0.35 + 0.35 * Math.sin(s * 4.2), named = artist !== 'Your artist', word = (named ? artist : 'Stream').toUpperCase();
+  const g = cx.createRadialGradient(mid, y + h / 2, w * 0.15, mid, y + h / 2, w); g.addColorStop(0, `rgba(217,170,90,${0.24 + 0.14 * p})`); g.addColorStop(1, 'rgba(217,170,90,0)'); cx.fillStyle = g; cx.fillRect(x - w, y - h, w * 3, h * 3);   // its light on the room
+  cx.fillStyle = '#080706'; cx.fillRect(x, y, w, h);
+  const c = cx.createRadialGradient(mid, y + h / 2, 8, mid, y + h / 2, w * 0.56); c.addColorStop(0, `rgba(120,88,38,${0.6 + 0.2 * p})`); c.addColorStop(1, 'rgba(20,14,6,0)'); cx.fillStyle = c; cx.fillRect(x, y, w, h);
+  cx.strokeStyle = 'rgba(217,185,120,.95)'; cx.lineWidth = Math.max(1.5, w / 230); cx.strokeRect(x, y, w, h);
+  const k = w / 96, ky = [y + k * 1.2, y + h - k * 4.4]; cx.lineWidth = k * 0.42; cx.beginPath();   // a Greek key along the top and the bottom
+  for (const y0 of ky) { cx.moveTo(x + k * 2, y0 + k * 3); for (let a = x + k * 2; a < x + w - k * 5; a += k * 4) { cx.lineTo(a, y0); cx.lineTo(a + k * 3, y0); cx.lineTo(a + k * 3, y0 + k * 2); cx.lineTo(a + k * 2, y0 + k * 2); cx.lineTo(a + k * 2, y0 + k); cx.lineTo(a + k, y0 + k); cx.lineTo(a + k, y0 + k * 3); cx.lineTo(a + k * 4, y0 + k * 3) } }
+  cx.stroke();
+  const fam = "'Manifest Serif',Didot,'Bodoni 72',Georgia,serif", line = (t, size, base, fill) => { cx.font = `400 ${size}px ${fam}`; cx.fillStyle = fill; cx.fillText(t, mid, base) };
+  cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+  let f = h * 0.44; cx.font = `400 ${f}px ${fam}`; const tw = cx.measureText(word).width; if (tw > w * 0.86) f *= w * 0.86 / tw;
+  const cap = f * 0.72, base = y + h / 2 + cap / 2, fo = cx.createLinearGradient(0, base - cap, 0, base); fo.addColorStop(0, '#fff4d6'); fo.addColorStop(0.45, '#e6c98d'); fo.addColorStop(0.55, '#f7e6bb'); fo.addColorStop(1, '#bd9352');
+  cx.save(); cx.shadowColor = 'rgba(255,208,120,.6)'; cx.shadowBlur = w / 28 * (1 + p); line(word, f, base, fo); cx.restore();
+  line(named ? 'TONIGHT' : 'YOUR', h * 0.12, base - cap - h * 0.075, '#f7e9c8'); line(named ? 'LIVE' : 'HERE', h * 0.12, base + h * 0.165, '#f7e9c8');
 }
 function heads(y, n, r, s, ph, color, hands, phones) {
   cx.fillStyle = color;
@@ -165,14 +171,16 @@ function meter(s, x0, y0) {
   }
 }
 const SCENES = {
-  stage(s) { bg('#07080b', '#141019'); beams(s, 5, 0, 70, 0.55); performer(W / 2, H - 70, 1.05, s, 'rgba(255,60,140,.55)'); heads(H - 30, 26, 21, s, 0, '#020203'); meter(s, W - 214, 96) },
-  crowd(s) { bg('#0a0612', '#160b1c'); const gl = cx.createRadialGradient(W / 2, H * 0.3, 10, W / 2, H * 0.3, W * 0.4); gl.addColorStop(0, `rgba(255,170,90,${0.22 + Math.sin(s * 5) * 0.06})`); gl.addColorStop(1, 'rgba(255,170,90,0)'); cx.fillStyle = gl; cx.fillRect(0, 0, W, H); beams(s, 4, 0, 45, 0.4); performer(W / 2, H * 0.52, 0.5, s, 'rgba(120,180,255,.6)');
+  stage(s) { bg('#07080b', '#141019'); beams(s, 5, 0, 70, 0.5); screen(W * 0.26, 94, W * 0.48, s); beams(s + 2, 4, 0, 40, 0.16); heads(H - 34, 26, 21, s, 0, '#020203', true); meter(s, W - 214, 96) },
+  crowd(s) { bg('#0a0612', '#160b1c'); beams(s, 4, 0, 45, 0.4); screen(W * 0.33, 94, W * 0.34, s);
     heads(H * 0.62, 30, 15, s, 1, '#08070b', true, true); heads(H * 0.8, 20, 24, s, 2, '#050407', true, true); heads(H + 8, 12, 42, s, 3, '#020203', true, false) },
-  front(s) { bg('#120a04', '#1a1008'); beams(s, 5, 0, 90, 0.5); cx.fillStyle = '#1a1612'; cx.fillRect(0, H * 0.7, W, 12); performer(W / 2, H * 0.72, 1.6, s, 'rgba(255,190,80,.55)');
-    cx.fillStyle = '#2b2a2e'; cx.fillRect(0, H * 0.82, W, 10); heads(H + 4, 9, 54, s, 4, '#020203', true, true) },
+  front(s) { bg('#120a04', '#1a1008'); beams(s, 5, 0, 90, 0.45); screen(W * 0.22, 94, W * 0.56, s);
+    cx.fillStyle = '#2b2a2e'; cx.fillRect(0, H * 0.86, W, 9); heads(H + 14, 9, 54, s, 4, '#020203', true, true) },
+  // from behind the stage: the lights, the crowd, and the mic waiting for you
   back(s) { bg('#020203', '#0b0910'); const g = cx.createRadialGradient(W / 2, H * 0.35, 20, W / 2, H * 0.35, W * 0.6); g.addColorStop(0, `rgba(255,220,170,${0.55 + Math.sin(s * 8) * 0.12})`); g.addColorStop(1, 'rgba(255,220,170,0)');
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H); heads(H * 0.55, 34, 9, s, 5, 'rgba(0,0,0,.85)', true, true); cx.fillStyle = '#050505'; cx.fillRect(0, H * 0.62, W, H); performer(W * 0.55, H + 40, 2.1, s, null);
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, W * 0.12, H); cx.fillRect(W * 0.9, 0, W * 0.1, H) },
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H); heads(H * 0.55, 34, 9, s, 5, 'rgba(0,0,0,.85)', true, true); cx.fillStyle = '#050505'; cx.fillRect(0, H * 0.62, W, H);
+    cx.strokeStyle = '#000'; cx.lineCap = 'round'; cx.lineWidth = 7; cx.beginPath(); cx.moveTo(W / 2, H * 0.93); cx.lineTo(W / 2, H * 0.36); cx.lineTo(W / 2 + 26, H * 0.31); cx.stroke(); cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(W / 2, H * 0.94, 58, 9, 0, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.arc(W / 2 + 34, H * 0.295, 14, 0, Math.PI * 2); cx.fill();
+    cx.fillRect(0, 0, W * 0.12, H); cx.fillRect(W * 0.9, 0, W * 0.1, H) },
   creator(s) { cx.save(); cx.translate(Math.sin(s * 3.1) * 7, Math.cos(s * 2.3) * 5); SCENES.crowd(s); cx.restore();
     const v = cx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.65)'); cx.fillStyle = v; cx.fillRect(0, 0, W, H);
     if (Math.floor(s * 2) % 2) { cx.fillStyle = '#ff2d55'; cx.beginPath(); cx.arc(W - 40, H - 36, 9, 0, Math.PI * 2); cx.fill() } }
@@ -201,7 +209,7 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { f
 if (io) io.observe($('#stage'));
 $$('[data-cam]').forEach((b, i) => thumb(b, b.dataset.cam, i * 0.7));
 requestAnimationFrame(draw);
-const CAMS = { stage: 'Main stage', crowd: 'Crowd cam', front: 'Front row', back: 'Backstage', creator: 'Creator cam · @kayla.films' };
+const CAMS = { stage: 'Main stage', crowd: 'Crowd cam', front: 'Front row', back: 'Backstage', creator: '@kayla.films' };
 $$('[data-cam]').forEach(b => b.addEventListener('click', () => {
   mode = b.dataset.cam; lastStill = 0;
   $$('[data-cam]').forEach(x => x.classList.toggle('on', x === b));

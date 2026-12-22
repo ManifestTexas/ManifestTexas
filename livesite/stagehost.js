@@ -40,13 +40,14 @@ css.textContent = `
 #stagecard .sgt.on { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); }
 #stagecard .sgt.up { border-color: var(--vip, var(--gold)); box-shadow: 0 0 0 1px var(--vip, var(--gold)); }
 #stagecard .sgt.off { opacity: .62; }
-#stagecard .sgimg { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #000 center/cover no-repeat; display: grid; place-items: center; color: var(--steel); font: 600 12px/1.2 var(--body); text-align: center; }
+#stagecard .sgimg { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #000 center/cover no-repeat; display: grid; place-items: center; padding: 0 10px; color: var(--steel); font: 600 12px/1.3 var(--body); text-align: center; }
 #stagecard .sgimg i { position: absolute; left: 6px; top: 6px; font-style: normal; padding: 3px 7px; border-radius: 5px; background: rgba(8,9,11,.8); color: #fff; font: 600 10px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
 #stagecard .sgimg i.lv { background: #e0102f; }
 #stagecard .sgt b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stagecard .sgt small { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stagecard .sgt .btn { width: 100%; justify-content: center; }
-#stagecard .sgt .sgsub { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#stagecard .sgt .sgsub { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 6px; }
+#stagecard .sgt .sgsub .btn { padding-inline: 4px; }
 #stagecard .sgpv { margin: 4px 0 12px; }
 #stagecard .sgpv .cmpv { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; }
 #stagecard .sgpv .cmpv mux-player, #stagecard .sgpv .cmpv video { width: 100%; height: 100%; object-fit: contain; --media-object-fit: contain; }

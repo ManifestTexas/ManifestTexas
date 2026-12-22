@@ -135,9 +135,11 @@ function buyBar() {
 }
 function dropBuyBar() { if (buyIO) { buyIO.disconnect(); buyIO = null } const b = document.getElementById('buyBar'); if (b) b.remove() }
 
+// a set-times line that only repeats "… Presents" shows the show's own name instead
+const setName = l => { const [main] = billing(show), a = show.artist || ''; return a && main !== a && l.endsWith(a) ? l.slice(0, -a.length) + main : l };
 function aboutHtml(where = '') {
   if (!show.about && !(show.lineup || []).length) return '';
-  return `<div class="about ${where}" ${where ? '' : 'style="padding-left:0;padding-right:0"'}>${show.lineup.length ? `<h3>Lineup</h3><ul>${show.lineup.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${show.about ? `<h3>About</h3><p style="white-space:pre-line;margin:0">${esc(show.about)}</p>` : ''}</div>`;
+  return `<div class="about ${where}" ${where ? '' : 'style="padding-left:0;padding-right:0"'}>${show.lineup.length ? `<h3>Lineup</h3><ul>${show.lineup.map(l => `<li>${esc(setName(l))}</li>`).join('')}</ul>` : ''}${show.about ? `<h3>About</h3><p style="white-space:pre-line;margin:0">${esc(show.about)}</p>` : ''}</div>`;
 }
 const cdHtml = p => `${p.d ? `<div><b>${p.d}</b><span>days</span></div>` : ''}<div><b>${p.h}</b><span>hrs</span></div><div><b>${String(p.m).padStart(2, '0')}</b><span>min</span></div><div><b>${String(p.s).padStart(2, '0')}</b><span>sec</span></div>`;
 

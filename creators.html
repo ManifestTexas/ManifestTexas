@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Manifest Texas Live">
 <meta property="og:title" content="For content creators · Manifest Texas Live">
 <meta property="og:description" content="Film the show, host a listening party in the VR venue, run your own channel. Here's how creators work with Manifest Texas Live.">
-<meta property="og:image" content="https://manifesttexas.com/assets/img/rooms/vinyl.jpg">
+<meta property="og:image" content="https://manifesttexas.com/assets/img/stages/vinyl-v1.jpg">
 <link rel="icon" href="https://manifesttexas.com/assets/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Manifest Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
@@ -122,7 +122,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.035em;line-h
 .btn>.i,.ic>.i{margin-right:0}
 .key{height:18px;border:solid var(--hair);border-width:1px 0;background:var(--key) 50% 50%/12px 10px repeat-x;opacity:.85}
 .top .brand b,.brand b{font:600 11px/1.5 var(--body);letter-spacing:.24em;color:var(--gold)}
-.top .btn{min-height:40px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
+.top .btn{min-height:44px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
 .kick,.kick.cr{display:inline-block;padding:0;border:0;background:none;font:600 11.5px/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
 .hero h1,.hero h1.cr{font-weight:400;line-height:1.06;background:var(--foil) 0 0/100% 1.06em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
 .btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.022);font-weight:600}
@@ -165,6 +165,12 @@ b{font-weight:600}
 .fmt .card::before{display:none}.fmt .card .lbl{font-weight:600;color:var(--gold)}
 .room.s,.room.v,.room.u{--rc:var(--gold2)}.vs .card.me{border:1px solid var(--hair);background:var(--wash)}
 .tipbox{border:1px solid var(--line);border-radius:var(--r)}.tipbox .i{color:var(--gold)}
+/* the ad: its own play button sits under the screen in the picture, and nothing downloads until it's tapped */
+.vid{position:relative}
+.playb{position:absolute;left:50%;bottom:clamp(8px,3.2%,26px);width:clamp(48px,8vw,68px);aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center;padding:0;border:1px solid var(--gold);border-radius:50%;background:rgba(6,6,7,.78);color:var(--gold2);cursor:pointer;transition:background .2s,border-color .2s}
+.playb[hidden]{display:none}
+.playb:hover,.playb:focus-visible{background:rgba(217,185,120,.22);border-color:var(--gold2)}
+.playb .i{width:46%;height:46%;margin:0 0 0 6%;fill:currentColor;stroke-width:1}
 </style>
 </head>
 <body>
@@ -182,7 +188,7 @@ b{font-weight:600}
   <p class="lead">Artists play the set. Creators make it travel. Film a Manifest Texas show from the crowd, host a listening party in the VR venue, or run your own channel, and your fans follow you onto the watch page, the app and the VR venue.</p>
   <div class="row">
     <a class="btn grad" href="https://manifesttexaslive.com/studio?apply=1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="12.7" height="11" rx="1.5"/><path d="m15.5 10.8 5.7-3.3v9l-5.7-3.3"/></svg>Apply as a creator</a>
-    <a class="btn" href="#demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg>Watch the demo</a>
+    <a class="btn" href="#demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg>Watch the video</a>
   </div>
   <nav class="jump" aria-label="On this page">
     <a href="#formats">Ways to create</a><a href="#rooms">Listening rooms</a><a href="#steps">How it works</a><a href="#vs">Creator or artist?</a><a href="#need">What you need</a><a href="#faq">Questions</a>
@@ -190,11 +196,12 @@ b{font-weight:600}
 </section>
 
 <div id="demo" class="vid cr">
-  <video controls playsinline preload="metadata" poster="https://manifesttexas.com/assets/img/vr-demo-poster-v3.webp">
-    <source src="https://manifesttexas.com/assets/video/manifest-texas-live-vr-demo-v3-lite.mp4" type="video/mp4">
+  <video controls playsinline preload="none" poster="https://manifesttexas.com/assets/img/ad/your-stream-here-v1.webp" aria-label="The Manifest Texas Live ad: the screens in the VR venues say your stream here, your DJ set here, your live band here">
+    <source src="https://manifesttexas.com/assets/video/your-stream-here-v1.mp4" type="video/mp4">
   </video>
+  <button class="playb" type="button" aria-label="Play the video" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg></button>
 </div>
-<p class="cap">One minute inside the VR venue: five stages and the new drone show. Sound on: the drop lands at 0:31.</p>
+<p class="cap">Filmed inside our VR venues. Sound on: the drop lands at 0:31.</p>
 
 <section class="sec" id="formats">
   <div class="sh"><h2>Ways to create</h2><p>Pick the one that fits your style, or stack them on the same night.</p></div>
@@ -209,9 +216,9 @@ b{font-weight:600}
 <section class="sec" id="rooms">
   <div class="sh"><h2>The listening rooms</h2><p>Three rooms in the VR venue built for playback, not a packed dance floor: couches, a bar, warm light and your stream on the screen. Fans walk in from a phone, a laptop or a Meta Quest.</p></div>
   <div class="rooms">
-    <div class="room s"><img src="https://manifesttexas.com/assets/img/rooms/studio.jpg" alt="The Studio listening room: a mixing console, producer couches and a big screen" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Studio</h3><p>Studio A for the playback: a big console with live meters, soffit monitors, an ON AIR light and producer couches. Made for first listens and album breakdowns.</p><a href="https://manifesttexaslive.com/vr?stage=studio">Walk in →</a></div></div>
-    <div class="room v"><img src="https://manifesttexas.com/assets/img/rooms/vinyl.jpg" alt="The Vinyl Room: walls of record sleeves, turntables and a giant spinning record" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Vinyl Room</h3><p>A giant record turning behind the screen, walls of sleeves, crates fans can dig through, listening stations and turntables on the deck.</p><a href="https://manifesttexaslive.com/vr?stage=vinyl">Walk in →</a></div></div>
-    <div class="room u"><img src="https://manifesttexas.com/assets/img/rooms/under.jpg" alt="The Underground: a speakeasy with brick walls, red velvet booths and a gold bar" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Underground</h3><p>A vintage speakeasy cocktail party: brick, chandeliers, velvet booths, a bottle wall behind the bar and a bandstand with a ribbon mic and a baby grand.</p><a href="https://manifesttexaslive.com/vr?stage=under">Walk in →</a></div></div>
+    <div class="room s"><img src="https://manifesttexas.com/assets/img/stages/studio-v1.webp" alt="The Studio listening room. Its screen says: Your studio session here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Studio</h3><p>Studio A for the playback: a big console with live meters, soffit monitors, an ON AIR light and producer couches. Made for first listens and album breakdowns.</p><a href="https://manifesttexaslive.com/vr?stage=studio">Walk in →</a></div></div>
+    <div class="room v"><img src="https://manifesttexas.com/assets/img/stages/vinyl-v1.webp" alt="The Vinyl Room: walls of record sleeves and a giant record. Its screen says: Your listening party here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Vinyl Room</h3><p>A giant record turning behind the screen, walls of sleeves, crates fans can dig through, listening stations and turntables on the deck.</p><a href="https://manifesttexaslive.com/vr?stage=vinyl">Walk in →</a></div></div>
+    <div class="room u"><img src="https://manifesttexas.com/assets/img/stages/under-v1.webp" alt="The Underground: a speakeasy with a piano and red curtains. Its screen says: Your acoustic night here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Underground</h3><p>A vintage speakeasy cocktail party: brick, chandeliers, velvet booths, a bottle wall behind the bar and a bandstand with a ribbon mic and a baby grand.</p><a href="https://manifesttexaslive.com/vr?stage=under">Walk in →</a></div></div>
   </div>
   <div class="tipbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/></svg>Hosting a listening party? Tell us which room when we set up your show, or add <code>?stage=studio</code>, <code>?stage=vinyl</code> or <code>?stage=under</code> to your VR link and everyone you send it to walks straight into that room.</div>
 </section>
@@ -268,5 +275,14 @@ b{font-weight:600}
 </main>
 
 <footer>© Manifest Texas · <a href="https://manifesttexas.com">manifesttexas.com</a> · <a href="https://manifesttexaslive.com">Manifest Texas Live</a> · <a href="https://manifesttexaslive.com/vr">VR venue</a> · <a href="https://manifesttexas.com/artists">For artists</a> · <a href="https://manifesttexas.com/live-guide">Streaming guide</a></footer>
+<script>
+(() => {
+  const w = document.getElementById('demo'), v = w && w.querySelector('video'), b = w && w.querySelector('.playb'); if (!b) return;
+  const rest = () => { v.controls = false; b.hidden = false };
+  const play = () => { v.controls = true; b.hidden = true; const p = v.play(); if (p && p.catch) p.catch(() => { }) };
+  rest(); b.addEventListener('click', play); v.addEventListener('ended', () => { v.load(); rest() });
+  document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener('click', () => { if (!b.hidden) play() }));
+})();
+</script>
 </body>
 </html>

@@ -495,7 +495,7 @@ async function emailView(arg) {
       <label class="field"><span>Message</span><textarea name="body" maxlength="5000" style="min-height:140px"></textarea></label>
       <div class="grid2"><label class="field"><span>Button text</span><input type="text" name="button" maxlength="40"></label><label class="field"><span>Button link</span><input type="url" name="link"></label></div>
       <label class="check"><input type="checkbox" name="useImage" checked> <span>Put the show flyer in the email</span></label>
-      <details class="card" style="padding:12px;margin-bottom:12px"><summary>From &amp; reply-to</summary>
+      <details class="card" style="padding-inline:12px;margin-bottom:12px"><summary>From &amp; reply-to</summary>
         <div class="grid2"><label class="field"><span>From name</span><input type="text" name="fromName" placeholder="${esc((mcx && mcx.fromName) || 'Manifest Texas')}"></label><label class="field"><span>Reply-to</span><input type="email" name="replyTo" placeholder="${esc((mcx && mcx.fromEmail) || '')}"></label></div>
         <p class="fine">Blank uses your Mailchimp audience defaults.</p></details>
       <div class="grid2"><label class="field"><span>Send a test to</span><input type="email" name="testTo" value="${esc(store.get('mtl:testTo') || (mcx && mcx.fromEmail) || '')}"></label><div style="align-self:end;margin-bottom:12px"><button type="button" class="btn block" id="testBtn">Send test</button></div></div>
@@ -724,7 +724,7 @@ async function meView() {
       <label class="field"><span>Website or other link</span><input type="url" name="other" value="${esc((d.links || {}).other || '')}"></label><input type="hidden" name="listen" value="${esc((d.links || {}).listen || '')}">
       <label class="field"><span>A song, set or video</span><input type="url" name="mix" value="${esc(d.mix || '')}"></label>
       <label class="field"><span>About you</span><textarea name="bio" maxlength="800">${esc(d.bio)}</textarea></label>
-      <details class="card" style="padding:12px;margin-bottom:12px"><summary>Change password</summary>
+      <details class="card" style="padding-inline:12px;margin-bottom:12px"><summary>Change password</summary>
         <label class="field"><span>Current password</span><input type="password" name="oldpw" autocomplete="current-password"></label><label class="field"><span>New password</span><input type="password" name="newpw" autocomplete="new-password" minlength="8"></label></details>
       <button class="btn primary block">Save profile</button><p class="err"></p></form>
   </div>`;

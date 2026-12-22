@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Manifest Texas Live">
 <meta property="og:title" content="For artists: how it works · Manifest Texas Live">
 <meta property="og:description" content="Your set, live on the big LED wall in the VR venue, the watch page and the app. Here's how a show with Manifest Texas works.">
-<meta property="og:image" content="https://manifesttexas.com/assets/img/vr-demo-poster-v3.jpg">
+<meta property="og:image" content="https://manifesttexas.com/assets/img/ad/your-stream-here-v1.jpg">
 <link rel="icon" href="https://manifesttexas.com/assets/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Manifest Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
@@ -96,7 +96,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.035em;line-h
 .btn>.i,.ic>.i{margin-right:0}
 .key{height:18px;border:solid var(--hair);border-width:1px 0;background:var(--key) 50% 50%/12px 10px repeat-x;opacity:.85}
 .top .brand b,.brand b{font:600 11px/1.5 var(--body);letter-spacing:.24em;color:var(--gold)}
-.top .btn{min-height:40px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
+.top .btn{min-height:44px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
 .kick,.kick.cr{display:inline-block;padding:0;border:0;background:none;font:600 11.5px/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
 .hero h1,.hero h1.cr{font-weight:400;line-height:1.06;background:var(--foil) 0 0/100% 1.06em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
 .btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.022);font-weight:600}
@@ -134,6 +134,20 @@ summary{align-items:center;font-weight:600}summary::after{content:'';flex:none;w
 .cta .key{margin:0 -20px 36px;border-top:0}
 .cta h2{font-size:clamp(34px,9vw,58px);background:var(--foil) 0 0/100% 1.08em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
 b{font-weight:600}
+/* the ad: its own play button sits under the screen in the picture, and nothing downloads until it's tapped */
+.vid{position:relative}
+.playb{position:absolute;left:50%;bottom:clamp(8px,3.2%,26px);width:clamp(48px,8vw,68px);aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center;padding:0;border:1px solid var(--gold);border-radius:50%;background:rgba(6,6,7,.78);color:var(--gold2);cursor:pointer;transition:background .2s,border-color .2s}
+.playb[hidden]{display:none}
+.playb:hover,.playb:focus-visible{background:rgba(217,185,120,.22);border-color:var(--gold2)}
+.playb .i{width:46%;height:46%;margin:0 0 0 6%;fill:currentColor;stroke-width:1}
+.vens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.ven{display:block;text-decoration:none;color:inherit}
+.ven img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line2);border-radius:var(--r);transition:border-color .2s}
+.ven:hover img,.ven:focus-visible img{border-color:var(--gold)}
+.ven b{display:block;margin-top:10px;font:400 18px/1.15 var(--display);letter-spacing:.035em;text-transform:uppercase;color:var(--chrome)}
+.ven small{display:block;margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--steel)}
+.vens:not(.rm) .ven:first-child{grid-column:1/-1}.vens:not(.rm) .ven:first-child b{font-size:26px;color:var(--gold2)}
+@media(min-width:760px){.vens{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px}.vens:not(.rm) .ven:first-child{grid-column:span 2;grid-row:span 2}.ven b{font-size:20px}.vens:not(.rm) .ven:first-child b{font-size:32px}}
 </style>
 </head>
 <body>
@@ -148,9 +162,9 @@ b{font-weight:600}
   <div class="key" aria-hidden="true"></div>
   <span class="kick">For artists &amp; DJs</span>
   <h1>Your set, live<br>everywhere</h1>
-  <p class="lead">Playing a Manifest Texas show? Your set goes out live to fans at home: on the watch page, in the Manifest Texas Live app and on the big LED wall inside our VR venue. Here's how it works, from booking to getting paid.</p>
+  <p class="lead">Playing a Manifest Texas show? Your set goes out live to fans at home: on the watch page, in the Manifest Texas Live app and on the big screen inside our VR venues. Here's how it works, from booking to getting paid.</p>
   <div class="row">
-    <a class="btn pri" href="#demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg>Watch the demo</a>
+    <a class="btn pri" href="#demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg>Watch the video</a>
     <a class="btn" href="https://manifesttexaslive.com/vr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg>Step inside the VR venue</a>
   </div>
   <nav class="jump" aria-label="On this page">
@@ -159,11 +173,12 @@ b{font-weight:600}
 </section>
 
 <div id="demo" class="vid">
-  <video controls playsinline preload="metadata" poster="https://manifesttexas.com/assets/img/vr-demo-poster-v3.webp">
-    <source src="https://manifesttexas.com/assets/video/manifest-texas-live-vr-demo-v3-lite.mp4" type="video/mp4">
+  <video controls playsinline preload="none" poster="https://manifesttexas.com/assets/img/ad/your-stream-here-v1.webp" aria-label="The Manifest Texas Live ad: the screens in the VR venues say your stream here, your DJ set here, your live band here">
+    <source src="https://manifesttexas.com/assets/video/your-stream-here-v1.mp4" type="video/mp4">
   </video>
+  <button class="playb" type="button" aria-label="Play the video" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg></button>
 </div>
-<p class="cap">Filmed inside the Manifest Texas Live VR venue: four stages with live acts on the wall, then the drone show at the Starlight Carnival. Sound on: the drop lands at 0:31.</p>
+<p class="cap">Filmed inside our VR venues. Sound on: the drop lands at 0:31.</p>
 
 <section class="sec" id="steps">
   <div class="sh"><h2>How it works</h2><p>Six steps from the booking to the bank.</p></div>
@@ -190,21 +205,26 @@ b{font-weight:600}
 </section>
 
 <section class="sec" id="stages">
-  <div class="sh"><h2>The 5 stages</h2><p>Fans pick a stage. Your set plays on the LED wall of all of them, and on the screen in every listening room.</p></div>
-  <div class="stages">
-    <div class="stage" style="--c:#ff3a52"><b>Lone Star Mainstage</b><small>Fireworks, flame cannons and a giant longhorn</small></div>
-    <div class="stage" style="--c:#ffb14a"><b>Golden Hour</b><small>Sunset arches, gold streamers and flags</small></div>
-    <div class="stage" style="--c:#e0141c"><b>The Bass Pit</b><small>Red lasers, turning gears, heavy drops</small></div>
-    <div class="stage new" style="--c:linear-gradient(90deg,#ff4fc8,#55d8ff,#ffd84a,#7dff9e)"><span class="tag">New</span><b>Starlight Carnival</b><small>A Ferris wheel you can ride, a swing ride, glowing flowers and rainbow rings</small></div>
-    <div class="stage" style="--c:#c9cfd6"><b>The Club</b><small>A laser ceiling with beam fans over the floor</small></div>
+  <div class="sh"><h2>Pick your stage</h2><p>Your stream plays on the big screen in every venue. What goes on it is up to you: a DJ set, a live band, an album drop, a talk show. Tap one to step inside.</p></div>
+  <div class="vens">
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=cyber"><img src="https://manifesttexas.com/assets/img/stages/cyber-v1.webp" alt="Cyber Dome in the VR venue. Its screen says: Your stream here" loading="lazy" width="960" height="540"><b>Cyber Dome</b><small>A faceted light canopy over a glass dance floor</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=skyline"><img src="https://manifesttexas.com/assets/img/stages/skyline-v1.webp" alt="Neon Skyline in the VR venue. Its screen says: Your DJ set here" loading="lazy" width="960" height="540"><b>Neon Skyline</b><small>A rooftop festival above the city</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=temple"><img src="https://manifesttexas.com/assets/img/stages/temple-v1.webp" alt="The Lost Temple in the VR venue. Its screen says: Your live band here" loading="lazy" width="960" height="540"><b>The Lost Temple</b><small>Stone, lanterns and fire under the stars</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=canyon"><img src="https://manifesttexas.com/assets/img/stages/canyon-v1.webp" alt="The Canyon in the VR venue. Its screen says: Your album drop here" loading="lazy" width="960" height="540"><b>The Canyon</b><small>A red rock amphitheater at sundown</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=crystal"><img src="https://manifesttexas.com/assets/img/stages/crystal-v1.webp" alt="The Crystal Palace in the VR venue. Its screen says: Your release party here" loading="lazy" width="960" height="540"><b>The Crystal Palace</b><small>A glass pavilion with chandeliers</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=neon"><img src="https://manifesttexas.com/assets/img/stages/neon-v1.webp" alt="Starlight Carnival in the VR venue. Its screen says: Your festival here" loading="lazy" width="960" height="540"><b>Starlight Carnival</b><small>A Ferris wheel to ride and drone shows</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=sun"><img src="https://manifesttexas.com/assets/img/stages/sun-v1.webp" alt="Golden Hour in the VR venue. Its screen says: Your day party here" loading="lazy" width="960" height="540"><b>Golden Hour</b><small>Sunset arches, gold streamers and flags</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=bass"><img src="https://manifesttexas.com/assets/img/stages/bass-v1.webp" alt="The Bass Pit in the VR venue. Its screen says: Your rap show here" loading="lazy" width="960" height="540"><b>The Bass Pit</b><small>Red lasers, turning gears, heavy drops</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=club"><img src="https://manifesttexas.com/assets/img/stages/club-v1.webp" alt="The Club in the VR venue. Its screen says: Your club night here" loading="lazy" width="960" height="540"><b>The Club</b><small>A laser ceiling over the floor</small></a>
   </div>
-  <div class="sh" style="margin:30px 0 14px"><h3 style="font-size:30px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/></svg>Listening rooms</h3><p>Dropping an album or a new single? Play it back in a room built for listening: couches, a bar, warm light and your stream on the screen.</p></div>
-  <div class="stages">
-    <div class="stage new" style="--c:#ffb36b"><span class="tag">New</span><b>The Studio</b><small>Studio A: a big console with live meters, soffit monitors and producer couches</small></div>
-    <div class="stage new" style="--c:#ff5fa8"><span class="tag">New</span><b>The Vinyl Room</b><small>Crates to dig, turntables and a giant spinning record</small></div>
-    <div class="stage new" style="--c:#ffc75a"><span class="tag">New</span><b>The Underground</b><small>A vintage speakeasy cocktail party: brick, velvet booths and a gold bar</small></div>
+  <div class="sh" style="margin:38px 0 14px"><h2>Listening rooms</h2><p>Dropping an album or a new single? Play it back in a room built for listening: couches, a bar, warm light and your stream on the screen.</p></div>
+  <div class="vens rm">
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=vinyl"><img src="https://manifesttexas.com/assets/img/stages/vinyl-v1.webp" alt="The Vinyl Room in the VR venue. Its screen says: Your listening party here" loading="lazy" width="960" height="540"><b>The Vinyl Room</b><small>Crates to dig, turntables and a giant spinning record</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=studio"><img src="https://manifesttexas.com/assets/img/stages/studio-v1.webp" alt="The Studio in the VR venue. Its screen says: Your studio session here" loading="lazy" width="960" height="540"><b>The Studio</b><small>The console, big monitors and producer couches</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=under"><img src="https://manifesttexas.com/assets/img/stages/under-v1.webp" alt="The Underground in the VR venue. Its screen says: Your acoustic night here" loading="lazy" width="960" height="540"><b>The Underground</b><small>A speakeasy: brick, velvet booths and a gold bar</small></a>
+    <a class="ven" href="https://manifesttexaslive.com/vr?stage=judges"><img src="https://manifesttexas.com/assets/img/stages/judges-v1.webp" alt="The Judges’ Chamber in the VR venue. Its screen says: Your DJ battle here" loading="lazy" width="960" height="540"><b>The Judges’ Chamber</b><small>Where the judges talk it over after a competition</small></a>
   </div>
-  <p class="cap" style="text-align:left;margin-top:12px">Send fans straight into a room by adding <b>?stage=studio</b>, <b>?stage=vinyl</b> or <b>?stage=under</b> to your VR link. Bringing a content creator to film or host? Send them <a href="https://manifesttexas.com/creators">the creators page</a>.</p>
+  <p class="cap" style="text-align:left;margin-top:16px">Send fans straight into a room by adding <b>?stage=studio</b>, <b>?stage=vinyl</b> or <b>?stage=under</b> to your VR link. Bringing a content creator to film or host? Send them <a href="https://manifesttexas.com/creators">the creators page</a>.</p>
 </section>
 
 <section class="sec" id="need">
@@ -239,5 +259,14 @@ b{font-weight:600}
 </main>
 
 <footer>© Manifest Texas · <a href="https://manifesttexas.com">manifesttexas.com</a> · <a href="https://manifesttexaslive.com">Manifest Texas Live</a> · <a href="https://manifesttexaslive.com/vr">VR venue</a> · <a href="https://manifesttexas.com/live-guide">Setup guide</a></footer>
+<script>
+(() => {
+  const w = document.getElementById('demo'), v = w && w.querySelector('video'), b = w && w.querySelector('.playb'); if (!b) return;
+  const rest = () => { v.controls = false; b.hidden = false };
+  const play = () => { v.controls = true; b.hidden = true; const p = v.play(); if (p && p.catch) p.catch(() => { }) };
+  rest(); b.addEventListener('click', play); v.addEventListener('ended', () => { v.load(); rest() });
+  document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener('click', () => { if (!b.hidden) play() }));
+})();
+</script>
 </body>
 </html>

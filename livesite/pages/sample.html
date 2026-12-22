@@ -11,11 +11,11 @@
 <meta property='og:site_name' content='Manifest Texas Live'>
 <meta property='og:title' content='Sample show · Manifest Texas Live'>
 <meta property='og:description' content='See a live show on Manifest Texas Live from every side, and how the money splits between the artist, their manager and their agent.'>
-<meta property='og:image' content='https://manifesttexas.com/assets/img/share-dj-studio.jpg'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/studio-v2.jpg'>
 <link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=a4b8191d22'>
+<link rel='stylesheet' href='/assets/app.css?v=6e1475a387'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <style>
@@ -46,12 +46,14 @@
 .stagebox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stagebox .tag { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 .stagebox .camlbl { position: absolute; top: 10px; right: 10px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
-.stagebox .who { position: absolute; left: 12px; bottom: 10px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
-.stagebox .who b { font: 400 clamp(22px, 5vw, 42px)/1 var(--display); text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 18px rgba(0,0,0,.85); overflow-wrap: anywhere; }
-.stagebox .pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: var(--r); background: rgba(10,8,2,.85); border: 1px solid rgba(217,185,120,.6); color: var(--vip); font: 400 18px/1.2 var(--display); text-align: center; opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; max-width: 86%; }
-.stagebox .pop.on { opacity: 1; transform: translate(-50%, -58%); }
-.stagebox .snd { position: absolute; z-index: 3; right: 10px; top: 44px; min-width: 40px; min-height: 36px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.3); background: rgba(8,9,11,.7); color: #fff; font: 600 15px/1 var(--body); cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.stagebox .snd.big { right: auto; left: 50%; top: 64%; transform: translate(-50%, -50%); padding: 12px 18px; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
+/* one row under the screen: the sound button first; once it's on, what's playing and a small sound switch; a tip or a wave takes the row for a moment */
+.stagebox .who { position: absolute; left: 10px; bottom: 10px; right: 64px; min-height: 40px; display: flex; align-items: center; gap: 8px; transition: opacity .2s; }
+.stagebox:has(.snd.big) .who, .stagebox:has(.pop.on) .who { opacity: 0; }
+.stagebox:has(.snd.big) .pop { display: none; }
+.stagebox .pop { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 8px); padding: 9px 16px; border-radius: var(--r); background: rgba(10,8,2,.85); border: 1px solid rgba(217,185,120,.6); color: var(--vip); font: 400 18px/1.2 var(--display); text-align: center; opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; max-width: 72%; }
+.stagebox .pop.on { opacity: 1; transform: translate(-50%, 0); }
+.stagebox .snd { position: absolute; z-index: 3; right: 10px; bottom: 10px; min-width: 44px; min-height: 44px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.3); background: rgba(8,9,11,.7); color: #fff; font: 600 15px/1 var(--body); cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.stagebox .snd.big { right: auto; left: 50%; transform: translateX(-50%); padding: 8px 18px; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
 .goal { margin-top: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
 .goal .row { justify-content: space-between; font-size: 13px; }
 .goal .row b { color: var(--vip); }
@@ -230,7 +232,7 @@
           <span class='pill camlbl' id='camlbl'>Main stage</span>
           <div class='pop' id='pop'></div>
           <button class='snd big' id='snd' type='button' aria-label='Turn the sound on' aria-pressed='false'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 9.5h3.5l4.5-4v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>Sound on · the drop hits in 16s</button>
-          <div class='who'><b id='stageName' class='aname'>Your artist</b><span class='pill vip' id='np'>Opening set</span></div>
+          <div class='who'><span class='pill vip' id='np'>Opening set</span></div>
         </div>
         <div class='camrow' role='group' aria-label='Camera angles'>
           <button class='cam on' type='button' data-cam='stage'><span>Main stage</span></button>
@@ -355,6 +357,6 @@
       <div class='acts'><a class='btn primary' href='/studio?apply=1'>Apply as an artist</a><a class='btn' href='/book#book'>Book a stream</a><button class='btn ghost' type='button' id='sendPitch'>Send this pitch ↗</button></div></div>
   </section>
 </main>
-<script type='module' src='/assets/sample.js?v=218cd3c090'></script>
+<script type='module' src='/assets/sample.js?v=d79f19e779'></script>
 </body>
 </html>
