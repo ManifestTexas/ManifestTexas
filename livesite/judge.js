@@ -55,7 +55,7 @@ function paint() {
   const c = data.contest || {}, st = data.st || {}, es = data.entries || [], now = es.find(e => e.now);
   document.title = `Board room · ${c.title || 'Competition'}`;
   part('[data-p=title]', esc(c.title || 'The competition'));
-  part('[data-p=sub]', `Hi ${esc(data.judge.n)}. Score each entry from 1 to 10 while it plays. Your scores are private: the host sees the board's average.${c.blind ? ' ' + ic('hidden') + 'This is a blind round: mixes show as Mix #1, #2… until the host reveals who made them.' : ''}`);
+  part('[data-p=sub]', `Hi ${esc(data.judge.n)}. Score each entry from 1 to 10 while it plays. Fans only see your score when the host shows it on screen.${c.blind ? ' ' + ic('hidden') + 'This is a blind round: mixes show as Mix #1, #2… until the host reveals who made them.' : ''}`);
   part('[data-p=now]', now ? `<small>${now.live ? 'On now · live on the stream' : now.blind ? 'Now playing · blind' : 'Now playing'}</small><b>${esc(now.n)}</b>${now.live || !now.title ? '' : `<div class='t'>${esc(now.title)}</div>`}
       ${grid(now.id, now.mine)}<p class='brsaved${note[now.id] ? ' ok' : ''}'>${note[now.id] || (now.mine ? `Your score: ${now.mine}` : 'Tap a number to score it.')}</p>
       ${now.live ? `<p class='fine' style='margin:6px 0 0'>Watch and listen on the stream.</p>` : sound ? `<button type='button' class='btn sm ghost' data-x='mute' style='margin-top:6px'>${ic('mute')}Stop the sound here</button>`
