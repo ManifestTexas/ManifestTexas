@@ -11,6 +11,10 @@ let el = null, data = null, busy = false, removeArm = null, loading = false;
 
 function inviteMail(v) {
   const show = [v.title, v.when, v.venue].filter(Boolean).join(', ');
+  if (v.artists) {   // a collective or label: the channel is set up with its artists on it
+    const n = v.artists.length, t = ['Hi,', '', `Your ${v.name} channel on Manifest Texas Live is ready to set up${n ? `, with ${n === 1 ? 'your artist' : `all ${n} of your artists`} already on it` : ''}. Open this link, pick a password, and you're approved right away:`, v.link, '', v.note || null, v.note ? '' : null, 'Then open the Artists tab and send each artist their own private link. They add their photo and links, and it opens their stream booth for every show you put them on.', '', 'Anthony Jones', 'Manifest Texas Live'].filter(x => x !== null);
+    return 'mailto:' + encodeURIComponent(v.email).replace('%40', '@') + '?subject=' + encodeURIComponent(`Your ${v.name} channel on Manifest Texas Live is ready`) + '&body=' + encodeURIComponent(t.join(NL));
+  }
   const lines = [
     `Hi ${v.name.split(' ')[0]},`, '',
     `I'd like to book you for a live stream on Manifest Texas Live${show ? ': ' + show : ''}. Fans buy virtual tickets and tip you while you play, and your share goes straight to your bank.`, '',
@@ -33,7 +37,7 @@ function rowHtml(v) {
   const show = [v.title, v.when, [v.venue, v.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   return `<div class='di' data-id='${esc(v.id)}'>
     <div><b>${esc(v.name)}</b> ${statusPill(v)}<div class='small steel'>${esc(v.email)}${v.dj ? ' · @' + esc(v.dj.handle) : ''}</div>
-      ${show ? `<div class='fine'>${esc(show)}</div>` : ''}
+      ${show ? `<div class='fine'>${esc(show)}</div>` : ''}${v.artists ? `<div class='fine'>Artists: ${esc(v.artists.join(', '))}</div>` : ''}
       ${v.booked.length ? `<div class='fine dibk'>Booked: ${v.booked.map(s => esc(s.name) + (s.startsAt ? ' · ' + esc(short(s.startsAt)) : '')).join(', ')}</div>` : ''}</div>
     <div class='dia'>
       ${v.booked.length ? `<a class='btn sm' href='#show/${esc(v.booked[0].id)}'>Open their show</a>` : ''}
@@ -59,6 +63,7 @@ function render() {
       <div class='grid2'><label class='field'><span>Venue</span><input type='text' name='venue' maxlength='80' placeholder='From home, or a venue'></label>
         <label class='field'><span>City</span><input type='text' name='city' maxlength='60' placeholder='Austin, TX'></label></div>
       <label class='field'><span>Note to the artist (optional)</span><textarea name='note' maxlength='400' rows='3' placeholder='Set length, what you are paying, anything they should know'></textarea></label>
+      <label class='field'><span>A collective or label? Their artists, one per line (optional)</span><textarea name='artists' maxlength='1500' rows='3' placeholder='Artist name, what they do'></textarea><small>One channel with everyone on it. Each artist gets their own page and private link.</small></label>
       <button class='btn primary block' type='submit'>Invite and get their link</button>
       <p class='fine' style='margin:8px 0 0'>${data && data.canSend ? 'Send now emails the invite from the site.' : 'Email invite opens your Mail app with the link filled in. Tap send.'}</p>
     </form>`;
@@ -92,7 +97,7 @@ async function onSubmit(e) {
   const f = e.target, b = f.querySelector('button[type=submit]');
   b.disabled = true;
   try {
-    data = await D('add', { name: f.name.value, email: f.email.value, title: f.title.value, local: f.local.value, venue: f.venue.value, city: f.city.value, note: f.note.value });
+    data = await D('add', { name: f.name.value, email: f.email.value, title: f.title.value, local: f.local.value, venue: f.venue.value, city: f.city.value, note: f.note.value, artists: f.artists.value });
     f.reset(); b.disabled = false;
     $('#dilist', el).innerHTML = listHtml();
     toast('Invited. Tap Email invite to send it.');

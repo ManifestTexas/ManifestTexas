@@ -1,7 +1,7 @@
 // An artist's public channel (/artist/handle, and the old /dj/handle): who they are, when they're live, their Spotify and
 // SoundCloud to play right here, and a follow button.
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
-import { $, api, esc, money, when, toast, busy, share, store, every } from './common.js';
+import { $, api, esc, money, when, toast, busy, share, store, every, modal } from './common.js';
 import { ic } from './icons.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
@@ -102,7 +102,7 @@ function draw(d) {
     ${L.other ? btn(L.other, 'Website') : ''}
     <button class="btn sm" id="shareBtn">${ic('share')}Share</button>
   </div>
-  <div id="liveSec"></div>
+  <div id="liveSec"></div><div id="crewSec"></div>
   <section class="section" id="upSec"><h2>Upcoming streams</h2><div class="shows" id="upList"></div></section>
   ${players.length ? `<section class="section" id="listen"><h2>Listen</h2><div class="players${players.length > 1 ? ' two' : ''}">${players.join('')}</div></section>` : ''}
   <div id="pastSec"></div>
@@ -113,6 +113,7 @@ function draw(d) {
       <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label><button class="btn primary">Follow</button></form>
     <p class="fine" style="margin:10px 0 0">By following you agree to get emails from Manifest Texas. We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
   </div></section>`;
+  if (d.kind === 'Collective') crew(d).catch(() => { });
   $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Texas Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
   $('#ff').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
@@ -120,6 +121,29 @@ function draw(d) {
     catch (err) { toast(err.message, true) }
     busy(b, false);
   });
+}
+
+/* ---------- a collective's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */
+async function crew(d) {
+  const list = (await api(`/api/roster?a=list&handle=${encodeURIComponent(d.handle)}`)).artists || []; if (!list.length) return;
+  const c = document.createElement('style');
+  c.textContent = `
+#crewSec .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 44%), 1fr)); gap: 14px 12px; max-width: ${Math.min(6, list.length) * 230}px; }
+#crewSec .crew button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.crewpic { display: grid; place-items: center; aspect-ratio: 4/5; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel2) center 25%/cover; font: 400 64px/1 var(--display); color: var(--gold3); transition: border-color .2s; }
+#crewSec .crew button:hover .crewpic, #crewSec .crew button:focus-visible .crewpic { border-color: var(--gold); }
+#crewSec .crew b { display: block; margin-top: 10px; font: 400 23px/1.1 var(--display); letter-spacing: .02em; overflow-wrap: anywhere; } #crewSec .crew small { display: block; margin-top: 3px; color: var(--steel); font-size: 13.5px; }
+.crewsheet { clear: both; } .crewsheet .crewpic { width: min(100%, 280px); margin: 0 auto 16px; } .crewsheet h2, .crewsheet .role { text-align: center; } .crewsheet .role { color: var(--gold2); margin: 2px 0 12px; } .crewsheet p.bio { white-space: pre-line; color: var(--steel); } .crewsheet .links { justify-content: center; margin: 14px 0; } .crewsheet iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; margin-top: 12px; } .crewsheet iframe.player.tall { height: 352px; }`;
+  document.head.appendChild(c);
+  const pic = m => `<span class="crewpic" style="${m.photo ? `background-image:url('${esc(m.photo)}')` : ''}">${m.photo ? '' : esc(m.name[0] || '?')}</span>`;
+  $('#crewSec').innerHTML = `<section class="section"><h2>The artists</h2><div class="crew">${list.map(m => `<button type="button" data-m="${esc(m.slug)}" aria-haspopup="dialog">${pic(m)}<b>${esc(m.name)}</b>${m.role ? `<small>${esc(m.role)}</small>` : ''}</button>`).join('')}</div></section>`;
+  const open = m => {
+    const L = m.links || {}, b = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`, url = `${location.origin}/artist/${encodeURIComponent(d.handle)}#${m.slug}`;
+    modal(`<div class="crewsheet">${pic(m)}<h2>${esc(m.name)}</h2><p class="role">${esc([m.role, d.name].filter(Boolean).join(' · '))}</p>${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}
+      <div class="links">${L.instagram ? b('https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram') : ''}${L.spotify ? b(L.spotify, 'Spotify') : ''}${L.soundcloud ? b(L.soundcloud, 'SoundCloud') : ''}<button type="button" class="btn sm" data-sh>${ic('share')}Share</button></div>${spotifyPlayer(L.spotify, m.name)}${soundcloudPlayer(L.soundcloud, m.name)}</div>`, { onOpen: sh => sh.querySelector('[data-sh]').addEventListener('click', () => share(`${m.name} · ${d.name}`, url)) });
+  };
+  $('#crewSec').addEventListener('click', e => { const b = e.target.closest('[data-m]'), m = b && list.find(x => x.slug === b.dataset.m); if (m) open(m) });
+  const deep = list.find(m => '#' + m.slug === decodeURIComponent(location.hash)); if (deep) open(deep);
 }
 
 load();

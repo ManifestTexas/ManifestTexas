@@ -364,7 +364,7 @@ body:has(.modal) .toast.show { transform: translateX(-50%) translateY(0); }
 .navtabs button::before { content: ''; flex: none; width: 21px; height: 21px; background: currentColor; -webkit-mask: var(--nv, var(--n-shows)) center / contain no-repeat; mask: var(--nv, var(--n-shows)) center / contain no-repeat; }
 .navtabs button.on { color: var(--gold2); }
 .navtabs button.on::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: -1px; height: 2px; background: var(--gold); }
-.navtabs [data-go='#cal'] { --nv: var(--n-cal); } .navtabs [data-go='#bookings'] { --nv: var(--n-bookings); } .navtabs [data-go='#djs'] { --nv: var(--n-djs); }
+.navtabs [data-go='#cal'] { --nv: var(--n-cal); } .navtabs [data-go='#bookings'] { --nv: var(--n-bookings); } .navtabs :is([data-go='#djs'], [data-go='#artists']) { --nv: var(--n-djs); }
 .navtabs [data-go='#venues'] { --nv: var(--n-venues); } .navtabs [data-go='#email'] { --nv: var(--n-email); } .navtabs [data-go='#setup'] { --nv: var(--n-setup); }
 .navtabs [data-go='#team'] { --nv: var(--n-team); } .navtabs [data-go='#me'] { --nv: var(--n-me); }
 .navtabs .bkn { position: absolute; top: 6px; left: calc(50% + 5px); display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; background: var(--gold); color: var(--vip-ink); font: 700 10.5px/1 var(--body); }

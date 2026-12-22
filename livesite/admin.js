@@ -35,11 +35,18 @@ function loginView() {
 }
 
 /* ---------- routing ---------- */
+// A collective or label (KLERGY, say): one channel with every artist on it. Its own Artists tab and green room (roster.js, stagehost.js).
+const crewOn = () => !!(DJ && me && me.dj && me.dj.kind === 'Collective' && me.dj.status === 'approved');
+async function crewView(navHtml, artist) {
+  app.innerHTML = `${navHtml}<div class="empty ld">Loading artists…</div>`;
+  try { const m = await import('./roster.js'); await m.rosterView({ app, token, nav: navHtml, artist, practice: artist ? null : practice }) }
+  catch { if (/^#artists/.test(location.hash)) app.innerHTML = `${navHtml}<div class="empty">This page couldn't load. Check your connection, then open it again.</div>` }
+}
 function nav(active) {
   const mem = DJ && me && me.member;
   const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Artists'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
-    : mem ? [['shows', 'Streams'], ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
-    : [['shows', 'Streams'], ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
+    : mem ? [['shows', 'Streams'], ...(crewOn() && mem.run ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
+    : [['shows', 'Streams'], ...(crewOn() ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
   return `<div class="navtabs">${items.map(([k, l, own]) => `<button data-go="#${k}" ${own ? `data-${own}="1"` : ''} class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
 app.addEventListener('click', e => {
@@ -69,6 +76,7 @@ function route() {
   if (DJ) return djRoute(view, id);
   if (view === 'djs') return djsView();
   if (view === 'team' && id) return artistTeam({ app, token, nav: nav('djs'), artist: id });
+  if (view === 'artists' && id) return crewView(nav('djs'), id);
   if (view === 'show' && id) return controlView(id);
   if (view === 'edit') return editView(id);
   if (view === 'email') return emailView(id);
@@ -590,8 +598,8 @@ async function setupView() {
 }
 
 /* ================= Artist Studio (/studio) ================= */
-const KINDS = ['Rapper', 'Singer', 'DJ / producer', 'Band', 'Comedian', 'Other'];
-const kindSelect = (v = '') => `<label class="field"><span>What you do</span><select name="kind"><option value="">Pick one</option>${KINDS.map(k => `<option ${v === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>`;
+const KINDS = ['Rapper', 'Singer', 'DJ / producer', 'Band', 'Comedian', 'Collective', 'Other'];   // Collective: a crew or label, one channel with everyone's own page on it (roster.js)
+const kindSelect = (v = '') => `<label class="field"><span>What you do</span><select name="kind"><option value="">Pick one</option>${KINDS.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${k === 'Collective' ? 'Collective or label' : k}</option>`).join('')}</select></label>`;
 const money0 = c => money(c || 0);
 function payoutBanner() {
   if (!DJ || !me || me.member || me.payouts.ready) return '';
@@ -668,6 +676,7 @@ async function djRoute(view, id) {
     else if (back === 'done') toast(me.payouts.ready ? 'Payouts are on. You can sell tickets and get tips.' : 'Saved. Stripe may still need a little more info.');
   }
   document.body.toggleAttribute('data-look', !!(me.member && !me.member.run));
+  if (crewOn() && canRun()) { if (view === 'artists') return crewView(nav('artists')); import('./stagehost.js').catch(() => { }) }
   if (me.member) {
     // A manager or agent: the artist's streams, their own team page, and stream setup if they run the shows.
     if (view === 'show' && id) return controlView(id);
@@ -795,7 +804,7 @@ async function djsView() {
   <div class="list">${pend.map(d => `<div class="card">${head(d)}${d.bio ? `<p class="small" style="white-space:pre-line">${esc(d.bio)}</p>` : ''}<div class="links">${links(d)}</div><div class="row" style="margin-top:12px"><button class="btn sm primary" data-set="approved" data-dj="${d.id}">Approve</button><button class="btn sm ghost" data-set="rejected" data-dj="${d.id}">Decline</button></div></div>`).join('') || '<p class="muted small">No new applications.</p>'}</div>
   <h2 style="margin-top:18px">Approved artists</h2>
   <div class="list">${ok.map(d => `<div class="card">${head(d)}<div class="row small" style="margin-top:8px;gap:6px">${d.payouts === 'ready' ? '<span class="pill ok">Payouts on</span>' : d.payouts === 'started' ? '<span class="pill warn">Payouts in progress</span>' : '<span class="pill">No payouts yet</span>'}${d.earnings ? `<span class="pill count">${d.earnings.streams} streams</span><span class="pill count">Fans paid ${money0(d.earnings.gross)}</span><span class="pill count">Your cut ${money0(d.earnings.fee)}</span>` : ''}</div>
-    <div class="row" style="margin-top:12px"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank">Channel</a><button class="btn sm primary" data-go="#team/${d.id}">Team</button><button class="btn sm" data-reset="${d.id}">Password reset link</button><button class="btn sm ghost" data-set="suspended" data-dj="${d.id}">Pause</button></div></div>`).join('') || '<p class="muted small">None yet.</p>'}</div>
+    <div class="row" style="margin-top:12px"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank">Channel</a><button class="btn sm primary" data-go="#team/${d.id}">Team</button>${d.kind === 'Collective' ? `<button class="btn sm" data-go="#artists/${d.id}">Their artists</button>` : ''}<button class="btn sm" data-reset="${d.id}">Password reset link</button><button class="btn sm ghost" data-set="suspended" data-dj="${d.id}">Pause</button></div></div>`).join('') || '<p class="muted small">None yet.</p>'}</div>
   ${off.length ? `<h2 style="margin-top:18px">Declined or paused</h2><div class="list">${off.map(d => `<div class="item"><div class="grow">${head(d)}</div><span class="pill">${d.status === 'suspended' ? 'Paused' : 'Declined'}</span><button class="btn sm" data-set="approved" data-dj="${d.id}">Approve</button></div>`).join('')}</div>` : ''}`;
   $$('[data-c]').forEach(b => b.addEventListener('click', () => copy(b.dataset.c, 'Link copied')));
   $('#pitchF').addEventListener('submit', e => { e.preventDefault(); const n = e.target.artist.value.trim(); copy(`${location.origin}/sample${n ? '?artist=' + encodeURIComponent(n) : ''}`, 'Sample show link copied') });

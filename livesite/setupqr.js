@@ -57,7 +57,7 @@ export function setupQR(kind, link, name = '') {
   });
 }
 
-// what: 'judge' | 'booth' | 'upload' | 'cam' | 'signup'; link: their https link; name: who it's for; event: the competition or show name
+// what: 'judge' | 'booth' | 'upload' | 'cam' | 'signup' | 'backstage'; link: their https link; name: who it's for; event: the competition or show name
 const WHAT = {
   judge: {
     title: 'Scan for the board room', label: 'Board room code', file: 'board-room', share: 'your board room',
@@ -82,6 +82,12 @@ const WHAT = {
     steps: () => ["Point your phone's camera at this code and tap the link.", 'Pick live or a mix and claim a spot. Your link comes by email.', 'Put it on flyers, in stories and on the venue screen: anyone can sign up from it.'],
     note: () => 'This code is public, so share it anywhere.',
     text: e => `DJs: sign up for ${e} on Manifest Texas Live. Play live from your own booth or send a mix, and the crowd votes.`
+  },
+  backstage: {   // an artist on a collective's channel: their own page, and their booth for every show (roster.js, backstage.js)
+    title: 'Scan to open your page', label: 'Artist page code', file: 'artist-page', share: 'your artist page',
+    steps: () => ["On the phone you'll perform with, point the camera at this code and tap the link.", 'Your page opens: add your photo, your links and a few words.', 'Keep the page. When you\u2019re put on a show, your stream booth opens from it.'],
+    note: n => `This code is ${n}'s private page. Only give it to them.`,
+    text: e => `Your private page for the ${e} channel on Manifest Texas Live. Open it on the phone you'll perform with: add your photo and links, and it opens your stream booth for every show. Keep it to yourself, it logs you in.`
   },
   cam: {
     title: 'Scan to open your cam', label: 'Cam code', file: 'cam', share: 'your cam',

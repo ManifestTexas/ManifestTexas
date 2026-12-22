@@ -4,14 +4,17 @@
 // and the venue screen switch to them, and their booth page counts them in. Preview anyone muted first, or send them a cue.
 // Pre-show tab: the green room itself. Add guests by name (email optional), send each their own link: they go live from it and
 // wait out of sight until you put them on. Each guest also gets a ticket link that credits sales to them.
+// A collective's own shows have it too, in the Artist Studio (/studio#show/ID, opened by admin.js): there it goes through api/roster.js,
+// and the green room lists everyone on the channel, one tap to put them on the show.
 // The data is the creator cams API (api/creator.js: list, add, stage, hold, cue, deck, remove, reset; lib/stage.js).
 import { $, $$, api, esc, toast, copy, share, store, every, billing } from './common.js';
 import { ic } from './icons.js';
 import { mount } from './whep.js';
 
 const app = $('#app');
-const auth = () => ({ headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
-const C = (a, body = {}) => api('/api/creator', { a, showId: cur, ...body }, auth());
+const DJ = location.pathname.startsWith('/studio');
+const auth = () => ({ headers: { authorization: 'Bearer ' + store.get(DJ ? 'mtl:dj' : 'mtl:admin') } });
+const C = (a, body = {}) => DJ ? api('/api/roster', { a: 'room', show: cur, do: a, ...body }, auth()) : api('/api/creator', { a, showId: cur, ...body }, auth());
 const showIdNow = () => { const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash); return m ? m[1] : null };
 const CDS = [[0, 'Cut'], [5, '5s'], [10, '10s'], [15, '15s']];
 const CUES = ["You're next", '2 minutes', 'Wrap it up', 'Great set!'];
@@ -58,11 +61,12 @@ css.textContent = `
 #greenroom .grli:last-of-type { border-bottom: 0; }
 #greenroom .grli .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #greenroom .grli small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-#greenroom .gracts { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; padding-left: 20px; }
+#greenroom .gracts { display: grid; grid-template-columns: 1.1fr 1fr 1fr 44px; gap: 6px; width: 100%; max-width: 460px; } #greenroom .gracts .btn { padding-inline: 4px; }
 #greenroom .grdot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
 #greenroom .grdot.on { background: var(--ok, #39d98a); box-shadow: 0 0 8px var(--ok, #39d98a); }
 #greenroom .lsadd .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-#greenroom .lsadd .field { margin: 0; }`;
+#greenroom .lsadd .field { margin: 0; }
+#greenroom .chips button { display: inline-flex; align-items: center; gap: 7px; } #greenroom .chips svg { width: 15px; height: 15px; }`;
 document.head.appendChild(css);
 
 /* ---------- drawing: the Live tab's switcher ---------- */
@@ -125,9 +129,9 @@ function tickLive() {   // the countdown numbers, every 250 ms, without redrawin
 /* ---------- drawing: the Pre-show tab's green room ---------- */
 function roomHtml() {
   return `<h2 style='margin:0 0 6px'>${ic('mic')}Green room</h2>
-    <p class='small steel' style='margin:0 0 10px'>Guests go live from their own link and wait here, out of sight, until you put them on stage from the Live tab: guest DJs, co-hosts, a competition's finalists.</p>
-    <div data-p='list'></div>
-    <form class='lsadd' data-f='guest'><b>Add a guest</b>
+    <p class='small steel' style='margin:0 0 10px'>${DJ ? 'Tap who’s playing. They open their booth from their own page and wait here, out of sight, until you put them on stage from the Live tab.' : `Guests go live from their own link and wait here, out of sight, until you put them on stage from the Live tab: guest DJs, co-hosts, a competition's finalists.`}</p>
+    ${DJ ? `<div data-p='crew'></div>` : ''}<div data-p='list'></div>
+    <form class='lsadd' data-f='guest'><b>${DJ ? 'Add someone who isn’t on your channel' : 'Add a guest'}</b>
       <div class='row' style='margin-top:8px'><label class='field'><span>Name</span><input name='name' maxlength='60' required placeholder='DJ name'></label>
       <label class='field'><span>Instagram (optional)</span><input name='handle' maxlength='40' placeholder='@handle'></label>
       <label class='field'><span>Email (optional)</span><input name='email' type='email' maxlength='120' placeholder='them@email.com'></label></div>
@@ -136,6 +140,7 @@ function roomHtml() {
 function paintRoom() {
   if (!room || !data) return;
   const g = guests();
+  if (DJ) part(room, '[data-p=crew]', (data.artists || []).length ? `<div class='chips' role='group' aria-label='Your artists on this show'>${data.artists.map(m => `<button type='button' data-crew='${esc(m.id)}' class='${m.on ? 'on' : ''}' aria-pressed='${!!m.on}'>${ic(m.on ? 'check' : 'plus')}${esc(m.name)}</button>`).join('')}</div>` : `<p class='small'><a href='#artists'>Add your artists first</a>, then tap who’s playing here.</p>`);
   part(room, '[data-p=list]', g.length ? g.map(c => `<div class='grli'><span class='grdot ${c.live ? 'on' : ''}' title='${c.live ? 'Camera on' : 'Not connected'}'></span>
       <div class='grow'><b>${esc(c.name)}</b>${c.handle ? ` <span class='steel small'>@${esc(c.handle)}</span>` : ''}<small>${c.live ? 'Camera on · ready to go on' : c.setup ? 'Set up · camera off' : 'Hasn\u2019t opened their link yet'}${c.fid ? ' · competition booth' : ''} · ${c.tickets} ticket${c.tickets === 1 ? '' : 's'} from their link</small></div>
       <div class='gracts'><button type='button' class='btn sm primary' data-send='${esc(c.id)}'>Send link</button><button type='button' class='btn sm' data-gqr='${esc(c.id)}' aria-label='QR code for ${esc(c.name)}'>QR code</button><button type='button' class='btn sm' data-ref='${esc(c.id)}'>Ticket link</button><button type='button' class='btn sm ghost ic1' data-del='${esc(c.id)}' aria-label='Remove ${esc(c.name)}'>${ic('close')}</button></div></div>`).join('')
@@ -173,6 +178,11 @@ async function onClick(e) {
   if (d.cuefor) { cueFor = cueFor === d.cuefor ? '' : d.cuefor; paintLive(); return }
   if (d.x === 'cueclose') { cueFor = ''; paintLive(); return }
   if (d.cue) return act('cue', { id: cueFor, t: d.cue }, b).then(r => r && toast('Cue sent'));
+  if (d.crew) {   // one of the channel's own artists, on or off this show
+    const on = b.getAttribute('aria-pressed') !== 'true', m = (data.artists || []).find(x => x.id === d.crew) || {}; b.disabled = true;
+    try { await api('/api/roster', { a: 'put', id: d.crew, show: cur, on }, auth()); await load(); toast(on ? `${m.name} is on. Their page has the booth now` : `${m.name} is off this show`) } catch (er) { toast(er.message, true) }
+    b.disabled = false; return;
+  }
   if (d.deck) return act('deck', { id: d.deck, off: data.stage.deck === d.deck }, b);
   if (d.gqr) {   // their link as a code they scan with the phone they'll stream from (setupqr.js)
     const c = data.cams.find(x => x.id === d.gqr); if (!c) return;
@@ -188,7 +198,7 @@ async function onClick(e) {
     const c = data.cams.find(x => x.id === d.del); if (!c) return;
     if (!confirm(`Remove ${c.name} from the green room? Their link stops working.${data.stage.on === c.id ? ' They come off the stage now.' : ''}`)) return;
     b.disabled = true;
-    try { await api('/api/creator', { a: 'remove', id: c.id }, auth()); await load() } catch (er) { toast(er.message, true); b.disabled = false }
+    try { await (DJ ? C('remove', { id: c.id }) : api('/api/creator', { a: 'remove', id: c.id }, auth())); await load() } catch (er) { toast(er.message, true); b.disabled = false }
   }
 }
 async function onSubmit(e) {
