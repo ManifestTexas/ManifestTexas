@@ -30,9 +30,9 @@ const progress = () => { const p = Math.min(1, (Date.now() - t0) / RUN); return 
 const NAMES = ['Jay', 'Bri', 'Marcus', 'Ale', 'Dee', 'Tori', 'Ray', 'Kayla', 'Nico', 'Sam', 'Jess', 'Andre', 'Luis', 'Mia', 'Trey', 'Gabby', 'Zoe', 'Chris', 'Vanessa', 'Omar'];
 const CITY = [['Austin', 20], ['Houston', 16], ['Dallas', 14], ['San Antonio', 11], ['Fort Worth', 7], ['El Paso', 5], ['Chicago', 4], ['Los Angeles', 4], ['Atlanta', 3], ['Denver', 2]];
 const cityPick = () => { let r = Math.random() * 86; for (const [c, w] of CITY) { if ((r -= w) < 0) return c } return 'Austin' };
-const LINES = ['LET\'S GOOO 🔥', 'sound is clean', 'turn it up 🔊', 'this one hits', 'run it back', 'first time catching a show like this', 'watching from the couch lol', '🔥🔥🔥',
-  'VIP was worth it 💎', 'the crowd cam is wild', 'shoutout to the camera crew', 'need this on repeat', 'who else is here from work 😂', 'chat moving fast', '🤠🤠', 'front row angle is crazy'];
-const WAVES = ['LET\'S GO!', 'Wish I was there 🙌', 'Play my song!', 'Watching with the whole crew', 'Texas stand up 🤠', 'Front row from my couch', 'Run it back!', 'Happy birthday Mia! 🎂'];
+const LINES = ['LET\'S GOOO', 'sound is clean', 'turn it up', 'this one hits', 'run it back', 'first time catching a show like this', 'watching from the couch lol', 'this set is unreal',
+  'VIP was worth it', 'the crowd cam is wild', 'shoutout to the camera crew', 'need this on repeat', 'who else is here from work', 'chat moving fast', 'Texas in the building', 'front row angle is crazy'];
+const WAVES = ['LET\'S GO!', 'Wish I was there', 'Play my song!', 'Watching with the whole crew', 'Texas stand up', 'Front row from my couch', 'Run it back!', 'Happy birthday Mia!'];
 const COLORS = ['#7ef0a8', '#ffb547', '#8ecbff', '#ff8fb1', '#c7a6ff', '#e9edf1'];
 const hue = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
 const avaBg = n => `linear-gradient(140deg, hsl(${hue(n)},85%,68%), hsl(${(hue(n) + 50) % 360},80%,52%))`;
@@ -94,12 +94,12 @@ function soundOn() {
 function soundOff() { TRK.want = false; if (TRK.el) TRK.el.pause() }
 if (sndB) sndB.addEventListener('click', () => { if (TRK.el && !TRK.el.paused) soundOff(); else soundOn() });
 document.addEventListener('visibilitychange', () => { if (!TRK.el) return; if (document.hidden) TRK.el.pause(); else if (TRK.want) TRK.el.play().catch(() => { }) });
-const DROPL = ['THE DROP 😱', 'SPEAKERS GONE 🔊', 'OH MY GOD', 'run that back!!', 'I felt that in my chest', 'this is insane from my couch', 'LETS GOOO 🔥🔥', 'the room just exploded'];
+const DROPL = ['THE DROP', 'SPEAKERS GONE', 'OH MY GOD', 'run that back!!', 'I felt that in my chest', 'this is insane from my couch', 'LETS GOOOOO', 'the room just exploded'];
 function musicTick() {
   const e = TRK.el; if (!e || e.paused || e.readyState < 3) { MU.on = false; return }
   const b = e.currentTime * TRK.bpm / 60; if (b + 60 < TRK.lb) TRK.n++; TRK.lb = b;
   MU.on = true; MU.beat = TRK.n * TRK.beats + b; MU.pulse = Math.pow(1 - (b % 1), 3); MU.hype = trkHype(b); MU.drop = b >= TRK.drop && b < 66;
-  if (b >= 22 && b < TRK.drop && TRK.built !== TRK.n) { TRK.built = TRK.n; say(`${who(pick(NAMES))} here it comes 👀`); setTimeout(() => say(`${who(pick(NAMES))} WAIT FOR IT`), 2600); event('The build… wait for it'); $('#np').textContent = 'The build' }
+  if (b >= 22 && b < TRK.drop && TRK.built !== TRK.n) { TRK.built = TRK.n; say(`${who(pick(NAMES))} here it comes`); setTimeout(() => say(`${who(pick(NAMES))} WAIT FOR IT`), 2600); event('The build… wait for it'); $('#np').textContent = 'The build' }
   if (b >= TRK.drop && b < 66 && TRK.dropped !== TRK.n) { TRK.dropped = TRK.n; MU.flash = 1; dropHit() }
   if (b >= 66 && b < 70 && $('#np').textContent === 'THE DROP') $('#np').textContent = TRACKS[ti % TRACKS.length];
 }
@@ -226,7 +226,7 @@ function say(html, cls = '') {
 let youVip = false;
 function chat() {
   const n = pick(NAMES), vip = Math.random() < 0.18, r = Math.random();
-  const line = r < 0.12 ? `${cityPick()} checking in 👋` : r < 0.22 ? `${artist} 🐐` : r < 0.28 ? `${artist} sounds even better live` : pick(LINES);
+  const line = r < 0.12 ? `${cityPick()} checking in` : r < 0.22 ? `${artist} never misses` : r < 0.28 ? `${artist} sounds even better live` : pick(LINES);
   say(`${vip ? vipBadge : ''}${who(n)} ${esc(line)}`);
 }
 const GOALS = [[30000, 'Encore goal'], [60000, 'Second encore'], [100000, 'Afterparty set']];
@@ -246,7 +246,7 @@ function tip(n, amt, note) {
   if (goalHave >= GOALS[gi][0]) { say(`${GOALS[gi][1]} hit! ${esc(artist)} owes the crowd one more`, 'sys'); event(`${GOALS[gi][1]} hit!`); goalHave = 0; gi = (gi + 1) % GOALS.length }
   paintGoal();
 }
-function autoTip() { tip(pick(NAMES), pick([500, 500, 1000, 1000, 2000, 5000]), pick(['for the encore!', 'from ' + cityPick(), 'play it again', 'goat 🐐', ''])) }
+function autoTip() { tip(pick(NAMES), pick([500, 500, 1000, 1000, 2000, 5000]), pick(['for the encore!', 'from ' + cityPick(), 'play it again', 'one of the greats', ''])) }
 
 /* ---------- the venue screen ---------- */
 let holdUntil = 0, tickT = 0;
@@ -356,12 +356,12 @@ function live() {
 /* ---------- try it ---------- */
 $('#aWave').addEventListener('click', () => {
   holdUntil = Date.now() + 9000;
-  showWave('You', '', `Hey ${artist}! 👋`, true);
+  showWave('You', '', `Hey ${artist}!`, true);
   say(`${youVip ? vipBadge : ''}${who('You')}'s wave is on the venue screen`, 'sys');
   event('A new wave from home');
   toast('Your wave is on the venue screen. See it under "The room".');
 });
-$('#aTip').addEventListener('click', () => tip('You', 500, 'from the demo 🔥'));
+$('#aTip').addEventListener('click', () => tip('You', 500, 'from the demo'));
 
 /* ---------- send this pitch: the phone's own share sheet (Messages, Instagram DMs, email), or copy the link ---------- */
 $('#sendPitch').addEventListener('click', async () => {

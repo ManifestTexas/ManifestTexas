@@ -1,0 +1,113 @@
+/* The VR venue's menus in the live site's look (Dec 2026): black, champagne gold, the tall serif for titles, fine lines and small corners.
+   Paint only: colors, corners, borders and type. Sizes and places stay in the modules' own styles, so nothing can start to overlap here
+   (the one exception is the last block: buttons inside the menus grow to a 44 px tap target).
+   "html body" in front of each rule lets this file win over the styles the modules add while the page runs. */
+@font-face{font-family:'Manifest Serif';font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
+html:root{--bg:#060607;--panel:#0d0c0b;--panel2:rgba(255,255,255,.03);--panel3:rgba(217,185,120,.1);--line:rgba(217,185,120,.16);--line2:rgba(217,185,120,.26);--chrome:#f3efe7;--steel:#b6b0a6;--muted:#8d877d;
+  --vip:#d9b978;--vip-ink:#171106;--gold:#d9b978;--gold2:#f1e1b4;--foil:linear-gradient(180deg,#f2e1b3,#dcbe7e 52%,#c9a567);--serif:'Manifest Serif',Didot,'Bodoni 72',Georgia,serif;--r:6px;--r-sm:4px;
+  --glass:rgba(9,8,7,.78);--edge:rgba(217,185,120,.28)}
+html body{color:var(--chrome)}
+/* the top bar */
+html body .top{background:rgba(6,6,7,.92);border-bottom-color:var(--line)}
+html body .top .brand b{font:600 11px/1.5 Archivo,'Helvetica Neue',Arial,sans-serif;letter-spacing:.24em;color:var(--gold);border-left-color:var(--line2)}
+html body .top .title{font:400 18px/1.2 var(--serif);letter-spacing:.05em}
+@media(max-width:480px){html body .top .title{font-size:0}}   /* no room for a name up here on a phone; the place button under it says where you are */
+@media(max-width:374px){html body .top .brand b{display:none}}
+html body .pill{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--gold2);font-weight:600;letter-spacing:.12em}
+html body .pill.live{background:#e62b4c;border-color:#e62b4c;color:#fff}
+html body .pill.count{display:inline-flex;align-items:center;gap:6px;color:var(--chrome);letter-spacing:.02em}
+html body .pill.count svg{width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body .btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.03);color:var(--chrome);font-weight:600}
+html body .btn.primary,html body .btn.vip{background:var(--foil);border-color:#d2b171;color:var(--vip-ink);font-weight:700}
+html body .btn.ghost{background:transparent}
+html body .pmenu{border-radius:var(--r);background:#0b0a09;border-color:var(--line2)}
+html body .pmenu a{border-radius:var(--r-sm)}
+html body .pmenu a:hover,html body .pmenu a:focus-visible{background:var(--panel3)}
+/* the entry card */
+html body .vrcard{border-radius:var(--r);border-color:var(--line2);background:rgba(9,8,7,.95)}
+html body .vrcard h1{font:400 clamp(32px,9vw,50px)/1.05 var(--serif);letter-spacing:.035em;background:linear-gradient(180deg,#f8ebc6,#dfc286 43%,#eed9a6 50%,#b18b4c) 0 0/100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .vrshow{border-radius:var(--r-sm);border-color:var(--line2)}
+html body .vsec b{font-weight:600;letter-spacing:.2em;font-size:11px;color:var(--gold)}
+html body .vimg{border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px var(--line2)}
+html body .vcard.on .vimg{box-shadow:0 0 0 1px var(--gold),0 0 0 3px rgba(217,185,120,.25)}
+html body .vok{border-radius:3px;background:var(--foil);color:var(--vip-ink)}
+html body .vhere{border-radius:3px;background:rgba(6,6,7,.86);color:var(--gold2)}
+html body .vcard b{font-weight:600}
+html body #goBtn small{opacity:.75;font-weight:600}
+/* what floats over the show */
+html body .vchip,html body .hud-top .btn.sm:not(.primary),html body .frail,html body .fAl,html body .frx,html body .fq,html body .fhud,html body .fprompt,html body .dock button,html body .hint,html body .vrnote span{background:var(--glass);border:1px solid var(--edge);color:var(--chrome)}
+html body .vchip,html body .hud-top .btn.sm,html body .frail,html body .fq,html body .fhud,html body .hint,html body .vrnote span{border-radius:var(--r)}
+html body .vth{border-radius:4px;box-shadow:inset 0 0 0 1px var(--line2)}
+html body .vtx b{font-weight:600}
+html body .fAl,html body .fprompt,html body .dock button{border-radius:var(--r);font-weight:600}
+html body .fAl b{font-weight:600}html body .fAl span{color:var(--gold)}
+/* share, film and sound wear their line icons from the first frame */
+#hudR #sndBtn,#hudR #shrBtn,#hudR #cineBtn:not(.primary){font-size:0!important;min-width:40px;padding-left:0!important;padding-right:0!important;display:inline-grid;place-items:center}
+#hudR #sndBtn::before,#hudR #shrBtn::before,#hudR #cineBtn:not(.primary)::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+#hudR #cineBtn:not(.primary)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 2 15V9a1.5 1.5 0 0 1 1.5-1.5ZM15 10.5l6-3v9l-6-3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 2 15V9a1.5 1.5 0 0 1 1.5-1.5ZM15 10.5l6-3v9l-6-3'/%3E%3C/svg%3E")}
+#hudR #sndBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E")}
+#hudR #sndBtn[aria-label='Sound off']::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z'/%3E%3Cpath d='m16 9.5 5 5M21 9.5l-5 5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z'/%3E%3Cpath d='m16 9.5 5 5M21 9.5l-5 5'/%3E%3C/svg%3E")}
+#hudR #shrBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.8 7.7 12 3.5l4.2 4.2'/%3E%3Cpath d='M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.8 7.7 12 3.5l4.2 4.2'/%3E%3Cpath d='M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5'/%3E%3C/svg%3E")}
+html body #hudR #shrBtn{color:var(--gold2)}
+html body .hud-top .btn.sm.primary{background:var(--foil);color:var(--vip-ink)}
+html body .fctl button{background:rgba(9,8,7,.6);border-color:var(--edge);color:var(--chrome)}
+html body .fctl .fA{border-color:rgba(241,225,180,.55)}
+html body .fctl .fA.on{background:var(--foil);border-color:#f1e1b4;color:var(--vip-ink);box-shadow:0 0 0 5px rgba(217,185,120,.18),0 10px 26px rgba(0,0,0,.42)}
+html body .fctl .fA.on::after{border-color:rgba(241,225,180,.6)}
+html body .fk,html body .fprompt kbd{background:var(--gold2);color:var(--vip-ink)}
+html body .joy{background:rgba(9,8,7,.42);border-color:var(--edge)}
+html body .joy i{background:linear-gradient(180deg,#f6ead0,#d9b978)}
+html body .fbadge{background:#e62b4c}
+html body .dock button.pri,html body .fq button.pri,html body .fcard-b button.pri{background:var(--foil);border-color:#d2b171;color:var(--vip-ink)}
+html body .fq button,html body .fhud button{border-radius:var(--r-sm);border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--chrome)}
+html body .fhud .fbar i{background:var(--gold)}
+html body .fic-t{display:inline-block;width:1.25em;height:1.25em;margin:0 .45em 0 0;vertical-align:-.28em;color:var(--gold)}
+html body .pri .fic-t,html body .primary .fic-t,html body .vip .fic-t{color:inherit}
+/* sheets and cards */
+html body .vrsh,html body .fcard,html body .vrcap{border-radius:10px;border:1px solid var(--line2);background:rgba(9,8,7,.96)}
+html body .fcard{background:rgba(9,8,7,.9)}
+html body .sh-h b{font:400 22px/1.15 var(--serif);letter-spacing:.035em;text-transform:uppercase;color:var(--gold2)}
+html body .sh-h small{font-weight:400}
+html body .sh-x{border-radius:var(--r-sm)}
+html body .sh-row,html body .sh-sq,html body .ffr-r,html body .fpcode,html body .sh-photo,html body .fmapc,html body .fsay input,html body .fform input,html body .fcode button,html body .fpcode button,html body .fsays button,html body .fst span{border-radius:var(--r-sm)}
+html body .sh-row{border-color:var(--line2);background:rgba(255,255,255,.025)}
+html body .sh-row i{color:var(--gold)}
+html body .sh-tags span,html body .fstats span,html body .ftag{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--gold2)}
+html body #vrSheet .sh-grid button,html body #vrSheet .sh-btns button,html body #vrSheet .sh-btns a,html body .fcard-b button,html body .fchips button,html body .qa-x button,html body .sh-sq button,html body .ffr-r button,html body .shr-b button{border-radius:var(--r-sm);border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--chrome);font-weight:600}
+html body #vrSheet .sh-grid .pri,html body #vrSheet .sh-btns .pri,html body .shr-b button.pri,html body .fpcode button,html body .fsay .pri,html body .fcard-b button.pri{background:var(--foil);border-color:#d2b171;color:var(--vip-ink);font-weight:700}
+html body #vrSheet .sh-grid .fic,html body #vrSheet .sh-btns .fic,html body #vrSheet .fpcode .fic,html body .shr-b button .fic{border-radius:3px;background:rgba(217,185,120,.12)}
+html body #vrSheet .pri .fic,html body .shr-b button.pri .fic,html body #vrSheet .fpcode button .fic{background:rgba(23,17,6,.1)}
+html body #vrSheet .sh-sub button{padding:0 14px!important;border-radius:var(--r-sm);border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--chrome);font:600 13px/1.2 Archivo,'Helvetica Neue',Arial,sans-serif!important}
+html body #vrSheet .sh-sub button.pri{background:var(--foil);border-color:#d2b171;color:var(--vip-ink);font-weight:700!important}
+html body .seg{border-radius:var(--r-sm);border-color:var(--line2)}
+html body .seg button{font-weight:600}
+html body .seg button.on{background:var(--foil);color:var(--vip-ink)}
+html body .qa button{color:var(--chrome);font-weight:600}
+html body .qa i{border-radius:var(--r);border-color:var(--line2);background:rgba(217,185,120,.07);color:var(--gold2)}
+html body .td{border-radius:var(--r-sm)}
+html body .td i{border-radius:var(--r);background:rgba(217,185,120,.09);color:var(--gold2)}
+html body .td b{font-weight:600}
+html body .td-h{font-weight:600;letter-spacing:.2em;color:var(--gold)}
+html body .fcard-h .fcard-i{border-radius:var(--r);background:rgba(217,185,120,.12);color:var(--gold2)}
+html body .fcard-t i{background:var(--gold)}
+html body .fchat p{border-radius:8px}
+html body .fchat .me{background:var(--gold2);color:var(--vip-ink)}
+html body .fst b{font:400 24px/1 var(--serif);color:var(--gold2)}
+html body .fst span{border-color:var(--line);background:rgba(255,255,255,.02)}
+html body .vrcap b{font:400 26px/1.1 var(--serif);letter-spacing:.035em;color:var(--gold2)}
+html body .vrcap small{font-weight:600;color:var(--gold)}
+html body .fshot{font-family:var(--serif);font-weight:400;letter-spacing:.06em}
+html body .shr-p{border-radius:var(--r)}
+html body .toast{border-radius:var(--r-sm);border:1px solid var(--line2);background:#12100c;color:var(--chrome);font-weight:600}
+/* a thumb-sized target for every button in the menus */
+html body .top .play>summary{position:relative}html body .top .play>summary::before{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+html body .sh-x{display:grid;place-items:center;width:44px;height:44px;padding:0;margin:-4px -4px -4px auto;align-self:flex-start}
+html body #vrSheet .sh-x .fic{display:block;margin:0}
+html body #vrSheet .seg button{min-height:44px}
+html body #hudR #shrBtn,html body #hudR #cineBtn:not(.primary),html body #hudR #sndBtn{min-width:44px}
+html body #vrSheet .fpcode button{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 12px}
+html body #vrSheet .fpcode button .fic{width:20px;height:20px;margin:0;padding:0;background:none}
+@media(max-width:374px){html body #vrSheet .fpcode button{padding:0 9px;gap:6px}html body .fpcode b{font-size:26px;letter-spacing:.1em}}
+html body #vrSheet button,html body .fcard button,html body .vrcap button{min-height:44px}
+html body #vrSheet .fmapc+.td-h{margin-top:8px}
+html body .vrsh .vrpour,html body #vrPour{border-radius:10px;border-color:var(--line2)}

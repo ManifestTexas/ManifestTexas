@@ -246,6 +246,10 @@ body:has(.modal) .toast.show { transform: translateX(-50%) translateY(0); }
 .infobar .sub { color: var(--steel); font-size: 14px; margin-top: 4px; }
 .actions { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .actions::-webkit-scrollbar { display: none; }
+@media (max-width: 979px) {   /* on a phone the row runs to the edge of the screen, and fades there while there is more to swipe to */
+  .infobar .actions { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .infobar .actions.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+}
 .actions .btn { flex: none; min-height: 44px; padding: 8px 14px; font-size: 14px; }
 .about { padding: 16px 16px 30px; color: var(--steel); }
 .about.mob { display: none; }

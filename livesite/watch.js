@@ -212,6 +212,7 @@ function enterStage() {
     ${aboutHtml('mob')}
   </div>`;
   $('#meName').textContent = myName();
+  { const r = $('.infobar .actions'), more = () => r.classList.toggle('more', r.scrollLeft + r.clientWidth < r.scrollWidth - 20); r.addEventListener('scroll', more, { passive: true }); addEventListener('resize', more); more(); document.fonts && document.fonts.ready.then(more) }   // the row fades at the edge while there's more to swipe to
   $$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
   $('#chatForm').addEventListener('submit', sendChat);
   $$('[data-emote]').forEach(b => b.addEventListener('click', () => { const i = $('#chatIn'); i.value = (i.value + ' ' + b.dataset.emote).trim() + ' '; i.focus() }));
