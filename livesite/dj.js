@@ -1,9 +1,10 @@
 // An artist's public channel (/artist/handle, and the old /dj/handle): who they are, when they're live, their Spotify and
 // SoundCloud to play right here, and the follow button with how many follow them (follow.js).
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
-import { $, api, esc, money, when, toast, busy, share, store, every, modal } from './common.js';
+import { $, api, esc, when, toast, busy, share, store, every, modal, priceOf } from './common.js';
 import { ic } from './icons.js';
 import { followBtn, count, wireFollow } from './follow.js';
+import { joinBtn, wireJoin } from './member.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
@@ -11,7 +12,6 @@ const refQ = /^[A-Z0-9]{4,10}$/.test(ref) ? '?ref=' + ref : '';
 const app = $('#app');
 
 function card(s) {
-  const price = s.free ? 'Free' : s.ga.nyp ? `From ${money(s.ga.price)}` : money(s.ga.price);
   const tags = [
     s.status === 'live' ? '<span class="pill live">Live</span>' : '',
     s.status === 'live' && s.watching ? `<span class="pill count">\u{1F465} ${s.watching}</span>` : '',
@@ -20,7 +20,7 @@ function card(s) {
   ].join('');
   return `<a class="showcard ${s.status === 'live' ? 'is-live' : ''}" href="/watch/${encodeURIComponent(s.slug)}${refQ}">
     <div class="art" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(s.title || s.artist)}</div>`}<div class="tags">${tags}</div></div>
-    <div class="meta"><h3>${esc(s.title || s.artist)}</h3><p>${esc(when(s.startsAt))} · ${price}</p></div>
+    <div class="meta"><h3>${esc(s.title || s.artist)}</h3><p>${esc(when(s.startsAt))} · ${priceOf(s)}</p></div>
   </a>`;
 }
 
@@ -44,7 +44,7 @@ function soundcloudPlayer(url, name) {
 }
 const css = document.createElement('style');
 css.textContent = `
-.chfol { display: flex; align-items: center; gap: 16px; margin: 18px 0 14px; color: var(--steel); font-size: 15px; }
+.chfol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 18px 0 14px; color: var(--steel); font-size: 15px; }
 #listen .players { display: grid; gap: 14px; }
 @media (min-width: 860px) { #listen .players.two { grid-template-columns: 1fr 1fr; align-items: start; } }
 #listen iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; }
@@ -92,10 +92,10 @@ function draw(d) {
     <div>
       <span class="pill live" id="djlive" style="display:none">Live now</span>
       <h1 style="font-size:clamp(36px,8vw,64px);margin-top:6px">${esc(d.name)}</h1>
-      <div class="steel">${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div>
+      <div class="steel">${d.level > 1 ? `<span class="lvtag">${ic('crown')}${d.level > 2 ? 'Headliner' : 'Support'}</span>` : ''}${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div>
     </div>
   </section>
-  <div class="chfol">${followBtn(d.handle, d.name)}${count(d.handle, d.followers)}</div>
+  <div class="chfol">${followBtn(d.handle, d.name)}${joinBtn(d)}${count(d.handle, d.followers)}</div>
   ${d.bio ? `<p class="steel" style="white-space:pre-line;max-width:720px">${esc(d.bio)}</p>` : ''}
   <div class="links">
     ${L.instagram ? btn('https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram') : ''}
@@ -113,7 +113,7 @@ function draw(d) {
     <p class="steel" style="margin:6px auto 16px;max-width:420px">Follow and know when they go live.</p>${followBtn(d.handle, d.name)}</div></section>`;
   if (d.crew) crew(d).catch(() => { });
   $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Texas Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
-  wireFollow();
+  wireFollow(); wireJoin(d);
 }
 
 /* ---------- a collective's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */

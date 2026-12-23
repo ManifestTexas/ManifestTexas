@@ -15,7 +15,7 @@ function chips() {
 }
 const card = c => {
   const href = `/artist/${encodeURIComponent(c.handle)}`, sub = [word(c), c.city].filter(Boolean).join(' · ') || c.genres || '';
-  return `<article class="chc${c.live ? ' on' : ''}"><a class="chm" href="${href}"><span class="avatar" style="${c.avatar ? `background-image:url('${esc(c.avatar)}')` : ''}">${c.avatar ? '' : esc((c.name || '?')[0])}</span><span class="cht"><b>${esc(c.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<small class="chn">${count(c.handle, c.followers)}</small></span></a>
+  return `<article class="chc${c.live ? ' on' : ''}"><a class="chm" href="${href}"><span class="avatar" style="${c.avatar ? `background-image:url('${esc(c.avatar)}')` : ''}">${c.avatar ? '' : esc((c.name || '?')[0])}</span><span class="cht"><b>${esc(c.name)}</b>${c.level > 1 ? `<span class="lvtag">${c.level > 2 ? 'Headliner' : 'Support'}</span>` : ''}${sub ? `<small>${esc(sub)}</small>` : ''}<small class="chn">${count(c.handle, c.followers)}</small></span></a>
     ${c.live ? `<a class="chl" href="/watch/${encodeURIComponent(c.live.slug)}"><span class="pill live">Live</span><span>${esc(c.live.title)}</span>${c.live.watching ? `<em>${c.live.watching} watching</em>` : ''}</a>` : c.next ? `<a class="chl" href="/watch/${encodeURIComponent(c.next.slug)}">${ic('calendar')}<span>${esc(c.next.title)}</span><em>${esc(when(c.next.startsAt, { noTime: true }))}</em></a>` : ''}
     <div class="chb">${followBtn(c.handle, c.name, 'q')}<a class="btn" href="${href}">Open</a></div></article>`;
 };

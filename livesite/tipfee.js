@@ -1,5 +1,5 @@
 // Manifest Texas's fee on tips, one artist at a time (0 to 20%), for a bigger artist's deal.
-//   /admin#djs   a Tip fee picker on each approved artist's card, and a line in the "Your cut" card
+//   /admin#djs   each approved channel's level and cut (set on the Money page) and a Tip fee picker on its card
 //   /studio#me   the payouts card says what the artist keeps of each tip, when their tip rate isn't the ticket rate
 // Sits beside what admin.js draws, so admin.js does not change.
 import { $, $$, api, esc, toast, store, busy } from './common.js';
@@ -24,7 +24,8 @@ document.head.appendChild(css);
 let data = null, loading = null;
 function load() {
   if (data) return Promise.resolve(data);
-  if (!loading) loading = A({ a: STUDIO ? 'tipfee' : 'tipfees' }).then(r => (data = r)).catch(() => null).finally(() => { loading = null });
+  const P = a => api('/api/pay', { a }, { headers: { authorization: 'Bearer ' + store.get(STUDIO ? 'mtl:dj' : 'mtl:admin') } });
+  if (!loading) loading = (STUDIO ? P('cut').then(r => ({ fee: r.cut, tip: r.tip })) : Promise.all([A({ a: 'tipfees' }), P('cuts')]).then(([r, c]) => ({ ...r, by: c.by }))).then(r => (data = r)).catch(() => null).finally(() => { loading = null });
   return loading;
 }
 
@@ -34,12 +35,13 @@ function note(pct) {
   const mt = Math.round(1000 * pct / 100), net = mt - STRIPE_ON_10;
   return { loss: net < 0, text: `On a $10 tip: the artist gets ${usd(1000 - mt)}, you keep ${usd(mt)} and Stripe's card fee (about ${usd(STRIPE_ON_10)}) comes out of yours${net < 0 ? `, so you lose ${usd(-net)} on it` : ''}.` };
 }
+const cutOf = id => { const x = (data.by || {})[id]; return x ? x.own != null ? x.own : x.usual : data.fee };   // this channel's cut on tickets
 function picker(id) {
-  const own = data.fees[id], usual = data.fee, max = data.max;
+  const own = data.fees[id], usual = cutOf(id), max = data.max, lv = data.by[id];
   const opts = [`<option value="">Same as tickets (${esc(usual)}%)</option>`];
   for (let v = Math.min(max, 100); v >= 0; v--) if (v !== usual) opts.push(`<option value="${v}" ${own === v ? 'selected' : ''}>${v}%</option>`);
   const cur = own != null ? own : usual, n = note(cur);
-  return `<form class="tipfee" data-tf="${esc(id)}"><b>Tip fee</b>
+  return `${lv ? `<div class="tipfee"><b>${esc(lv.name)} · keeps ${esc(+(100 - usual).toFixed(1))}% of tickets${lv.own != null ? ' (own deal)' : ''}</b><button type="button" class="btn sm" data-go="#money">Level and cut</button></div>` : ''}<form class="tipfee" data-tf="${esc(id)}"><b>Tip fee</b>
     <select name="fee" aria-label="Manifest Texas fee on this artist's tips">${opts.join('')}</select>
     <button class="btn sm" type="submit">Save</button>
     <p class="tfnote${n.loss ? ' loss' : ''}">${esc(n.text)}</p></form>`;
@@ -54,12 +56,10 @@ function syncAdmin() {
     if (!card || card.querySelector('.tipfee')) continue;
     card.insertAdjacentHTML('beforeend', picker(b.dataset.reset));
   }
-  const cut = $('#feeF', dv);
-  if (cut && !cut.parentNode.querySelector('[data-tfline]')) cut.insertAdjacentHTML('afterend', `<p class="fine" data-tfline style="margin:8px 0 0">Tips can have their own fee, from 0 to ${esc(data.max)}%, for one artist at a time: pick it on their card under Approved artists.</p>`);
 }
 app.addEventListener('change', e => {
   const f = e.target.closest('form.tipfee'); if (!f || !data) return;
-  const v = f.fee.value, n = note(v === '' ? data.fee : +v), p = f.querySelector('.tfnote');
+  const v = f.fee.value, n = note(v === '' ? cutOf(f.dataset.tf) : +v), p = f.querySelector('.tfnote');
   p.textContent = n.text; p.classList.toggle('loss', n.loss);
 });
 app.addEventListener('submit', async e => {

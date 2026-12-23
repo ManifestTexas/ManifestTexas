@@ -1,11 +1,10 @@
 // The home page: what's live or next (with its DJ competition), every other stream, shows in person, replays, artists, and alerts.
-import { $, api, esc, money, when, toast, busy, every, billing, soon } from './common.js';
+import { $, api, esc, when, toast, busy, every, billing, soon, priceOf } from './common.js';
 import { crowd } from './crowd.js';
 import { ic } from './icons.js';
 import { fans, isFollowing } from './follow.js';
 
 const lights = crowd($('#crowd'), { touch: $('#hero') });
-const priceOf = s => s.free ? 'Free' : s.ga.nyp ? `From ${money(Math.max(s.ga.price, 100))}` : money(s.ga.price);
 const watchUrl = s => '/watch/' + encodeURIComponent(s.slug);
 function card(s) {
   const [name, sub] = billing(s);
@@ -73,7 +72,7 @@ async function loadDjs() {
     $('#djSec').hidden = !channels.length; $('#djAll').textContent = channels.length > 1 ? `See all ${channels.length}` : 'See channels';
     $('#djList').innerHTML = L.map(c => `<a class="djchip" href="/artist/${encodeURIComponent(c.handle)}">
       <div class="avatar ${c.live ? 'live' : ''}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="" loading="lazy" decoding="async">` : esc((c.name || '?')[0])}</div>
-      <b>${esc(c.name)}</b>${c.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${c.followers ? fans(c.followers) : esc(c.city || c.genres || c.kind || '')}</span>`}</a>`).join('');
+      <b>${esc(c.name)}</b>${c.level > 2 ? '<span class="lvtag">Headliner</span>' : ''}${c.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${c.followers ? fans(c.followers) : esc(c.city || c.genres || c.kind || '')}</span>`}</a>`).join('');
   } catch { }
 }
 

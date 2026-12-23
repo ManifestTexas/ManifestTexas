@@ -1,7 +1,7 @@
 // Keep the show, on the watch page (/watch/SLUG): the upsell card under the player, the locked replay after the free
 // 48 hours, the full show download for keepers and VIP, and buying the show to keep after it ends (fans without a ticket).
 // Sits beside watch.js the way cams.js does, so watch.js does not change.
-import { $, $$, api, esc, money, toast, store, busy } from './common.js';
+import { $, $$, api, esc, money, toast, store, busy, inIos } from './common.js';
 import { ic } from './icons.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
@@ -13,6 +13,8 @@ const asHost = () => !!hostTok() && !ticket();
 const KP = (d, body = {}) => api('/api/public', { a: 'keep', do: d, slug, ...body }, asHost() ? { headers: { 'x-admin': hostTok() } } : {});
 const PERKS = 'the replay for good, every crowd cam angle, and the full show to download';
 let st = null, painting = false;
+// the price a fan pays (with the streaming fee, except in the iPhone app)
+const P = () => inIos() ? st.base : st.price, T = () => inIos() ? st.baseTotal : st.total, feeLine = (all, base) => all > base ? ` Includes a ${money(all - base)} streaming fee.` : '';
 
 /* ---------- coming back from checkout ---------- */
 const keptSession = new URLSearchParams(location.search).get('kept');
@@ -50,9 +52,9 @@ function stageCard() {
   }
   if (!st.offer || !st.ticket) return '';
   const head = st.status === 'live' ? `${ic('keep')}Keep tonight's show` : ic('keep') + 'Keep the show';
-  const timer = st.status === 'live' ? `Your ticket's replay lasts ${st.freeHours} hours after the show.` : st.freeOpen ? `Your free replay ends in <span data-kleft>${esc(left(st.freeUntil))}</span>.` : 'Your free replay ended.';
+  const timer = st.member ? 'You can watch this replay for as long as you’re a member.' : st.status === 'live' ? `Your ticket's replay lasts ${st.freeHours} hours after the show.` : st.freeOpen ? `Your free replay ends in <span data-kleft>${esc(left(st.freeUntil))}</span>.` : 'Your free replay ended.';
   return `<div class='keepc'><b>${head}</b><p>${timer} Keep the show to get ${PERKS}.</p>
-    <button class='btn vip block' type='button' data-kbuy>Keep the show · ${money(st.price)}</button></div>`;
+    <button class='btn vip block' type='button' data-kbuy>Keep the show · ${money(P())}</button>${P() > st.base ? `<p class='fine' style='margin:8px 0 0;font-size:12.5px'>${feeLine(P(), st.base).trim()}</p>` : ''}</div>`;
 }
 function paint() {
   if (!st || painting) return;
@@ -77,7 +79,7 @@ function gateKeep(gate) {
   if (!form || !cd || !st.offer || st.status !== 'ended') return;
   if (!$('#keepinfo', gate)) {
     const info = document.createElement('div'); info.id = 'keepinfo'; info.className = 'keepc';
-    info.innerHTML = `<b>${ic('keep')}Get the show to keep · ${money(st.total)}</b><p>${PERKS[0].toUpperCase() + PERKS.slice(1)}. Have a ticket? Open it first with Already have a ticket? below, and keeping it is just ${money(st.price)}.</p>`;
+    info.innerHTML = `<b>${ic('keep')}Get the show to keep · ${money(T())}</b><p>${PERKS[0].toUpperCase() + PERKS.slice(1)}.${feeLine(T(), st.baseTotal)} Have a ticket? Open it first with Already have a ticket? below, and keeping it is just ${money(P())}.</p>`;
     cd.after(info);
   }
   if (!st.freeOpen) {
@@ -90,7 +92,7 @@ function gateKeep(gate) {
   if (!$('#keepBuy', form)) {
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'keepBuy'; b.className = 'btn vip block'; b.style.marginTop = '8px';
-    b.innerHTML = `${ic('keep')}Get the show to keep · ${money(st.total)}`;
+    b.innerHTML = `${ic('keep')}Get the show to keep · ${money(T())}`;
     b.addEventListener('click', () => {
       if (!form.email.value || !form.email.checkValidity()) { form.email.reportValidity(); return }
       buy(b, { email: form.email.value, name: form.name ? form.name.value : '' });
@@ -106,7 +108,7 @@ function lockedPlayer() {
   card.dataset.keep = '1';
   const inner = card.firstElementChild || card;
   inner.innerHTML = st.offer
-    ? `<h2>Your free replay ended</h2><p>Keep the show to watch it anytime, with ${PERKS.replace('the replay for good, ', '')}.</p><button class='btn vip' type='button' data-kbuy style='margin-top:12px'>Keep the show · ${money(st.price)}</button>`
+    ? `<h2>Your free replay ended</h2><p>Keep the show to watch it anytime, with ${PERKS.replace('the replay for good, ', '')}.</p><button class='btn vip' type='button' data-kbuy style='margin-top:12px'>Keep the show · ${money(P())}</button>`
     : `<h2>Your free replay ended</h2><p>Thanks for being in the virtual crowd.</p>`;
   inner.querySelector('[data-kbuy]') && inner.querySelector('[data-kbuy]').addEventListener('click', e => buy(e.target));
 }

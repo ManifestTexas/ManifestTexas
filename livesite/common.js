@@ -4,6 +4,12 @@ export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const money = c => '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });   // $2,160 · $12.50
 
+// What a fan pays: the ticket plus the streaming fee (ff on a show, from lib/core.js). None in the iPhone app, where Apple sets the price.
+export const inIos = () => typeof window.mtlNative === 'function';
+export const feeOn = (c, ff) => c > 0 && ff && !inIos() ? Math.round(c * ff.pct / 100) + ff.flat : 0;
+export const allIn = (c, ff) => (c || 0) + feeOn(c, ff);
+export const priceOf = s => s.free ? 'Free' : s.ga && s.ga.nyp ? `From ${money(allIn(Math.max(s.ga.price, 100), s.ff))}` : money(allIn((s.ga && s.ga.price) || 0, s.ff));
+
 // what to call a show: the artist, then the show's own name. "Manifest Texas Presents" isn't who's playing, so there the show's name leads.
 export const billing = s => { const a = (s && s.artist) || '', t = (s && s.title) || ''; return !a || !t || a === t ? [a || t, ''] : /\bpresents?\b/i.test(a) ? [t, a] : [a, t] };
 

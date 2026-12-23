@@ -1,4 +1,5 @@
-import { $, $$, api, esc, money, when, untilParts, soon, billing, toast, modal, busy, store, deviceId, EMOTES, emotify, plain, shrinkImage, share, copy, every } from './common.js';
+import { $, $$, api, esc, money, when, untilParts, soon, billing, toast, modal, busy, store, deviceId, EMOTES, emotify, plain, shrinkImage, share, copy, every, allIn, feeOn } from './common.js';
+import { upNext, mark } from './upnext.js';
 import { ic } from './icons.js';
 import { followBtn, chanRow, wireFollow } from './follow.js';
 import { mountPlayer } from './player.js';
@@ -19,7 +20,10 @@ const showCity = () => store.get('mtl:city', true) !== false;
 const isHost = () => !!hostTok && !ticket;
 const showName = () => billing(show)[0], showSub = () => billing(show)[1];
 const isVip = () => (ticket && ticket.tier === 'vip') || isHost();
-const priceLabel = () => show.free ? 'Free' : show.ga.nyp ? `Pay what you want · from ${money(Math.max(show.ga.price, 100))}` : money(show.ga.price);
+// every price here is what the fan pays in all: the ticket plus the streaming fee (allIn, common.js), with the fee spelled out under it
+const paid = c => money(allIn(c, show.ff)), feeNote = c => { const f = feeOn(c, show.ff); return f ? `<span class="feenote">Includes a ${money(f)} streaming fee</span>` : '' };
+const least = () => Math.max(show.ga.price, 100);   // pay what you want: the lowest ticket
+const priceLabel = () => show.free ? 'Free' : show.ga.nyp ? `Pay what you want · from ${paid(least())}` : paid(show.ga.price);
 
 function savePass(r) {
   ticket = { pass: r.pass, tier: r.tier, name: r.name || '' };
@@ -31,7 +35,7 @@ async function init() {
   if (!slug) { app.innerHTML = '<div class="empty" style="margin:40px 16px">No show picked. <a href="/">See all shows</a></div>'; return }
   try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}${hostTok ? '&preview=1&t=' + Date.now() : ''}`)).show }
   catch (e) { app.innerHTML = `<div class="empty" style="margin:40px 16px">${esc(e.message)} <a href="/">See all shows</a></div>`; return }
-  document.title = `${showName()} · Manifest Texas Live`;
+  document.title = `${showName()} · Manifest Texas Live`; mark(show);
   $('#topTitle').textContent = showName();
 
   if (qs.get('pass')) { const p = qs.get('pass'); ticket = { pass: p, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(p.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ticket.tier = o.t; ticket.name = o.n } catch { } store.set(PK, ticket) }
@@ -44,9 +48,17 @@ async function init() {
       catch (e) { if (e.status === 402 && i < 3) { await new Promise(r => setTimeout(r, 2500)); continue } toast(e.message, true); break }
     }
   }
+  if (!ticket && !hostTok) await memberIn();
+  if (!hostTok) api('/api/pay', { a: 'visit', slug, d: dev }).catch(() => { });   // counts how many people opened this page, one per device
   if (ticket || hostTok) enterStage(); else renderGate();
   if (tip && ticket) api('/api/public', { a: 'tipclaim', slug, session: tip }).then(r => toast(`Tip sent: ${money(r.amount)}. It's in the chat`)).catch(e => toast(e.message, true));
   if (code && !ticket) codeModal(code);
+}
+
+// a member of this channel (joined on this phone, dj.js) walks right in
+async function memberIn() {
+  const h = show.dj && show.dj.handle, tok = h && store.get('mtl:mem:' + h); if (!tok || (show.status === 'ended' && !show.replay)) return;
+  try { savePass(await api('/api/pay', { a: 'ticket', tok, slug })); toast(`You're in. Members watch ${show.dj.name} free`) } catch (e) { if (e.status === 401) store.del('mtl:mem:' + h) }
 }
 
 /* ============ the gate: buy, free access, codes ============ */
@@ -67,40 +79,42 @@ function renderGate(note = '') {
       ${note ? `<p class="err" style="margin-top:12px">${esc(note)}</p>` : ''}
       ${show.status === 'ended' && !show.replay ? '<div class="card" style="margin-top:18px">This show is over. <a href="/channels">See what else is on</a>.</div>' : `
       <div class="tiers">
-        <button class="tier on" data-tier="ga"><span class="nm">Virtual ticket</span><span class="price">${esc(priceLabel())}</span><span class="perks">Watch live on your phone · chat · join the virtual crowd · wave to the venue screen</span></button>
-        ${v ? `<button class="tier vipt" data-tier="vip"><span class="nm">${ic('vip')}VIP virtual ticket</span><span class="price">${money(v.price)}</span><span class="perks">${esc(v.perks || 'Everything in the virtual ticket, plus a VIP badge, the virtual meet & greet with the artist, and priority on the venue screen.')}</span>${v.cap ? `<span class="left pill ${v.left ? 'vip' : 'bad'}">${v.left ? v.left + ' left' : 'Sold out'}</span>` : ''}</button>` : ''}
+        <button class="tier on" data-tier="ga"><span class="nm">Virtual ticket</span><span class="price">${esc(priceLabel())}</span>${show.free || show.ga.nyp ? '' : feeNote(show.ga.price)}<span class="perks">Watch live on your phone · chat · join the virtual crowd · wave to the venue screen</span></button>
+        ${v ? `<button class="tier vipt" data-tier="vip"><span class="nm">${ic('vip')}VIP virtual ticket</span><span class="price">${paid(v.price)}</span>${feeNote(v.price)}<span class="perks">${esc(v.perks || 'Everything in the virtual ticket, plus a VIP badge, the virtual meet & greet with the artist, and priority on the venue screen.')}</span>${v.cap ? `<span class="left pill ${v.left ? 'vip' : 'bad'}">${v.left ? v.left + ' left' : 'Sold out'}</span>` : ''}</button>` : ''}
       </div>
       <form id="buy" class="card">
         <div class="grid2">
           <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" maxlength="30" required></label>
           <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
         </div>
-        <label class="field ${show.ga.nyp ? '' : 'hidden'}" id="nypField"><span>Your price (USD)</span><input type="number" name="amount" min="${Math.max(show.ga.price, 100) / 100}" step="1" value="${Math.max(show.ga.price, 100) / 100}" inputmode="decimal"></label>
+        <label class="field ${show.ga.nyp ? '' : 'hidden'}" id="nypField"><span>Your price (USD)</span><input type="number" name="amount" min="${least() / 100}" step="1" value="${least() / 100}" inputmode="decimal"><small id="nypAll"></small></label>
         <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts and drops from Manifest Texas</span></label>
         <button class="btn primary block" id="buyBtn" type="submit"></button>
         <p class="err" id="buyErr"></p>
         <div class="row" style="justify-content:space-between"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a guest-list code?</button></div>
-        <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. Promo codes work at checkout. Each ticket plays on one screen at a time. ${show.free ? 'Free access is for people on the Manifest Texas email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
+        <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. ${show.dj || show.free ? '' : 'Promo codes work at checkout. '}Each ticket plays on one screen at a time. ${!show.free && show.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}${show.free ? 'Free access is for people on the Manifest Texas email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
       </form>`}
-      ${show.dj && show.dj.handle && show.dj.name ? chanRow(show.dj) : ''}
+      ${show.dj && show.dj.handle && show.dj.name ? chanRow(show.dj) : ''}${show.dj && show.dj.join && !show.free ? `<a class="memrow" href="/artist/${encodeURIComponent(show.dj.handle)}?join=1">${ic('crown')}<span><b>Members watch free</b><small>Join ${esc(show.dj.name)} for ${money(show.dj.join.price)} a month</small></span></a>` : ''}
       ${aboutHtml()}
+      <div id="upnext"></div>
     </div>
   </div>`;
-  const cd = $('#gateCd');
+  const cd = $('#gateCd'); upNext($('#upnext'), show);
   const tick = () => { const p = untilParts(show.startsAt); cd.innerHTML = p && show.status === 'scheduled' ? `<div class="count-down">${cdHtml(p)}</div>` : '' };
   tick(); S.timers.push(setInterval(tick, 1000));
   const form = $('#buy');
   if (!form) return;
   const btn = $('#buyBtn');
   const label = () => {
-    if (tier === 'vip') btn.textContent = `Get VIP · ${money(v.price)}`;
+    const typed = Math.max(least(), Math.round(+form.amount.value * 100) || 0);
+    if (tier === 'vip') btn.textContent = `Get VIP · ${paid(v.price)}`;
     else if (show.free) btn.textContent = 'Get free access';
-    else if (show.ga.nyp) btn.textContent = 'Get my ticket';
-    else btn.textContent = `Get my ticket · ${money(show.ga.price)}`;
+    else btn.textContent = `Get my ticket · ${paid(show.ga.nyp ? typed : show.ga.price)}`;
+    if (show.ga.nyp && show.ff) $('#nypAll').textContent = `You pay ${paid(typed)} with the ${money(feeOn(typed, show.ff))} streaming fee`;
     $('#nypField').classList.toggle('hidden', !(tier === 'ga' && show.ga.nyp));
     if (!show.payments && !(tier === 'ga' && show.free)) { btn.disabled = true; $('#buyErr').textContent = 'Ticket sales open soon.' } else { btn.disabled = false; $('#buyErr').textContent = '' }
   };
-  label();
+  label(); form.amount.addEventListener('input', label);
   $$('.tier').forEach(b => b.addEventListener('click', () => { if (b.querySelector('.pill.bad')) return; tier = b.dataset.tier; $$('.tier').forEach(x => x.classList.toggle('on', x === b)); label() }));
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -128,7 +142,7 @@ function buyBar() {
   dropBuyBar();
   const form = $('#buy'); if (!form || !('IntersectionObserver' in window)) return;
   const bar = document.createElement('div'); bar.id = 'buyBar'; bar.className = 'buybar'; bar.hidden = true;
-  const price = show.free ? 'Get in free' : `Get my ticket · ${show.ga.nyp ? 'from ' + money(Math.max(show.ga.price, 100)) : money(show.ga.price)}`;
+  const price = show.free ? 'Get in free' : `Get my ticket · ${show.ga.nyp ? 'from ' + paid(least()) : paid(show.ga.price)}`;
   bar.innerHTML = `<div class="grow"><b>${esc(showName())}</b><span>${show.status === 'live' ? '<i class="dot"></i>Live now' : esc(when(show.startsAt))}</span></div><button type="button" class="btn primary">${esc(price)}</button>`;
   bar.querySelector('button').addEventListener('click', () => { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { const f = form.querySelector('input[name=name]'); if (f && !f.value) f.focus({ preventScroll: true }) }, 450) });
   document.body.appendChild(bar);
@@ -191,6 +205,7 @@ function enterStage() {
         </div>
       </div>
       ${aboutHtml('desk')}
+      <div id="upnext"></div>
     </section>
     <aside class="side">
       <div class="tabs" role="tablist">
@@ -230,7 +245,7 @@ function enterStage() {
   msgs.addEventListener('scroll', () => { if (nearBottom()) $('#newPill').classList.add('hidden') });
   $('#newPill').addEventListener('click', () => { msgs.scrollTop = msgs.scrollHeight; $('#newPill').classList.add('hidden') });
   renderVip();
-  setStatus(show.status);
+  setStatus(show.status); if (show.status !== 'live') upNext($('#upnext'), show);
   beat(); pollChat();
   // the crowd heartbeat keeps its beat even on a weak signal (so you stay in the count); chat and the crowd list slow down there
   S.timers.push(every(15000, beat, 1));
@@ -370,7 +385,7 @@ function addMsgs(list) {
       d.querySelector('.tx').textContent = emotify(m.t || '');
     } else {
       d.className = 'msg' + (m.n === myName() ? ' mine' : '');
-      const badge = m.b === 'host' ? '<span class="bd host">HOST</span>' : m.b === 'vip' ? '<span class="bd vip">VIP</span>' : '';
+      const badge = m.b === 'host' ? '<span class="bd host">HOST</span>' : (m.b === 'vip' ? '<span class="bd vip">VIP</span>' : '') + (m.m ? '<span class="bd mem">MEMBER</span>' : '');
       d.innerHTML = `${badge}<span class="who" style="color:${esc(m.c || '#e9edf1')}">${esc(m.n)}</span>: <span class="tx"></span>`;
       d.querySelector('.tx').textContent = emotify(m.t);
     }
@@ -428,7 +443,7 @@ function renderVip() {
 }
 async function upgrade() {
   if (!ticket) return;
-  if (!confirm(`Upgrade to VIP for ${money(Math.max(50, show.vip.price - (show.ga.price || 0)))}?`)) return;
+  const up = Math.max(50, show.vip.price - (show.ga.price || 0)), f = feeOn(up, show.ff); if (!confirm(`Upgrade to VIP for ${paid(up)}?${f ? ` That includes a ${money(f)} streaming fee.` : ''}`)) return;
   try { const r = await api('/api/public', { a: 'checkout', slug, tier: 'upgrade', pass: ticket.pass, optin: true }); location.href = r.url }
   catch (e) { toast(e.message, true) }
 }
@@ -455,7 +470,7 @@ function tipModal() {
   let amt = 1000;
   modal(`<h3>Tip the artist</h3><p class="steel">Your tip pops up in chat and on the screen at the venue.</p>
     <div class="chips">${[500, 1000, 2000, 5000].map(a => `<button type="button" data-amt="${a}" class="${a === amt ? 'on' : ''}">${money(a)}</button>`).join('')}<button type="button" data-amt="custom">Other</button></div>
-    <form id="tf"><label class="field hidden" id="customAmt"><span>Amount (USD)</span><input type="number" name="custom" min="1" max="500" step="1" inputmode="decimal"></label>
+    <form id="tf"><label class="field hidden" id="customAmt"><span>Amount (USD)</span><input type="number" name="custom" min="${show.dj ? 5 : 1}" max="500" step="1" inputmode="decimal"></label>
     <label class="field"><span>Message (optional)</span><input type="text" name="msg" maxlength="140" placeholder="Play the drop!"></label>
     <button class="btn vip block">Send tip</button><p class="err"></p></form>`, {
     onOpen: (m) => {

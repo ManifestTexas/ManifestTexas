@@ -1,7 +1,7 @@
 // The Manifest Texas Live app home (/app): what's live, your tickets, finding tickets by email, upcoming streams,
 // and how to put the app on your home screen. Tickets are the same ones the watch page saves on this phone.
 // Opens instantly from the last list it saw (even offline), then refreshes quietly. Times are shown in the fan's own time zone.
-import { $, $$, api, esc, money, toast, modal, busy, store, every, billing } from '/assets/common.js';
+import { $, $$, api, esc, money, toast, modal, busy, store, every, billing, priceOf, inIos } from '/assets/common.js';
 import { ic } from './icons.js';
 import { isApp, isIOS, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from '/assets/app-mode.js';
 
@@ -9,7 +9,7 @@ const CACHE = 'mtl:app:shows', SEEN_LIVE = 'mtl:app:live';
 let shows = store.get(CACHE, []) || [];
 let sig = '';
 const bySlug = () => Object.fromEntries(shows.map(s => [s.slug, s]));
-const priceOf = s => s.free ? 'Free' : s.ga && s.ga.nyp ? `From ${money(Math.max(s.ga.price, 100))}` : money((s.ga && s.ga.price) || 0);
+const keepFor = k => money(inIos() && k.base ? k.base : k.price);
 const watchUrl = slug => '/watch/' + encodeURIComponent(slug);
 const remindUrl = slug => '/api/calendar?a=ics&for=fan&slug=' + encodeURIComponent(slug);
 const local = iso => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -92,7 +92,7 @@ function paintKeep() {
     else if (k && k.kept && !k.vip && k.status !== 'ended') { txt = 'You are keeping this show'; cls = 'ok' }
     else if (k && !k.kept && k.status === 'ended' && k.replay) {
       const l = k.freeOpen ? keepLeft(k.freeUntil) : '';
-      txt = l ? `Free replay ends in ${l}${k.offer ? ' · keep it for ' + money(k.price) : ''}` : k.offer ? `Free replay ended · keep it for ${money(k.price)}` : 'Free replay ended';
+      txt = l ? `Free replay ends in ${l}${k.offer ? ' · keep it for ' + keepFor(k) : ''}` : k.offer ? `Free replay ended · keep it for ${keepFor(k)}` : 'Free replay ended';
       cls = l ? 'warn' : 'gone';
     }
     if (el.textContent !== txt) el.textContent = txt;
@@ -164,7 +164,7 @@ function tick() { $$('[data-until]').forEach(el => { const t = until(el.dataset.
 async function load() {
   try {
     const list = (await api('/api/public?a=shows')).shows || [];
-    shows = list; store.set(CACHE, list.map(s => ({ slug: s.slug, artist: s.artist, title: s.title, status: s.status, startsAt: s.startsAt, poster: s.poster, venue: s.venue, watching: s.watching, free: s.free, ga: s.ga, vip: !!s.vip, replay: !!s.replay, dj: !!s.dj, lineup: Array.isArray(s.lineup) ? s.lineup.slice(0, 20) : [] })));
+    shows = list; store.set(CACHE, list.map(s => ({ slug: s.slug, artist: s.artist, title: s.title, status: s.status, startsAt: s.startsAt, poster: s.poster, venue: s.venue, watching: s.watching, free: s.free, ga: s.ga, ff: s.ff, vip: !!s.vip, replay: !!s.replay, dj: !!s.dj, lineup: Array.isArray(s.lineup) ? s.lineup.slice(0, 20) : [] })));
     $('#offline').hidden = true;
   } catch (e) {
     if (e.status === 0) $('#offline').hidden = false;

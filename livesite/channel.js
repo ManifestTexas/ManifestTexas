@@ -58,6 +58,7 @@ export async function channelView({ app, token, nav, me, quick, practice }) {
         ${tile('vr', 'Your VR venue', 'Every show you stream also plays in the virtual venues. Look around.', 'data-x="vr"')}
         ${tile('eye', 'Practice session', 'Private: try everything before the real night.', 'data-x="practice"')}
         ${tile('phone', 'Phone and OBS setup', 'Scan one code and your phone is ready to stream.', 'data-go="#setup"')}
+        ${tile('wallet', 'Earn', 'Your level, monthly members, sponsor money and payouts.', 'data-go="#me"')}
         ${tile('deal', 'Your team', 'Give your manager or agent their own login and cut.', 'data-go="#team"')}</div></section>
       ${r.invites.some(v => v.st === 'no') ? r.invites.filter(v => v.st === 'no').map(invite).join('') : ''}`;
   }

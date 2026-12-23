@@ -1,6 +1,7 @@
 // Watch page extras: now playing, the tip goal and top fans, clip it, squads, go-live alerts, merch drops, sponsors,
 // replay chapters and Manifest Pass. Sits under the stage the way keep.js does, so watch.js does not change.
-import { $, api, esc, money, toast, store, busy, modal, share, copy, deviceId, every } from './common.js';
+import { $, api, esc, money, toast, store, busy, modal, share, copy, deviceId, every, allIn, feeOn } from './common.js';
+import { showNow } from './upnext.js';
 import { ic } from './icons.js';
 import { alertsOn, pushReady, needsApp } from './alerts.js';
 import { msgSheet, rulesSheet } from './safety.js';
@@ -194,7 +195,7 @@ async function squadDo(what, b) {
     if (what === 'leave') { if (!confirm('Leave the squad?')) return; paintSquad(await F({ a: 'squad', do: 'leave', pass: pass() })); return }
     if (what === 'invite') { const r = await F({ a: 'squad', do: 'create', pass: pass() }); share('Join my squad for ' + document.title, r.link); return }
     if (what === 'buy') {
-      const n = prompt('How many friends need a ticket? (1 to 9)', '2'); if (!n) return;
+      const s = showNow(), p = s && s.ga ? s.ga.price : 0, f = p ? feeOn(p, s.ff) : 0, n = prompt(`How many friends need a ticket? (1 to 9)${p ? `\n${money(allIn(p, s.ff))} each${f ? `, with the ${money(f)} streaming fee` : ''}` : ''}`, '2'); if (!n) return;
       busy(b, true, 'Opening checkout…');
       const r = await F({ a: 'squad', do: 'buy', pass: pass(), qty: +n || 1 }); location.href = r.url;
     }

@@ -45,9 +45,9 @@ async function crewView(navHtml, artist) {
 }
 function nav(active) {
   const mem = DJ && me && me.member;
-  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Channels'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
+  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Channels'], ['money', 'Money'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
     : mem ? [['shows', 'Streams'], ...(crewOn() && mem.run ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
-    : [['channel', 'Channel'], ['shows', 'Streams'], ...(crewOn() ? [['artists', me.dj.kind === 'Collective' ? 'Artists' : 'Crew']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
+    : [['channel', 'Channel'], ['shows', 'Streams'], ...(crewOn() ? [['artists', me.dj.kind === 'Collective' ? 'Artists' : 'Crew']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Earn'], ['setup', 'Setup']];
   return `<div class="navtabs">${items.map(([k, l, own]) => `<button data-go="#${k}" ${own ? `data-${own}="1"` : ''} class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
 app.addEventListener('click', e => {
@@ -76,6 +76,7 @@ function route() {
   const [view, id] = hash.split('/');
   if (DJ) return djRoute(view, id);
   if (view === 'djs') return djsView();
+  if (view === 'money') return moneyTab();
   if (view === 'team' && id) return artistTeam({ app, token, nav: nav('djs'), artist: id });
   if (view === 'artists' && id) return crewView(nav('djs'), id);
   if (view === 'show' && id) return controlView(id);
@@ -184,6 +185,7 @@ async function editView(id) {
         <h2>Virtual tickets</h2>
         <label class="field"><span>Ticket price (USD, 0 = free with email${DJ ? `; paid streams start at ${money(me.minPrice)}` : ''})</span><input type="number" name="gaPrice" min="0" step="0.01" inputmode="decimal" value="${(v.ga.price || 0) / 100}"></label>
         <label class="check"><input type="checkbox" name="nyp" ${v.ga.nyp ? 'checked' : ''}> <span>Pay what you want (the price above is the minimum)</span></label>
+        <p class="fine" id="priceNote" style="margin:4px 0 0"></p>
         <div class="sep"></div>
         <label class="check"><input type="checkbox" name="vipOn" id="vipOn" ${v.vip && v.vip.enabled ? 'checked' : ''}> <span><b>Sell VIP tickets</b>: VIP badge, virtual meet &amp; greet with the artist, priority on the venue screen</span></label>
         <div id="vipBox">
@@ -213,6 +215,7 @@ async function editView(id) {
   const f = $('#ef');
   f.owner && f.owner.addEventListener('change', () => { const d = artists.find(x => x.id === f.owner.value); if (d && !f.artist.value.trim()) f.artist.value = d.name });
   const sync = () => { $('#vipBox').classList.toggle('hidden', !f.vipOn.checked); $('#linkBox').classList.toggle('hidden', f.sourceType.value !== 'link') };
+  priceNote(f);
   f.addEventListener('change', sync); sync();
   $('#posterFile').addEventListener('change', async e => {
     try { posterData = await shrinkImage(e.target.files[0], 1200, 0.82); $('#posterPrev').style.backgroundImage = `url('${posterData}')`; f.posterUrl.value = '' } catch (err) { toast(err.message, true) }
@@ -643,7 +646,7 @@ async function applyForm() {
     <label class="field"><span>SoundCloud</span><input type="text" name="soundcloud" maxlength="300" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="soundcloud.com/yourname"><small>Your link or just your SoundCloud name.</small></label>
     <label class="field"><span>About your channel</span><textarea name="bio" maxlength="800" placeholder="What you do, where you play, what fans can expect."></textarea></label></details>
     <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <label class="check"><input type="checkbox" name="agree" required> <span>I'm 18 or older, I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, and I'll only stream music I have the rights to play. Manifest Texas keeps <b>${esc(fee)}%</b> of my ticket and tip sales, and the rest is paid to my bank through Stripe.</span></label>
+    <label class="check"><input type="checkbox" name="agree" required> <span>I'm 18 or older, I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, and I'll only stream music I have the rights to play. Manifest Texas keeps <b>${esc(fee)}%</b> of my ticket, replay and tip sales, and the rest is paid to my bank through Stripe. My share goes up as my channel grows. <a href="/earn" target="_blank" rel="noopener">How getting paid works</a></span></label>
     <button class="btn primary block">Start my channel</button><p class="err"></p></form>`;
   const f = $('#af');
   const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
@@ -669,8 +672,19 @@ function resetView(tok) {
   });
 }
 
+// Manifest Texas's cut on this channel (its level or its own deal), and the streaming fee fans pay on top (api/pay.js)
+let cutP = null, ffP = null;
+const myCut = () => cutP ||= api('/api/pay', { a: 'cut' }, { headers: { authorization: 'Bearer ' + token } }).then(r => r.cut).catch(() => (cutP = null));
+const fanFee = () => ffP ||= api('/api/pay?a=plan').then(r => r.ff).catch(() => (ffP = null));
+// under the ticket price on the show form: what the fan pays in all, and what a channel keeps
+async function priceNote(f) {
+  const ff = await fanFee(), el = $('#priceNote'); if (!el) return;
+  const usd = c => '$' + (c / 100).toFixed(2), line = (c, what) => `${what}fans pay <b>${usd(c + (ff ? Math.round(c * ff.pct / 100) + ff.flat : 0))}</b>${DJ && !me.member ? `, you keep <b>${usd(c - Math.round(c * me.fee / 100))}</b>` : ''}`;
+  const say = () => { const g = Math.round(+f.gaPrice.value * 100) || 0, v = f.vipOn.checked ? Math.round(+f.vipPrice.value * 100) || 0 : 0, L = [g > 0 ? line(g, f.nyp.checked ? 'At the minimum, ' : v ? 'Ticket: ' : '') : '', v > 0 ? line(v, 'VIP: ') : ''].filter(Boolean).join('. '); el.innerHTML = L ? L[0].toUpperCase() + L.slice(1) + `.${ff ? ' That includes the streaming fee, which pays for streaming the show and running the site.' : ''}` : 'Free with an email. Tips stay on.' };
+  f.addEventListener('input', say); say();
+}
 async function djRoute(view, id) {
-  try { me = await A('me') } catch (e) { if (e.status !== 401) app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
+  try { const [m, cut] = await Promise.all([A('me'), myCut()]); me = m; if (cut != null) me.fee = cut } catch (e) { if (e.status !== 401) app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const back = new URLSearchParams(location.search).get('connect');
   if (back) {
     history.replaceState(null, '', location.pathname + (me.member ? '#team' : location.hash));
@@ -725,7 +739,8 @@ async function meView() {
     <div class="kpis"><div class="kpi"><b>${money0(e.gross)}</b><span>Fans paid</span></div><div class="kpi"><b>${money0(e.share)}</b><span>Your share</span></div><div class="kpi"><b>${money0(e.fee)}</b><span>Manifest Texas</span></div></div>
     ${e.shows.length ? e.shows.map(x => `<div class="crowdrow small"><div class="grow"><b>${esc(x.title)}</b><div class="muted">${esc(when(x.startsAt))} · ${x.tickets} tickets · ${x.tips} tips</div></div><b>${money0(x.share)}</b></div>`).join('') : '<p class="muted small">No streams yet.</p>'}
     <p class="fine">Stripe pays your share out to your bank on its normal schedule. Open your payout dashboard to see deposits.</p></div>`;
-  app.innerHTML = `${approved ? nav('me') : ''}<h1>${approved ? 'Payouts & profile' : 'Your channel'}</h1>
+  if (approved) import('./earn.js').then(m => { const b = $('[data-earn]'); if (b) return m.earnView(b, token, d) }).catch(x => console.error(x));
+  app.innerHTML = `${approved ? nav('me') : ''}<h1>${approved ? 'Earn' : 'Your channel'}</h1>${approved ? '<div data-earn></div>' : ''}
   <div class="panelgrid" style="margin-top:14px">
     <div style="display:grid;gap:14px;align-content:start">${payCard}${earnCard}
       ${approved ? `<div class="card"><h2>Your channel</h2><div class="copybox"><code>${esc(location.origin)}/artist/${esc(d.handle)}</code><button class="btn sm" data-copychan>Copy</button></div><p class="fine">Share it in your bio. Fans can follow you there and see when you're live.</p></div>` : ''}
@@ -790,6 +805,12 @@ function djSetupView() {
   $('#showKey') && $('#showKey').addEventListener('click', () => { $('#sk').textContent = st.key });
 }
 
+// what came in, what it cost and who keeps what (money.js)
+async function moneyTab() {
+  app.innerHTML = `${nav('money')}<h1>Money</h1><div data-mny style="margin-top:14px"><div class="empty ld" style="min-height:320px"></div></div>`;
+  try { const m = await import('./money.js'), b = $('[data-mny]'); if (b) await m.moneyView(b, token) } catch (e) { console.error(e); if (location.hash === '#money') $('[data-mny]').innerHTML = `<div class="empty">This page couldn't load. Check your connection, then open it again.</div>` }
+}
+
 /* ================= artist approvals (admin) ================= */
 async function djsView() {
   app.innerHTML = `${nav('djs')}<h1>Channels</h1><div id="dv" style="margin-top:14px"><div class="empty ld" style="min-height:220px"></div></div>`;
@@ -804,8 +825,8 @@ async function djsView() {
   <div class="list">${pend.map(d => `<div class="card">${head(d)}${d.bio ? `<p class="small" style="white-space:pre-line">${esc(d.bio)}</p>` : ''}<div class="links">${links(d)}</div><div class="row" style="margin-top:12px"><button class="btn sm primary" data-set="approved" data-dj="${d.id}">Approve</button><button class="btn sm ghost" data-set="rejected" data-dj="${d.id}">Decline</button></div></div>`).join('') || '<p class="muted small">Nobody waiting.</p>'}</div></section>
   <div data-board style="margin:${pend.length ? 20 : 0}px 0 16px"></div>
   <div class="panelgrid">
-    <div class="card"><h2>Your cut</h2><p class="small steel" style="margin-top:-4px">Manifest Texas keeps this share of every artist ticket and tip. The rest goes straight to the artist's bank (and their manager's or agent's cut to theirs) through Stripe Connect. Stripe's card fee comes out of your cut.</p>
-      <form id="feeF" class="row"><input type="number" name="fee" min="0" max="50" step="1" value="${esc(r.fee)}" style="max-width:110px"> <span>%</span><button class="btn sm primary">Save</button></form></div>
+    <div class="card"><h2>Your cut</h2><p class="small steel" style="margin-top:-4px">You keep ${esc(r.fee)}% of what a new channel sells, less as it moves up, plus the streaming fee fans pay on top. The rest goes straight to the artist's bank (and their manager's or agent's cut to theirs) through Stripe.</p>
+      <button type="button" class="btn sm primary" data-go="#money">Levels, cuts and fees</button></div>
     <div class="card"><h2>Bring people in</h2><p class="small steel" style="margin-top:-4px">Send this link to anyone who should have a channel: artists, crews, venues, promoters. Then add their manager or agent from <b>Team</b>.</p>
       <div class="copybox"><code>${esc(location.origin)}/studio?apply=1</code><button class="btn sm" data-c="${esc(location.origin)}/studio?apply=1">Copy</button></div>
       <p class="fine" style="margin-top:10px">Before artists can get paid, turn on Stripe Connect once: Stripe Dashboard → <b>Connect</b> → <b>Get started</b> → pick <b>Express</b> accounts.</p></div>
@@ -819,7 +840,6 @@ async function djsView() {
   import('./board.js').then(m => { const b = $('[data-board]'); if (b) return m.boardView(b, token) }).catch(e => console.error(e));
   $$('[data-c]').forEach(b => b.addEventListener('click', () => copy(b.dataset.c, 'Link copied')));
   $('#pitchF').addEventListener('submit', e => { e.preventDefault(); const n = e.target.artist.value.trim(); copy(`${location.origin}/sample${n ? '?artist=' + encodeURIComponent(n) : ''}`, 'Sample show link copied') });
-  $('#feeF').addEventListener('submit', async e => { e.preventDefault(); try { const x = await A('setfee', { fee: e.target.fee.value }); toast(`Your cut is now ${x.fee}%`) } catch (err) { toast(err.message, true) } });
   $$('[data-set]').forEach(b => b.addEventListener('click', async () => {
     const st = b.dataset.set;
     if (st !== 'approved' && !confirm(st === 'suspended' ? 'Pause this channel? They and their team get signed out and their upcoming streams are hidden.' : 'Decline this channel?')) return;
