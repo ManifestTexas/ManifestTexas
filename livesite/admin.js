@@ -230,7 +230,7 @@ async function editView(id) {
     };
     if (!DJ && f.owner) show.owner = f.owner.value;
     if (posterData) show.posterData = posterData; else if (f.posterUrl.value || !s || /^https:/.test(s.poster || '')) show.posterUrl = f.posterUrl.value;
-    try { const r = await A('save', { show }); if (r.note) toast(r.note); else toast('Saved'); showsCache = []; location.hash = '#show/' + r.show.id }
+    try { const r = await A('save', { show }); if (r.note) toast(r.note.replace('(Payouts & profile)', 'in the Earn tab')); else toast('Saved'); showsCache = []; location.hash = '#show/' + r.show.id }
     catch (err) { $('#saveErr').textContent = err.message; busy(b, false) }
   });
   $('#delBtn') && $('#delBtn').addEventListener('click', async () => { if (!confirm('Delete this show? Tickets already sold stay in Stripe.')) return; try { await A('remove', { id: s.id }); showsCache = []; location.hash = '#shows' } catch (e) { toast(e.message, true) } });
