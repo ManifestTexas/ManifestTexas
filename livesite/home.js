@@ -2,6 +2,7 @@
 import { $, api, esc, money, when, toast, busy, every, billing, soon } from './common.js';
 import { crowd } from './crowd.js';
 import { ic } from './icons.js';
+import { fans, isFollowing } from './follow.js';
 
 const lights = crowd($('#crowd'), { touch: $('#hero') });
 const priceOf = s => s.free ? 'Free' : s.ga.nyp ? `From ${money(Math.max(s.ga.price, 100))}` : money(s.ga.price);
@@ -65,13 +66,14 @@ $('#followForm').addEventListener('submit', async e => {
   busy(btn, false);
 });
 
+// channels: live now first, then the ones you follow, then the most followed. The rest are on /channels
 async function loadDjs() {
   try {
-    const { djs = [] } = await api('/api/studio?a=djs');
-    $('#djSec').hidden = !djs.length;
-    $('#djList').innerHTML = djs.map(d => `<a class="djchip" href="/artist/${encodeURIComponent(d.handle)}">
-      <div class="avatar ${d.live ? 'live' : ''}">${d.avatar ? `<img src="${esc(d.avatar)}" alt="" loading="lazy" decoding="async">` : esc((d.name || '?')[0])}</div>
-      <b>${esc(d.name)}</b>${d.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${esc(d.city || d.genres || '')}</span>`}</a>`).join('');
+    const { channels = [] } = await api('/api/channels?a=list'), L = channels.slice().sort((a, b) => !!b.live - !!a.live || isFollowing(b.handle) - isFollowing(a.handle)).slice(0, 12);
+    $('#djSec').hidden = !channels.length; $('#djAll').textContent = channels.length > 1 ? `See all ${channels.length}` : 'See channels';
+    $('#djList').innerHTML = L.map(c => `<a class="djchip" href="/artist/${encodeURIComponent(c.handle)}">
+      <div class="avatar ${c.live ? 'live' : ''}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="" loading="lazy" decoding="async">` : esc((c.name || '?')[0])}</div>
+      <b>${esc(c.name)}</b>${c.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${c.followers ? fans(c.followers) : esc(c.city || c.genres || c.kind || '')}</span>`}</a>`).join('');
   } catch { }
 }
 

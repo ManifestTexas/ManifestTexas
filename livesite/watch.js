@@ -1,5 +1,6 @@
 import { $, $$, api, esc, money, when, untilParts, soon, billing, toast, modal, busy, store, deviceId, EMOTES, emotify, plain, shrinkImage, share, copy, every } from './common.js';
 import { ic } from './icons.js';
+import { followBtn, chanRow, wireFollow } from './follow.js';
 import { mountPlayer } from './player.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
@@ -64,7 +65,7 @@ function renderGate(note = '') {
     <div class="gbody">
       <div id="gateCd"></div>
       ${note ? `<p class="err" style="margin-top:12px">${esc(note)}</p>` : ''}
-      ${show.status === 'ended' && !show.replay ? '<div class="card" style="margin-top:18px">This show is over. <a href="/#follow">Follow</a> so you hear about the next one.</div>' : `
+      ${show.status === 'ended' && !show.replay ? '<div class="card" style="margin-top:18px">This show is over. <a href="/channels">See what else is on</a>.</div>' : `
       <div class="tiers">
         <button class="tier on" data-tier="ga"><span class="nm">Virtual ticket</span><span class="price">${esc(priceLabel())}</span><span class="perks">Watch live on your phone · chat · join the virtual crowd · wave to the venue screen</span></button>
         ${v ? `<button class="tier vipt" data-tier="vip"><span class="nm">${ic('vip')}VIP virtual ticket</span><span class="price">${money(v.price)}</span><span class="perks">${esc(v.perks || 'Everything in the virtual ticket, plus a VIP badge, the virtual meet & greet with the artist, and priority on the venue screen.')}</span>${v.cap ? `<span class="left pill ${v.left ? 'vip' : 'bad'}">${v.left ? v.left + ' left' : 'Sold out'}</span>` : ''}</button>` : ''}
@@ -81,6 +82,7 @@ function renderGate(note = '') {
         <div class="row" style="justify-content:space-between"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a guest-list code?</button></div>
         <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. Promo codes work at checkout. Each ticket plays on one screen at a time. ${show.free ? 'Free access is for people on the Manifest Texas email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
       </form>`}
+      ${show.dj && show.dj.handle && show.dj.name ? chanRow(show.dj) : ''}
       ${aboutHtml()}
     </div>
   </div>`;
@@ -182,6 +184,7 @@ function enterStage() {
           ${show.tips && !isHost() ? '<button class="btn" id="tipBtn">' + ic('tip') + 'Tip</button>' : ''}
           ${show.waves && !isHost() ? '<button class="btn" id="waveBtn">' + ic('hand') + 'Wave to the venue</button>' : ''}
           ${isHost() ? '<button class="btn" id="editShowBtn">' + ic('edit') + 'Edit show</button>' : ''}
+          ${show.dj && show.dj.handle && !isHost() ? followBtn(show.dj.handle, show.dj.name) : ''}
           <button class="btn" id="shareBtn">${ic('share')}Share</button>
           ${v && !isVip() ? '<button class="btn vip" id="upBtn">' + ic('vip') + 'Go VIP</button>' : ''}
           ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button>' : ''}
@@ -498,3 +501,4 @@ function linkModal() {
 }
 
 init();
+wireFollow();

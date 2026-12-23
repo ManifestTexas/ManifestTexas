@@ -36,7 +36,8 @@ function loginView() {
 
 /* ---------- routing ---------- */
 // A collective or label (KLERGY, say): one channel with every artist on it. Its own Artists tab and green room (roster.js, stagehost.js).
-const crewOn = () => !!(DJ && me && me.dj && me.dj.kind === 'Collective' && me.dj.status === 'approved');
+// Any other channel can turn its own crew on from the Channel tab (channel.js).
+const crewOn = () => !!(DJ && me && me.dj && me.dj.crew && me.dj.status === 'approved');
 async function crewView(navHtml, artist) {
   app.innerHTML = `${navHtml}<div class="empty ld">Loading artists…</div>`;
   try { const m = await import('./roster.js'); await m.rosterView({ app, token, nav: navHtml, artist, practice: artist ? null : practice }) }
@@ -44,9 +45,9 @@ async function crewView(navHtml, artist) {
 }
 function nav(active) {
   const mem = DJ && me && me.member;
-  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Artists'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
+  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Channels'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
     : mem ? [['shows', 'Streams'], ...(crewOn() && mem.run ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
-    : [['shows', 'Streams'], ...(crewOn() ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
+    : [['channel', 'Channel'], ['shows', 'Streams'], ...(crewOn() ? [['artists', me.dj.kind === 'Collective' ? 'Artists' : 'Crew']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Payouts'], ['setup', 'Setup']];
   return `<div class="navtabs">${items.map(([k, l, own]) => `<button data-go="#${k}" ${own ? `data-${own}="1"` : ''} class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
 app.addEventListener('click', e => {
@@ -115,14 +116,13 @@ function drawShows() {
   const dot = $('.navtabs [data-go="#shows"]'), n = Object.values(waiting).reduce((a, x) => a + x, 0);
   if (dot && n) dot.innerHTML = `Shows<span class="bkn">${n}</span>`;
 }
+// Go live now: a free stream with tips on, starting right away
+async function goQuick(b) { busy(b, true); try { const r = await A('quick'); toast('Stream made. Start OBS or your phone app, then press Go live.'); location.hash = '#show/' + r.show.id } catch (err) { toast(err.message, true); busy(b, false) } }
 async function showsView() {
   app.innerHTML = `${nav('shows')}${DJ ? payoutBanner() : ''}<div class="pagehead"><h1>${!DJ ? 'Shows' : me.member ? esc(me.dj.name) + "'s streams" : 'My streams'}</h1>${canRun() ? `<div class="row" style="gap:8px">${DJ ? `<button class="btn live" id="quickLive">${ic('live')}Go live now</button>` : ''}${newMenu()}</div>` : ''}${me && me.member && !canRun() ? '<p>You can watch every stream free and see sales. To run the shows, ask the artist to turn on <b>Run the shows</b> for you.</p>' : ''}</div>
     <div class="list" id="list"><div class="empty ld">Loading…</div></div>`;
   $('#practiceBtn') && $('#practiceBtn').addEventListener('click', practice);
-  if (DJ && canRun()) $('#quickLive').addEventListener('click', async e => {
-    const b = e.currentTarget; busy(b, true);
-    try { const r = await A('quick'); toast('Stream made. Start OBS, then press Go live.'); location.hash = '#show/' + r.show.id } catch (err) { toast(err.message, true); busy(b, false) }
-  });
+  if (DJ && canRun()) $('#quickLive').addEventListener('click', e => goQuick(e.currentTarget));
   try {
     showsCache = (await A('shows')).shows; allPast = false;
     if (showsCache.length) drawShows();
@@ -598,8 +598,8 @@ async function setupView() {
 }
 
 /* ================= Artist Studio (/studio) ================= */
-const KINDS = ['Rapper', 'Singer', 'DJ / producer', 'Band', 'Comedian', 'Collective', 'Other'];   // Collective: a crew or label, one channel with everyone's own page on it (roster.js)
-const kindSelect = (v = '') => `<label class="field"><span>What you do</span><select name="kind"><option value="">Pick one</option>${KINDS.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${k === 'Collective' ? 'Collective or label' : k}</option>`).join('')}</select></label>`;
+const KINDS = ['Rapper', 'Singer', 'DJ / producer', 'Band', 'Comedian', 'Collective', 'Venue', 'Promoter', 'Podcast or talk show', 'Content creator', 'Other'];   // Collective: a crew or label, one channel with everyone's own page on it (roster.js)
+const kindSelect = (v = '') => `<label class="field"><span>What kind of channel</span><select name="kind"><option value="">Pick one</option>${KINDS.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${k === 'Collective' ? 'Collective or label' : k}</option>`).join('')}</select></label>`;
 const money0 = c => money(c || 0);
 function payoutBanner() {
   if (!DJ || !me || me.member || me.payouts.ready) return '';
@@ -608,8 +608,8 @@ function payoutBanner() {
 
 function djLoginView() {
   app.innerHTML = `<div class="door wide">${SEAL}
-    <h1>Artist Studio</h1><p>Rappers, singers, DJs, bands and comedians: stream your shows, sell tickets and get tipped. Your share goes straight to your bank. Managers and agents log in here too.</p>
-    <div class="seg"><button data-m="login" class="on">Log in</button><button data-m="apply">Apply to stream</button></div>
+    <h1>Studio</h1><p>Your own channel: go live, sell tickets, take tips and build a following. Artists, DJs, crews, venues, promoters and creators. Managers and agents log in here too.</p>
+    <div class="seg"><button data-m="login" class="on">Log in</button><button data-m="apply">Start a channel</button></div>
     <div id="dm"></div></div>`;
   const show = m => { $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); m === 'apply' ? applyForm() : loginForm() };
   $$('.seg button').forEach(b => b.addEventListener('click', () => show(b.dataset.m)));
@@ -626,23 +626,25 @@ function loginForm() {
   });
 }
 async function applyForm() {
-  let fee = 20;
-  try { fee = (await api('/api/studio?a=terms')).fee } catch { }
+  let fee = 20, open = false;
+  try { ({ fee, open } = await api('/api/studio?a=terms')) } catch { }
   $('#dm').innerHTML = `<form id="af">
-    <div class="grid2"><label class="field"><span>Artist name</span><input type="text" name="name" maxlength="40" required></label>
-    <label class="field"><span>Handle</span><input type="text" name="handle" maxlength="24" placeholder="yourname" autocapitalize="none" required><small style="overflow-wrap:anywhere">Your channel: ${esc(location.host)}/artist/<b id="hp">handle</b></small></label></div>
     ${kindSelect()}
+    <div class="grid2" style="align-items:start"><label class="field"><span>Channel name</span><input type="text" name="name" maxlength="40" required></label>
+    <label class="field"><span>Handle</span><input type="text" name="handle" maxlength="24" placeholder="yourname" autocapitalize="none" required><small style="overflow-wrap:anywhere">Your page: ${esc(location.host)}/artist/<b id="hp">handle</b></small></label></div>
     <div class="grid2"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
     <label class="field"><span>Password</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label></div>
     <div class="grid2"><label class="field"><span>City</span><input type="text" name="city" maxlength="60" placeholder="Austin, TX"></label>
-    <label class="field"><span>Genres</span><input type="text" name="genres" maxlength="80" placeholder="Hip-hop, R&amp;B, bass"></label></div>
-    <label class="field"><span>Instagram</span><input type="text" name="instagram" maxlength="40" placeholder="@you" autocapitalize="none"></label>
+    <label class="field"><span>Instagram</span><input type="text" name="instagram" maxlength="40" placeholder="@you" autocapitalize="none"></label></div>
+    <label class="field"><span>A song, set or video we can check out</span><input type="url" name="mix" placeholder="https://…"><small>${open ? 'Optional.' : 'Helps us say yes faster.'}</small></label>
+    <details class="card" style="padding-inline:12px;margin-bottom:14px"><summary>Add music links and a bio now (or later)</summary>
+    <label class="field"><span>Genres or topics</span><input type="text" name="genres" maxlength="80" placeholder="Hip-hop, R&amp;B, bass"></label>
     <label class="field"><span>Spotify</span><input type="text" name="spotify" maxlength="300" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your Spotify link"><small>In Spotify: your artist page → ••• → Share → Copy link.</small></label>
     <label class="field"><span>SoundCloud</span><input type="text" name="soundcloud" maxlength="300" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="soundcloud.com/yourname"><small>Your link or just your SoundCloud name.</small></label>
-    <label class="field"><span>A song, set or video we can check out</span><input type="url" name="mix" placeholder="https://…"><small>Helps us approve you faster.</small></label>
-    <label class="field"><span>About you</span><textarea name="bio" maxlength="800" placeholder="Where you perform, your sound, who you've shared a stage with."></textarea></label>
-    <label class="check"><input type="checkbox" name="agree" required> <span>I'll only stream music I have the rights to play. Manifest Texas keeps <b>${esc(fee)}%</b> of my ticket and tip sales, and the rest is paid to my bank through Stripe.</span></label>
-    <button class="btn primary block">Apply to stream</button><p class="err"></p></form>`;
+    <label class="field"><span>About your channel</span><textarea name="bio" maxlength="800" placeholder="What you do, where you play, what fans can expect."></textarea></label></details>
+    <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <label class="check"><input type="checkbox" name="agree" required> <span>I'm 18 or older, I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, and I'll only stream music I have the rights to play. Manifest Texas keeps <b>${esc(fee)}%</b> of my ticket and tip sales, and the rest is paid to my bank through Stripe.</span></label>
+    <button class="btn primary block">Start my channel</button><p class="err"></p></form>`;
   const f = $('#af');
   const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
   let touched = false;
@@ -651,7 +653,7 @@ async function applyForm() {
   f.addEventListener('submit', async e => {
     e.preventDefault(); const b = f.querySelector('button'); busy(b, true);
     const body = { a: 'apply', agree: f.agree.checked };
-    for (const k of ['name', 'handle', 'kind', 'email', 'password', 'city', 'genres', 'instagram', 'spotify', 'soundcloud', 'mix', 'bio']) body[k] = f[k].value;
+    for (const k of ['name', 'handle', 'kind', 'email', 'password', 'city', 'genres', 'instagram', 'spotify', 'soundcloud', 'mix', 'bio', 'hp']) body[k] = f[k].value;
     try { const r = await api('/api/studio', body); signIn(r.token) }
     catch (err) { f.querySelector('.err').textContent = err.message; busy(b, false) }
   });
@@ -686,6 +688,7 @@ async function djRoute(view, id) {
     return view === 'cal' ? opening(view) : showsView();
   }
   if (me.dj.status !== 'approved') return view === 'me' ? meView() : pendingView();
+  if (!view || view === 'channel') return channelTab();
   if (view === 'team') return artistTeam({ app, token, nav: nav('team'), fee: me.fee });
   if (view === 'show' && id) return controlView(id);
   if (view === 'edit') return editView(id);
@@ -693,13 +696,19 @@ async function djRoute(view, id) {
   if (view === 'setup') return djSetupView();
   return view === 'cal' ? opening(view) : showsView();
 }
+// the owner's front page: followers, invites, what's left to set up and everything the channel can run (channel.js)
+async function channelTab() {
+  app.innerHTML = `${nav('channel')}<div class="empty ld" style="min-height:260px"></div>`;
+  try { const m = await import('./channel.js'); await m.channelView({ app, token, nav: nav('channel'), me, practice, quick: goQuick }) }
+  catch (e) { console.error(e); if (/^(#channel)?$/.test(location.hash)) app.innerHTML = `${nav('channel')}<div class="empty">This page couldn't load. Check your connection, then open it again.</div>` }
+}
 function pendingView() {
   app.innerHTML = `<div class="card" style="max-width:560px;margin:24px auto;text-align:center">
     <div class="avatar" style="margin:0 auto 12px;${me.dj.avatar ? `background-image:url('${esc(me.dj.avatar)}')` : ''}">${me.dj.avatar ? '' : esc((me.dj.name || '?')[0])}</div>
     <h1>Thanks, ${esc(me.dj.name)}!</h1>
-    <p class="steel">Your application is in. Manifest Texas reviews new artists, usually within a day or two. Log back in here to check. Once you're approved you get your stream key and can go live.</p>
+    <p class="steel">Your channel is made. Manifest Texas takes a look at each new one, usually within a day or two. Log back in here to check. After that you get your stream key, your page goes up and you can go live.</p>
     <span class="pill warn">Waiting for approval</span>
-    <div class="sep"></div><a class="btn" href="#me">Add a photo or edit your application</a></div>`;
+    <div class="sep"></div><a class="btn" href="#me">Add a photo and finish your page</a></div>`;
 }
 
 async function meView() {
@@ -716,14 +725,14 @@ async function meView() {
     <div class="kpis"><div class="kpi"><b>${money0(e.gross)}</b><span>Fans paid</span></div><div class="kpi"><b>${money0(e.share)}</b><span>Your share</span></div><div class="kpi"><b>${money0(e.fee)}</b><span>Manifest Texas</span></div></div>
     ${e.shows.length ? e.shows.map(x => `<div class="crowdrow small"><div class="grow"><b>${esc(x.title)}</b><div class="muted">${esc(when(x.startsAt))} · ${x.tickets} tickets · ${x.tips} tips</div></div><b>${money0(x.share)}</b></div>`).join('') : '<p class="muted small">No streams yet.</p>'}
     <p class="fine">Stripe pays your share out to your bank on its normal schedule. Open your payout dashboard to see deposits.</p></div>`;
-  app.innerHTML = `${approved ? nav('me') : ''}<h1>${approved ? 'Payouts & profile' : 'Your application'}</h1>
+  app.innerHTML = `${approved ? nav('me') : ''}<h1>${approved ? 'Payouts & profile' : 'Your channel'}</h1>
   <div class="panelgrid" style="margin-top:14px">
     <div style="display:grid;gap:14px;align-content:start">${payCard}${earnCard}
       ${approved ? `<div class="card"><h2>Your channel</h2><div class="copybox"><code>${esc(location.origin)}/artist/${esc(d.handle)}</code><button class="btn sm" data-copychan>Copy</button></div><p class="fine">Share it in your bio. Fans can follow you there and see when you're live.</p></div>` : ''}
     </div>
     <form class="card" id="pf"><h2>Profile</h2>
       <div class="row" style="margin-bottom:12px"><div class="avatar" id="av" style="${d.avatar ? `background-image:url('${esc(d.avatar)}')` : ''}">${d.avatar ? '' : esc((d.name || '?')[0])}</div><label class="btn sm">Change photo<input type="file" accept="image/*" id="avFile" hidden></label></div>
-      <label class="field"><span>Artist name</span><input type="text" name="name" maxlength="40" value="${esc(d.name)}" required></label>
+      <label class="field"><span>Channel name</span><input type="text" name="name" maxlength="40" value="${esc(d.name)}" required></label>
       ${kindSelect(d.kind || '')}
       <div class="grid2"><label class="field"><span>City</span><input type="text" name="city" maxlength="60" value="${esc(d.city)}"></label><label class="field"><span>Genres</span><input type="text" name="genres" maxlength="80" value="${esc(d.genres)}"></label></div>
       <label class="field"><span>Instagram</span><input type="text" name="instagram" maxlength="40" autocapitalize="none" value="${esc((d.links || {}).instagram || '')}"></label>
@@ -783,7 +792,7 @@ function djSetupView() {
 
 /* ================= artist approvals (admin) ================= */
 async function djsView() {
-  app.innerHTML = `${nav('djs')}<h1>Artists</h1><div id="dv" style="margin-top:14px"><div class="empty">Loading artists…</div></div>`;
+  app.innerHTML = `${nav('djs')}<h1>Channels</h1><div id="dv" style="margin-top:14px"><div class="empty ld" style="min-height:220px"></div></div>`;
   let r;
   try { r = await A('djs') } catch (e) { $('#dv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const by = st => r.djs.filter(d => d.status === st);
@@ -791,27 +800,29 @@ async function djsView() {
   const head = d => `<div class="row" style="align-items:flex-start"><div class="avatar sm" style="${d.avatar ? `background-image:url('${esc(d.avatar)}')` : ''}">${d.avatar ? '' : esc((d.name || '?')[0])}</div><div class="grow"><b>${esc(d.name)}</b> <span class="muted">@${esc(d.handle)}</span><div class="small steel">${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div><div class="small muted">${esc(d.email)}</div></div></div>`;
   const links = d => [d.links.instagram ? `<a class="btn sm" href="https://instagram.com/${encodeURIComponent(d.links.instagram)}" target="_blank">Instagram</a>` : '', d.links.spotify ? `<a class="btn sm" href="${esc(d.links.spotify)}" target="_blank">Spotify</a>` : '', d.links.soundcloud ? `<a class="btn sm" href="${esc(d.links.soundcloud)}" target="_blank">SoundCloud</a>` : '', d.mix ? `<a class="btn sm" href="${esc(d.mix)}" target="_blank">${ic('play')}Listen</a>` : ''].join('');
   $('#dv').innerHTML = `
+  <section ${pend.length ? '' : 'hidden'}><h2>Waiting for your yes ${pend.length ? `<span class="pill warn">${pend.length}</span>` : ''}</h2>
+  <div class="list">${pend.map(d => `<div class="card">${head(d)}${d.bio ? `<p class="small" style="white-space:pre-line">${esc(d.bio)}</p>` : ''}<div class="links">${links(d)}</div><div class="row" style="margin-top:12px"><button class="btn sm primary" data-set="approved" data-dj="${d.id}">Approve</button><button class="btn sm ghost" data-set="rejected" data-dj="${d.id}">Decline</button></div></div>`).join('') || '<p class="muted small">Nobody waiting.</p>'}</div></section>
+  <div data-board style="margin:${pend.length ? 20 : 0}px 0 16px"></div>
   <div class="panelgrid">
     <div class="card"><h2>Your cut</h2><p class="small steel" style="margin-top:-4px">Manifest Texas keeps this share of every artist ticket and tip. The rest goes straight to the artist's bank (and their manager's or agent's cut to theirs) through Stripe Connect. Stripe's card fee comes out of your cut.</p>
       <form id="feeF" class="row"><input type="number" name="fee" min="0" max="50" step="1" value="${esc(r.fee)}" style="max-width:110px"> <span>%</span><button class="btn sm primary">Save</button></form></div>
-    <div class="card"><h2>Bring artists in</h2><p class="small steel" style="margin-top:-4px">Send artists (or their manager) this link to apply. You approve them here. Then add their manager or agent from <b>Team</b>.</p>
+    <div class="card"><h2>Bring people in</h2><p class="small steel" style="margin-top:-4px">Send this link to anyone who should have a channel: artists, crews, venues, promoters. Then add their manager or agent from <b>Team</b>.</p>
       <div class="copybox"><code>${esc(location.origin)}/studio?apply=1</code><button class="btn sm" data-c="${esc(location.origin)}/studio?apply=1">Copy</button></div>
       <p class="fine" style="margin-top:10px">Before artists can get paid, turn on Stripe Connect once: Stripe Dashboard → <b>Connect</b> → <b>Get started</b> → pick <b>Express</b> accounts.</p></div>
     <form class="card" id="pitchF"><h2>Sample show to pitch</h2><p class="small steel" style="margin-top:-4px">A demo show with made-up fans and the money split for the artist, their manager and their agent. Put the artist's name on it and send it.</p>
       <div class="row"><input type="text" name="artist" maxlength="40" placeholder="Artist name" style="flex:1;min-width:0"><button class="btn sm primary">Copy link</button><a class="btn sm" href="/sample" target="_blank" rel="noopener">Open</a></div></form>
   </div>
-  <h2 style="margin-top:18px">Waiting for you ${pend.length ? `<span class="pill warn">${pend.length}</span>` : ''}</h2>
-  <div class="list">${pend.map(d => `<div class="card">${head(d)}${d.bio ? `<p class="small" style="white-space:pre-line">${esc(d.bio)}</p>` : ''}<div class="links">${links(d)}</div><div class="row" style="margin-top:12px"><button class="btn sm primary" data-set="approved" data-dj="${d.id}">Approve</button><button class="btn sm ghost" data-set="rejected" data-dj="${d.id}">Decline</button></div></div>`).join('') || '<p class="muted small">No new applications.</p>'}</div>
-  <h2 style="margin-top:18px">Approved artists</h2>
+  <h2 style="margin-top:18px">Every channel</h2>
   <div class="list">${ok.map(d => `<div class="card">${head(d)}<div class="row small" style="margin-top:8px;gap:6px">${d.payouts === 'ready' ? '<span class="pill ok">Payouts on</span>' : d.payouts === 'started' ? '<span class="pill warn">Payouts in progress</span>' : '<span class="pill">No payouts yet</span>'}${d.earnings ? `<span class="pill count">${d.earnings.streams} streams</span><span class="pill count">Fans paid ${money0(d.earnings.gross)}</span><span class="pill count">Your cut ${money0(d.earnings.fee)}</span>` : ''}</div>
-    <div class="row" style="margin-top:12px"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank">Channel</a><button class="btn sm primary" data-go="#team/${d.id}">Team</button>${d.kind === 'Collective' ? `<button class="btn sm" data-go="#artists/${d.id}">Their artists</button>` : ''}<button class="btn sm" data-reset="${d.id}">Password reset link</button><button class="btn sm ghost" data-set="suspended" data-dj="${d.id}">Pause</button></div></div>`).join('') || '<p class="muted small">None yet.</p>'}</div>
+    <div class="row" style="margin-top:12px"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank">Channel</a><button class="btn sm primary" data-go="#team/${d.id}">Team</button>${d.crew ? `<button class="btn sm" data-go="#artists/${d.id}">Their crew</button>` : ''}<button class="btn sm" data-reset="${d.id}">Password reset link</button><button class="btn sm ghost" data-set="suspended" data-dj="${d.id}">Pause</button></div></div>`).join('') || '<p class="muted small">None yet.</p>'}</div>
   ${off.length ? `<h2 style="margin-top:18px">Declined or paused</h2><div class="list">${off.map(d => `<div class="item"><div class="grow">${head(d)}</div><span class="pill">${d.status === 'suspended' ? 'Paused' : 'Declined'}</span><button class="btn sm" data-set="approved" data-dj="${d.id}">Approve</button></div>`).join('')}</div>` : ''}`;
+  import('./board.js').then(m => { const b = $('[data-board]'); if (b) return m.boardView(b, token) }).catch(e => console.error(e));
   $$('[data-c]').forEach(b => b.addEventListener('click', () => copy(b.dataset.c, 'Link copied')));
   $('#pitchF').addEventListener('submit', e => { e.preventDefault(); const n = e.target.artist.value.trim(); copy(`${location.origin}/sample${n ? '?artist=' + encodeURIComponent(n) : ''}`, 'Sample show link copied') });
   $('#feeF').addEventListener('submit', async e => { e.preventDefault(); try { const x = await A('setfee', { fee: e.target.fee.value }); toast(`Your cut is now ${x.fee}%`) } catch (err) { toast(err.message, true) } });
   $$('[data-set]').forEach(b => b.addEventListener('click', async () => {
     const st = b.dataset.set;
-    if (st !== 'approved' && !confirm(st === 'suspended' ? 'Pause this artist? They and their team get signed out and their upcoming streams are hidden.' : 'Decline this application?')) return;
+    if (st !== 'approved' && !confirm(st === 'suspended' ? 'Pause this channel? They and their team get signed out and their upcoming streams are hidden.' : 'Decline this channel?')) return;
     busy(b, true);
     try { await A('djset', { dj: b.dataset.dj, status: st }); toast(st === 'approved' ? 'Approved. They can log in and go live.' : st === 'suspended' ? 'Paused' : 'Declined'); djsView() } catch (err) { toast(err.message, true); busy(b, false) }
   }));

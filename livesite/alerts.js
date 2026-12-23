@@ -17,19 +17,19 @@ const appToken = ask => window.mtlNative('push', { ask: !!ask }).then(r => (r &&
 const kind = () => window.mtlApp && window.mtlApp.platform === 'android' ? 'fcm' : 'apns';
 
 // What this phone is signed up for: { on, all, show }.
-export async function alertState(slug) {
+export async function alertState(slug, ch) {   // ch: a channel's handle, for every time it goes live
   try {
-    if (native()) { const t = await appToken(false); return t ? await api('/api/ios', { a: kind(), do: 'state', token: t, slug }) : { on: false } }
-    const sub = await current(); if (!sub) return { on: false }; return await api('/api/fan', { a: 'push', do: 'state', sub: sub.toJSON(), slug })
+    if (native()) { const t = await appToken(false); if (t && ch) return await api('/api/channels', { a: 'alert', handle: ch, do: 'state', kind: kind(), token: t }); return t ? await api('/api/ios', { a: kind(), do: 'state', token: t, slug }) : { on: false } }
+    const sub = await current(); if (!sub) return { on: false }; if (ch) return await api('/api/channels', { a: 'alert', handle: ch, do: 'state', sub: sub.toJSON() }); return await api('/api/fan', { a: 'push', do: 'state', sub: sub.toJSON(), slug })
   }
   catch { return { on: false } }
 }
 // Turn alerts on. all: every Manifest Texas show going live. remind: a 15-minute heads-up for this show.
-export async function alertsOn({ all, slug, remind } = {}) {
+export async function alertsOn({ all, slug, remind, ch } = {}) {
   if (native()) {
     const t = await appToken(true);
     if (!t) { toast(kind() === 'fcm' ? 'Alerts are off for Manifest Live. Turn them on in your phone Settings under Apps, Manifest Live, Notifications.' : 'Alerts are off for Manifest Live. Turn them on in Settings → Notifications → Manifest Live.', true); return null }
-    const st = await api('/api/ios', { a: kind(), token: t, all, slug: remind ? slug : undefined });
+    const st = ch ? await api('/api/channels', { a: 'alert', handle: ch, do: 'on', kind: kind(), token: t }) : await api('/api/ios', { a: kind(), token: t, all, slug: remind ? slug : undefined });
     store.set('mtl:alerts', 1);
     return st;
   }
@@ -40,9 +40,14 @@ export async function alertsOn({ all, slug, remind } = {}) {
   const r = await reg(); await navigator.serviceWorker.ready;
   let sub = await r.pushManager.getSubscription();
   if (!sub) { const { key } = await api('/api/fan?a=vapid'); sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) }) }
-  const st = await api('/api/fan', { a: 'push', do: 'on', sub: sub.toJSON(), all, slug, remind: !!remind });
+  const st = ch ? await api('/api/channels', { a: 'alert', handle: ch, do: 'on', sub: sub.toJSON() }) : await api('/api/fan', { a: 'push', do: 'on', sub: sub.toJSON(), all, slug, remind: !!remind });
   store.set('mtl:alerts', 1);
   return st;
+}
+// off for one channel; the phone's other alerts stay on
+export async function chanAlertsOff(ch) {
+  if (native()) { const t = await appToken(false); if (t) await api('/api/channels', { a: 'alert', handle: ch, do: 'off', kind: kind(), token: t }); return }
+  const sub = await current(); if (sub) await api('/api/channels', { a: 'alert', handle: ch, do: 'off', sub: sub.toJSON() });
 }
 export async function alertsOff() {
   if (native()) { const t = await appToken(false); if (t) await api('/api/ios', { a: kind(), do: 'off', token: t }).catch(() => {}); store.del('mtl:alerts'); return }

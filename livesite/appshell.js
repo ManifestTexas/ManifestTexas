@@ -200,7 +200,7 @@ function renderHost() {
 /* ---------- artists (and their teams): apply, log in, or finish an invite ---------- */
 function renderDj() {
   const dj = store.get('mtl:dj'), inv = store.get('mtl:djinv');
-  $('#djBox').innerHTML = `<p class='steel' style='margin:0'>${inv ? 'You have an invite to stream on Manifest Live. Finish signing up to book your show.' : dj ? 'Your Artist Studio: your streams, soundchecks, stream key and payouts.' : 'Stream your shows on Manifest Live: rappers, singers, DJs, bands and comedians. Sell virtual tickets, take tips, and get paid straight to your bank. Managers and agents log in here too.'}</p>
+  $('#djBox').innerHTML = `<p class='steel' style='margin:0'>${inv ? 'You have an invite to stream on Manifest Live. Finish signing up to book your show.' : dj ? 'Your Studio: your followers, streams, soundchecks, stream key and payouts.' : 'Your own page on Manifest Live: go live, sell tickets, take tips and build a following. Artists, DJs, crews, venues and creators. Managers and agents log in here too.'}</p>
     <div class='acts'>${inv ? `<a class='btn primary' href='/studio'>Finish your invite</a>` : dj ? `<a class='btn primary' href='/studio#shows'>Open Artist Studio</a><a class='btn' href='/studio#cal'>${ic('calendar')}Book on my calendar</a>` : `<a class='btn primary' href='/studio?apply=1'>Apply to stream</a><a class='btn' href='/studio'>Artist or team login</a>`}</div>`;
 }
 
@@ -325,3 +325,13 @@ setInterval(() => { if (!document.hidden) tick() }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadKeep(true); renderCreator(); renderHost(); renderDj() } });
 window.addEventListener('online', load);
 window.addEventListener('pageshow', e => { if (e.persisted) load() });
+
+/* ---------- channels: live now, the ones you follow, then the most followed (the rest are on /channels) ---------- */
+async function loadChannels() {
+  try {
+    const { channels = [] } = await api('/api/channels?a=list'), mine = (store.get('mtl:following') || {}).h || {}, box = $('#chanRow'); if (!box || !channels.length) return;
+    box.innerHTML = channels.slice().sort((a, b) => !!b.live - !!a.live || !!mine[b.handle] - !!mine[a.handle]).slice(0, 12).map(c => `<a href='/artist/${encodeURIComponent(c.handle)}' style='flex:0 0 96px;width:96px;text-align:center;text-decoration:none'><span class='avatar ${c.live ? 'live' : ''}' style="display:grid;margin:0 auto 8px;${c.avatar ? `background-image:url('${esc(c.avatar)}')` : ''}">${c.avatar ? '' : esc((c.name || '?')[0])}</span><b style='display:block;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>${esc(c.name)}</b>${c.live ? `<span class='pill live' style='margin-top:4px'>Live</span>` : mine[c.handle] ? `<small class='steel'>Following</small>` : ''}</a>`).join('');
+    $('#chanSec').hidden = false;
+  } catch { }
+}
+loadChannels(); every(60000, loadChannels);

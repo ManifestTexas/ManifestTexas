@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Channels · Manifest Texas Live</title>
+<meta name='description' content='Artists, DJs, crews, venues and creators, each with their own channel on Manifest Texas Live. Follow the ones you like and know when they go live.'>
+<meta name='theme-color' content='#060607'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Texas Live'>
+<meta property='og:title' content='Channels · Manifest Texas Live'>
+<meta property='og:description' content='Artists, DJs, crews, venues and creators, each with their own channel. Follow the ones you like, or start yours.'>
+<meta property='og:url' content='https://manifesttexaslive.com/channels'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/live-v2.jpg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest Texas Live logo'>
+<meta name='twitter:card' content='summary_large_image'>
+<link rel='manifest' href='/manifest.webmanifest'>
+<link rel='icon' href='/assets/img/favicon.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/apple-touch-icon.png'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=c7965be328'>
+<link rel='modulepreload' href='/assets/alerts.js'>
+<link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/follow.js'>
+<link rel='modulepreload' href='/assets/icons.js'>
+<style>
+.chhero { padding: 34px 0 8px; text-align: center; }
+.chhero h1 { margin: 12px 0 10px; font-size: clamp(42px, 12vw, 72px); }
+.chhero p { max-width: 460px; margin: 0 auto; color: var(--steel); }
+#find { max-width: 460px; margin: 22px auto 0; }
+#chips { justify-content: center; margin: 18px 0 20px; }
+@media (max-width: 719px) { #chips { justify-content: flex-start; flex-wrap: nowrap; margin: 18px -16px 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; } #chips::-webkit-scrollbar { display: none; } #chips button { flex: none; white-space: nowrap; } }
+#chl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.chc { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 16px; border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(180deg, rgba(217,185,120,.05), transparent 120px), var(--panel); min-width: 0; }
+.chc.on { border-color: var(--live); }
+.chm { display: flex; align-items: center; gap: 15px; text-decoration: none; min-width: 0; }
+.chm .avatar { flex: none; width: 72px; height: 72px; font-size: 30px; }
+.cht { min-width: 0; } .cht b { display: block; font: 400 25px/1.12 var(--display); letter-spacing: .02em; overflow-wrap: anywhere; } .cht small { display: block; margin-top: 4px; color: var(--steel); font-size: 13.5px; line-height: 1.35; } .cht .chn { color: var(--gold2); }
+.chl { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--steel); font-size: 14px; text-decoration: none; } .chl > .i { flex: none; margin: 0; color: var(--gold); } .chl span:not(.pill) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chl em { flex: none; font-style: normal; color: var(--gold2); font-size: 13px; }
+.chb { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-top: auto; }
+.chstart { margin: 44px 0 10px; padding: 32px 20px 28px; border: 1px solid var(--line2); border-top-color: var(--gold3); border-radius: var(--r); background: radial-gradient(520px 260px at 50% 0, rgba(217,185,120,.1), transparent 75%), var(--panel); text-align: center; }
+.chstart h2 { margin: 10px 0 8px; font-size: clamp(30px, 8vw, 44px); } .chstart > p { max-width: 480px; margin: 0 auto; color: var(--steel); }
+.chgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 26px; margin: 22px auto 24px; max-width: 860px; text-align: left; }
+.chgets div { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 13px; padding: 13px 0; border-top: 1px solid var(--line); } .chgets svg { width: 24px; height: 24px; color: var(--gold); stroke-width: 1.3; margin: 2px 0 0; } .chgets b { display: block; font-weight: 600; } .chgets span { color: var(--steel); font-size: 14px; line-height: 1.45; }
+.foot nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 18px 0 10px; }
+@media (min-width: 720px) { .foot nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/img/logo-manifest-texas-sm.png' width='69' height='30' alt='Manifest Texas'><b>Live</b></a>
+  <div class='grow'></div>
+  <a class='btn sm' href='/studio?apply=1' data-start>Start yours</a>
+</header>
+<main class='wrap'>
+  <section class='chhero'><span class='kick' id='chk'>Channels</span><h1 class='foil'>Channels</h1><p>Artists, DJs, crews, venues and creators, each with their own page. Follow the ones you like and know when they go live.</p>
+    <label class='field' id='find' hidden><span class='sr-only'>Search channels</span><input type='search' id='q' placeholder='Search a name, city or sound' autocomplete='off' autocapitalize='none' enterkeyhint='search'></label></section>
+  <div class='chips' id='chips' role='group' aria-label='Show'></div>
+  <div id='chl'><div class='empty ld' style='min-height:190px;grid-column:1/-1'></div></div>
+  <p style='text-align:center;margin:18px 0 0'><button type='button' class='btn' id='more' hidden>Show more</button></p>
+  <section class='chstart'><span class='kick'>Your turn</span><h2 class='foil'>Start your own channel</h2><p>Your page, your shows, your crowd. Set it up from your phone.</p>
+    <div class='chgets'>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x="2.8" y="6.5" width="12.7" height="11" rx="1.5"/><path d="m15.5 10.8 5.7-3.3v9l-5.7-3.3"/></svg><p style='margin:0'><b>Go live your way</b><span>From your phone, your decks or OBS, with one key that never changes.</span></p></div>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14.5 7v1.8M14.5 11.1v1.8M14.5 15.2V17"/></svg><p style='margin:0'><b>Get paid</b><span>Sell tickets, take tips, and get your share straight to your bank.</span></p></div>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg><p style='margin:0'><b>A VR venue every time</b><span>Every show you stream also plays in our virtual venues.</span></p></div>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.5 5.5H4V7a3.5 3.5 0 0 0 3.7 3.5M16.5 5.5H20V7a3.5 3.5 0 0 1-3.7 3.5M12 14v3.5M8.500 20.5h7M9.500 20.5c0-1.800 1-3 2.500-3s2.500 1.200 2.500 3"/></svg><p style='margin:0'><b>Run more than streams</b><span>Mix competitions with your own judges, production lessons and recording sessions.</span></p></div>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.700 19.700a6.300 6.300 0 0 1 12.600 0M15.600 5.200a3.300 3.300 0 0 1 0 6.200M17.600 14a6.300 6.300 0 0 1 3.700 5.700"/></svg><p style='margin:0'><b>Bring your people</b><span>Put your artists, residents or hosts on the channel, each with their own link.</span></p></div>
+      <div><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.700h-15zM10 20.500a2.100 2.100 0 0 0 4 0"/></svg><p style='margin:0'><b>Grow a following</b><span>Fans follow once and hear from you every time you go live.</span></p></div>
+    </div>
+    <a class='btn primary' href='/studio?apply=1' data-start>Start my channel</a>
+  </section>
+</main>
+<footer class='foot'><div class='wrap'><div class='key' aria-hidden='true'></div>
+  <nav aria-label='More'><a href='/'>Shows</a><a href='/vr'>VR venue</a><a href='/compete'>DJ competitions</a><a href='/artists'>How it works for artists</a><a href='/studio'>Studio</a><a href='/guide'>Streaming guide</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></nav>
+  <p>© Manifest Texas</p></div></footer>
+<script type='module' src='/assets/channels.js?v=5d9ca2bd3b'></script>
+<script type='module' src='/assets/app-mode.js?v=24804a9367'></script>
+</body>
+</html>

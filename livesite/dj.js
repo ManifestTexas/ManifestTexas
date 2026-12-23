@@ -1,8 +1,9 @@
 // An artist's public channel (/artist/handle, and the old /dj/handle): who they are, when they're live, their Spotify and
-// SoundCloud to play right here, and a follow button.
+// SoundCloud to play right here, and the follow button with how many follow them (follow.js).
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
 import { $, api, esc, money, when, toast, busy, share, store, every, modal } from './common.js';
 import { ic } from './icons.js';
+import { followBtn, count, wireFollow } from './follow.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
@@ -43,6 +44,7 @@ function soundcloudPlayer(url, name) {
 }
 const css = document.createElement('style');
 css.textContent = `
+.chfol { display: flex; align-items: center; gap: 16px; margin: 18px 0 14px; color: var(--steel); font-size: 15px; }
 #listen .players { display: grid; gap: 14px; }
 @media (min-width: 860px) { #listen .players.two { grid-template-columns: 1fr 1fr; align-items: start; } }
 #listen iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; }
@@ -93,6 +95,7 @@ function draw(d) {
       <div class="steel">${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div>
     </div>
   </section>
+  <div class="chfol">${followBtn(d.handle, d.name)}${count(d.handle, d.followers)}</div>
   ${d.bio ? `<p class="steel" style="white-space:pre-line;max-width:720px">${esc(d.bio)}</p>` : ''}
   <div class="links">
     ${L.instagram ? btn('https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram') : ''}
@@ -106,21 +109,11 @@ function draw(d) {
   <section class="section" id="upSec"><h2>Upcoming streams</h2><div class="shows" id="upList"></div></section>
   ${players.length ? `<section class="section" id="listen"><h2>Listen</h2><div class="players${players.length > 1 ? ' two' : ''}">${players.join('')}</div></section>` : ''}
   <div id="pastSec"></div>
-  <section class="section" id="follow"><div class="card">
-    <h2 style="font-size:28px">Follow ${esc(d.name)}</h2>
-    <p class="steel" style="margin:6px 0 14px">Get an email when ${esc(d.name)} goes live or drops a new stream.</p>
-    <form class="follow" id="ff"><label class="field"><span>First name</span><input type="text" name="name" maxlength="30" autocomplete="given-name"></label>
-      <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label><button class="btn primary">Follow</button></form>
-    <p class="fine" style="margin:10px 0 0">By following you agree to get emails from Manifest Texas. We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
-  </div></section>`;
-  if (d.kind === 'Collective') crew(d).catch(() => { });
+  <section class="section" id="follow"><div class="card" style="text-align:center"><h2 style="font-size:28px">Don't miss ${esc(d.name)}</h2>
+    <p class="steel" style="margin:6px auto 16px;max-width:420px">Follow and know when they go live.</p>${followBtn(d.handle, d.name)}</div></section>`;
+  if (d.crew) crew(d).catch(() => { });
   $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Texas Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
-  $('#ff').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
-    try { await api('/api/public', { a: 'follow', email: f.email.value, name: f.name.value, dj: d.handle }); f.reset(); toast(`You're following ${d.name}`) }
-    catch (err) { toast(err.message, true) }
-    busy(b, false);
-  });
+  wireFollow();
 }
 
 /* ---------- a collective's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */
