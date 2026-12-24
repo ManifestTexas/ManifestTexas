@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+<title>Manifest Live: Date Night</title>
+<meta name='claude:search' content='A 3D date-night, party and production game for the Manifest Live VR venue. Go solo, pick a date, or run production day: crew members call for gear, you pull the right road case off the truck, place it on stage, sound check at the front-of-house booth, pass the fire marshal, open doors and pack the truck at load-out. The show has lasers, CO2, confetti, pyro, fire spinners, a bar, a smoking patio, VIP bottles and phone games; the sound booth has meters, EQ and your own music. Dark club look in black, silver and gold.'>
+<meta property='og:title' content='Date night · Manifest Live'>
+<meta property='og:description' content='Take a date, or go solo, to a virtual Manifest show: lasers, CO2, pyro, fire spinners, a bar, a smoking patio, VIP bottles and games.'>
+<meta name='theme-color' content='#07060a'>
+<link rel='preconnect' href='https://fonts.googleapis.com'>
+<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+<link href='https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap' rel='stylesheet'>
+<style>
+/* VOICE: late-night show, swagger, a little funny
+   IDEA: a backstage laminate and wristband HUD clipped over a live club night
+   PICTURE: the 3D venue itself: bar, LED wall, beams, crowd, patio, VIP, and your date front and centre
+   COLOUR and TYPE: club black, brushed silver, Manifest gold, warning red; Anton lettering, Barlow UI
+   LAYOUT: full-bleed scene, laminate cards up top, thumb buttons at the bottom, sheets for picks and chat */
+:root{color-scheme:dark;--bg:#07060a;--ink:#f3f3f6;--sil:#c9ccd3;--mut:#a3a6b0;--gold:#d4af37;--gold2:#f4d97c;--red:#ff4d5e;--pan:rgba(13,12,18,.86);--ln:rgba(201,204,211,.2);--disp:Anton,Impact,'Arial Narrow',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+[hidden]{display:none!important}
+.lam{background:var(--pan);border:1px solid var(--ln);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1406;font-weight:700}
+.ghost{border:1px solid var(--ln);background:rgba(255,255,255,.05)}
+.brand{font-family:var(--disp);font-size:15px;color:var(--gold);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id='c' aria-label='3D view of the Manifest Live venue'></canvas>
+
+<style>
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:50;transition:opacity .6s;padding:24px}
+#loading.out{opacity:0;pointer-events:none}
+#loading h1{font:400 clamp(44px,10vw,76px)/1 var(--disp);margin:6px 0 10px;background:linear-gradient(180deg,#fff,var(--sil) 55%,#7d808a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#loading .m{color:var(--mut);margin:0}
+</style>
+<div id='loading'><p class='brand'>Manifest Live</p><h1>Date night</h1><p class='m' id='ldmsg'>Loading the venue…</p></div>
+
+<style>
+#selTitle{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0;pointer-events:none;z-index:5;text-shadow:0 2px 14px #000}
+#selTitle h1{font:400 clamp(34px,8vw,52px)/1.02 var(--disp);margin:4px 0 6px;text-wrap:balance}
+#selTitle .s{margin:0;color:var(--sil);max-width:30ch}
+#select{position:fixed;left:0;right:0;bottom:0;max-height:56vh;display:flex;flex-direction:column;z-index:6;border-radius:22px 22px 0 0;border-bottom:0}
+.sel-body{overflow-y:auto;padding:14px 16px 6px;overscroll-behavior:contain}
+.row{margin:0 0 12px}
+.lbl{margin:0 0 6px;font-weight:700;font-size:14px;color:var(--sil)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-weight:600;font-size:15px;line-height:1.1;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.chip small{font-weight:400;font-size:13px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--gold);color:#16120a;border-color:var(--gold)}.chip[aria-pressed=true] small{color:#3a2f10}
+.sw{width:44px;height:44px;border-radius:50%;padding:5px;border:2px solid transparent}
+.sw::before{content:'';display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sw[aria-pressed=true]{border-color:var(--gold2)}
+.namebox{display:flex;gap:8px}.namebox input{flex:1;height:44px;border-radius:12px;border:1px solid var(--ln);background:#0e0d13;color:var(--ink);font:600 16px Barlow,sans-serif;padding:0 12px}
+.sel-foot{display:flex;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--ln)}
+.sel-foot .ghost{flex:none;padding:0 18px;height:52px;border-radius:14px;font-weight:600}
+.sel-foot .gold{flex:1;height:52px;border-radius:14px;font:400 22px/1 var(--disp)}
+#bSelectVR{margin:0 16px 12px;height:46px;border-radius:14px;font-weight:600}
+.sel-foot .ghost{padding:0 14px}
+#backVR{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:7;min-height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--ln);background:rgba(0,0,0,.55)}
+@media (min-width:900px){#backVR{right:414px}}
+@media (min-width:900px){#select{top:0;right:0;left:auto;width:400px;max-height:none;border-radius:0;border-right:0;border-top:0}#selTitle{right:400px;padding-left:40px;padding-top:36px}}
+</style>
+<div id='selTitle' hidden><p class='brand'>Manifest Live</p><h1>Date night</h1><p class='s'>Pick who you're bringing to the show, then hit Select. Or go solo.</p></div>
+<a id='backVR' href='/vr' hidden>VR venue</a>
+<section id='select' class='lam' hidden aria-label='Pick your date'>
+ <div class='sel-body' id='selBody'></div>
+ <button id='bSelectVR' class='ghost' hidden>Select and enter VR</button>
+ <button id='bProd' class='ghost'>Production day<small>Load in, sound check, run doors, load out</small></button>
+ <div class='sel-foot'><button id='bShuffle' class='ghost'>Shuffle</button><button id='bSolo' class='ghost'>Go solo</button><button id='bSelect' class='gold'>Select</button></div>
+</section>
+
+<style>
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;z-index:5;pointer-events:none}
+#hud .lam{pointer-events:auto;padding:10px 12px}
+#dcard{width:min(250px,54vw)}
+.who{display:flex;gap:10px;align-items:center}
+#face{width:38px;height:38px;flex:none}
+.who b{display:block;font:400 20px/1.05 var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;width:80%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:inherit;transition:width .25s}
+.meter.low i{background:linear-gradient(90deg,#b3122a,var(--red))}
+.need{display:grid;grid-template-columns:4.6em 1fr;align-items:center;gap:8px;font-size:13px;color:var(--sil);margin-top:4px}
+.need b{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.need i{display:block;height:100%;width:50%;background:var(--sil);transition:width .25s}
+.need.low{color:#ffb0b8}.need.low i{background:var(--red);animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.35}}
+#soloRow .sb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#soloRow button{min-height:40px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:600}
+#rcard{display:flex;flex-direction:column;gap:6px;max-width:42vw}
+.live{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.4s infinite;flex:none}
+#timer{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--gold2)}
+#here{font-size:13px;color:var(--sil)}
+.tools{display:flex;flex-direction:column;gap:4px}
+.tools button{min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--ln);font-size:13px;font-weight:600;background:rgba(255,255,255,.04)}
+.tools button[aria-pressed=true]{background:var(--gold);color:#16120a;border-color:var(--gold)}
+claude-share{--claude-color:var(--ink);--claude-background:rgba(255,255,255,.04);--claude-radius:10px;--claude-height:40px;--claude-font-family:Barlow,sans-serif}
+.tools a{min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--ln);font-size:13px;font-weight:600;background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none;display:flex;align-items:center;justify-content:center}
+claude-share:not(:defined),claude-people:not(:defined){display:none}
+#host{font-size:13px;font-weight:700;color:#16120a;background:var(--gold2);border-radius:8px;padding:2px 8px;text-align:center}
+</style>
+<header id='hud' hidden>
+ <div class='lam' id='dcard'>
+  <div class='who'><svg id='face' viewBox='0 0 40 40' aria-hidden='true'><circle cx='20' cy='20' r='18' fill='#1b1a22' stroke='#d4af37' stroke-width='2'/><circle cx='14' cy='16' r='2.4' fill='#f3f3f6'/><circle cx='26' cy='16' r='2.4' fill='#f3f3f6'/><path id='mouth' d='M12 24 Q20 31 28 24' fill='none' stroke='#f3f3f6' stroke-width='2.6' stroke-linecap='round'/></svg><div><b id='dname'>Sofia</b><small id='dstat'>Vibing</small></div></div>
+  <div id='moodM' class='meter' role='meter' aria-label='Mood' aria-valuemin='0' aria-valuemax='100'><i id='moodI'></i></div>
+  <div id='needs'>
+   <div class='need' id='n-thirst'><span>Drink</span><b><i></i></b></div>
+   <div class='need' id='n-bladder'><span>Comfort</span><b><i></i></b></div>
+   <div class='need' id='n-fun'><span>Fun</span><b><i></i></b></div>
+  </div>
+  <div id='soloRow' hidden><div class='sb'><button class='ghost' id='bRun'>Run it back</button><button class='ghost' id='bNew'>New date</button><button class='gold' id='bOut' hidden>Load out</button></div></div>
+ </div>
+ <div class='lam' id='rcard'>
+  <div class='live'><span class='dot'></span><span>Live</span><span id='timer'>4:00</span></div>
+  <div id='here' hidden></div>
+  <div id='host' hidden>Host</div>
+  <div class='tools'><button id='bMovie' aria-pressed='false'>Movie cam</button><button id='bSound' aria-pressed='true'>Sound on</button><button id='bBooth'>Sound booth</button><button id='bVR' hidden>Enter VR</button><a id='bLeave' href='/vr' hidden>VR venue</a><claude-share></claude-share></div>
+ </div>
+</header>
+
+<style>
+#acts{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 8px calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:linear-gradient(0deg,rgba(5,4,8,.9),transparent)}
+#acts button{position:relative;min-height:56px;border-radius:15px;background:var(--pan);border:1px solid var(--ln);padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#acts b{font:400 18px/1 var(--disp)}
+#acts small{font-size:13px;color:var(--mut);line-height:1.1;text-align:center}
+#acts button:disabled{opacity:.45}
+#acts em{position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);display:none}
+#acts button.need em{display:block}#acts button.need{border-color:rgba(255,77,94,.75)}
+@media (min-width:760px){#acts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);left:50%;right:auto;transform:translateX(-50%);width:min(900px,100%)}}
+</style>
+<nav id='acts' hidden aria-label='Actions'>
+ <button data-a='drink'><em></em><b>Drinks</b><small>Bar</small></button>
+ <button data-a='rest'><em></em><b>Restroom</b><small id='restSub'>Walk them</small></button>
+ <button data-a='dance'><em></em><b>Dance</b><small>On beat</small></button>
+ <button data-a='watch'><b>Watch</b><small>Floor</small></button>
+ <button data-a='patio'><b id='patioLbl'>Patio</b><small id='patioSub'>Smoke, chat</small></button>
+ <button data-a='vip'><b>VIP</b><small>Bottles</small></button>
+ <button data-a='cup'><em></em><b>Cup</b><small>Toss, throw</small></button>
+ <button data-a='games'><em></em><b>Games</b><small>Light show</small></button>
+</nav>
+
+<style>
+#bubble{position:fixed;left:0;top:0;z-index:4;max-width:min(240px,62vw);padding:8px 12px 9px;border-radius:14px;background:#fbfbfd;color:#121116;font-weight:600;font-size:15px;line-height:1.25;pointer-events:none;transform:translate(-50%,-100%);opacity:0;transition:opacity .2s}
+#bubble.on{opacity:1}
+#bubble::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fbfbfd}
+#bubble b{display:block;font-size:13px;color:#8a6a12}
+#cine{position:fixed;inset:0;pointer-events:none;z-index:7}
+.lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .6s ease}
+.lb.t{top:0}.lb.b{bottom:0}
+#cine.on .lb{height:12vh}
+#cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2.2vh);padding:0 6vw;text-align:center;opacity:0;transition:opacity .35s;text-shadow:0 2px 10px #000}
+#cine.on #cap{opacity:1}
+#capWho{display:block;color:var(--gold2);font-weight:700;font-size:14px}
+#capTxt{margin:2px 0 0;font:400 clamp(20px,4.6vw,30px)/1.15 var(--disp);text-wrap:balance}
+#capSub{display:block;color:var(--sil);font-size:15px;margin-top:4px}
+#skip{position:absolute;top:calc(env(safe-area-inset-top) + 2vh);right:14px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ln);background:rgba(0,0,0,.55);font-weight:600;opacity:0;pointer-events:none;transition:opacity .4s}
+#cine.on #skip{opacity:1;pointer-events:auto}
+</style>
+<div id='bubble' aria-live='polite'><b id='bname'></b><span id='btext'></span></div>
+<div id='cine'><i class='lb t'></i><i class='lb b'></i><div id='cap'><b id='capWho'></b><p id='capTxt'></p><span id='capSub'></span></div><button id='skip'>Skip</button></div>
+
+<style>
+#dance{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 28px);cursor:pointer;touch-action:manipulation;background:linear-gradient(0deg,rgba(5,4,8,.72),transparent 45%);user-select:none;-webkit-user-select:none}
+#ring{position:relative;width:120px;height:120px;border-radius:50%;border:4px solid var(--gold2);display:grid;place-items:center;box-shadow:0 0 24px rgba(212,175,55,.5)}
+#pulse{position:absolute;inset:-4px;border-radius:50%;border:3px solid #fff}
+#dl{font:400 32px/1 var(--disp)}
+#judge{margin:30px 0 0;font:400 28px/1 var(--disp);min-height:28px}
+#judge.p{color:var(--gold2)}#judge.m{color:var(--red)}
+#combo{margin:4px 0 0;font-weight:700;color:var(--gold2);min-height:22px}
+#dance .h{margin:4px 0 0;color:var(--sil)}
+#menu{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:8;padding:14px;max-width:540px;margin:0 auto;max-height:72vh;overflow-y:auto}
+#menu h3{margin:0 0 8px;font:400 24px/1.1 var(--disp);text-wrap:balance}
+#mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mlist .mh{grid-column:1/-1;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--mut)}
+#mlist button{min-height:58px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;font-weight:600;line-height:1.2}
+#mlist small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.glass{width:20px;height:28px;flex:none;border-radius:3px 3px 8px 8px;background:linear-gradient(0deg,var(--c) 70%,rgba(255,255,255,.22) 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+</style>
+<div id='dance' hidden><div id='ring'><i id='pulse'></i><span id='dl'>16</span></div><p id='judge'>Get ready</p><p id='combo'></p><p class='h'>Tap anywhere on the beat</p></div>
+<div id='menu' class='lam' hidden><h3 id='mtitle'>Order</h3><div id='mlist'></div></div>
+
+<style>
+#chat{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:8;max-height:60vh;display:flex;flex-direction:column;padding:12px;max-width:560px;margin:0 auto}
+.ch-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch-h b{font:400 22px/1 var(--disp)}.ch-h small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.ch-h .ghost{min-height:40px;padding:0 14px;border-radius:12px;font-weight:600;flex:none}
+#chPeople{margin:10px 0 6px}#chPeople .chip{min-height:40px;font-size:14px;flex-direction:row;gap:6px}
+#chPeople .chip i{font-style:normal;font-size:13px;color:var(--mut)}#chPeople .chip[aria-pressed=true] i{color:#3a2f10}
+#chActs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#chActs button{min-height:40px;padding:0 12px;border-radius:12px;font-weight:600;font-size:14px}
+#chLog{list-style:none;margin:0;padding:6px 0;overflow-y:auto;flex:1;min-height:70px;display:flex;flex-direction:column;gap:4px;font-size:15px;border-top:1px solid var(--ln)}
+#chLog b{margin-right:6px}#chLog .live b{color:var(--gold2)}#chLog .npc b{color:var(--sil)}#chLog .me b{color:#9fd8ff}#chLog .sys{color:var(--mut);font-style:italic}
+#chLog em{font-style:normal;font-size:13px;color:var(--mut);border:1px solid var(--ln);border-radius:6px;padding:0 4px;margin-right:6px}
+#chLog .live em{color:var(--gold2);border-color:rgba(244,217,124,.5)}
+#chQuick{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+#chQuick button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;font-size:14px}
+#chForm{display:flex;gap:6px;margin-top:4px}
+#chForm input{flex:1;height:44px;border-radius:12px;border:1px solid var(--ln);background:#0e0d13;color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px}
+#chForm button{padding:0 16px;border-radius:12px;height:44px}
+.ch-me{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.ch-me input{width:9em;height:36px;border-radius:9px;border:1px solid var(--ln);background:#0e0d13;color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px}
+.ch-me button{min-height:36px;padding:0 10px;border-radius:9px;font-size:13px}
+#offerBox{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 190px);z-index:11;padding:14px;width:min(360px,92vw);text-align:center}
+#offerBox p{margin:0 0 10px;font-weight:600}#offerBox div{display:flex;gap:8px;justify-content:center}#offerBox button{min-height:44px;padding:0 18px;border-radius:12px}
+</style>
+<section id='chat' class='lam' hidden aria-label='Smoking patio chat'>
+ <div class='ch-h'><div><b>Smoking patio</b><small id='chCount'>Out here: 5</small></div><claude-people></claude-people><button id='chHide' class='ghost'>Hide</button></div>
+ <div id='chPeople' class='chips'></div>
+ <div id='chActs' hidden><button class='ghost' data-o='cig'>Offer a cigarette</button><button class='ghost' data-o='cigar'>Offer a cigar</button></div>
+ <ol id='chLog'></ol>
+ <div id='chQuick'></div>
+ <form id='chForm'><input id='chIn' maxlength='140' placeholder='Say something to the patio' autocomplete='off' aria-label='Chat message'><button class='gold'>Send</button></form>
+ <div class='ch-me'>Chatting as <input id='nickIn' maxlength='18' aria-label='Your name at the show'><button class='ghost' id='bLook'>Shuffle my look</button></div>
+</section>
+<div id='offerBox' class='lam' hidden><p id='offerTxt'></p><div><button id='offYes' class='gold'>Accept</button><button id='offNo' class='ghost'>No thanks</button></div></div>
+
+<style>
+#game{position:fixed;inset:0;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(0deg,rgba(5,4,8,.55),transparent 38%)}
+#gcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:560px;margin:0 auto}
+.g-top .gt{flex:1}
+.g-top b{display:block;font:400 22px/1.05 var(--disp)}.g-top small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.25}
+.g-sc{text-align:right;flex:none}.g-sc b{color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-top button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;flex:none}
+#gJudge{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 96px);margin:0;text-align:center;font:400 30px/1 var(--disp);pointer-events:none;text-shadow:0 2px 12px #000}
+#gJudge.p{color:var(--gold2)}#gJudge.m{color:var(--red)}
+#gHint{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);margin:0;text-align:center;color:var(--sil);font-size:15px;pointer-events:none;text-shadow:0 2px 10px #000}
+#pads{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 50px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:0 auto}
+#pads button{min-height:86px;border-radius:18px;border:1px solid var(--ln);background:var(--pan);color:var(--c);font:400 22px/1 var(--disp);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .08s}
+#pads button:active{transform:scale(.94)}
+#pads button.cue{background:var(--c);color:#111;border-color:var(--c);box-shadow:0 0 26px var(--c)}
+</style>
+<section id='game' hidden aria-label='Mini-game'><canvas id='gcv'></canvas>
+ <div class='lam g-top'><div class='gt'><b id='gTitle'>Games</b><small id='gSub'></small></div><div class='g-sc'><b id='gScore'>0</b><small id='gLeft'></small></div><button id='gQuit' class='ghost'>Done</button></div>
+ <p id='gJudge' aria-live='polite'></p><div id='pads' hidden></div><p id='gHint'></p></section>
+
+<style>
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 170px);transform:translate(-50%,8px);z-index:9;background:var(--pan);border:1px solid var(--ln);padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#end{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(4,3,7,.5)}
+.endc{width:min(440px,100%);padding:22px 20px;text-align:center;max-height:92vh;overflow-y:auto}
+.endc .k{margin:0;color:var(--gold2);font-weight:700;font-size:14px}
+.endc h2{margin:4px 0 6px;font:400 clamp(30px,7vw,42px)/1.05 var(--disp);text-wrap:balance}
+.endc .s{margin:0 0 8px;color:var(--sil)}
+#stars{font-size:28px;letter-spacing:4px;color:#3a3a44;margin:2px 0 10px}#stars .on{color:var(--gold2)}
+#eStats{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0 0 16px;text-align:left;font-size:15px}
+#eStats dt{color:var(--mut)}#eStats dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ebtn{display:grid;gap:8px}.ebtn button{min-height:50px;border-radius:14px;font-weight:700}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;z-index:20;transition:opacity .35s}
+</style>
+<div id='toast' role='status'></div>
+<section id='end' hidden><div class='lam endc'><p class='k' id='eKick'></p><h2 id='eTitle'></h2><p class='s' id='eSub'></p><div id='stars' aria-label='Rating'></div><dl id='eStats'></dl><div class='ebtn' id='eBtns'></div></div></section>
+<div id='flash'></div>
+<div id='fade'></div>
+
+<style>
+#bProd{margin:0 16px 10px;min-height:52px;border-radius:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+#bProd small{font-weight:400;font-size:13px;color:var(--mut)}
+#prod{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;z-index:6;padding:10px 12px;max-width:560px;margin:0 auto;max-height:44vh;overflow-y:auto}
+.p-h{display:flex;align-items:center;gap:8px}.p-h>div:first-child{flex:1}
+.p-h b{display:block;font:400 22px/1.05 var(--disp)}
+.p-h small{display:block;color:var(--gold2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.p-h button{min-height:40px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;flex:none}
+#pCalls{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#pCalls li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--ln);font-size:14px;color:var(--sil)}
+#pCalls li.go{border-color:rgba(244,217,124,.7)}
+#pCalls i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:400 16px/1 var(--disp);font-style:normal;color:#16120a;background:var(--c,#d4af37)}
+#pCalls small{display:block;color:var(--mut);font-size:13px}
+#pCalls q{display:block;font-weight:600;line-height:1.3;color:var(--ink)}
+#pCalls span{display:block;font-size:13px;color:var(--gold2);margin-top:2px}
+#pbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 8px calc(env(safe-area-inset-bottom) + 12px);z-index:6;background:linear-gradient(0deg,rgba(5,4,8,.9),transparent)}
+#pbar button{min-height:56px;border-radius:15px;background:var(--pan);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pbar b{font:400 18px/1 var(--disp)}#pbar small{font-size:13px;color:var(--mut);line-height:1.1;text-align:center}
+#pbar button.hot{border-color:var(--gold);box-shadow:0 0 18px rgba(212,175,55,.45)}
+#pbar button:disabled{opacity:.45}
+@media (min-width:760px){#pbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%)}}
+#psheet{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9;padding:14px;max-width:540px;margin:0 auto;max-height:72vh;overflow-y:auto}
+#psheet h3{margin:0 0 4px;font:400 24px/1.1 var(--disp);text-wrap:balance}
+#psS{margin:0 0 10px;color:var(--sil);font-size:15px}
+#psL{display:grid;gap:8px}
+#psL button,#psL .ptip{min-height:52px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;font-weight:600;line-height:1.25}
+#psL .ptip{font-weight:400;font-size:15px;border-left:3px solid var(--gold)}
+#psL small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+#psL .sten{flex:none;min-width:88px;padding:6px 8px;border-radius:6px;background:#16151b;border:1px solid #3a3940;font:400 15px/1.1 var(--disp);letter-spacing:.04em;color:#f3f3f6;text-align:center}
+#psL .x{justify-content:center;color:var(--sil)}
+#tipc{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:8;max-width:520px;margin:0 auto;padding:12px 14px;border-color:rgba(212,175,55,.75);cursor:pointer}
+#tipc b{display:block;color:var(--gold2);font-size:13px;font-weight:700}
+#tipc p{margin:2px 0 0;font-size:15px;line-height:1.35}
+#tipc.bad{border-color:rgba(255,77,94,.8)}#tipc.bad b{color:#ff8a96}
+#booth{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 56px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:9;max-width:560px;margin:0 auto;overflow-y:auto;padding:12px 14px;overscroll-behavior:contain}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bh>div{flex:1}
+.bh b{display:block;font:400 24px/1.05 var(--disp)}.bh small{display:block;color:var(--mut);font-size:13px}
+.bh button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;flex:none}
+#bCheck{padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.45);margin-bottom:10px}
+#bStep{margin:0;font-weight:700;color:var(--gold2);font-size:14px}#bInstr{margin:2px 0 0;font-size:15px}
+.bch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.bch button{min-height:46px;border-radius:10px;border:1px solid var(--ln);background:#16151b;font-weight:700;font-size:14px}
+.bch button.lit{background:var(--gold);color:#16120a}
+#bMeter{display:block;width:100%;height:150px;border-radius:12px;background:#09080c;border:1px solid var(--ln)}
+.bfad{display:grid;gap:4px;margin:10px 0 0}
+.bfad label,.beq label{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4.4em;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.bfad output,.beq output{text-align:right;font-variant-numeric:tabular-nums;color:var(--gold2);font-size:13px;white-space:nowrap}
+#booth input[type=range]{width:100%;height:32px;accent-color:#d4af37}
+.blbl{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--mut)}
+.beq{display:grid;gap:0}
+.bseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bseg button{min-height:44px;padding:0 4px;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-weight:600;font-size:13px;line-height:1.1}
+.bseg button[aria-pressed=true]{background:var(--gold);color:#16120a;border-color:var(--gold)}
+#bSrcBody{margin-top:8px;display:grid;gap:8px}
+#bSrcBody .r2{display:flex;gap:6px}
+#bSrcBody input[type=url]{flex:1;height:44px;border-radius:10px;border:1px solid var(--ln);background:#0e0d13;color:var(--ink);font:16px Barlow,sans-serif;padding:0 10px}
+#bSrcBody button,#bSrcBody .fbtn{min-height:44px;padding:0 14px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#bSrcBody .fbtn{position:relative;overflow:hidden;cursor:pointer}
+#bSrcBody .fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#bSrcBody iframe{width:100%;border:0;border-radius:12px;background:#000}
+#bSrcBody p{margin:0;font-size:14px;color:var(--sil)}
+#bSrcBody a{color:var(--gold2)}
+.bnote{margin:10px 0 2px;font-size:13px;color:var(--mut)}
+</style>
+<section id='prod' class='lam' hidden aria-label='Production day'>
+ <div class='p-h'><div><b id='pPhase'>Load-in</b><small id='pClock'>2:00 PM</small></div><button id='pTipsB' class='ghost'>Tips <span id='pTipsN'>0</span></button><button id='pQuit' class='ghost'>Leave</button></div>
+ <ol id='pCalls' aria-live='polite'></ol>
+</section>
+<nav id='pbar' hidden aria-label='Production actions'>
+ <button data-p='grab'><b>Grab</b><small id='pGrabS'>From the truck</small></button>
+ <button data-p='place'><b>Place</b><small id='pPlaceS'>Set it down</small></button>
+ <button data-p='again'><b>Again?</b><small>Repeat the call</small></button>
+ <button data-p='booth'><b>Booth</b><small id='pBoothS'>Sound check</small></button>
+ <button data-p='marshal'><b>Marshal</b><small>Walkthrough</small></button>
+ <button data-p='doors'><b>Doors</b><small>Open up</small></button>
+ <button data-p='strap'><b>Strap</b><small>Close the truck</small></button>
+</nav>
+<section id='psheet' class='lam' hidden><h3 id='psT'></h3><p id='psS'></p><div id='psL'></div></section>
+<aside id='tipc' class='lam' hidden role='status'><b id='tipH'>Pro tip</b><p id='tipT'></p></aside>
+<section id='booth' class='lam' hidden aria-label='Sound booth'>
+ <div class='bh'><div><b>Front of house</b><small id='bSub'>Sound booth: levels, EQ and your music</small></div><button id='bDone' class='ghost'>Done</button></div>
+ <div id='bCheck' hidden><p id='bStep'></p><p id='bInstr'></p><div id='bCh' class='bch'><button data-c='0'>CDJ 1</button><button data-c='1'>CDJ 2</button><button data-c='2'>DJ mic</button><button data-c='3'>Aux</button></div></div>
+ <canvas id='bMeter' aria-label='Level meters, room level and analyzer'></canvas>
+ <div class='bfad'>
+  <label>Trim<input type='range' id='rTrim' min='-24' max='12' step='1' value='0'><output id='oTrim'>0 dB</output></label>
+  <label>Master<input type='range' id='rMast' min='-40' max='6' step='1' value='0'><output id='oMast'>0 dB</output></label>
+ </div>
+ <p class='blbl'>EQ</p><div id='bEq' class='beq'></div>
+ <p class='blbl'>Play from</p>
+ <div class='bseg' id='bSrc'><button data-s='house' aria-pressed='true'>House DJ</button><button data-s='file' aria-pressed='false'>My file</button><button data-s='spotify' aria-pressed='false'>Spotify</button><button data-s='sc' aria-pressed='false'>SoundCloud</button></div>
+ <div id='bSrcBody'></div>
+ <p class='bnote'>Meters, EQ and the room level read the house set and your own files. Spotify and SoundCloud play through their own players, so their sound skips the desk. Spotify plays full songs on a computer signed in to Spotify Premium; phones get 30-second previews.</p>
+</section>
+
+<script src='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'></script>
+<script>
+(()=>{const N=['g1','g2','g3','g4','g5','g6','p1','p2'],P=N.map(n=>fetch('/vr/date/'+n+'.js?v=5').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}));
+ Promise.all(P).then(a=>{const base=a.slice(0,6).join(''),cut=base.lastIndexOf('/*DBG*/'),s=document.createElement('script');s.text=base.slice(0,cut)+a.slice(6).join('')+base.slice(cut);document.body.append(s)}).catch(()=>{const m=document.getElementById('ldmsg');if(m)m.textContent=`Couldn't load the venue. Check your connection and reload.`})})();
+</script>
+</body>
+</html>
