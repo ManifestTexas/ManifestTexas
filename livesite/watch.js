@@ -199,7 +199,7 @@ function enterStage() {
           ${show.waves && !isHost() ? '<button class="btn" id="waveBtn">' + ic('hand') + 'Wave to the venue</button>' : ''}
           ${isHost() ? '<button class="btn" id="editShowBtn">' + ic('edit') + 'Edit show</button>' : ''}
           ${show.dj && show.dj.handle && !isHost() ? followBtn(show.dj.handle, show.dj.name) : ''}
-          ${!isHost() ? '<button class="btn" id="bringBtn">' + ic('users') + 'Bring a friend</button>' : ''}
+          ${!isHost() ? '<button class="btn" id="bringBtn">' + ic('users') + 'Bring a friend</button><button class="btn" data-post>' + ic('camera') + 'Post</button>' : ''}
           <button class="btn" id="shareBtn">${ic('share')}Share</button>
           ${v && !isVip() ? '<button class="btn vip" id="upBtn">' + ic('vip') + 'Go VIP</button>' : ''}
           ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button>' : ''}
@@ -225,7 +225,7 @@ function enterStage() {
           <form id="chatForm"><input type="text" id="chatIn" maxlength="200" placeholder="Send a message" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="submit">Chat</button></form>
         </div>
       </div>
-      <div class="pane hidden" id="pane-crowd"><div class="crowdpane" id="crowdBody"><p class="muted">Counting the crowd…</p></div></div>
+      <div class="pane hidden" id="pane-crowd"><div class="crowdpane"><div id="crowdPics"></div><div id="crowdBody"><p class="muted">Counting the crowd…</p></div></div></div>
       <div class="pane hidden" id="pane-vip"><div class="crowdpane" id="vipBody"></div></div>
     </aside>
     ${aboutHtml('mob')}

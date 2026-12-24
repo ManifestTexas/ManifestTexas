@@ -14,6 +14,7 @@ async function main() {
     <h1 style='margin:14px 0 2px'>${esc(who)}</h1>
     <p class='steel' style='margin:0'>${esc(s.title && s.title !== s.artist ? s.title + ' · ' : '')}Clipped by ${esc(c.by)} · ${esc(when(new Date(c.at).toISOString()))}</p>
     <div class='row' style='margin-top:14px;gap:10px;flex-wrap:wrap'><button class='btn' id='sh'>Share</button>
+      <a class='btn' href='/friends#clip/${id}'>Post on Manifest</a>
       <a class='btn vip' href='/watch/${encodeURIComponent(s.slug)}'>${s.status === 'live' ? ic('dot') + 'Watch it live now' : s.status === 'ended' ? 'Watch the show' : 'Get tickets'}</a></div></div>`;
   $('#sh').addEventListener('click', () => share(`${who} on Manifest Live`, location.href));
   const box = $('#cp');

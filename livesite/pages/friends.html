@@ -3,8 +3,8 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
-<title>Friends · Manifest Live</title>
-<meta name='description' content='Your own page, your friends, chat, and one tap to walk into a show together on Manifest Live.'>
+<title>Manifest Social</title>
+<meta name='description' content='Photos, stories and shows with your friends. A page of your own, and one tap to walk into a show together on Manifest Live.'>
 <meta name='theme-color' content='#060607'>
 <meta property='og:type' content='website'>
 <meta property='og:site_name' content='Manifest Live'>
@@ -20,27 +20,21 @@
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=cac87a6556'>
+<link rel='stylesheet' href='/assets/app.css?v=4c4e7a5c42'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
+<link rel='modulepreload' href='/assets/social.js'>
 <style>
 html, body { height: 100%; margin: 0; background: #060607; overscroll-behavior: none; }
 body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-.top { flex: none; }
-.toast { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: auto; transform: translateX(-50%) translateY(-14px); }
+.toast { top: auto; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 #fr { flex: 1; min-height: 0; padding: 0; margin: 0; max-width: none; }
 </style>
 </head>
 <body>
-<header class='top'>
-  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/channels'>Channels</a>
-  <a class='btn sm' href='/vr'>Venue</a>
-</header>
 <main id='fr' data-page></main>
 <noscript><p style='padding:24px;text-align:center'>Turn on JavaScript to see your friends.</p></noscript>
-<script type='module' src='/assets/friends.js?v=2ff297e2b9'></script>
-<script type='module' src='/assets/app-mode.js?v=29980a6d47'></script>
+<script type='module' src='/assets/friends.js?v=ff2d79b5be'></script>
+<script type='module' src='/assets/app-mode.js?v=94475dc422'></script>
 </body>
 </html>

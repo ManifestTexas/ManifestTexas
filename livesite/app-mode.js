@@ -107,7 +107,7 @@ if (isApp()) {
   if (onWatch) { setTimeout(showBar, 4000); setTimeout(showBar, 15000) }
 }
 
-/* ---------- the app's tab bar: Home, Calendar, Friends, and the Artist Studio or control room ---------- */
+/* ---------- the app's tab bar: Home, Calendar, Social, and the Artist Studio or control room ---------- */
 // Calendar opens the booking calendar (open nights, soundchecks, set times) for a DJ or the host, and the show calendar for fans.
 const SVG = d => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${d}</svg>`;
 const ICONS = {
@@ -127,7 +127,7 @@ function tabBar() {
   const tabs = [
     ['home', onApp ? '#home' : '/app', 'Home'],
     ['cal', who === 'host' ? '/admin#cal' : who === 'dj' ? '/studio#cal' : onApp ? '#calendar' : '/app#calendar', 'Calendar'],
-    ['friends', '/friends', 'Friends'],
+    ['friends', '/friends', 'Social'],
     who === 'host' ? ['host', '/admin#shows', 'Control room'] : who === 'dj' ? ['dj', '/studio#shows', 'Studio'] : ['dj', '/studio', 'For artists']
   ];
   let bar = $('.tabbar');

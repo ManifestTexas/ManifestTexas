@@ -112,7 +112,7 @@ async function clipIt(b) {
     const p = player(), pdt = p && p.currentPdt instanceof Date ? p.currentPdt.getTime() : 0;
     const r = await F({ a: 'clip', pass: pass(), end: pdt || undefined });
     const url = location.origin + r.url;
-    modal(`<h2>Clipped</h2><p class='steel'>The last 30 seconds, ready to share. It takes a few seconds to be playable.</p><div class='copybox'><code>${esc(url)}</code></div><div class='row' style='margin-top:12px'><button class='btn vip' data-share>Share</button><a class='btn' href='${esc(r.url)}' target='_blank'>Watch</a></div>`, {
+    modal(`<h2>Clipped</h2><p class='steel'>The last 30 seconds, ready to share. It takes a few seconds to be playable.</p><div class='copybox'><code>${esc(url)}</code></div><div class='row' style='margin-top:12px'><button class='btn vip' data-close data-post='${esc(r.url.split('/').pop())}'>Post it</button><button class='btn' data-share>Share</button><a class='btn' href='${esc(r.url)}' target='_blank'>Watch</a></div>`, {
       onOpen: (sh) => sh.querySelector('[data-share]').addEventListener('click', () => share('My clip from ' + (document.title || 'Manifest Live'), url))
     });
   } catch (x) { toast(x.message, true) }
