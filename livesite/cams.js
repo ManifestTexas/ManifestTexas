@@ -21,7 +21,7 @@ let cams = [], locked = 0, strip = null, sig = '', timer = null, stopped = false
 let view = null, openId = '', openPid = '', tear = null, camSound = false, mainWasMuted = null, wideTimer = null;
 const srcKey = s => (s && (s.playbackId || s.url)) || '';
 const dur = sec => { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)} min` };
-const badge = c => c.replay ? dur(c.dur) : ic('users') + c.watching;
+const badge = c => c.replay ? dur(c.dur) : ic('users') + (+c.watching || 0);
 
 /* ---------- fan links: credit the creator who brought this fan in ---------- */
 (function refFromUrl() {
@@ -71,7 +71,7 @@ function paintStrip() {
   for (const c of cams) {
     const t = strip.querySelector(`[data-cam='${c.id}']`); if (!t) continue;
     t.classList.toggle('on', c.id === openId);
-    const n = t.querySelector('.csn'); if (n) n.textContent = badge(c);
+    const n = t.querySelector('.csn'), bd = badge(c); if (n && n.dataset.b !== bd) { n.dataset.b = bd; n.innerHTML = bd }
     tileBg(t.querySelector('.csimg'), c.src && c.src.tile);
   }
 }
@@ -114,7 +114,7 @@ function buildView() {
     <div class='cvplayer'></div>
     <button type='button' class='cvexpand' data-expand aria-label='Full screen'></button>
     <button type='button' class='cvminix' data-close aria-label='Close'>×</button>
-    <div class='cvbar'><button type='button' class='btn sm' data-sound></button><button type='button' class='btn sm' data-mini>⧉ Mini</button><button type='button' class='btn sm' data-part hidden></button><button type='button' class='btn sm' data-next>Next cam ›</button></div>`;
+    <div class='cvbar'><button type='button' class='btn sm' data-sound></button><button type='button' class='btn sm' data-mini>${ic('screen')}Mini</button><button type='button' class='btn sm' data-part hidden></button><button type='button' class='btn sm' data-next>Next cam ›</button></div>`;
   view.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) return closeCam();
     if (e.target.closest('[data-sound]')) return setCamSound(!camSound);
@@ -216,7 +216,7 @@ html.cvlock, html.cvlock body { overflow: hidden; }
 .camview { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #000; animation: up .22s var(--ease); }
 .camview .cvtop { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 18px; background: linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,0)); pointer-events: none; }
 .camview .cvtop > * { pointer-events: auto; }
-.camview .cvx { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.5); color: #fff; font-size: 24px; line-height: 1; }
+.camview .cvx { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.5); color: #fff; font-size: 24px; line-height: 1; }
 .camview .cvt { min-width: 0; padding-top: 2px; }
 .camview .cvt b { font: 400 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
 .camview .cvn { font-size: 13px; font-weight: 700; }

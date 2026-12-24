@@ -5,12 +5,57 @@
   "redirects": [
     {
       "source": "/assets/docs/manifest-texas-live-tech-rider-2026-12.pdf",
-      "destination": "/assets/docs/manifest-texas-live-tech-rider-2026-12-v2.pdf",
+      "destination": "/assets/docs/manifest-live-tech-rider-2026-12.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-tech-rider-2026-12-v2.pdf",
+      "destination": "/assets/docs/manifest-live-tech-rider-2026-12.pdf",
       "permanent": false
     },
     {
       "source": "/assets/docs/manifest-texas-live-venue-packages-2026-12.pdf",
-      "destination": "/assets/docs/manifest-texas-live-venue-packages-2026-12-v2.pdf",
+      "destination": "/assets/docs/manifest-live-venue-packages-2026-12.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-venue-packages-2026-12-v2.pdf",
+      "destination": "/assets/docs/manifest-live-venue-packages-2026-12.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-creator-cam-guide-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-creator-cam-guide-2026-12.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-dj-streaming-guide-2026-12.pdf",
+      "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-streaming-guide-v1.pdf",
+      "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-streaming-guide-v2.pdf",
+      "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-streaming-guide-v3.pdf",
+      "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-texas-live-streaming-guide-v4.pdf",
+      "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/video/your-stream-here-v1.mp4",
+      "destination": "/assets/video/your-stream-here-v2.mp4",
       "permanent": false
     }
   ],
