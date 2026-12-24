@@ -202,7 +202,7 @@ function enterStage() {
           ${!isHost() ? '<button class="btn" id="bringBtn">' + ic('users') + 'Bring a friend</button><button class="btn" data-post>' + ic('camera') + 'Post</button>' : ''}
           <button class="btn" id="shareBtn">${ic('share')}Share</button>
           ${v && !isVip() ? '<button class="btn vip" id="upBtn">' + ic('vip') + 'Go VIP</button>' : ''}
-          ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button>' : ''}
+          ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button><button class="btn ghost" data-flag>' + ic('flag') + 'Report</button>' : ''}
         </div>
       </div>
       ${aboutHtml('desk')}

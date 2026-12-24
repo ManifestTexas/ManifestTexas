@@ -24,6 +24,10 @@ Photos, stories, pages, chats and shows, on `/friends`, `/u/HANDLE` and `/p/POST
   page: the whole screen on a phone, under the video on a watch page, down the side on a computer. `row(el)` puts the stories row on the home page.
 - `social.js`: Home, posts, comments, a person's page, Explore, activity, approving. `make.js`: crop, looks, words, tags, who sees it.
   `stories.js`: watching stories. Each loads when it's needed. A photo is cropped, shrunk and saved on the phone, so its location never leaves it.
+- `flag.js`: the Report button on every show and channel page, no account needed. Copyright asks for a name, an email and what the work is.
+  `flags.js` is the card on the control room's Shows page where Manifest decides. The server side is `api/flag.js`: three different people in a week pause
+  tickets, tips, replay sales and new memberships until Manifest looks (`heldCheck` in the server's `lib/dj.js`), and three strikes suspend a channel.
+  The rules people see are in `pages/terms.html`, `#content` and `#strikes`. Keep the three saying the same thing.
 - `demo.js`: what people see before they sign up. The first time someone opens Social they land in the real app with six made-up people in it: stories,
   likes, comments, chats, following, making a post. `P()` in `friends.js` sends every call to `demo.js` while it's on, so nothing reaches the server. A
   strip along the bottom says it's a demo and has the sign-in. What needs an account (a link, invites, alerts) opens "Make it yours". The last thing they
