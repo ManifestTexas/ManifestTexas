@@ -91,7 +91,7 @@ export function msgSheet({ name, text, w, report, after }) {
         sh.querySelector('.stack').innerHTML = `<p class='steel' style='margin:0 0 4px'>What's wrong with it?</p>${REASONS.map(r => `<button class='btn block' type='button' data-why='${esc(r)}'>${esc(r)}</button>`).join('')}<button class='btn ghost block' type='button' data-close>Cancel</button>`;
         sh.querySelectorAll('[data-why]').forEach(b => b.addEventListener('click', async () => {
           sh.querySelectorAll('button').forEach(x => { x.disabled = true });
-          try { await report(b.dataset.why); done(); toast('Reported. Thanks: Manifest Texas reviews every report within 24 hours.'); after && after('report') }
+          try { await report(b.dataset.why); done(); toast('Reported. Thanks: Manifest reviews every report within 24 hours.'); after && after('report') }
           catch (x) { toast(x.message, true); sh.querySelectorAll('button').forEach(y => { y.disabled = false }) }
         }));
       });

@@ -1,5 +1,5 @@
 // Set times on the watch page. Lineup lines that carry a time, like 8:00 PM – 9:00 PM · TRYPT (the set-times builder
-// in DJ Studio and the control room writes them in Texas time), become a running order in the fan's own time zone,
+// in DJ Studio and the control room writes them in Central time), become a running order in the fan's own time zone,
 // with On now and Up next during the show. Runs next to watch.js and only changes the Lineup list it draws.
 import { $, $$, api, esc, store } from './common.js';
 

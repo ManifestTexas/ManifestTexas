@@ -12,18 +12,18 @@ let el = null, data = null, busy = false, removeArm = null, loading = false;
 function inviteMail(v) {
   const show = [v.title, v.when, v.venue].filter(Boolean).join(', ');
   if (v.artists) {   // a collective or label: the channel is set up with its artists on it
-    const n = v.artists.length, t = ['Hi,', '', `Your ${v.name} channel on Manifest Texas Live is ready to set up${n ? `, with ${n === 1 ? 'your artist' : `all ${n} of your artists`} already on it` : ''}. Open this link, pick a password, and you're approved right away:`, v.link, '', v.note || null, v.note ? '' : null, 'Then open the Artists tab and send each artist their own private link. They add their photo and links, and it opens their stream booth for every show you put them on.', '', 'Anthony Jones', 'Manifest Texas Live'].filter(x => x !== null);
-    return 'mailto:' + encodeURIComponent(v.email).replace('%40', '@') + '?subject=' + encodeURIComponent(`Your ${v.name} channel on Manifest Texas Live is ready`) + '&body=' + encodeURIComponent(t.join(NL));
+    const n = v.artists.length, t = ['Hi,', '', `Your ${v.name} channel on Manifest Live is ready to set up${n ? `, with ${n === 1 ? 'your artist' : `all ${n} of your artists`} already on it` : ''}. Open this link, pick a password, and you're approved right away:`, v.link, '', v.note || null, v.note ? '' : null, 'Then open the Artists tab and send each artist their own private link. They add their photo and links, and it opens their stream booth for every show you put them on.', '', 'Anthony Jones', 'Manifest Live'].filter(x => x !== null);
+    return 'mailto:' + encodeURIComponent(v.email).replace('%40', '@') + '?subject=' + encodeURIComponent(`Your ${v.name} channel on Manifest Live is ready`) + '&body=' + encodeURIComponent(t.join(NL));
   }
   const lines = [
     `Hi ${v.name.split(' ')[0]},`, '',
-    `I'd like to book you for a live stream on Manifest Texas Live${show ? ': ' + show : ''}. Fans buy virtual tickets and tip you while you play, and your share goes straight to your bank.`, '',
+    `I'd like to book you for a live stream on Manifest Live${show ? ': ' + show : ''}. Fans buy virtual tickets and tip you while you play, and your share goes straight to your bank.`, '',
     v.note ? v.note : null, v.note ? '' : null,
     `Sign up with this link and you're approved right away. Your show details are already filled in:`, v.link, '',
     'It works on your phone. Add it to your home screen and it opens like an app.', '',
-    'Anthony Jones', 'Manifest Texas Live'
+    'Anthony Jones', 'Manifest Live'
   ].filter(x => x !== null);
-  const subj = `You're invited to stream on Manifest Texas Live${v.title ? ' · ' + v.title : ''}`;
+  const subj = `You're invited to stream on Manifest Live${v.title ? ' · ' + v.title : ''}`;
   return 'mailto:' + encodeURIComponent(v.email).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(lines.join(NL));
 }
 const short = iso => new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
@@ -59,7 +59,7 @@ function render() {
       <div class='grid2'><label class='field'><span>Artist name</span><input type='text' name='name' maxlength='40' required></label>
         <label class='field'><span>Email</span><input type='email' name='email' maxlength='120' required></label></div>
       <label class='field'><span>Show title (optional)</span><input type='text' name='title' maxlength='90' placeholder='Bass Sunday · Live from Austin'></label>
-      <label class='field'><span>Date &amp; start time, Texas time (optional)</span><input type='datetime-local' name='local'></label>
+      <label class='field'><span>Date &amp; start time, Central time (optional)</span><input type='datetime-local' name='local'></label>
       <div class='grid2'><label class='field'><span>Venue</span><input type='text' name='venue' maxlength='80' placeholder='From home, or a venue'></label>
         <label class='field'><span>City</span><input type='text' name='city' maxlength='60' placeholder='Austin, TX'></label></div>
       <label class='field'><span>Note to the artist (optional)</span><textarea name='note' maxlength='400' rows='3' placeholder='Set length, what you are paying, anything they should know'></textarea></label>
@@ -80,7 +80,7 @@ function onClick(e) {
   const row = e.target.closest('.di'); if (!row) return;
   const v = data.invites.find(x => x.id === row.dataset.id); if (!v) return;
   if (e.target.closest('[data-copy]')) { copy(v.link, 'Invite link copied'); return }
-  if (e.target.closest('[data-share]')) { share('Stream on Manifest Texas Live', v.link); return }
+  if (e.target.closest('[data-share]')) { share('Stream on Manifest Live', v.link); return }
   if (e.target.closest('[data-mail]')) return;
   const act = async (a, msg) => { if (busy) return; busy = true; try { await D(a, { id: v.id }); await load(); if (msg) toast(msg) } catch (x) { toast(x.message, true) } busy = false };
   if (e.target.closest('[data-send]')) return act('send', 'Invite emailed to ' + v.email);

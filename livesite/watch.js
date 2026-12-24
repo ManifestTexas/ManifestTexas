@@ -15,7 +15,7 @@ const dev = deviceId();
 const S = { status: null, rendered: null, teardown: null, lastChat: 0, seen: new Set(), timers: [], tab: 'chat', shoutQ: [], shouting: false, seat: 'ok', vipRoom: null, count: 0 };
 
 const liveApi = (a, extra = {}) => api('/api/live', { a, slug, pass: ticket && ticket.pass, device: dev, ...extra }, { headers: hostTok && !ticket ? { 'x-admin': hostTok } : {} });
-const myName = () => store.get('mtl:name:' + slug) || (ticket && (ticket.name || '').split(' ')[0]) || (isHost() ? 'Manifest Texas' : 'Fan');
+const myName = () => store.get('mtl:name:' + slug) || (ticket && (ticket.name || '').split(' ')[0]) || (isHost() ? 'Manifest' : 'Fan');
 const showCity = () => store.get('mtl:city', true) !== false;
 const isHost = () => !!hostTok && !ticket;
 const showName = () => billing(show)[0], showSub = () => billing(show)[1];
@@ -35,7 +35,7 @@ async function init() {
   if (!slug) { app.innerHTML = '<div class="empty" style="margin:40px 16px">No show picked. <a href="/">See all shows</a></div>'; return }
   try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}${hostTok ? '&preview=1&t=' + Date.now() : ''}`)).show }
   catch (e) { app.innerHTML = `<div class="empty" style="margin:40px 16px">${esc(e.message)} <a href="/">See all shows</a></div>`; return }
-  document.title = `${showName()} · Manifest Texas Live`; mark(show);
+  document.title = `${showName()} · Manifest Live`; mark(show);
   $('#topTitle').textContent = showName();
 
   if (qs.get('pass')) { const p = qs.get('pass'); ticket = { pass: p, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(p.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ticket.tier = o.t; ticket.name = o.n } catch { } store.set(PK, ticket) }
@@ -88,11 +88,11 @@ function renderGate(note = '') {
           <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
         </div>
         <label class="field ${show.ga.nyp ? '' : 'hidden'}" id="nypField"><span>Your price (USD)</span><input type="number" name="amount" min="${least() / 100}" step="1" value="${least() / 100}" inputmode="decimal"><small id="nypAll"></small></label>
-        <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts and drops from Manifest Texas</span></label>
+        <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts and drops from Manifest</span></label>
         <button class="btn primary block" id="buyBtn" type="submit"></button>
         <p class="err" id="buyErr"></p>
         <div class="row" style="justify-content:space-between"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a guest-list code?</button></div>
-        <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. ${show.dj || show.free ? '' : 'Promo codes work at checkout. '}Each ticket plays on one screen at a time. ${!show.free && show.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}${show.free ? 'Free access is for people on the Manifest Texas email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
+        <p class="fine" style="margin:8px 0 0">Secure checkout by Stripe. ${show.dj || show.free ? '' : 'Promo codes work at checkout. '}Each ticket plays on one screen at a time. ${!show.free && show.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}${show.free ? 'Free access is for people on the Manifest email list. ' : ''}We don't sell or share your info. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>
       </form>`}
       ${show.dj && show.dj.handle && show.dj.name ? chanRow(show.dj) : ''}${show.dj && show.dj.join && !show.free ? `<a class="memrow" href="/artist/${encodeURIComponent(show.dj.handle)}?join=1">${ic('crown')}<span><b>Members watch free</b><small>Join ${esc(show.dj.name)} for ${money(show.dj.join.price)} a month</small></span></a>` : ''}
       ${aboutHtml()}
@@ -170,10 +170,10 @@ function restoreModal() {
   });
 }
 function codeModal(code) {
-  modal(`<h3>Guest-list code</h3><p class="steel">Got a code from Manifest Texas or the artist? Enter it here.</p>
+  modal(`<h3>Guest-list code</h3><p class="steel">Got a code from Manifest or the artist? Enter it here.</p>
     <form id="cf"><label class="field"><span>Code</span><input type="text" name="code" value="${esc(code)}" autocapitalize="characters" required></label>
     <div class="grid2"><label class="field"><span>First name</span><input type="text" name="name" maxlength="30" required></label><label class="field"><span>Email</span><input type="email" name="email" required></label></div>
-    <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts from Manifest Texas</span></label>
+    <label class="check"><input type="checkbox" name="optin" checked> <span>Email me show alerts from Manifest</span></label>
     <button class="btn primary block">Unlock</button><p class="err"></p></form>`, {
     onOpen: (m, close) => m.querySelector('#cf').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
@@ -236,7 +236,7 @@ function enterStage() {
   $('#chatForm').addEventListener('submit', sendChat);
   $$('[data-emote]').forEach(b => b.addEventListener('click', () => { const i = $('#chatIn'); i.value = (i.value + ' ' + b.dataset.emote).trim() + ' '; i.focus() }));
   $('#editMe').addEventListener('click', meModal);
-  $('#shareBtn').addEventListener('click', () => share(`${showName()} live on Manifest Texas`, `${location.origin}/watch/${slug}`));
+  $('#shareBtn').addEventListener('click', () => share(`${showName()} live on Manifest`, `${location.origin}/watch/${slug}`));
   $('#editShowBtn') && $('#editShowBtn').addEventListener('click', editThisShow);
   $('#tipBtn') && $('#tipBtn').addEventListener('click', tipModal);
   $('#waveBtn') && $('#waveBtn').addEventListener('click', waveModal);
@@ -264,7 +264,7 @@ async function editThisShow() {
     const m = await import('./djbook.js');
     await m.editShow({ slug, onSaved: async () => {
       try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}&preview=1&t=${Date.now()}`)).show } catch { return }
-      document.title = `${showName()} · Manifest Texas Live`;
+      document.title = `${showName()} · Manifest Live`;
       $('#topTitle').textContent = showName();
       const h = $('#stTitle'), sb = $('#stSub'); if (h) h.textContent = showName(); if (sb) sb.textContent = subLine();
       S.rendered = null; setStatus(show.status);
@@ -459,7 +459,7 @@ function nextShout() {
   d.className = 'shout';
   d.innerHTML = `<div class="inner"><div class="burst">${ic('megaphone')}</div><div class="kicker">Shoutout from the stage</div><h2></h2><div class="from"></div><button class="btn primary">Love it</button></div>`;
   d.querySelector('h2').textContent = emotify(m.msg).replace(/^[\u{1F393}\u{1F3C6}]\s*/u, '');   // the automatic ones (you're in the chair, a winner)
-  d.querySelector('.from').textContent = '— ' + (m.from || 'Manifest Texas');
+  d.querySelector('.from').textContent = '— ' + (m.from || 'Manifest');
   const done = () => { d.remove(); S.shouting = false; setTimeout(nextShout, 400) };
   d.querySelector('button').addEventListener('click', done);
   document.body.appendChild(d);

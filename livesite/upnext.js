@@ -8,7 +8,7 @@ export function mark(s) {
   cur = s; let el = document.getElementById('ldj'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ldj'; document.head.appendChild(el) }
   const url = location.origin + '/watch/' + encodeURIComponent(s.slug), abs = u => u ? new URL(u, location.origin).href : undefined;
   el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Event', name: [s.artist, s.title].filter((x, i, a) => x && a.indexOf(x) === i).join(': '), startDate: s.startsAt || undefined, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-    location: { '@type': 'VirtualLocation', url }, image: abs(s.poster), description: s.about || undefined, performer: s.artist ? { '@type': 'PerformingGroup', name: s.artist } : undefined, organizer: { '@type': 'Organization', name: 'Manifest Texas', url: 'https://manifesttexas.com' },
+    location: { '@type': 'VirtualLocation', url }, image: abs(s.poster), description: s.about || undefined, performer: s.artist ? { '@type': 'PerformingGroup', name: s.artist } : undefined, organizer: { '@type': 'Organization', name: 'Manifest', url: 'https://manifesttexas.com' },
     offers: { '@type': 'Offer', url, price: s.free ? '0' : (allIn(Math.max((s.ga && s.ga.price) || 0, s.ga && s.ga.nyp ? 100 : 0), s.ff) / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock' } });
 }
 

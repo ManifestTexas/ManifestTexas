@@ -1,7 +1,7 @@
 // The Artists tab in the Artist Studio (/studio#artists), for a collective or label: everyone on the channel in one place.
 // Each artist gets one private link (backstage.js): they set up their own page with it, and it opens their booth for every show the
 // channel puts them on. Here the channel adds artists, sends the links, and taps who's playing each show. Opened by admin.js.
-// The data is api/roster.js. Manifest Texas opens the same screen for any channel from the control room (/admin#artists/ID).
+// The data is api/roster.js. Manifest opens the same screen for any channel from the control room (/admin#artists/ID).
 import { $, api, esc, toast, copy, modal, busy, shrinkImage } from './common.js';
 import { ic } from './icons.js';
 
@@ -39,7 +39,7 @@ export async function rosterView({ app, token, nav, artist, practice }) {
   let d; const box = $('#ros');
   try { d = await R('list') } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const M = id => d.artists.find(m => m.id === id), set = r => { if (r && r.artists) { d = r; draw() } };
-  const words = m => `${first(m.name)}, this is your private page for the ${d.channel.name} channel on Manifest Texas Live. Open it on the phone you'll perform with: add your photo and links, and it opens your stream booth for every show we put you on. Keep it to yourself, it logs you in.`;
+  const words = m => `${first(m.name)}, this is your private page for the ${d.channel.name} channel on Manifest Live. Open it on the phone you'll perform with: add your photo and links, and it opens your stream booth for every show we put you on. Keep it to yourself, it logs you in.`;
 
   function steps() {
     const n = d.artists.length, done = d.artists.filter(m => m.done).length, prof = !!(d.channel.avatar && d.channel.bio), real = d.shows.filter(s => !s.practice), prac = d.shows.some(s => s.practice), cast = d.shows.some(s => s.on.length);

@@ -38,7 +38,7 @@ function ask(h, name) {
     <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email" inputmode="email"></label>
     <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <button class="btn primary block">Follow</button><p class="err" role="alert"></p>
-    <p class="fine" style="margin:10px 0 0">By following you agree to get emails from Manifest Texas. ${esc(name)} sees your first name, not your email. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p></form>`, {
+    <p class="fine" style="margin:10px 0 0">By following you agree to get emails from Manifest. ${esc(name)} sees your first name, not your email. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p></form>`, {
     onOpen: (sh, close) => sh.querySelector('#folf').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
       try { const r = await api('/api/channels', { a: 'follow', handle: h, email: f.email.value, name: f.name.value, hp: f.hp.value, dev: deviceId(), src: src() }); keep(h, true, { ...r, name: f.name.value }); close(); after(h, name) }

@@ -48,7 +48,7 @@ function render() {
     row('keep', 'Fans who kept the show', 'Bought Keep the show: same link to their ticket', n.keep)
   ].join('');
   const total = (c.artist ? n.artist : 0) + (c.team ? n.team : 0) + (c.vip ? n.vip : 0) + (c.keep ? n.keep : 0) + n.extra + n.copy;
-  const noMail = !d.mail ? `<p class='err' style='margin:10px 0 0'>${STUDIO ? 'Email isn’t switched on yet, so nothing sends. Manifest Texas is setting it up.' : 'Email isn’t connected yet, so nothing sends. Connect Resend on the Setup tab.'}</p>` : '';
+  const noMail = !d.mail ? `<p class='err' style='margin:10px 0 0'>${STUDIO ? 'Email isn’t switched on yet, so nothing sends. Manifest is setting it up.' : 'Email isn’t connected yet, so nothing sends. Connect Resend on the Setup tab.'}</p>` : '';
   const q = d.sent && d.sent.queued, later = q ? (d.sent.why === 'monthly' ? 'once Resend’s monthly limit resets' : `around ${esc(day(d.sent.next))}, when Resend’s daily limit resets`) : '';
   const status = q ? `Sent to ${people(d.sent.n)} so far. ${q === 1 ? 'The last one goes' : `The other ${q} go`} out by themselves ${later}.${STUDIO ? '' : ' <span class=\'fine\'>Resend’s free plan sends 100 emails a day; its $20 plan has no daily limit.</span>'}`
     : d.sent ? `Sent to ${people(d.sent.n)} on ${esc(day(d.sent.at))}.`

@@ -54,7 +54,7 @@ document.head.appendChild(css);
 
 // The page is drawn once; every 45 seconds only the show lists are refreshed, so a song playing in Listen keeps playing.
 let drawn = false, added = null;
-// fresh: skip the few-second cache (right after Manifest Texas books a show here); show: that new show, until the list has it
+// fresh: skip the few-second cache (right after Manifest books a show here); show: that new show, until the list has it
 async function load(fresh, show) {
   if (show) added = show;
   let r;
@@ -82,7 +82,7 @@ async function load(fresh, show) {
 }
 
 function draw(d) {
-  document.title = `${d.name} · Manifest Texas Live`;
+  document.title = `${d.name} · Manifest Live`;
   const L = d.links || {};
   const players = [spotifyPlayer(L.spotify, d.name), soundcloudPlayer(L.soundcloud, d.name)].filter(Boolean);
   const btn = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
@@ -112,7 +112,7 @@ function draw(d) {
   <section class="section" id="follow"><div class="card" style="text-align:center"><h2 style="font-size:28px">Don't miss ${esc(d.name)}</h2>
     <p class="steel" style="margin:6px auto 16px;max-width:420px">Follow and know when they go live.</p>${followBtn(d.handle, d.name)}</div></section>`;
   if (d.crew) crew(d).catch(() => { });
-  $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Texas Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
+  $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
   wireFollow(); wireJoin(d);
 }
 

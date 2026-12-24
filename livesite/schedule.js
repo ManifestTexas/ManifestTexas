@@ -10,7 +10,7 @@ const app = $('#app');
 const token = () => { try { return JSON.parse(localStorage.getItem(TK) || 'null') } catch { return null } };
 const S = body => api('/api/schedule', body, { headers: { authorization: 'Bearer ' + token() } });
 
-/* ---------- Texas time helpers ---------- */
+/* ---------- Central time helpers ---------- */
 const TXZ = 'America/Chicago';
 const pad2 = n => String(n).padStart(2, '0');
 const LRE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
@@ -53,11 +53,11 @@ async function enhanceList() {
 
 /* ---------- "Schedule a stream" form: prime-time picks + soundcheck ---------- */
 const PICKS_HTML = `<div class="field" id="primePicks"><span>Prime-time picks</span>
-  <small>Thursday to Sunday, 7 to 9 PM Texas time, is when the most fans across the US can watch: 8 to 10 PM on the East Coast, 5 to 7 PM on the West Coast. Tap a night, then a time.</small>
+  <small>Thursday to Sunday, 7 to 9 PM Central time, is when the most fans across the US can watch: 8 to 10 PM on the East Coast, 5 to 7 PM on the West Coast. Tap a night, then a time.</small>
   <div class="chips" id="slotDays" style="margin:6px 0 0"></div>
   <div class="chips" id="slotTimes" style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)"></div>
 </div>`;
-const SC_HTML = `<div class="field" id="scBox"><span>Soundcheck (Texas time)</span>
+const SC_HTML = `<div class="field" id="scBox"><span>Soundcheck (Central time)</span>
   <input type="datetime-local" name="scLocal" value="" aria-label="Soundcheck date and time">
   <div class="chips" id="scQuick" style="margin:2px 0 0"><button type="button" data-before="60">1 hr before</button><button type="button" data-before="45">45 min before</button><button type="button" data-before="30">30 min before</button><button type="button" data-before="none">No soundcheck</button></div>
   <small id="scHint"></small>
@@ -129,9 +129,9 @@ function picker(f, showId, origStart) {
     $$('#scQuick button').forEach(b => b.classList.toggle('on', b.dataset.before === 'none' ? !v : !!v && v === addMin(startIn.value, -Number(b.dataset.before))));
     if (err) { el.style.color = 'var(--bad)'; el.textContent = err; return }
     el.style.color = '';
-    if (!v) { el.textContent = 'A 15-minute test with Manifest Texas before you go live: sound levels, video and your stream key. One artist per 15-minute slot.'; return }
+    if (!v) { el.textContent = 'A 15-minute test with Manifest before you go live: sound levels, video and your stream key. One artist per 15-minute slot.'; return }
     const t = txToMs(v);
-    el.textContent = `${scAuto ? 'Suggested: ' : ''}${dayLabel(v.slice(0, 10))}, ${clock(t, TXZ)} to ${clock(t + data.scMins * 60000, TXZ)} Texas time (${clock(t, 'America/New_York')} ET · ${clock(t, 'America/Los_Angeles')} PT)`;
+    el.textContent = `${scAuto ? 'Suggested: ' : ''}${dayLabel(v.slice(0, 10))}, ${clock(t, TXZ)} to ${clock(t + data.scMins * 60000, TXZ)} Central time (${clock(t, 'America/New_York')} ET · ${clock(t, 'America/Los_Angeles')} PT)`;
   }
   function suggest() { // fill an open soundcheck slot 1 hour before (or 45 / 30 min) until the DJ picks one themselves
     if (!scAuto || !startIn.value) return;

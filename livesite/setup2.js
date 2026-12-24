@@ -26,7 +26,7 @@ function rows(c) {
       steps([
         'Sign up at <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> → <b>Domains → Add domain</b> → ' + code('manifesttexaslive.com') + '. Add the DNS records it shows, then tap <b>Verify</b>.',
         '<b>API Keys → Create API key</b> with <b>Sending access</b>. Copy it.',
-        `In ${vercel}, add ${code('RESEND_API_KEY')} (Sensitive), and set both ${code('REPORT_FROM')} and ${code('MAIL_FROM')} to ${code('Manifest Texas Live <shows@manifesttexaslive.com>')}. Then redeploy.`
+        `In ${vercel}, add ${code('RESEND_API_KEY')} (Sensitive), and set both ${code('REPORT_FROM')} and ${code('MAIL_FROM')} to ${code('Manifest Live <shows@manifesttexaslive.com>')}. Then redeploy.`
       ])),
     row(mh.ok, 'Recordings and downloads (Mux webhook)',
       mh.ok ? 'On. When a show ends, Mux tells the site, the full show gets a downloadable copy for Keep the show, and the recording email goes out.' : 'Off. Replays still play, but the downloadable copy for Keep the show and the "recording is ready" email need this.',

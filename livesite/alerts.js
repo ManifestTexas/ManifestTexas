@@ -24,7 +24,7 @@ export async function alertState(slug, ch) {   // ch: a channel's handle, for ev
   }
   catch { return { on: false } }
 }
-// Turn alerts on. all: every Manifest Texas show going live. remind: a 15-minute heads-up for this show.
+// Turn alerts on. all: every Manifest show going live. remind: a 15-minute heads-up for this show.
 export async function alertsOn({ all, slug, remind, ch } = {}) {
   if (native()) {
     const t = await appToken(true);

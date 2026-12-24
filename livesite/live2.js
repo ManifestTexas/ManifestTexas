@@ -100,8 +100,8 @@ function passGate() {
   if (!buy || pass() || !d || !d.pass || document.getElementById('passgate')) return;
   const tok = store.get('mtl:member');
   const box = document.createElement('div'); box.id = 'passgate'; box.className = 'card'; box.style.margin = '12px 0';
-  box.innerHTML = tok ? `<b>${ic('ticket')}You have Manifest Pass</b><p class='small steel' style='margin:4px 0 10px'>Members watch every Manifest Texas show free, and keep it.</p><button class='btn vip block' data-member>Watch with my Pass</button>`
-    : `<b>Manifest Pass · ${esc(money(d.pass.price))}/month</b><p class='small steel' style='margin:4px 0 10px'>Every Manifest Texas stream, each show kept for good. Cancel anytime.</p><a class='btn block' href='/pass'>See Manifest Pass</a>`;
+  box.innerHTML = tok ? `<b>${ic('ticket')}You have Manifest Pass</b><p class='small steel' style='margin:4px 0 10px'>Members watch every Manifest show free, and keep it.</p><button class='btn vip block' data-member>Watch with my Pass</button>`
+    : `<b>Manifest Pass · ${esc(money(d.pass.price))}/month</b><p class='small steel' style='margin:4px 0 10px'>Every Manifest stream, each show kept for good. Cancel anytime.</p><a class='btn block' href='/pass'>See Manifest Pass</a>`;
   buy.prepend(box);
 }
 
@@ -113,7 +113,7 @@ async function clipIt(b) {
     const r = await F({ a: 'clip', pass: pass(), end: pdt || undefined });
     const url = location.origin + r.url;
     modal(`<h2>Clipped</h2><p class='steel'>The last 30 seconds, ready to share. It takes a few seconds to be playable.</p><div class='copybox'><code>${esc(url)}</code></div><div class='row' style='margin-top:12px'><button class='btn vip' data-share>Share</button><a class='btn' href='${esc(r.url)}' target='_blank'>Watch</a></div>`, {
-      onOpen: (sh) => sh.querySelector('[data-share]').addEventListener('click', () => share('My clip from ' + (document.title || 'Manifest Texas Live'), url))
+      onOpen: (sh) => sh.querySelector('[data-share]').addEventListener('click', () => share('My clip from ' + (document.title || 'Manifest Live'), url))
     });
   } catch (x) { toast(x.message, true) }
   busy(b, false);

@@ -148,7 +148,7 @@ function statusHtml(d) {
     if (d.rec.busy) return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>Saving your replay</div><p>Your recording is processing. Check back in a few minutes.</p></div>`;
   }
   const off = d.setting === 'off', vip = d.setting === 'vip', hidden = !d.cam.on;
-  const note = hidden ? 'Manifest Texas has your cam hidden from fans right now.' : off ? 'Crowd cams are turned off for this show right now.' : vip ? 'Only VIP ticket holders can switch to crowd cams for this show.' : '';
+  const note = hidden ? 'Manifest has your cam hidden from fans right now.' : off ? 'Crowd cams are turned off for this show right now.' : vip ? 'Only VIP ticket holders can switch to crowd cams for this show.' : '';
   const N = note ? `<div class='note'>${esc(note)}</div>` : '';
   if (cam.live || cam.connecting) return `<div class='stat ${cam.live && !cam.note ? 'live' : 'wait'}' id='stat'><div class='big'><span class='dot'></span>${cam.connecting ? 'Connecting…' : cam.note ? esc(cam.note) : `You're live in the app`}</div>
     <p>${cam.live ? `${cam.watching} watching your cam now` : 'Starting your camera…'}</p>${N}</div>`;
@@ -298,7 +298,7 @@ function wire() {
   const sk = $('#showKey'); if (sk) sk.addEventListener('click', () => { showKey = !showKey; render() });
   $$('[data-setupqr]').forEach(b => b.addEventListener('click', () => import('/assets/setupqr.js').then(m => m.setupQR(b.dataset.setupqr, links && (b.dataset.setupqr === 'larix' ? links.larix : links.moblin), 'creator-cam')).catch(() => toast('The QR code could not load. Try again.', true))));
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(links[b.dataset.copy], b.dataset.copy === 'server' ? 'Server copied' : b.dataset.copy === 'key' ? 'Stream key copied' : b.dataset.copy === 'srt' ? 'SRT link copied' : 'Link copied')));
-  $('#shareRef').addEventListener('click', () => share(`${billing(me.show)[0]} live on Manifest Texas`, me.refLink));
+  $('#shareRef').addEventListener('click', () => share(`${billing(me.show)[0]} live on Manifest`, me.refLink));
   $('#copyRef').addEventListener('click', () => copy(me.refLink, 'Fan link copied'));
   const on = $('#camOnBtn'); if (on) on.addEventListener('click', async () => { busy(on, true, 'Starting camera…'); try { await camOn(); render() } catch (e) { toast(e.message, true); busy(on, false) } });
   const fl = $('#flipBtn'); if (fl) fl.addEventListener('click', flip);
@@ -617,7 +617,7 @@ async function load(first) {
 function pickSaved() {
   const all = Object.entries(savedCams()).sort((a, b) => String(b[1].startsAt || '').localeCompare(String(a[1].startsAt || '')));
   if (all.length === 1) { k = all[0][1].k; return true }
-  if (!all.length) { box.innerHTML = `<div class='empty'>Open the link from your creator cam invite to get started. Lost it? Ask Manifest Texas to send it again.</div>`; return false }
+  if (!all.length) { box.innerHTML = `<div class='empty'>Open the link from your creator cam invite to get started. Lost it? Ask Manifest to send it again.</div>`; return false }
   box.innerHTML = `<p class='kick'>Your creator cams</p><div class='saved'>${all.map(([id, v]) => `<a class='btn block' href='/creator?k=${encodeURIComponent(v.k)}'>${esc(v.artist || 'Show')}${v.startsAt ? ' · ' + esc(new Date(v.startsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : ''}</a>`).join('')}</div>`;
   return false;
 }

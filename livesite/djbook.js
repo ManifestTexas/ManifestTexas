@@ -11,7 +11,7 @@ const tok = () => store.get(TK);
 const A = (a, body = {}) => api('/api/admin', { a, ...body }, { headers: { authorization: 'Bearer ' + tok() } });
 const S = body => api('/api/schedule', body, { headers: { authorization: 'Bearer ' + tok() } });
 
-/* ---------- Texas time ---------- */
+/* ---------- Central time ---------- */
 const TXZ = 'America/Chicago';
 const pad2 = n => String(n).padStart(2, '0');
 const LRE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
@@ -78,9 +78,9 @@ async function openSheet(d, reload, cur, curSc) {
     ${edit ? `<p class="steel" style="margin:0 0 14px"><b>${esc(d.name)}</b> · now ${esc(when(cur.startsAt))}. Change anything below. Tickets already sold, the show link and their stream key all stay the same.</p>`
     : `<p class="steel" style="margin:0 0 14px">For <b>${esc(d.name)}</b>. It goes on their account: they see it in their studio, go live with their own stream key, and ticket money splits like their own streams.</p>`}
     <form id="bkf">
-      <div class="field"><span>Prime-time picks</span><small>Thursday to Sunday, 7 to 9 PM Texas time, reaches the most fans. Tap a night, then a time.</small>
+      <div class="field"><span>Prime-time picks</span><small>Thursday to Sunday, 7 to 9 PM Central time, reaches the most fans. Tap a night, then a time.</small>
         <div class="chips" id="bkDays"></div><div class="chips" id="bkTimes"></div></div>
-      <label class="field"><span>Date &amp; start time (Texas time)</span><input type="datetime-local" name="startsLocal" required><small id="bkTz"></small></label>
+      <label class="field"><span>Date &amp; start time (Central time)</span><input type="datetime-local" name="startsLocal" required><small id="bkTz"></small></label>
       <label class="field"><span>Show title (optional)</span><input type="text" name="title" maxlength="90" placeholder="${esc(d.name)} live"></label>
       <div class="grid2"><label class="field"><span>Venue (optional)</span><input type="text" name="venue" maxlength="80"></label>
         <label class="field"><span>City (optional)</span><input type="text" name="city" maxlength="60" placeholder="${esc(d.city ? d.city + ', TX' : 'Austin, TX')}"></label></div>
@@ -140,7 +140,7 @@ async function openSheet(d, reload, cur, curSc) {
         if (!scBefore) h.textContent = isFinite(ms) && scAuto ? 'No open soundcheck slot in the hour before. You can book one later in the control room.' : 'No soundcheck. You can book one later in the control room.';
         else if (!isFinite(ms)) h.textContent = 'Pick a start time first.';
         else if (!scOK(scBefore)) { h.style.color = 'var(--bad)'; h.textContent = t <= Date.now() ? 'That soundcheck time already passed.' : 'Another artist has a soundcheck then. Pick another.' }
-        else h.textContent = `${clock(t, TXZ)} to ${clock(t + data.scMins * 60000, TXZ)} Texas time, a 15-minute test before they go live.`;
+        else h.textContent = `${clock(t, TXZ)} to ${clock(t + data.scMins * 60000, TXZ)} Central time, a 15-minute test before they go live.`;
       }
 
       sheet.addEventListener('click', e => {
@@ -178,9 +178,9 @@ async function openSheet(d, reload, cur, curSc) {
         const s = r.show, notes = [];
         if (r.note) notes.push(r.note);
         let scLine = 'No soundcheck booked.';
-        if (scKeep) scLine = `Soundcheck ${clock(Date.parse(curSc.at), TXZ)} Texas time (unchanged).`;
+        if (scKeep) scLine = `Soundcheck ${clock(Date.parse(curSc.at), TXZ)} Central time (unchanged).`;
         else if (scBefore) {
-          try { const q = await S({ a: 'set', id: s.id, local: scLocal() }); if (q.soundcheck) scLine = `Soundcheck ${edit && curSc ? 'moved to' : ''} ${clock(Date.parse(q.soundcheck.at), TXZ)} Texas time.`.replace('  ', ' ') }
+          try { const q = await S({ a: 'set', id: s.id, local: scLocal() }); if (q.soundcheck) scLine = `Soundcheck ${edit && curSc ? 'moved to' : ''} ${clock(Date.parse(q.soundcheck.at), TXZ)} Central time.`.replace('  ', ' ') }
           catch (x) { scLine = `The soundcheck didn’t book: ${x.message}`; notes.push(scLine) }
         } else if (edit && curSc) {
           try { await S({ a: 'set', id: s.id, local: '' }); scLine = 'Soundcheck cancelled.' } catch (x) { notes.push(`The old soundcheck is still booked: ${x.message}`) }

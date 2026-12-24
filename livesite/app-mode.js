@@ -1,4 +1,4 @@
-// The Manifest Texas Live app: what changes when the site runs from a phone's home screen, and the Get the app bar in a browser.
+// The Manifest Live app: what changes when the site runs from a phone's home screen, and the Get the app bar in a browser.
 // Loaded on the home page, the watch page and /app. Tickets stay on the phone (mtl:pass:SHOW), exactly as watch.js saves them.
 import { $, store } from './common.js';
 
@@ -99,7 +99,7 @@ if (isApp()) {
     const top = $('.top'); if (!top) return;
     const bar = document.createElement('div');
     bar.className = 'appbar';
-    bar.innerHTML = `<img src='https://manifesttexas.com/assets/img/mtl-app-192.png' alt='' width='40' height='40'><div class='grow'><b>Get the Manifest Live app</b><span>${onWatch ? 'Your ticket and the show, full screen' : 'Your tickets and live shows, full screen'}</span></div><a class='btn sm primary' href='/app#install'>Get it</a><button type='button' aria-label='Close'>×</button>`;
+    bar.innerHTML = `<img src='https://manifesttexas.com/assets/img/manifest-app-192.png' alt='' width='40' height='40'><div class='grow'><b>Get the Manifest Live app</b><span>${onWatch ? 'Your ticket and the show, full screen' : 'Your tickets and live shows, full screen'}</span></div><a class='btn sm primary' href='/app#install'>Get it</a><button type='button' aria-label='Close'>×</button>`;
     bar.querySelector('button').addEventListener('click', () => { store.set('mtl:appbar:off', Date.now()); bar.remove() });
     top.after(bar);
   };

@@ -96,8 +96,8 @@ function mark() {
   };
   const when = iso => { const d = new Date(iso); return isNaN(d) ? 'soon' : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) };
   const status = () => (S.show && S.show.status) || 'scheduled';
-  const line = () => status() === 'live' ? `${who()} is live right now on Manifest Texas Live. Come watch with me:`
-    : status() === 'ended' ? `Watch ${who()} on Manifest Texas Live:` : `${who()} goes live ${when(S.show && S.show.startsAt)} on Manifest Texas Live. Get in the virtual crowd:`;
+  const line = () => status() === 'live' ? `${who()} is live right now on Manifest Live. Come watch with me:`
+    : status() === 'ended' ? `Watch ${who()} on Manifest Live:` : `${who()} goes live ${when(S.show && S.show.startsAt)} on Manifest Live. Get in the virtual crowd:`;
   const say = t => { const n = document.getElementById('shrN'); if (n) n.textContent = t };
 
   function style() {
@@ -123,7 +123,7 @@ function mark() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
     const x = c.getContext('2d'), s = S.show || {}, st = status(), live = st === 'live';
     try { await Promise.race([Promise.all([document.fonts.load(`400 120px ${FONT}`), document.fonts.load(`700 40px ${BODY}`)]), new Promise(r => setTimeout(r, 1500))]) } catch { }
-    const [lg, po] = await Promise.all([img('/assets/vr-logo.png'), withPoster ? img(s.poster) : null]);
+    const [lg, po] = await Promise.all([img('/assets/vr-logo.webp'), withPoster ? img(s.poster) : null]);
     x.fillStyle = '#060608'; x.fillRect(0, 0, 1080, 1920);
     if (po) {
       // a soft, dark copy of the poster fills the background (drawn tiny and stretched, so it blurs on every phone), and the whole poster sits in a card
@@ -175,7 +175,7 @@ function mark() {
     if (k === 'sms') { location.href = 'sms:?&body=' + encodeURIComponent(line() + ' ' + link('sms')); return }
     if (k === 'copy') { const l = link('link'); copyText(l).then(ok => say(ok ? 'Link copied. Paste it anywhere.' : l)); return }
     if (k === 'more') {
-      if (navigator.share) navigator.share({ title: `${who()} live on Manifest Texas`, text: line(), url: link('share') }).catch(() => { });
+      if (navigator.share) navigator.share({ title: `${who()} live on Manifest`, text: line(), url: link('share') }).catch(() => { });
       else { save(); copyText(link('link')); say('Picture saved and link copied.') }
       return;
     }
@@ -195,7 +195,7 @@ function mark() {
       fetch('/api/public?a=show&slug=' + encodeURIComponent(slug)).then(r => r.json()).then(d => d && d.show).catch(() => null),
       fetch('/api/fan?a=live&slug=' + encodeURIComponent(slug)).then(r => r.json()).then(d => d && d.kind).catch(() => ''),
     ]);
-    if (!modal) { const [sh] = await info; S.show = sh; S.busy = false; if (navigator.share) navigator.share({ title: `${who()} live on Manifest Texas`, url: link('share') }).catch(() => { }); else copyText(link('link')); return }
+    if (!modal) { const [sh] = await info; S.show = sh; S.busy = false; if (navigator.share) navigator.share({ title: `${who()} live on Manifest`, url: link('share') }).catch(() => { }); else copyText(link('link')); return }
     const can = !!navigator.share;
     modal(`<h3>Share this show</h3><p class='shr-sub' id='shrSub'>Get your people in here.</p>
       <div class='shr'><div class='shr-p'><span id='shrWait'>Making your story picture…</span><img id='shrImg' alt='Your story picture' hidden></div>

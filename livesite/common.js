@@ -10,7 +10,7 @@ export const feeOn = (c, ff) => c > 0 && ff && !inIos() ? Math.round(c * ff.pct 
 export const allIn = (c, ff) => (c || 0) + feeOn(c, ff);
 export const priceOf = s => s.free ? 'Free' : s.ga && s.ga.nyp ? `From ${money(allIn(Math.max(s.ga.price, 100), s.ff))}` : money(allIn((s.ga && s.ga.price) || 0, s.ff));
 
-// what to call a show: the artist, then the show's own name. "Manifest Texas Presents" isn't who's playing, so there the show's name leads.
+// what to call a show: the artist, then the show's own name. "Manifest Presents" isn't who's playing, so there the show's name leads.
 export const billing = s => { const a = (s && s.artist) || '', t = (s && s.title) || ''; return !a || !t || a === t ? [a || t, ''] : /\bpresents?\b/i.test(a) ? [t, a] : [a, t] };
 
 export const store = {

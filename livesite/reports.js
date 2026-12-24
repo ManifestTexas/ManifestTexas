@@ -27,7 +27,7 @@ function emailFor(p) {
     sh.status === 'live' ? `In the virtual crowd right now: ${st.count || 0}` : null,
     `As of ${asOf}`, '',
     'See the live count anytime at your private link (please keep it to your team):', p.link, '',
-    'Anthony Jones', 'Manifest Texas Live'
+    'Anthony Jones', 'Manifest Live'
   ].filter(x => x !== null);
   const subj = `${name} · virtual ticket count${day ? ' · ' + day : ''}`;
   return 'mailto:' + encodeURIComponent(p.email).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(lines.join(NL));

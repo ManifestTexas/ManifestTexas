@@ -1,7 +1,7 @@
 import { $, $$, api, esc, money, when, toast, busy, copy } from './common.js';
 
 // Artist teams in the Artist Studio (and the control room): managers and agents.
-//   artistTeam  the artist (or Manifest Texas, for any artist) adds people, sets their cut and what they can do
+//   artistTeam  the artist (or Manifest, for any artist) adds people, sets their cut and what they can do
 //   memberTeam  a manager or agent: their cut, sales links, free tickets, payouts, other artists they work with
 //   joinTeam    the invite link (/studio?team=…): set a password, or use the one they already have
 const ROLES = [['manager', 'Manager'], ['agent', 'Agent'], ['other', 'Other']];
@@ -47,7 +47,7 @@ export async function artistTeam({ app, token, nav, artist, fee = 20 }) {
         <button class="btn primary block">Add and get invite link</button><p class="err"></p></form>
       <div class="card"><h2>How the money splits</h2>
         <p class="small steel" style="margin-top:-4px">A cut comes out of <b>your</b> share, never the fan's price. On a $10 ticket you keep $${(10 * share / 100).toFixed(2)} (${share}%). A manager with a 10% cut gets $${(10 * share / 1000).toFixed(2)} of that, paid to their own bank through Stripe, the same day.</p>
-        <p class="small steel"><b>Tips skip the team.</b> Your manager and agent never get a cut of them: you keep ${100 - tip}% of every tip and Manifest Texas keeps ${tip}%${tip !== fee ? ', your own tip rate' : ''}.</p>
+        <p class="small steel"><b>Tips skip the team.</b> Your manager and agent never get a cut of them: you keep ${100 - tip}% of every tip and Manifest keeps ${tip}%${tip !== fee ? ', your own tip rate' : ''}.</p>
         <div class="kpis"><div class="kpi"><b>${used}%</b><span>Given to the team</span></div><div class="kpi"><b>${r.max}%</b><span>Most you can give</span></div></div>
         <p class="fine">Cuts count from the moment you save them: earlier sales stay as they were. Each person sets up payouts on their own login.</p></div>
     </div>
@@ -85,7 +85,7 @@ export async function memberTeam({ app, token, nav, setToken }) {
   let r;
   try { r = await T(token, 'mine') } catch (e) { $('#tv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const me = r.me, e = r.earnings, p = me.payouts;
-  const payCard = !r.paymentsOn ? '<p class="err">Manifest Texas is still switching on payments.</p>'
+  const payCard = !r.paymentsOn ? '<p class="err">Manifest is still switching on payments.</p>'
     : p.ready ? `<p><span class="pill ok">Payouts are on</span></p><p class="small steel">Your cut goes to your bank through Stripe when each sale clears.</p><button class="btn" id="payDash">Open my payout dashboard</button>`
     : `<p class="small steel">Your ${me.cut}% cut is held for you until Stripe can pay you. Stripe needs your name, birthday, the last 4 of your SSN and your bank. It takes about 5 minutes.</p>
        ${p.started ? `<p><span class="pill warn">Almost there</span> <span class="small steel">${p.due ? `Stripe needs ${p.due} more thing${p.due === 1 ? '' : 's'}.` : 'Stripe is checking your info.'}</span></p>` : ''}
@@ -98,7 +98,7 @@ export async function memberTeam({ app, token, nav, setToken }) {
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card"><h2>Your money</h2>
         <div class="kpis"><div class="kpi"><b>${m0(e.earned)}</b><span>Your cut so far</span></div><div class="kpi"><b>${m0(e.paid)}</b><span>Paid to you</span></div><div class="kpi"><b>${m0(e.owed)}</b><span>Waiting</span></div></div>
-        <p class="fine">${e.sales} sale${e.sales === 1 ? '' : 's'} with your cut. Sales in the iPhone app are paid by Manifest Texas each month, after Apple pays out.</p></div>
+        <p class="fine">${e.sales} sale${e.sales === 1 ? '' : 's'} with your cut. Sales in the iPhone app are paid by Manifest each month, after Apple pays out.</p></div>
       <div class="card"><h2>Your sales link</h2>
         <div class="kpis"><div class="kpi"><b>${r.links.clicks}</b><span>Clicks</span></div><div class="kpi"><b>${r.links.tickets}</b><span>Tickets</span></div><div class="kpi"><b>${r.links.vip}</b><span>VIP</span></div></div>
         <label class="field"><span>Channel (every show)</span><div class="copybox"><code>${esc(r.channel)}</code><button class="btn sm" data-c="${esc(r.channel)}">Copy</button></div></label>
@@ -116,7 +116,7 @@ export async function memberTeam({ app, token, nav, setToken }) {
           <label class="field"><span>Current password</span><input type="password" name="oldpw" autocomplete="current-password"></label>
           <label class="field"><span>New password</span><input type="password" name="newpw" autocomplete="new-password" minlength="8"></label></details>
         <button class="btn primary block">Save</button><p class="err"></p>
-        <p class="fine">To leave the team, ask ${esc(r.artist.name)} or Manifest Texas.</p></form>
+        <p class="fine">To leave the team, ask ${esc(r.artist.name)} or Manifest.</p></form>
     </div>
   </div>`;
   $$('[data-c]').forEach(b => b.addEventListener('click', () => copy(b.dataset.c, 'Sales link copied')));
@@ -156,7 +156,7 @@ export async function joinTeam({ app, t, signIn }) {
     <form id="jf">
       <label class="field"><span>Your name</span><input type="text" name="name" maxlength="60" value="${esc(r.name)}" required></label>
       <label class="field"><span>Email</span><input type="email" value="${esc(r.email)}" readonly></label>
-      <label class="field"><span>${r.hasLogin ? 'Your Manifest Texas Live password' : 'Pick a password'}</span><input type="password" name="pw" autocomplete="${r.hasLogin ? 'current-password' : 'new-password'}" minlength="8" required></label>
+      <label class="field"><span>${r.hasLogin ? 'Your Manifest Live password' : 'Pick a password'}</span><input type="password" name="pw" autocomplete="${r.hasLogin ? 'current-password' : 'new-password'}" minlength="8" required></label>
       ${r.hasLogin ? '<p class="fine">You already have a team login from another artist. Use the same password.</p>' : ''}
       <button class="btn primary block">Join the team</button><p class="err"></p></form></div>`;
   $('#jf').addEventListener('submit', async e => {

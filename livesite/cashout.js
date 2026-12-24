@@ -1,5 +1,5 @@
 // Cash out now: the instant payout card. Used in the DJ Studio (Payouts & profile) and on the venue page (/venue).
-// Every number comes from Stripe: what is ready, Manifest Texas's instant fee, and which card or bank it goes to.
+// Every number comes from Stripe: what is ready, Manifest's instant fee, and which card or bank it goes to.
 // The button needs two taps, so nobody sends money by accident.
 import { $, api, esc, money, toast, store, busy, when } from './common.js';
 
@@ -111,7 +111,7 @@ if (location.pathname.startsWith('/studio')) {
     const pf = document.getElementById('pf'); // the profile form: there for new and approved DJs
     if (!pf) return;
     const el = document.createElement('div'); el.id = 'delcard'; el.className = 'card';
-    el.innerHTML = `<h2>Delete my artist account</h2><p class='small steel'>Removes your profile, channel page, photo, email and password. Sales records stay with Manifest Texas for taxes, and your Stripe account stays yours. Finish or delete any upcoming shows first.</p><button class='btn ghost block' type='button' data-deldj>Delete my account</button>`;
+    el.innerHTML = `<h2>Delete my artist account</h2><p class='small steel'>Removes your profile, channel page, photo, email and password. Sales records stay with Manifest for taxes, and your Stripe account stays yours. Finish or delete any upcoming shows first.</p><button class='btn ghost block' type='button' data-deldj>Delete my account</button>`;
     pf.after(el);
   };
   document.addEventListener('click', async e => {

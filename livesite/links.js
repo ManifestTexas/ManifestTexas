@@ -1,5 +1,5 @@
 // Music links: Spotify and SoundCloud play right on an artist's channel page (/artist/handle), and Instagram sits beside them.
-//   /admin#djs   a "Music links" box on each artist's card, so Manifest Texas can fill them in for an artist
+//   /admin#djs   a "Music links" box on each artist's card, so Manifest can fill them in for an artist
 //   /studio      a reminder on the artist's home page until they've added Spotify or SoundCloud, which opens the right boxes
 // Artists still edit them themselves in Payouts & profile. Sits beside what admin.js draws, so admin.js does not change.
 import { $, $$, api, esc, toast, store, busy } from './common.js';
@@ -28,7 +28,7 @@ css.textContent = `
 `;
 document.head.appendChild(css);
 
-/* ---------- Manifest Texas: the Artists tab ---------- */
+/* ---------- Manifest: the Artists tab ---------- */
 let list = null, loading = null;
 function loadList() {
   if (list) return Promise.resolve(list);

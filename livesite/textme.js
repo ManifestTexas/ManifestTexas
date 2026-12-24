@@ -40,7 +40,7 @@ function render() {
     <form id='tmForm' novalidate>
       <div class='tm-row'><input type='tel' name='phone' inputmode='tel' autocomplete='tel' placeholder='(512) 555-0123' aria-label='Mobile number' required><button class='btn primary'>Text me</button></div>
       <label class='tm-ok'><input type='checkbox' name='ok' required><span>Text me when this show goes live. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</span></label>
-      ${info.smsAll ? `<label class='tm-ok'><input type='checkbox' name='all'><span>Also text me when future Manifest Texas shows go live.</span></label>` : ''}
+      ${info.smsAll ? `<label class='tm-ok'><input type='checkbox' name='all'><span>Also text me when future Manifest shows go live.</span></label>` : ''}
       <p class='err' style='margin:4px 0 0'></p>
     </form>`;
   const f = card.querySelector('#tmForm'), ph = f.phone;

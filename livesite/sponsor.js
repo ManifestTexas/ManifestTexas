@@ -10,9 +10,9 @@ async function main() {
   const rate = r.views ? (r.taps / r.views * 100).toFixed(1) + '%' : '0%';
   app.innerHTML = `<div style='max-width:820px;margin:0 auto'>
     <div class='row' style='gap:14px;align-items:center'>${r.logo ? `<img src='${esc(r.logo)}' alt='' style='height:48px;max-width:160px;object-fit:contain'>` : ''}<h1 style='margin:0'>${esc(r.name)}</h1></div>
-    <p class='steel'>Your sponsorship on Manifest Texas Live streams. Views count each time your logo was on a fan's screen (at most once every 30 minutes per fan).</p>
+    <p class='steel'>Your sponsorship on Manifest Live streams. Views count each time your logo was on a fan's screen (at most once every 30 minutes per fan).</p>
     <div class='kpis' style='margin:14px 0'><div class='kpi'><b>${n(r.views)}</b><span>Views</span></div><div class='kpi'><b>${n(r.people)}</b><span>People reached</span></div><div class='kpi'><b>${n(r.taps)}</b><span>Taps · ${rate}</span></div></div>
     <div class='card'><h2>By show</h2>${r.shows.length ? r.shows.map(s => `<div class='crowdrow small'><div class='grow'><b>${esc(s.title)}</b><div class='muted'>${esc(when(s.startsAt))}</div></div><span>${n(s.views)} views · ${n(s.people)} people · ${n(s.taps)} taps</span></div>`).join('') : `<p class='muted small'>No shows yet.</p>`}</div>
-    <p class='fine'>Updated live. Questions? Reach out to Manifest Texas.</p></div>`;
+    <p class='fine'>Updated live. Questions? Reach out to Manifest.</p></div>`;
 }
 main();

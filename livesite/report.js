@@ -25,12 +25,12 @@ function paint(d) {
       ${d.peak ? `<div><b>${d.peak}</b><span>Peak crowd</span></div>` : ''}
     </div>
     <div class='upd'><span>Updated ${esc(time(d.at))} · refreshes every minute</span><button class='btn sm' id='again' type='button'>Refresh</button></div>
-    <p class='fine note'>A private link from Manifest Texas Live. Please keep it to your team.</p>`;
+    <p class='fine note'>A private link from Manifest Live. Please keep it to your team.</p>`;
   if (s.poster) $('#poster').style.backgroundImage = 'url(' + JSON.stringify(s.poster) + ')';
   $('#again').addEventListener('click', load);
 }
 async function load() {
-  if (!k) { box.innerHTML = `<div class='empty'>This link is missing its key. Ask Manifest Texas for your report link.</div>`; return }
+  if (!k) { box.innerHTML = `<div class='empty'>This link is missing its key. Ask Manifest for your report link.</div>`; return }
   try { last = await api('/api/report?a=view&k=' + encodeURIComponent(k)); paint(last) }
   catch (e) { if (!last || e.status === 404) box.innerHTML = `<div class='empty'>${esc(e.message)}</div>` }
 }

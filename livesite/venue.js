@@ -1,4 +1,4 @@
-// The venue partner page (/venue). A venue opens the link Manifest Texas sends them once; it stays signed in on that
+// The venue partner page (/venue). A venue opens the link Manifest sends them once; it stays signed in on that
 // phone. They set up Stripe payouts, see their share of every show, and cash out instantly.
 import { $, api, esc, money, when, toast, store, busy } from './common.js';
 import { mountCash } from './cashout.js';
@@ -14,8 +14,8 @@ const STATUS = { live: 'Live', ended: 'Ended', scheduled: 'Upcoming' };
 
 function noLink(msg) {
   app.innerHTML = `<div class='card' style='max-width:460px;margin:40px auto'><h1>Venue payouts</h1>
-    <p class='steel'>${esc(msg || 'Open the link Manifest Texas sent you. It signs you in on this phone.')}</p>
-    <p class='fine'>Need a link? Text or email Manifest Texas and ask for your venue payouts link.</p></div>`;
+    <p class='steel'>${esc(msg || 'Open the link Manifest sent you. It signs you in on this phone.')}</p>
+    <p class='fine'>Need a link? Text or email Manifest and ask for your venue payouts link.</p></div>`;
 }
 
 async function load() {
@@ -34,15 +34,15 @@ async function load() {
 function render(r) {
   const v = r.venue, e = r.earnings, p = r.payouts, ready = p.state === 'ready';
   const setup = ready ? '' : `<div class='card'><h2>Get paid</h2>
-    ${!r.payments ? `<p class='err'>Manifest Texas is still switching on payments. Check back soon.</p>` : `
+    ${!r.payments ? `<p class='err'>Manifest is still switching on payments. Check back soon.</p>` : `
     <p class='small steel'>Your share of virtual tickets, tips and Keep the show sales for shows at ${esc(v.name)} goes to your bank through Stripe. Stripe asks for the business details, a tax ID and the bank or debit card to pay. It takes about 5 minutes.</p>
     ${p.state === 'started' ? `<p><span class='pill warn'>Almost there</span> <span class='small steel'>${p.due ? `Stripe needs ${p.due} more thing${p.due === 1 ? '' : 's'}.` : 'Stripe is checking your info.'}</span></p>` : ''}
     ${e.owed ? `<p class='small'><b>${esc(money(e.owed))}</b> is waiting for you. It goes out as soon as setup is done.</p>` : ''}
     <button class='btn vip block' id='setup'>${p.state === 'started' ? 'Finish payout setup' : 'Set up payouts with Stripe'}</button>`}</div>`;
   const shows = e.shows.length ? e.shows.map(x => `<div class='crowdrow small'><div class='grow'><b>${esc(x.title)}</b>
       <div class='muted'>${esc(when(x.startsAt))}${x.pct ? ` · ${x.pct}% share` : ''} · ${x.sales} sale${x.sales === 1 ? '' : 's'}${x.status ? ` · ${esc(STATUS[x.status] || x.status)}` : ''}</div></div><b>${esc(money(x.earned))}</b></div>`).join('')
-    : `<p class='muted small'>No shows yet. When Manifest Texas puts your venue on a show, it shows up here with your share.</p>`;
-  app.innerHTML = `<h1>${esc(v.name)}</h1><p class='steel' style='margin-top:-6px'>Your share of Manifest Texas Live virtual sales${v.share ? ` · usually ${v.share}%` : ''}.</p>
+    : `<p class='muted small'>No shows yet. When Manifest puts your venue on a show, it shows up here with your share.</p>`;
+  app.innerHTML = `<h1>${esc(v.name)}</h1><p class='steel' style='margin-top:-6px'>Your share of Manifest Live virtual sales${v.share ? ` · usually ${v.share}%` : ''}.</p>
     <div class='panelgrid' style='margin-top:14px'>
       <div style='display:grid;gap:14px;align-content:start'>${setup}<div id='vcash'></div>
         <div class='card'><h2>Earnings</h2>

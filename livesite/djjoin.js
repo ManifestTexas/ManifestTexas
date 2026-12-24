@@ -18,10 +18,10 @@ function banner(html, tone) {
 }
 async function peek() {
   try { inv = await api('/api/creator?x=djinv', { a: 'peek', t }) }
-  catch (e) { if (e.status === 404) { store.del(IK); t = ''; banner(`<b>This invite link no longer works.</b><span>Ask Manifest Texas to send you a new one.</span>`, 'bad') } return }
+  catch (e) { if (e.status === 404) { store.del(IK); t = ''; banner(`<b>This invite link no longer works.</b><span>Ask Manifest to send you a new one.</span>`, 'bad') } return }
   if (inv.kit) return kitBanner();
   const show = [inv.title, inv.when, [inv.venue, inv.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  banner(`<span class='djk'>${ic('headphones')}You're invited</span><b>Stream on Manifest Texas Live${inv.title ? ': ' + esc(inv.title) : ''}</b>
+  banner(`<span class='djk'>${ic('headphones')}You're invited</span><b>Stream on Manifest Live${inv.title ? ': ' + esc(inv.title) : ''}</b>
     ${show ? `<span>${esc(show)}</span>` : ''}${inv.note ? `<span class='djn'>${esc(inv.note)}</span>` : ''}
     <span>${store.get(TK) ? 'Hang tight, setting you up…' : 'Sign up below and you are approved right away. Already have an artist account? Log in and the invite applies.'}</span>`);
   tick();

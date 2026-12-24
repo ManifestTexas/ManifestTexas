@@ -34,8 +34,8 @@ function estText(r) {
 }
 function mailto(r) {
   const first = String(r.name || '').split(' ')[0];
-  const subj = `Your Manifest Texas Live stream · ${r.venue} · ${dayLabel(r.date)}`;
-  const body = [`Hi ${first},`, '', `Thanks for your request to stream ${r.venue} on ${dayLabel(r.date)} (${NAMES[r.pkg] || 'stream'}).`, '', '', 'Anthony Jones', 'Manifest Texas Live', 'manifesttexaslive.com'].join(NL);
+  const subj = `Your Manifest Live stream · ${r.venue} · ${dayLabel(r.date)}`;
+  const body = [`Hi ${first},`, '', `Thanks for your request to stream ${r.venue} on ${dayLabel(r.date)} (${NAMES[r.pkg] || 'stream'}).`, '', '', 'Anthony Jones', 'Manifest Live', 'manifesttexaslive.com'].join(NL);
   return 'mailto:' + encodeURIComponent(r.email).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
 }
 const digits = p => String(p || '').replace(/[^0-9+]/g, '');

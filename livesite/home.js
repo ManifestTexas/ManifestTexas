@@ -30,7 +30,7 @@ function feature(s, c) {
     <a class="fart${s.poster ? '' : ' none'}" href="${watchUrl(s)}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(name)} flyer">` : esc(name)}</a>
     <div class="fhead">${live ? `<span class="pill live">Live</span>${s.watching ? ` <span class="pill count">${ic('users')}${s.watching}</span>` : ''}` : `<span class="kick">${soon(s.startsAt)}</span>`}
       <h2><a href="${watchUrl(s)}">${esc(name)}</a></h2><p>${esc([sub, s.venue, s.city].filter(Boolean).join(' · '))}</p></div>
-    <div class="fgo"><dl class="fwhen"><div><dt>${esc(d.weekday)}, ${esc(d.month)}</dt><dd>${esc(d.day)}</dd></div><div><dt>Texas time</dt><dd>${esc(time)} ${esc(d.dayPeriod)}</dd></div><div><dt>Ticket</dt><dd>${esc(priceOf(s).replace('From ', ''))}${s.ga && s.ga.nyp && !s.free ? '+' : ''}</dd></div></dl>
+    <div class="fgo"><dl class="fwhen"><div><dt>${esc(d.weekday)}, ${esc(d.month)}</dt><dd>${esc(d.day)}</dd></div><div><dt>Central time</dt><dd>${esc(time)} ${esc(d.dayPeriod)}</dd></div><div><dt>Ticket</dt><dd>${esc(priceOf(s).replace('From ', ''))}${s.ga && s.ga.nyp && !s.free ? '+' : ''}</dd></div></dl>
       <div class="acts"><a class="btn ${live ? 'live' : 'primary'}" href="${watchUrl(s)}">${live ? 'Watch now' : s.free ? 'Get my free ticket' : 'Get my ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">${ic('vr')}VR</a></div>
       ${c ? compRow(c, c.title === name ? 'DJs: enter the competition' : `DJs: enter ${c.title}`) : ''}</div>
   </article>`;
@@ -47,7 +47,7 @@ function draw() {
   $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => compRow(c)).join('');
   $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(card).join('');
   const watching = live.reduce((a, s) => a + (s.watching || 0), 0);
-  $('#liveCount').innerHTML = live.length ? `<span class="pill live">Live</span> ${watching ? `${watching} here now` : 'Right now'}` : 'Texas shows, live';
+  $('#liveCount').innerHTML = live.length ? `<span class="pill live">Live</span> ${watching ? `${watching} here now` : 'Right now'}` : 'Live, everywhere';
   lights.set(watching);
 }
 async function load() {
@@ -76,7 +76,7 @@ async function loadDjs() {
   } catch { }
 }
 
-// Manifest Texas shows in person, from manifesttexas.com: the calendar here is never empty, and the room and the stream sell together
+// Manifest shows in person, from manifesttexas.com: the calendar here is never empty, and the room and the stream sell together
 async function loadTexas() {
   try {
     const r = await fetch('https://manifesttexas.com/public-snapshot.json', { cache: 'no-cache' }); if (!r.ok) return;

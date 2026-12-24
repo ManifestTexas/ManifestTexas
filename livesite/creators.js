@@ -21,11 +21,11 @@ function inviteMail(c) {
   const day = sh.startsAt ? new Date(sh.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' }) : '';
   const lines = [
     `Hi ${c.name.split(' ')[0]},`, '',
-    `You're on the crowd cam for ${name}${sh.venue ? ' at ' + sh.venue : ''}${day ? ' (' + day + ')' : ''}. Fans watching on Manifest Texas Live can switch to your camera and see the night the way you do.`, '',
+    `You're on the crowd cam for ${name}${sh.venue ? ' at ' + sh.venue : ''}${day ? ' (' + day + ')' : ''}. Fans watching on Manifest Live can switch to your camera and see the night the way you do.`, '',
     'Open this link on the phone you will film with. It logs you in and sets up your camera in about two minutes:', c.link,
     '(Keep it to yourself. Anyone with it can stream as you.)', '',
     'Your fan link. Tickets bought through it are credited to you:', c.refLink, '',
-    'Anthony Jones', 'Manifest Texas Live'
+    'Anthony Jones', 'Manifest Live'
   ];
   const subj = `You're on the crowd cam · ${name}${day ? ' · ' + day : ''}`;
   return 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(lines.join(NL));

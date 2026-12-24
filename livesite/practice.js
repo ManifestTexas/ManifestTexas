@@ -10,7 +10,7 @@ async function start() {
   if (!k) return fail('This practice link is missing a piece. Open it again from the message you got.');
   let s;
   try { s = await api('/api/public?a=practice&k=' + encodeURIComponent(k)) } catch (e) { return fail(e.message) }
-  document.title = `${s.title} · Practice · Manifest Texas Live`;
+  document.title = `${s.title} · Practice · Manifest Live`;
   app.innerHTML = `<div class="card" style="max-width:460px;margin:24px auto">
     <span class="pill vip">Practice session</span>
     <h1 style="margin:10px 0 6px">${esc(s.title)}</h1>

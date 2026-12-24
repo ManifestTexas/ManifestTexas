@@ -24,7 +24,7 @@ async function testCam(box, btn) {   // the camera and mic on this phone, only h
 const showHtml = s => `<article class='bshow'><div><b>${esc(s.title)}</b>${s.status === 'live' ? ` <span class='pill live'>Live</span>` : ''}<small>${esc([s.when, s.venue].filter(Boolean).join(' · '))}</small></div><a class='btn primary block' href='${esc(s.booth)}'>${ic('live')}Open my booth</a>${s.practice ? '' : `<button type='button' class='btn block' data-x='tell' data-s='${esc(s.slug)}'>${ic('share')}Share the show</button>`}</article>`;
 const shows = () => d.shows.length ? d.shows.map(showHtml).join('') : `<div class='empty'>You're not on a show yet. When ${esc(d.channel.name)} puts you on one, it shows up here with your booth.</div>`;
 function draw() {
-  const m = d.me, L = m.links || {}, c = d.channel; document.title = `${m.name} · ${c.name} · Manifest Texas Live`;
+  const m = d.me, L = m.links || {}, c = d.channel; document.title = `${m.name} · ${c.name} · Manifest Live`;
   app.innerHTML = `<p class='kick'>${esc(c.name)} · Backstage</p><h1>${esc(m.name)}</h1>
     <p class='sub'>${m.done ? 'You’re set up. Keep this link: it’s your way in for every show.' : `${esc(c.name)} put you on their channel. Set up your page, and this link opens your stream booth on show night.`}</p>
     <section class='card' id='bsShows'><h2 style='margin-bottom:12px'>Your shows</h2><div data-p='shows'>${shows()}</div></section>

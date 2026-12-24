@@ -10,7 +10,7 @@ const list = (items, cls) => items && items.length ? `<ul class='${cls}'>${items
 function result(r) {
   box.innerHTML = `<h1>${r.todo && r.todo.length ? 'Almost done' : 'Your data is deleted'}</h1>
     ${r.done && r.done.length ? `<p>What we removed:</p>${list(r.done, 'res')}` : ''}
-    ${r.todo && r.todo.length ? `<p>Manifest Texas finishes the rest by hand within 30 days and emails you when it's done:</p>${list(r.todo, 'todo')}` : ''}
+    ${r.todo && r.todo.length ? `<p>Manifest finishes the rest by hand within 30 days and emails you when it's done:</p>${list(r.todo, 'todo')}` : ''}
     <p>Questions? Email <a href='mailto:anthonyjones@manifesttexas.com'>anthonyjones@manifesttexas.com</a>.</p>${foot}`;
 }
 
@@ -28,13 +28,13 @@ if (t) {
   $('#f').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, b = f.querySelector('button'), email = f.email.value.trim();
-    if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) { toast('Enter the email you used with Manifest Texas Live.', true); f.email.focus(); return }
+    if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) { toast('Enter the email you used with Manifest Live.', true); f.email.focus(); return }
     busy(b, true, 'Sending…');
     try {
       const r = await api('/api/account', { a: 'request', email, website: f.website.value });
       box.innerHTML = r.mailed
         ? `<h1>Check your email</h1><p>We sent a link to <b>${esc(email)}</b>. Open it within 3 days and press the button to delete your data. No email? Check spam, or write to <a href='mailto:anthonyjones@manifesttexas.com'>anthonyjones@manifesttexas.com</a>.</p>${foot}`
-        : `<h1>We got your request</h1><p>Manifest Texas will email <b>${esc(email)}</b> from anthonyjones@manifesttexas.com to make sure it's you, then delete your data within 30 days.</p>${foot}`;
+        : `<h1>We got your request</h1><p>Manifest will email <b>${esc(email)}</b> from anthonyjones@manifesttexas.com to make sure it's you, then delete your data within 30 days.</p>${foot}`;
     } catch (x) { toast(x.message, true); busy(b, false) }
   });
 }

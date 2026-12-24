@@ -1,5 +1,5 @@
 // Turns any stream source into a player: Mux (built in), YouTube, Twitch, Kick, Vimeo, Facebook, or a raw HLS/MP4 link.
-// Every player gets the Manifest Texas logo in the corner like a TV network bug, and can be sent to a TV: AirPlay from Safari, Chromecast from Chrome.
+// Every player gets the Manifest logo in the corner like a TV network bug, and can be sent to a TV: AirPlay from Safari, Chromecast from Chrome.
 export function embedFor(url, host = (typeof location !== 'undefined' ? location.hostname : 'localhost')) {
   let u;
   try { u = new URL(url) } catch { return null }
@@ -55,9 +55,9 @@ function castLater() {
 const MUXP = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3.14.1/dist/mux-player.js';
 const weak = () => { try { const c = navigator.connection || {}; return !!(c.saveData || /2g|3g/.test(c.effectiveType || '') || document.documentElement.classList.contains('lite')) } catch { return false } };
 
-// The Manifest Texas Live bug: the logo sits in the bottom-right corner like a TV network's, with a LIVE or REPLAY tag
+// The Manifest Live bug: the logo sits in the bottom-right corner like a TV network's, with a LIVE or REPLAY tag
 // under it and a light sweep across the chrome every few seconds. It fades in when the stream starts.
-const LOGO = '/assets/img/logo-manifest-texas-bug.png';
+const LOGO = '/assets/manifest-gold-bug.png';
 const BUG_CSS = `.mtl-bug{position:absolute;right:max(3%,12px);bottom:max(10%,50px);z-index:4;width:clamp(78px,17%,230px);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;opacity:0;transform:scale(.92);animation:mtlIn .9s .4s cubic-bezier(.2,.8,.2,1) forwards}
 .mtl-bug .lg{position:relative;width:100%;aspect-ratio:400/164;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 .mtl-bug .lg img{width:100%;height:100%;display:block}

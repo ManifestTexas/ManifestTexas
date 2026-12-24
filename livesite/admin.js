@@ -3,7 +3,7 @@ import { ic } from './icons.js';
 import { mountPlayer } from './player.js';
 import { artistTeam, memberTeam, watchFree, joinTeam } from './team.js';
 
-// One control room for two kinds of people: Manifest Texas (at /admin) and approved artists (at /studio, their own streams only).
+// One control room for two kinds of people: Manifest (at /admin) and approved artists (at /studio, their own streams only).
 // Managers and agents on an artist's team sign in at /studio too and see that artist's streams.
 const DJ = location.pathname.startsWith('/studio');
 const TK = DJ ? 'mtl:dj' : 'mtl:admin';
@@ -22,7 +22,7 @@ function logout() { store.del(TK); token = null; me = null; document.body.remove
 $('#logout').addEventListener('click', logout);
 
 /* ---------- login ---------- */
-const SEAL = `<div class="seal" aria-hidden="true"><div class="ring"></div><img src="/assets/img/logo-manifest-texas-sm.png" alt=""></div>`;
+const SEAL = `<div class="seal" aria-hidden="true"><div class="ring"></div><img src="/assets/manifest-gold.png" alt=""></div>`;
 function loginView() {
   if (DJ) return djLoginView();
   app.innerHTML = `<div class="door">${SEAL}<h1>Control room</h1><p>Your shows, the virtual crowd and your email blasts.</p>
@@ -176,9 +176,9 @@ async function editView(id) {
     <div class="card">
       <h2>The show</h2>
       <label class="field"><span>Artist</span><input type="text" name="artist" maxlength="80" value="${esc(v.artist || '')}" ${DJ ? 'readonly' : 'required'}></label>
-      ${!DJ && artists.length ? `<label class="field"><span>Artist account (optional)</span><select name="owner"><option value="">None: Manifest Texas runs it</option>${artists.map(d => `<option value="${esc(d.id)}" ${v.owner === d.id ? 'selected' : ''}>${esc(d.name)} (@${esc(d.handle)})</option>`).join('')}</select><small>Put it on an artist's account: they and their manager or agent see it in their studio, and ticket money splits like their own streams.</small></label>` : ''}
+      ${!DJ && artists.length ? `<label class="field"><span>Artist account (optional)</span><select name="owner"><option value="">None: Manifest runs it</option>${artists.map(d => `<option value="${esc(d.id)}" ${v.owner === d.id ? 'selected' : ''}>${esc(d.name)} (@${esc(d.handle)})</option>`).join('')}</select><small>Put it on an artist's account: they and their manager or agent see it in their studio, and ticket money splits like their own streams.</small></label>` : ''}
       <label class="field"><span>Show title (optional)</span><input type="text" name="title" maxlength="90" value="${esc(v.title || '')}" placeholder="Holla Gang Takeover"></label>
-      <label class="field"><span>Date &amp; start time (Texas time)</span><input type="datetime-local" name="startsLocal" value="${esc(v.startsLocal || '')}" required></label>
+      <label class="field"><span>Date &amp; start time (Central time)</span><input type="datetime-local" name="startsLocal" value="${esc(v.startsLocal || '')}" required></label>
       <div class="grid2"><label class="field"><span>Venue</span><input type="text" name="venue" maxlength="80" value="${esc(v.venue || '')}"></label><label class="field"><span>City</span><input type="text" name="city" maxlength="60" value="${esc(v.city || '')}" placeholder="Austin, TX"></label></div>
       <label class="field"><span>Flyer</span>
         <div class="row"><div id="posterPrev" class="thumb" style="width:72px;height:90px;border-radius:8px;background:#0b0c0e center/cover;${v.poster ? `background-image:url('${esc(v.poster)}')` : ''}"></div>
@@ -392,7 +392,7 @@ async function controlView(id) {
         <div class="kpi"><b>${sales.tickets}</b><span>Tickets sold${sales.vip ? ` · ${sales.vip} VIP` : ''}</span></div>
         <div class="kpi"><b>${money(sales.gross)}</b><span>Ticket sales</span></div>
         <div class="kpi"><b>${money(sales.tips)}</b><span>${sales.tipCount} tips</span></div>
-        ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest Texas cut</span></div>` : ''}`);
+        ${sales.dj ? `<div class="kpi"><b>${money(sales.gross + sales.tips - sales.fee)}</b><span>${DJ && !me.member ? 'Your share' : 'Artist share'}</span></div><div class="kpi"><b>${money(sales.fee)}</b><span>Manifest cut</span></div>` : ''}`);
     part('crSales', sales.recent.map(x => `<div class="crowdrow small"><div class="grow">${x.kind === 'tip' ? ic('flame') + 'Tip' : x.tier === 'vip' ? (x.upgrade ? ic('vip') + 'VIP upgrade' : ic('vip') + 'VIP') : ic('ticket') + 'Ticket'} · ${esc(x.name || '')} <span class="muted">${esc(x.email || '')}</span>${x.msg ? `<div class="muted">"${esc(x.msg)}"</div>` : ''}</div><b>${money(x.amount)}</b></div>`).join('') || '<p class="muted small">No sales yet.</p>');
     // which tab: the one you picked for this part of the show, or the one that fits where the show is
     const pk = picked();
@@ -459,7 +459,7 @@ async function controlView(id) {
     const def = p.all ? `Thank you to everyone watching from home!` : `${p.name}${p.city ? ' in ' + p.city : ''}, we see you!`;
     modal(`<h3>${ic('megaphone')}Shoutout${p.all ? ' to everyone' : ' to ' + esc(p.name)}</h3><p class="steel">${p.all ? 'Pops up on every phone in the virtual crowd.' : 'Pops up full-screen on their phone.'}</p>
       <form id="sf"><label class="field"><span>Message</span><textarea name="msg" maxlength="160" required>${esc(def)}</textarea></label>
-      <label class="field"><span>From</span><input type="text" name="from" maxlength="60" value="${esc(s.artist || 'Manifest Texas')}"></label>
+      <label class="field"><span>From</span><input type="text" name="from" maxlength="60" value="${esc(s.artist || 'Manifest')}"></label>
       <label class="check"><input type="checkbox" name="screen" checked> <span>Also show it on the venue screen</span></label>
       ${p.all ? '' : '<label class="check"><input type="checkbox" name="chat" checked> <span>Also post it in chat</span></label>'}
       <button class="btn vip block">Send shoutout</button><p class="err"></p></form>`, {
@@ -513,7 +513,7 @@ async function emailView(arg) {
       <div class="grid2"><label class="field"><span>Button text</span><input type="text" name="button" maxlength="40"></label><label class="field"><span>Button link</span><input type="url" name="link"></label></div>
       <label class="check"><input type="checkbox" name="useImage" checked> <span>Put the show flyer in the email</span></label>
       <details class="card" style="padding-inline:12px;margin-bottom:12px"><summary>From &amp; reply-to</summary>
-        <div class="grid2"><label class="field"><span>From name</span><input type="text" name="fromName" placeholder="${esc((mcx && mcx.fromName) || 'Manifest Texas')}"></label><label class="field"><span>Reply-to</span><input type="email" name="replyTo" placeholder="${esc((mcx && mcx.fromEmail) || '')}"></label></div>
+        <div class="grid2"><label class="field"><span>From name</span><input type="text" name="fromName" placeholder="${esc((mcx && mcx.fromName) || 'Manifest')}"></label><label class="field"><span>Reply-to</span><input type="email" name="replyTo" placeholder="${esc((mcx && mcx.fromEmail) || '')}"></label></div>
         <p class="fine">Blank uses your Mailchimp audience defaults.</p></details>
       <div class="grid2"><label class="field"><span>Send a test to</span><input type="email" name="testTo" value="${esc(store.get('mtl:testTo') || (mcx && mcx.fromEmail) || '')}"></label><div style="align-self:end;margin-bottom:12px"><button type="button" class="btn block" id="testBtn">Send test</button></div></div>
       <button class="btn primary block" id="sendBtn">Send blast</button>
@@ -627,7 +627,7 @@ function djLoginView() {
 function loginForm() {
   $('#dm').innerHTML = `<form id="lf"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
     <label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required></label>
-    <button class="btn primary block">Log in</button><p class="err"></p><p class="fine">Forgot your password? Message Manifest Texas for a reset link. Manager or agent? Use the login you made from your team invite.</p></form>`;
+    <button class="btn primary block">Log in</button><p class="err"></p><p class="fine">Forgot your password? Message Manifest for a reset link. Manager or agent? Use the login you made from your team invite.</p></form>`;
   $('#lf').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
     try { const r = await api('/api/studio', { a: 'login', email: f.email.value, password: f.pw.value }); signIn(r.token) }
@@ -652,7 +652,7 @@ async function applyForm() {
     <label class="field"><span>SoundCloud</span><input type="text" name="soundcloud" maxlength="300" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="soundcloud.com/yourname"><small>Your link or just your SoundCloud name.</small></label>
     <label class="field"><span>About your channel</span><textarea name="bio" maxlength="800" placeholder="What you do, where you play, what fans can expect."></textarea></label></details>
     <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <label class="check"><input type="checkbox" name="agree" required> <span>I'm 18 or older, I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, and I'll only stream music I have the rights to play. Manifest Texas keeps <b>${esc(fee)}%</b> of my ticket, replay and tip sales, and the rest is paid to my bank through Stripe. My share goes up as my channel grows. <a href="/earn" target="_blank" rel="noopener">How getting paid works</a></span></label>
+    <label class="check"><input type="checkbox" name="agree" required> <span>I'm 18 or older, I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, and I'll only stream music I have the rights to play. Manifest keeps <b>${esc(fee)}%</b> of my ticket, replay and tip sales, and the rest is paid to my bank through Stripe. My share goes up as my channel grows. <a href="/earn" target="_blank" rel="noopener">How getting paid works</a></span></label>
     <button class="btn primary block">Start my channel</button><p class="err"></p></form>`;
   const f = $('#af');
   const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
@@ -678,7 +678,7 @@ function resetView(tok) {
   });
 }
 
-// Manifest Texas's cut on this channel (its level or its own deal), and the streaming fee fans pay on top (api/pay.js)
+// Manifest's cut on this channel (its level or its own deal), and the streaming fee fans pay on top (api/pay.js)
 let cutP = null, ffP = null;
 const myCut = () => cutP ||= api('/api/pay', { a: 'cut' }, { headers: { authorization: 'Bearer ' + token } }).then(r => r.cut).catch(() => (cutP = null));
 const fanFee = () => ffP ||= api('/api/pay?a=plan').then(r => r.ff).catch(() => (ffP = null));
@@ -726,7 +726,7 @@ function pendingView() {
   app.innerHTML = `<div class="card" style="max-width:560px;margin:24px auto;text-align:center">
     <div class="avatar" style="margin:0 auto 12px;${me.dj.avatar ? `background-image:url('${esc(me.dj.avatar)}')` : ''}">${me.dj.avatar ? '' : esc((me.dj.name || '?')[0])}</div>
     <h1>Thanks, ${esc(me.dj.name)}!</h1>
-    <p class="steel">Your channel is made. Manifest Texas takes a look at each new one, usually within a day or two. Log back in here to check. After that you get your stream key, your page goes up and you can go live.</p>
+    <p class="steel">Your channel is made. Manifest takes a look at each new one, usually within a day or two. Log back in here to check. After that you get your stream key, your page goes up and you can go live.</p>
     <span class="pill warn">Waiting for approval</span>
     <div class="sep"></div><a class="btn" href="#me">Add a photo and finish your page</a></div>`;
 }
@@ -735,14 +735,14 @@ async function meView() {
   const d = me.dj, approved = d.status === 'approved', e = me.earnings;
   const p = me.payouts;
   const payCard = !approved ? '' : `<div class="card"><h2>Payouts</h2>
-    ${!me.paymentsOn ? '<p class="err">Manifest Texas is still switching on payments. Check back soon.</p>'
-      : p.ready ? `<p><span class="pill ok">Payouts are on</span></p><p class="small steel">Fans pay by card. ${esc(100 - me.fee)}% of every ticket and tip goes to your bank through Stripe; Manifest Texas keeps ${esc(me.fee)}%.</p><button class="btn" id="payDash">Open my payout dashboard</button>`
+    ${!me.paymentsOn ? '<p class="err">Manifest is still switching on payments. Check back soon.</p>'
+      : p.ready ? `<p><span class="pill ok">Payouts are on</span></p><p class="small steel">Fans pay by card. ${esc(100 - me.fee)}% of every ticket and tip goes to your bank through Stripe; Manifest keeps ${esc(me.fee)}%.</p><button class="btn" id="payDash">Open my payout dashboard</button>`
       : `<p class="small steel">Fans pay by card and <b>${esc(100 - me.fee)}%</b> of every ticket and tip goes straight to your bank. Stripe needs your name, birthday, the last 4 of your SSN and your bank. It takes about 5 minutes.</p>
          ${p.started ? `<p><span class="pill warn">Almost there</span> <span class="small steel">${p.due ? `Stripe needs ${p.due} more thing${p.due === 1 ? '' : 's'}.` : 'Stripe is checking your info.'}</span></p>` : ''}
          <button class="btn vip block" id="paySetup">${p.started ? 'Finish payout setup' : 'Set up payouts with Stripe'}</button>`}
     </div>`;
   const earnCard = !approved || !e ? '' : `<div class="card"><h2>Earnings</h2>
-    <div class="kpis"><div class="kpi"><b>${money0(e.gross)}</b><span>Fans paid</span></div><div class="kpi"><b>${money0(e.share)}</b><span>Your share</span></div><div class="kpi"><b>${money0(e.fee)}</b><span>Manifest Texas</span></div></div>
+    <div class="kpis"><div class="kpi"><b>${money0(e.gross)}</b><span>Fans paid</span></div><div class="kpi"><b>${money0(e.share)}</b><span>Your share</span></div><div class="kpi"><b>${money0(e.fee)}</b><span>Manifest</span></div></div>
     ${e.shows.length ? e.shows.map(x => `<div class="crowdrow small"><div class="grow"><b>${esc(x.title)}</b><div class="muted">${esc(when(x.startsAt))} · ${x.tickets} tickets · ${x.tips} tips</div></div><b>${money0(x.share)}</b></div>`).join('') : '<p class="muted small">No streams yet.</p>'}
     <p class="fine">Stripe pays your share out to your bank on its normal schedule. Open your payout dashboard to see deposits.</p></div>`;
   if (approved) import('./earn.js').then(m => { const b = $('[data-earn]'); if (b) return m.earnView(b, token, d) }).catch(x => console.error(x));

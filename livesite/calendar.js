@@ -14,7 +14,7 @@ const A = (a, body = {}) => api('/api/admin', { a, ...body }, auth());
 const SCH = body => api('/api/schedule', body, auth());
 const LF = String.fromCharCode(10);
 
-/* ---------- Texas time ---------- */
+/* ---------- Central time ---------- */
 const TXZ = 'America/Chicago', MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 const pad2 = n => String(n).padStart(2, '0');
 const LRE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})/;
@@ -202,11 +202,11 @@ function rowHtml(e, withDate) {
   if (e.k === 'sc') {
     const btns = `<button class='btn sm primary' data-go='#show/${esc(s.id)}'>${DJ ? 'Open control room' : 'Join soundcheck'}</button>${icsLink(s, DJ ? 'Add to my calendar' : 'Add to calendar')}`;
     return `<div class='crow ${now ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'><span class='pill'>${ic('deck')}Soundcheck</span>${now ? `<span class='pill vip'>Happening now</span>` : ''}</div>
-      <h3>${esc(s.name)}</h3><div class='small steel'>${esc(clock(e.ms))} to ${esc(clock(e.end))} Texas time${s.dj && !DJ ? ' · DJ ' + esc(s.dj) : ''}</div></div><div class='cb'>${btns}</div></div>`;
+      <h3>${esc(s.name)}</h3><div class='small steel'>${esc(clock(e.ms))} to ${esc(clock(e.end))} Central time${s.dj && !DJ ? ' · DJ ' + esc(s.dj) : ''}</div></div><div class='cb'>${btns}</div></div>`;
   }
   const sets = s.sets.length ? `<ul class='sets'>${s.sets.map(x => `<li>${esc(clock(x.a))} to ${esc(clock(x.b))} · <b>${esc(x.name)}</b></li>`).join('')}</ul>` : '';
   const btns = `<button class='btn sm ${live ? 'live' : 'primary'}' data-go='#show/${esc(s.id)}'>Control room</button>${watchLink(s)}<button class='btn sm' data-go='#edit/${esc(s.id)}'>Edit</button>${s.status !== 'ended' ? icsLink(s, DJ ? 'Add to my calendar' : 'Add to calendar') : ''}`;
-  const sub = [`${clock(e.ms)} to ${clock(e.end)} Texas time`, s.dj && !DJ ? 'DJ ' + s.dj : '', s.venue].filter(Boolean).join(' · ');
+  const sub = [`${clock(e.ms)} to ${clock(e.end)} Central time`, s.dj && !DJ ? 'DJ ' + s.dj : '', s.venue].filter(Boolean).join(' · ');
   const warn = s.status !== 'scheduled' || s.scMs ? '' : `<div class='small' style='color:var(--warn);margin-top:4px'>${DJ ? 'No soundcheck booked yet. Tap Edit to add one.' : 'No soundcheck booked'}</div>`;
   return `<div class='crow ${live ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'>${statusPill(s)}${s.hidden ? `<span class='pill warn'>Hidden</span>` : ''}</div>
     <h3>${esc(s.name)}</h3><div class='small steel'>${esc(sub)}</div>${s.title ? `<div class='small muted'>${esc(s.title)}</div>` : ''}${sets}${warn}</div><div class='cb'>${btns}</div></div>`;
@@ -246,7 +246,7 @@ async function renderCal(force) {
   calEl.innerHTML = `<div class='calbar'><h1>${esc(monthName(view.y, view.m))}</h1><div class='row'>
       <button class='btn sm' data-mon='-1' aria-label='Previous month'>‹</button><button class='btn sm' data-mon='0'>Today</button><button class='btn sm' data-mon='1' aria-label='Next month'>›</button></div></div>
     <div class='card' style='padding:10px'><div class='calgrid'>${dows}${cells}</div>
-      <div class='callegend'><span><i style='background:var(--live)'></i>Stream</span><span><i style='background:var(--panel3);border:1px solid var(--steel)'></i>Soundcheck</span>${DJ ? `<span><i style='background:var(--panel3)'></i>Booked by another artist</span>` : ''}<span><i style='background:rgba(217,185,120,.55)'></i>Open prime time (Thu to Sun, 7 to 9 PM Texas)</span></div></div>
+      <div class='callegend'><span><i style='background:var(--live)'></i>Stream</span><span><i style='background:var(--panel3);border:1px solid var(--steel)'></i>Soundcheck</span>${DJ ? `<span><i style='background:var(--panel3)'></i>Booked by another artist</span>` : ''}<span><i style='background:rgba(217,185,120,.55)'></i>Open prime time (Thu to Sun, 7 to 9 PM Central)</span></div></div>
     <div class='card calday' id='calday'></div>
     <div class='card alerts' id='calalerts' style='margin-top:14px'>${alertsHtml || alertsCard()}</div>`;
   renderDay(d);
@@ -301,7 +301,7 @@ async function paintUpNext() {
     .sort((a, b) => (isLive(b) - isLive(a)) || a.ms - b.ms).slice(0, 4);
   const soon = list.find(e => e.k === 'sc' && e.ms - t < 24 * HOUR);
   const tip = !soon ? '' : DJ
-    ? `<div class='tip'>${ic('deck')}<b>Before your soundcheck:</b> start OBS or Larix about 5 minutes early (don't press Go live), then open your control room and wait for <b>Receiving video</b>. Manifest Texas joins to check your sound and picture.</div>`
+    ? `<div class='tip'>${ic('deck')}<b>Before your soundcheck:</b> start OBS or Larix about 5 minutes early (don't press Go live), then open your control room and wait for <b>Receiving video</b>. Manifest joins to check your sound and picture.</div>`
     : `<div class='tip'>${ic('deck')}<b>At soundcheck time:</b> tap Join soundcheck. <b>Receiving video</b> should be green. Tap Preview stream and listen with headphones: level, picture, and sound lined up with the video.</div>`;
   body.innerHTML = list.length ? list.map(e => rowHtml(e, true)).join('') + tip
     : `<p class='muted small' style='margin:8px 0 0'>Nothing booked in the next 7 days. Open the calendar to ${DJ ? 'pick a night' : 'see open nights'}.</p>`;
@@ -315,7 +315,7 @@ function setTimes(f) {
   label.style.display = 'none';
   const box = document.createElement('div');
   box.className = 'field sets';
-  box.innerHTML = `<span>Lineup &amp; set times</span><small>One row per act, in Texas time. Fans see the running order in their own time zone, with an On now marker during the show.</small>
+  box.innerHTML = `<span>Lineup &amp; set times</span><small>One row per act, in Central time. Fans see the running order in their own time zone, with an On now marker during the show.</small>
     <div class='setrows'></div><div class='row'><button type='button' class='btn sm' data-addset>+ Add an act</button></div><small class='setmsg'></small>`;
   label.after(box);
   const rowsEl = $('.setrows', box), msg = $('.setmsg', box), isNew = /^#edit[/]new/.test(location.hash);
@@ -326,7 +326,7 @@ function setTimes(f) {
   const rowHtml1 = (r, i) => {
     const lens = LENS.includes(r.mins) ? LENS : [...LENS, r.mins].sort((a, b) => a - b);
     return `<div class='setrow'><input type='text' class='sn' maxlength='50' placeholder='${i ? 'Next act' : 'First act or headliner'}' value='${esc(r.name)}' aria-label='Act name'>
-      <input type='time' class='st' step='300' value='${esc(r.start)}' aria-label='Set starts (Texas time)'>
+      <input type='time' class='st' step='300' value='${esc(r.start)}' aria-label='Set starts (Central time)'>
       <select class='sl' aria-label='Set length'>${lens.map(n => `<option value='${n}' ${n === r.mins ? 'selected' : ''}>${lenLabel(n)}</option>`).join('')}</select>
       <button type='button' class='btn sm ghost rm ic1' aria-label='Remove this act'>${ic('close')}</button></div>`;
   };

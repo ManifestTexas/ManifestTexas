@@ -1,5 +1,5 @@
 // The Channel tab in the Studio (/studio#channel): the first thing an owner sees. How many follow them and how it's growing, invites from
-// Manifest Texas, what's left to set up, and everything their channel can run, one tap each. Opened by admin.js. Server: api/channels.js.
+// Manifest, what's left to set up, and everything their channel can run, one tap each. Opened by admin.js. Server: api/channels.js.
 import { $, api, esc, when, toast, busy, share, modal } from './common.js';
 import { ic } from './icons.js';
 import { short } from './follow.js';
@@ -30,7 +30,7 @@ export async function channelView({ app, token, nav, me, quick, practice }) {
 
   // a tile that makes a show: the Streams tab has the buttons (host2.js, lessonhost.js), so go there and press the one asked for
   const make = id => { location.hash = '#shows'; let n = 0; const t = setInterval(() => { const b = document.getElementById(id); if (b) { clearInterval(t); b.click() } else if (++n > 60) clearInterval(t) }, 120) };
-  const invite = v => `<section class="card inv" data-inv="${esc(v.show.id)}"><span class="kick">${v.st === 'yes' ? 'You’re on the lineup' : v.st === 'no' ? 'You said no' : 'Manifest Texas invited you'}</span><h2 style="margin-top:8px">${esc(v.show.title)}</h2><p class="steel">${esc([v.show.when, v.show.venue].filter(Boolean).join(' · '))}</p>${v.note ? `<p>${esc(v.note)}</p>` : ''}
+  const invite = v => `<section class="card inv" data-inv="${esc(v.show.id)}"><span class="kick">${v.st === 'yes' ? 'You’re on the lineup' : v.st === 'no' ? 'You said no' : 'Manifest invited you'}</span><h2 style="margin-top:8px">${esc(v.show.title)}</h2><p class="steel">${esc([v.show.when, v.show.venue].filter(Boolean).join(' · '))}</p>${v.note ? `<p>${esc(v.note)}</p>` : ''}
     <div class="acts">${v.st === 'yes' ? `${v.booth ? `<a class="btn primary" href="${esc(v.booth)}" target="_blank" rel="noopener">Open my booth</a>` : ''}<button type="button" class="btn" data-ans="0">I can’t make it</button>` : v.st === 'no' ? `<button type="button" class="btn" data-ans="1">Actually, I’m in</button>` : `<button type="button" class="btn primary" data-ans="1">I’m in</button><button type="button" class="btn" data-ans="0">Can’t make it</button>`}</div></section>`;
   const todo = () => {
     const T = [[!!(d.avatar && d.bio), 'Add your photo and a few words', 'The first thing people see', '#me', 'Add'], [!!me.payouts.ready, 'Turn on payouts', 'So you can sell tickets and take tips', '#me', 'Set up'], [r.shows.practiced, 'Try a practice session', 'Private: see your stream, chat and the venue first', 'practice', 'Start'], [r.shows.past > 0 || r.shows.next.length > 0 || r.shows.live.length > 0, 'Put your first show up', 'Pick a night, set the price, add a flyer', '#edit/new', 'New show'], [r.n > 0, 'Get your first follower', 'Share your page in your bio and stories', 'share', 'Share']];
@@ -68,10 +68,10 @@ export async function channelView({ app, token, nav, me, quick, practice }) {
     if (b.dataset.make) return make(b.dataset.make);
     if (b.dataset.ans !== undefined) {
       const id = b.closest('[data-inv]').dataset.inv, yes = b.dataset.ans === '1'; if (!yes && r.invites.find(v => v.show.id === id).st === 'yes' && !confirm('Come off the lineup? Your booth link stops working.')) return;
-      busy(b, true); try { r = await C({ a: 'answer', show: id, yes }); draw(); toast(yes ? 'You’re on the lineup. Your booth is ready.' : 'Got it. Manifest Texas can see you can’t make it.') } catch (x) { toast(x.message, true); busy(b, false) } return;
+      busy(b, true); try { r = await C({ a: 'answer', show: id, yes }); draw(); toast(yes ? 'You’re on the lineup. Your booth is ready.' : 'Got it. Manifest can see you can’t make it.') } catch (x) { toast(x.message, true); busy(b, false) } return;
     }
     const x = b.dataset.x;
-    if (x === 'share') return share(`${d.name} on Manifest Texas Live`, r.url);
+    if (x === 'share') return share(`${d.name} on Manifest Live`, r.url);
     if (x === 'qr') return import('./setupqr.js').then(m => m.linkQR('channel', r.url, d.name, d.name)).catch(() => toast('The QR code could not open. Check your connection.', true));
     if (x === 'quick') return quick(b);
     if (x === 'practice') return practice(e);

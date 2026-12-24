@@ -1,7 +1,7 @@
 import { $, $$, api, esc, toast } from './common.js';
 import { ic } from './icons.js';
 
-// The sample show (/sample?artist=Name): a self-running walk-through of a night on Manifest Texas Live with made-up fans.
+// The sample show (/sample?artist=Name): a self-running walk-through of a night on Manifest Live with made-up fans.
 // The fan view (camera angles, chat, tips, waves), the venue screen, the crowd by city, the VIP room, creator cams,
 // replays and Keep the show, the money split, and the team's live sales. Nothing here is real, charged or saved.
 const qs = new URLSearchParams(location.search);
@@ -31,8 +31,8 @@ const NAMES = ['Jay', 'Bri', 'Marcus', 'Ale', 'Dee', 'Tori', 'Ray', 'Kayla', 'Ni
 const CITY = [['Austin', 20], ['Houston', 16], ['Dallas', 14], ['San Antonio', 11], ['Fort Worth', 7], ['El Paso', 5], ['Chicago', 4], ['Los Angeles', 4], ['Atlanta', 3], ['Denver', 2]];
 const cityPick = () => { let r = Math.random() * 86; for (const [c, w] of CITY) { if ((r -= w) < 0) return c } return 'Austin' };
 const LINES = ['LET\'S GOOO', 'sound is clean', 'turn it up', 'this one hits', 'run it back', 'first time catching a show like this', 'watching from the couch lol', 'this set is unreal',
-  'VIP was worth it', 'the crowd cam is wild', 'shoutout to the camera crew', 'need this on repeat', 'who else is here from work', 'chat moving fast', 'Texas in the building', 'front row angle is crazy'];
-const WAVES = ['LET\'S GO!', 'Wish I was there', 'Play my song!', 'Watching with the whole crew', 'Texas stand up', 'Front row from my couch', 'Run it back!', 'Happy birthday Mia!'];
+  'VIP was worth it', 'the crowd cam is wild', 'shoutout to the camera crew', 'need this on repeat', 'who else is here from work', 'chat moving fast', 'London in the building', 'front row angle is crazy'];
+const WAVES = ['LET\'S GO!', 'Wish I was there', 'Play my song!', 'Watching with the whole crew', 'Mexico City stand up', 'Front row from my couch', 'Run it back!', 'Happy birthday Mia!'];
 const COLORS = ['#7ef0a8', '#ffb547', '#8ecbff', '#ff8fb1', '#c7a6ff', '#e9edf1'];
 const hue = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
 const avaBg = n => `linear-gradient(140deg, hsl(${hue(n)},85%,68%), hsl(${(hue(n) + 50) % 360},80%,52%))`;
@@ -45,7 +45,7 @@ function paint() {
   artist = clean(f.artist.value) || 'Your artist';
   $('#h').textContent = `${artist}, live`;
   $$('.aname').forEach(e => { if (e.textContent !== artist) e.textContent = artist });
-  document.title = `${artist} · Sample show · Manifest Texas Live`;
+  document.title = `${artist} · Sample show · Manifest Live`;
   // keep the address in step with the name, so a copied or shared link opens on the same artist
   try { const u = new URL(location.href); if (artist === 'Your artist') u.searchParams.delete('artist'); else u.searchParams.set('artist', artist); if (u.href !== location.href) history.replaceState(history.state, '', u) } catch { }
   const ga = cents(f.ga.value), gan = count(f.gan.value), vip = cents(f.vip.value), vipn = count(f.vipn.value), tips = cents(f.tips.value), keep = cents(f.keep.value), keepn = count(f.keepn.value);
@@ -53,7 +53,7 @@ function paint() {
   const gross = parts.tix + parts.vip + parts.tips + parts.keep;
   let mgr = pct(f.mgr.value), agt = pct(f.agt.value), over = false;
   if (mgr + agt > TEAM_MAX) { agt = Math.max(0, TEAM_MAX - mgr); over = true }
-  // The team's cuts come from tickets, VIP and Keep the show. Tips go straight to the artist (after Manifest Texas's fee).
+  // The team's cuts come from tickets, VIP and Keep the show. Tips go straight to the artist (after Manifest's fee).
   const sale = split(gross - parts.tips, mgr, agt), tipSplit = split(parts.tips, 0, 0);
   const s = { mt: sale.mt + tipSplit.mt, m: sale.m, a: sale.a, artist: sale.artist + tipSplit.artist };
   N = { ga, gan, vip, vipn, tips, keep, keepn, mgr, gross };
@@ -65,9 +65,9 @@ function paint() {
     <div class="line you"><span>${esc(artist)} keeps</span><b>${money(s.artist)}</b></div>
     <div class="line team"><span>Manager (${mgr}% of the artist's ticket share)</span><b>${money(s.m)}</b></div>
     <div class="line team"><span>Agent (${agt}% of the artist's ticket share)</span><b>${money(s.a)}</b></div>
-    <div class="line"><span>Manifest Texas (${fee}%, card fees included)</span><b>${money(s.mt)}</b></div>
+    <div class="line"><span>Manifest (${fee}%, card fees included)</span><b>${money(s.mt)}</b></div>
     ${over ? `<p class="err" style="margin:8px 0 0">The team's cuts can add up to ${TEAM_MAX}% at most, so the agent's cut is shown at ${agt}%.</p>` : ''}
-    <p class="fine" style="margin:8px 0 0">Tips (${dollars(parts.tips)}) skip the manager and agent: they go to ${esc(artist)} after the Manifest Texas fee. Each person's part goes to their own bank through Stripe as sales clear. Sales in the iPhone app are paid monthly, after Apple pays out.</p>`;
+    <p class="fine" style="margin:8px 0 0">Tips (${dollars(parts.tips)}) skip the manager and agent: they go to ${esc(artist)} after the Manifest fee. Each person's part goes to their own bank through Stripe as sales clear. Sales in the iPhone app are paid monthly, after Apple pays out.</p>`;
   $('#kPrice').textContent = dollars(keep); $('#kCount').textContent = keepn.toLocaleString(); $('#kTotal').textContent = dollars(parts.keep);
   target = Math.max(40, Math.round((gan + vipn) * 0.85));
   chapters(); callGrid(); live();
@@ -367,9 +367,9 @@ $('#aTip').addEventListener('click', () => tip('You', 500, 'from the demo'));
 $('#sendPitch').addEventListener('click', async () => {
   const u = new URL('/sample', location.origin);
   if (artist !== 'Your artist') u.searchParams.set('artist', artist);
-  const text = artist === 'Your artist' ? 'See what a night on Manifest Texas Live looks like.' : `${artist}: see what your night on Manifest Texas Live looks like.`;
+  const text = artist === 'Your artist' ? 'See what a night on Manifest Live looks like.' : `${artist}: see what your night on Manifest Live looks like.`;
   try {
-    if (navigator.share) { await navigator.share({ title: 'Manifest Texas Live', text, url: u.href }); return }
+    if (navigator.share) { await navigator.share({ title: 'Manifest Live', text, url: u.href }); return }
     await navigator.clipboard.writeText(`${text} ${u.href}`); toast('Link copied. Paste it in a text or DM.');
   } catch (e) { if (e && e.name !== 'AbortError') toast('Couldn’t open sharing here. Copy the address bar instead.', true) }
 });

@@ -1,4 +1,4 @@
-// The Manifest Texas Live app home (/app): what's live, your tickets, finding tickets by email, upcoming streams,
+// The Manifest Live app home (/app): what's live, your tickets, finding tickets by email, upcoming streams,
 // and how to put the app on your home screen. Tickets are the same ones the watch page saves on this phone.
 // Opens instantly from the last list it saw (even offline), then refreshes quietly. Times are shown in the fan's own time zone.
 import { $, $$, api, esc, money, toast, modal, busy, store, every, billing, priceOf, inIos } from '/assets/common.js';
@@ -28,7 +28,7 @@ const SHARE_ICON = `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' s
 function renderInstall() {
   const box = $('#install');
   if (isApp()) { box.innerHTML = ''; return }
-  const head = `<div class='top2'><img src='https://manifesttexas.com/assets/img/mtl-app-180.png' alt='Manifest Live app icon' width='64' height='64'><div><h2>Get the app</h2><p>Your tickets, the live show and the virtual crowd, full screen with no browser bars. Free, no app store needed.</p></div></div>`;
+  const head = `<div class='top2'><img src='https://manifesttexas.com/assets/img/manifest-app-180.png' alt='Manifest Live app icon' width='64' height='64'><div><h2>Get the app</h2><p>Your tickets, the live show and the virtual crowd, full screen with no browser bars. Free, no app store needed.</p></div></div>`;
   const safari = isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
   if (isIOS()) {
     box.innerHTML = `<div class='inst'>${head}<ol class='steps'>
@@ -193,8 +193,8 @@ function renderHost() {
   const on = !!store.get('mtl:admin');
   $('#hostSec').hidden = !on;
   if (!on) return;
-  $('#hostBox').innerHTML = `<p class='steel' style='margin:0'>Your shows, bookings and teams across Manifest Texas Live and manifesttexas.com.</p>
-    <div class='acts'><a class='btn primary' href='/admin#shows'>Control room</a><a class='btn' href='/admin#cal'>${ic('calendar')}Booking calendar</a><a class='btn' href='/admin#bookings'>Venue stream bookings</a><a class='btn' href='/admin#djs'>Artists &amp; teams</a><a class='btn' href='/admin#venues'>Venues &amp; payouts</a><a class='btn' href='/admin#email'>Fans &amp; email</a><a class='btn' href='https://manifesttexas.com/#hq'>Manifest Texas HQ</a></div>`;
+  $('#hostBox').innerHTML = `<p class='steel' style='margin:0'>Your shows, bookings and teams across Manifest Live and manifesttexas.com.</p>
+    <div class='acts'><a class='btn primary' href='/admin#shows'>Control room</a><a class='btn' href='/admin#cal'>${ic('calendar')}Booking calendar</a><a class='btn' href='/admin#bookings'>Venue stream bookings</a><a class='btn' href='/admin#djs'>Artists &amp; teams</a><a class='btn' href='/admin#venues'>Venues &amp; payouts</a><a class='btn' href='/admin#email'>Fans &amp; email</a><a class='btn' href='https://manifesttexas.com/#hq'>Manifest HQ</a></div>`;
 }
 
 /* ---------- artists (and their teams): apply, log in, or finish an invite ---------- */
@@ -236,7 +236,7 @@ function showRow(s, mine) {
     : s.status === 'ended' && !s.replay ? '' : `<a class='btn sm ${live ? 'live' : 'primary'}' href='${watchUrl(s.slug)}'>${live ? ic('play') + 'Watch' : s.status === 'ended' ? ic('play') + 'Replay' : 'Get a ticket · ' + esc(priceOf(s))}</a>`;
   return `<div class='cs${live ? ' live' : ''}'><div class='ct'><b>${esc(clockLocal(s.ms))}</b><small>${esc(tzShort(s.ms))}</small></div>
     <div style='min-width:0'>${pills ? `<div class='row' style='gap:6px'>${pills}</div>` : ''}<h3>${esc(billing(s)[0])}</h3><div class='s'>${esc([billing(s)[1], s.venue].filter(Boolean).join(' · '))}</div>
-      ${sets.length ? `<ul class='sets'>${sets.map(x => `<li>${x.time ? esc(x.time) + ' · ' : ''}<b>${esc(x.name)}</b></li>`).join('')}</ul>${timed && MYTZ !== 'America/Chicago' ? `<div class='fine' style='margin-top:4px'>Set times are Texas time.</div>` : ''}` : ''}</div>
+      ${sets.length ? `<ul class='sets'>${sets.map(x => `<li>${x.time ? esc(x.time) + ' · ' : ''}<b>${esc(x.name)}</b></li>`).join('')}</ul>${timed && MYTZ !== 'America/Chicago' ? `<div class='fine' style='margin-top:4px'>Set times are Central time.</div>` : ''}` : ''}</div>
     <div class='acts'>${btn}${s.status === 'scheduled' ? `<a class='btn sm ghost' href='${remindUrl(s.slug)}' data-remind>${ic('clock')}Remind me</a>` : ''}</div></div>`;
 }
 function renderCal() {

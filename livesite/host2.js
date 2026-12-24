@@ -41,7 +41,7 @@ const repHtml = list => list.length ? list.map(r => `<div class='li'><div class=
   : `<p class='small steel' style='margin:4px 0'>No reports. Fans tap any message to report it or block someone.</p>`;
 async function repAct(b) {
   const d = b.dataset.do;
-  if (d === 'ban' && !confirm('Ban this person from every chat on Manifest Texas Live?')) return;
+  if (d === 'ban' && !confirm('Ban this person from every chat on Manifest Live?')) return;
   busy(b, true);
   try { await H({ a: 'report', rid: b.dataset.rep, do: d }); toast({ remove: 'Message removed', mute: 'Removed, and muted on this show', ban: 'Removed, and banned from every chat', keep: 'Kept' }[d] || 'Done'); return true }
   catch (e) { toast(e.message, true); busy(b, false) }
@@ -121,7 +121,7 @@ function renderPass() {
   if (!pc) return;
   if (!pd) { pc.innerHTML = `<h2>Manifest Pass</h2><div class='empty'>Loading…</div>`; return }
   const c = pd.conf;
-  pc.innerHTML = `<h2 style='margin:0'>Manifest Pass</h2><p class='small steel' style='margin:6px 0 0'>A monthly membership: every Manifest Texas stream (not artists' own streams), and each show kept for good. Fans join at <b>${esc(location.origin)}/pass</b>.</p>
+  pc.innerHTML = `<h2 style='margin:0'>Manifest Pass</h2><p class='small steel' style='margin:6px 0 0'>A monthly membership: every Manifest stream (not artists' own streams), and each show kept for good. Fans join at <b>${esc(location.origin)}/pass</b>.</p>
     <div class='nums'><div><b>${pd.members}</b><span>Members</span></div><div><b>${esc(money(pd.mrr))}</b><span>Per month</span></div></div>
     <form data-pf class='xr' style='grid-template-columns:1fr'><label class='check'><input type='checkbox' name='on' ${c.on ? 'checked' : ''}><span>Open Manifest Pass to fans</span></label>
       <div class='grid2'><label class='field'><span>Price per month ($)</span><input name='price' type='number' min='3' step='0.01' inputmode='decimal' value='${c.price / 100}'></label><label class='field'><span>What members get</span><input name='perks' maxlength='160' value='${esc(c.perks)}'></label></div>
