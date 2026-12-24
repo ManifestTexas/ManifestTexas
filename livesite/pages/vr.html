@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!-- inside the venue the name is just "Manifest" (patch 56 in src/assemble.py), so this page says Manifest Live, like the rest of the site -->
+<title>VR venue · Manifest Live</title>
+<meta name='description' content='Step inside the Manifest Live VR venue: the live stream on a giant LED wall, a crowd you can walk through, react with and talk to, lights and shoutouts. Works on phones, computers and Meta Quest.'>
+<meta name='theme-color' content='#060607'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Live'>
+<meta property='og:title' content='VR venue · Manifest Live'>
+<meta property='og:description' content='Walk into a live show from anywhere. Phone, computer or VR headset.'>
+<meta property='og:url' content='https://manifesttexaslive.com/vr'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
+<meta property='og:image:type' content='image/jpeg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest Live logo: VR venue'>
+<meta name='twitter:card' content='summary_large_image'>
+<meta name='twitter:title' content='VR venue · Manifest Live'>
+<meta name='twitter:description' content='Walk into a live show from anywhere. Phone, computer or VR headset.'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='manifest' href='/manifest.webmanifest'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black'>
+<meta name='apple-mobile-web-app-title' content='Manifest Live'>
+<link rel='stylesheet' href='/assets/app-classic.css'>
+<link rel='stylesheet' href='/assets/vr-look.css'>
+<script>/* the signs inside the venue are painted with these, so they load up front (document.fonts.ready then waits for them) */
+try { for (const f of ["900 40px 'Big Shoulders Display'", "800 40px 'Big Shoulders Display'", '700 20px Archivo', "20px 'Manifest Serif'"]) document.fonts.load(f).catch(() => { }) } catch (e) { }</script>
+<style>
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;min-height:0;-webkit-user-select:none;user-select:none}
+#stage{position:relative;flex:1;min-height:0;background:#030304}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud button,.hud .joy{pointer-events:auto}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hud-top .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hud-top .btn.sm{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hud-top .btn.sm:not(.primary){background:rgba(14,15,18,.62)}
+.spots{position:absolute;top:50px;left:12px;margin:0;background:rgba(10,11,13,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.spots button{padding:7px 12px;font-size:12.5px}
+.reacts{position:absolute;right:12px;bottom:calc(18px + var(--safe-b,0px));display:flex;flex-direction:column;gap:8px}
+.reacts button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(14,15,18,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:22px;line-height:1;display:grid;place-items:center;padding:0;transition:transform .12s}
+.reacts button:active{transform:scale(.86)}
+.joy{position:absolute;left:18px;bottom:calc(22px + var(--safe-b,0px));width:116px;height:116px;border-radius:50%;background:rgba(14,15,18,.45);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(233,237,241,.88);box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.hint{position:absolute;top:96px;left:12px;max-width:calc(100% - 24px);margin:0;padding:8px 12px;border-radius:12px;font-size:12.5px;color:var(--chrome);background:rgba(10,11,13,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .6s}
+.hint.on{opacity:1}
+.spots,.reacts,.joy,.hint{display:none}
+body.playing .spots,body.playing .reacts,body.playing .hint{display:flex}
+body.playing.touch .joy{display:block}
+body.playing .hint{display:block}
+#panel{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(3,3,4,.55);overflow:auto}
+#panel[hidden]{display:none}
+.vrcard{width:100%;max-width:440px;background:rgba(14,15,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vrcard h1{font-size:clamp(34px,8vw,52px);margin:12px 0 8px}
+.vrcard p{margin:0 0 14px}
+.vrshow{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.vrshow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.play{position:relative;flex:none}
+details.play summary{list-style:none;cursor:pointer;white-space:nowrap}
+details.play summary::-webkit-details-marker{display:none}
+details.play summary::after{content:'';width:7px;height:7px;margin:-3px 0 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+details.play[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.pmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(270px,86vw);padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.pmenu a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:700}
+.pmenu a:hover,.pmenu a:focus-visible{background:var(--panel3)}
+.pmenu small{display:block;font-weight:400;font-size:12.5px;color:var(--steel)}
+@media (max-width:420px){.top{gap:8px;padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<header class='top'>
+  <a class='brand' href='/'><img src='/assets/vr-logo-sm.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
+  <div class='grow'><div class='title' id='topTitle'>VR venue</div></div>
+  <span class='pill count' id='topCount' aria-label='Fans here'><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>–</span>
+  <details class='play' id='playMenu'><summary class='btn sm vip'>Play</summary><div class='pmenu'><a href='/vr/date'>Date night<small>Pick a date and keep them happy</small></a><a href='/vr/date#solo'>Go solo<small>The bar, the patio, VIP and games</small></a><a href='/vr/date#production'>Production day<small>Load in, sound check, doors, load out</small></a></div></details>
+  <a class='btn sm ghost' id='flatBtn' href='/'>2D</a>
+</header>
+<div id='stage'>
+  <canvas id='gl' aria-label='The Manifest Live VR venue. Drag to look around, walk with W A S D or the on-screen stick.'></canvas>
+  <div class='vig'></div>
+  <div class='hud'>
+    <div class='hud-top'><div class='grp' id='hudL'></div><div class='grp' id='hudR'></div></div>
+    <div class='seg spots' id='spots'></div>
+    <p class='hint' id='hint'></p>
+    <div class='joy' id='joy' aria-label='Walk'><i></i></div>
+    <div class='reacts' id='reacts'></div>
+  </div>
+  <div id='panel'><div class='card vrcard'><h1>Loading the venue…</h1></div></div>
+</div>
+<script>document.addEventListener('click',e=>{const d=document.getElementById('playMenu');if(d&&d.open&&!d.contains(e.target))d.open=false})</script>
+<script type='module' src='/assets/vr.js'></script>
+<script type='module' src='/assets/app-mode.js'></script>
+</body>
+</html>
