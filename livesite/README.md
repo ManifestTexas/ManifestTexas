@@ -24,8 +24,15 @@ Photos, stories, pages, chats and shows, on `/friends`, `/u/HANDLE` and `/p/POST
   page: the whole screen on a phone, under the video on a watch page, down the side on a computer. `row(el)` puts the stories row on the home page.
 - `social.js`: Home, posts, comments, a person's page, Explore, activity, approving. `make.js`: crop, looks, words, tags, who sees it.
   `stories.js`: watching stories. Each loads when it's needed. A photo is cropped, shrunk and saved on the phone, so its location never leaves it.
+- `demo.js`: what people see before they sign up. The first time someone opens Social they land in the real app with six made-up people in it: stories,
+  likes, comments, chats, following, making a post. `P()` in `friends.js` sends every call to `demo.js` while it's on, so nothing reaches the server. A
+  strip along the bottom says it's a demo and has the sign-in. What needs an account (a link, invites, alerts) opens "Make it yours". The last thing they
+  made with their own photo waits on the phone (`mtl:keep`) and is offered back right after they sign up. `/friends#demo` always opens it, signed in or not;
+  `/friends#join` goes straight to the sign-in; a phone that has had an account (`mtl:met`) gets the sign-in first. The shows and channels in it are real
+  and say so. Its photos are in `img/social/`: avatars from the avatar maker, taken in the venue. A new call on the server needs an answer in `demo.js` too,
+  or it opens "Make it yours".
 - `around.js` is on every page: the button in the header, the home page's row (or open photos, signed out), **Post** and the Crowd tab's photos on
-  a show, **Post it** on a clip. `panel({ first: { a, ... } })` does something as soon as it's open and they're signed in.
+  a show, **Post it** on a clip. `panel({ first: { a, ... } })` does something as soon as it's open and they're signed in (making a post also works in the demo).
 - Who sees what is decided on the server (`lib/social.js`, `lib/me.js`): friends, or everyone if the page is open. Explore, the home page and a
   show's page only get posts that the control room said yes to (`/friends#approve`, also linked from the People tab).
 - Reports: two hide a photo until someone looks at it in the control room (Shows, Safety). **Intimate, shared without an OK** hides it with one,
