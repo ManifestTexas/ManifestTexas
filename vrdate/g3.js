@@ -148,7 +148,7 @@ function makeHanky([c1,c2]){const g=new T.Group(),spin=new T.Group();g.add(spin)
  const fr=new T.Mesh(gg('hkf',()=>new T.CylinderGeometry(.225,.205,.035,8,1,true)),lam(c2,{side:T.DoubleSide}));fr.position.y=-.012;spin.add(fr);
  return{g,spin,kind:'hanky',gy:0,grab:.02,wp:[0,0,0],holder:null,toss:null}}
 function crowdProps(){const cr=crowd.filter(c=>c.base==='crowd');if(!cr.length)return;
- [['ATX','#d4af37'],["Y'ALL",'#ff2e88'],['MANIFEST TX','#29d3ff']].forEach(([l,c],k)=>{const h=cr[[3,10,17][k]%cr.length];if(h.totem)return;const o=makeTotem(l,c);hold(h,1,o);h.totem=o});
+ [['ATX','#d4af37'],["Y'ALL",'#ff2e88'],['MANIFEST','#29d3ff']].forEach(([l,c],k)=>{const h=cr[[3,10,17][k]%cr.length];if(h.totem)return;const o=makeTotem(l,c);hold(h,1,o);h.totem=o});
  [1,7,13,20].forEach((ix,k)=>{const h=cr[ix%cr.length];if(h.totem||h.hk)return;const o=makeHanky(HKC[k%HKC.length]);hold(h,1,o);h.hk=o});
  const GC=[0x29d3ff,0xff2e88,0x7dff4a,0xffd23f];
  [0,5,9,14,18,21].forEach((ix,k)=>{const h=cr[ix%cr.length];if(h.glowS)return;h.glowS=1;const m=bas(GC[k%4]);for(const a of h.arms)if(!a.prop)mesh(gg('gs',()=>new T.CylinderGeometry(.014,.014,.19,6)),m,0,.05,.02,a.grip)});

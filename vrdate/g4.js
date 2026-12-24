@@ -84,7 +84,7 @@ async function startNight(vr){initAudio();sfx('click');soloStart=false;if(vr)awa
 /* ===== 13. Camera ===== */
 let camYaw=.3,camPitch=.22,camDist=3.8,lastDrag=0,snapCam=true,selDist=6,mcs=null;const camP=[0,2,5],camL=[0,1,0];const cine={shot:null,t:0};
 function resizeView(){const W=innerWidth,H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.fov=W/H<.8?66:56;
- if(mode==='select'){const r=$('#select').getBoundingClientRect();if(W>=900){camera.setViewOffset(W,H,r.width/2,0,W,H);selDist=4.8}else{const vis=Math.max(.3,(H-r.height)/H);camera.setViewOffset(W,H,0,r.height/2,W,H);selDist=clamp(2.5/(2*Math.tan(camera.fov*Math.PI/360)*vis),3.5,9)}}
+ if(mode==='select'){const r=$('#select').getBoundingClientRect();if(W>=900){camera.setViewOffset(W,H,r.width/2,0,W,H);selDist=4.8}else{const side=W>H&&H<520,top=side?6:Math.max(0,$('#selTitle').getBoundingClientRect().height-34),vis=Math.max(.2,(H-r.height-top)/H);camera.setViewOffset(W,H,side?-W*.2:0,(r.height-top)/2,W,H);selDist=clamp(2.08/(2*Math.tan(camera.fov*Math.PI/360)*vis),3.5,11)}}
  else camera.clearViewOffset();camera.updateProjectionMatrix()}
 function shot(s){cine.shot=s;cine.t=0;if(vrOn)vrShot(s)}
 function shotPose(s,t){const k=clamp(t/s.dur,0,1),e=s.ease===false?k:ease(k);const p=s.pos?s.pos():s.to?L3(s.from,s.to,e):s.from;const l=s.lookF?s.lookF():s.lookTo?L3(s.look,s.lookTo,e):s.look;return[p,l]}
