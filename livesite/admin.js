@@ -45,7 +45,7 @@ async function crewView(navHtml, artist) {
 }
 function nav(active) {
   const mem = DJ && me && me.member;
-  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Channels'], ['money', 'Money'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
+  const items = !DJ ? [['shows', 'Shows'], ['cal', 'Calendar', 'cal'], ['bookings', 'Bookings', 'bk'], ['djs', 'Channels'], ['people', 'People'], ['money', 'Money'], ['venues', 'Venues', 'vn'], ['email', 'Email'], ['setup', 'Setup']]
     : mem ? [['shows', 'Streams'], ...(crewOn() && mem.run ? [['artists', 'Artists']] : []), ['cal', 'Calendar', 'cal'], ['team', 'My team'], ...(mem.run ? [['setup', 'Setup']] : [])]
     : [['channel', 'Channel'], ['shows', 'Streams'], ...(crewOn() ? [['artists', me.dj.kind === 'Collective' ? 'Artists' : 'Crew']] : []), ['cal', 'Calendar', 'cal'], ['team', 'Team'], ['me', 'Earn'], ['setup', 'Setup']];
   return `<div class="navtabs">${items.map(([k, l, own]) => `<button data-go="#${k}" ${own ? `data-${own}="1"` : ''} class="${active === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -64,6 +64,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { const m = e.key === 'Escape' && document.querySelector('.newmenu.open'); if (m) { m.classList.remove('open'); m.querySelector('#newBtn').focus() } });
 window.addEventListener('hashchange', route);
+// nine tabs don't fit on a phone: the bar slides, keeps its place from screen to screen, and always shows the one you're on
+let navX = 0; new MutationObserver(() => {
+  const n = $('.navtabs', app), on = n && n.querySelector('.on'); if (!n || n.dataset.x || n.scrollWidth <= n.clientWidth + 1) return; n.dataset.x = 1; n.scrollLeft = navX;
+  if (on && (on.offsetLeft < n.scrollLeft + 8 || on.offsetLeft + on.offsetWidth > n.scrollLeft + n.clientWidth - 8)) n.scrollLeft = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; navX = n.scrollLeft; n.addEventListener('scroll', () => { navX = n.scrollLeft }, { passive: true });
+}).observe(app, { childList: true });
 function route() {
   clearInterval(timer); timer = null; delete app.dataset.crtab;
   if (teardownPreview) { teardownPreview(); teardownPreview = null }
@@ -76,6 +81,7 @@ function route() {
   const [view, id] = hash.split('/');
   if (DJ) return djRoute(view, id);
   if (view === 'djs') return djsView();
+  if (view === 'people') { app.innerHTML = `${nav('people')}<div class="empty ld" style="min-height:260px"></div>`; import('./people.js').then(m => m.peopleView({ app, token, nav: nav('people') })).catch(() => { if (location.hash === '#people') app.innerHTML = `${nav('people')}<div class="empty">This page couldn't load. Check your connection, then open it again.</div>` }); return }
   if (view === 'money') return moneyTab();
   if (view === 'team' && id) return artistTeam({ app, token, nav: nav('djs'), artist: id });
   if (view === 'artists' && id) return crewView(nav('djs'), id);

@@ -23,7 +23,7 @@ export function mirrorTickets() {
   } catch { }
 }
 // Logins too (control room and DJ Studio), so the app opens signed in. Imported once per install, so logging out in the app sticks.
-const AUTH = 'mtl_auth', AUTH_KEYS = ['mtl:admin', 'mtl:dj'];
+const AUTH = 'mtl_auth', AUTH_KEYS = ['mtl:admin', 'mtl:dj', 'mtl:me'];
 export function mirrorAuth() {
   try {
     const all = {}; for (const k of AUTH_KEYS) { const v = store.get(k); if (v) all[k] = v }
@@ -107,12 +107,13 @@ if (isApp()) {
   if (onWatch) { setTimeout(showBar, 4000); setTimeout(showBar, 15000) }
 }
 
-/* ---------- the app's tab bar: Home, Calendar, and the Artist Studio or control room ---------- */
+/* ---------- the app's tab bar: Home, Calendar, Friends, and the Artist Studio or control room ---------- */
 // Calendar opens the booking calendar (open nights, soundchecks, set times) for a DJ or the host, and the show calendar for fans.
 const SVG = d => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${d}</svg>`;
 const ICONS = {
   home: SVG(`<path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-6h4v6'/>`),
   cal: SVG(`<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18'/><path d='M8 3v4'/><path d='M16 3v4'/>`),
+  friends: SVG(`<circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0'/><path d='M15.6 5.2a3.3 3.3 0 0 1 0 6.2'/><path d='M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/>`),
   dj: SVG(`<circle cx='9' cy='12' r='6'/><circle cx='9' cy='12' r='1.5'/><path d='M18 5v14'/><path d='M21 9h-3'/>`),
   host: SVG(`<path d='M4 21v-7'/><path d='M4 10V3'/><path d='M12 21v-9'/><path d='M12 8V3'/><path d='M20 21v-5'/><path d='M20 12V3'/><path d='M1 14h6'/><path d='M9 8h6'/><path d='M17 16h6'/>`)
 };
@@ -122,10 +123,11 @@ function tabBar() {
   const dj = !!store.get('mtl:dj'), host = !!store.get('mtl:admin');
   const who = onAdmin ? 'host' : onStudio ? 'dj' : host ? 'host' : dj ? 'dj' : 'fan';
   const h = location.hash;
-  const active = onApp ? (h === '#calendar' ? 1 : 0) : /^#cal/.test(h) ? 1 : 2;
+  const active = onApp ? (h === '#calendar' ? 1 : 0) : /^#cal/.test(h) ? 1 : 3;
   const tabs = [
     ['home', onApp ? '#home' : '/app', 'Home'],
     ['cal', who === 'host' ? '/admin#cal' : who === 'dj' ? '/studio#cal' : onApp ? '#calendar' : '/app#calendar', 'Calendar'],
+    ['friends', '/friends', 'Friends'],
     who === 'host' ? ['host', '/admin#shows', 'Control room'] : who === 'dj' ? ['dj', '/studio#shows', 'Studio'] : ['dj', '/studio', 'For artists']
   ];
   let bar = $('.tabbar');
@@ -133,9 +135,10 @@ function tabBar() {
     bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Manifest Live');
     document.body.appendChild(bar); document.documentElement.classList.add('has-tabbar');
     const st = document.createElement('style');
-    st.textContent = `.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 8px calc(6px + var(--safe-b)); background: rgba(5,6,7,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: var(--r); text-decoration: none; color: var(--muted); font: 700 11px/1.1 var(--body); letter-spacing: .03em; text-align: center; }
+    st.textContent = `.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px calc(6px + var(--safe-b)); background: rgba(5,6,7,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: var(--r); text-decoration: none; color: var(--muted); font: 700 11px/1.1 var(--body); letter-spacing: .03em; text-align: center; }
 .tabbar a svg { width: 24px; height: 24px; }
+.tabbar em { position: absolute; left: calc(50% + 6px); top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e62b4c; color: #fff; font: 700 11px/17px var(--body); }
 .tabbar a.on { color: var(--chrome); }
 .tabbar a.on svg { color: var(--vip); }
 html.has-tabbar body { padding-bottom: calc(70px + var(--safe-b)); }

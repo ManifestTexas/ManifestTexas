@@ -82,6 +82,16 @@ h1 > .i, h2 > .i, h3 > .i { width: .92em; height: .92em; color: var(--gold); ver
 .top .btn { white-space: nowrap; }
 .top .btn.ghost { border-color: transparent; background: none; color: var(--steel); }
 .top .btn.ghost:hover { color: var(--chrome); }
+@media (max-width: 420px) { #topTitle { display: none; } }   /* the show's name is right under the video; two letters of it up here help nobody */
+/* Friends: the header button (around.js puts your picture and what's waiting on it) and the home page's strip */
+.frb { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px 0; color: var(--gold2); }
+.frb .i { width: 23px; height: 23px; margin: 0; }
+.frb em { position: absolute; right: 0; top: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e62b4c; color: #fff; font: 700 11px/17px var(--body); text-align: center; }
+.frf { display: grid; place-items: center; flex: none; border-radius: 50%; border: 1px solid var(--gold); background: #17140f center/cover no-repeat; color: var(--gold2); font: 400 17px/1 var(--display); font-style: normal; }
+.frw { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 0; padding: 2px 16px 4px; } .frw::-webkit-scrollbar { display: none; }
+.frw a { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 84px; text-align: center; text-decoration: none; color: inherit; } .frw .frf { font-size: 26px; } .frw b { font-weight: 600; font-size: 14px; } .frw small { color: var(--gold); font-size: 12px; line-height: 1.25; }
+.frg { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.top .narrow-only { display: none; } @media (max-width: 510px) { .top .narrow-only { display: contents; } .top .narrow-only .i { width: 20px; height: 20px; margin: 0; } }
 
 /* ---------- tags ---------- */
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line2); border-radius: 2px; background: none; color: var(--steel); font: 600 10.5px/1.25 var(--body); letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; }
@@ -373,6 +383,7 @@ body:has(.modal) .toast.show { transform: translateX(-50%) translateY(0); }
 .navtabs button.on { color: var(--gold2); }
 .navtabs button.on::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: -1px; height: 2px; background: var(--gold); }
 .navtabs [data-go='#cal'] { --nv: var(--n-cal); } .navtabs [data-go='#bookings'] { --nv: var(--n-bookings); } .navtabs :is([data-go='#djs'], [data-go='#artists']) { --nv: var(--n-djs); }
+.navtabs [data-go='#people'] { --nv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8.3' r='3.3'/%3E%3Cpath d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/%3E%3C/svg%3E"); }
 .navtabs [data-go='#money'] { --nv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 2.9 5.7 1.4 5.7 4.3 0 1.4-1.3 2.2-2.9 2.2-1.5 0-2.6-.6-3-1.7M12 6v1.7M12 16.3V18'/%3E%3C/svg%3E"); } .navtabs [data-go='#venues'] { --nv: var(--n-venues); } .navtabs [data-go='#email'] { --nv: var(--n-email); } .navtabs [data-go='#setup'] { --nv: var(--n-setup); }
 .navtabs [data-go='#channel'] { --nv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2.3'/%3E%3Cpath d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E"); } .navtabs [data-go='#team'] { --nv: var(--n-team); } .navtabs [data-go='#me'] { --nv: var(--n-me); }
 .navtabs .bkn { position: absolute; top: 6px; left: calc(50% + 5px); display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; background: var(--gold); color: var(--vip-ink); font: 700 10.5px/1 var(--body); }
@@ -449,6 +460,7 @@ body:has(.modal) .toast.show { transform: translateX(-50%) translateY(0); }
 
 /* a show's control room: who and when, the numbers, then three tabs that stay in reach as you scroll */
 @media (max-width: 520px) { .navtabs:has(> :nth-child(8)) button { font-size: 9.6px; letter-spacing: -.01em; } .navtabs:has(> :nth-child(8)) button::before { width: 20px; height: 20px; } }
+@media (max-width: 620px) { .navtabs:has(> :nth-child(9)) { grid-auto-columns: 63px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; } .navtabs:has(> :nth-child(9))::-webkit-scrollbar { display: none; } .navtabs:has(> :nth-child(9)) button { font-size: 10.5px; letter-spacing: 0; } .navtabs:has(> :nth-child(9)) button.on::after { bottom: 0; } }   /* nine tabs: the bar slides (admin.js keeps its place) */
 @media (max-width: 999px) { #app[data-crtab] > .navtabs { display: none; } }   /* one show at a time: "All shows" goes back to the menu */
 .crhead { padding: 14px 0 0; }
 .crback { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 0; background: none; border: 0; color: var(--steel); font-size: 13.5px; font-weight: 600; }
@@ -677,7 +689,7 @@ body.overlay { background: transparent !important; min-height: 100vh; overflow: 
   .top .brand b { font-size: 10px; letter-spacing: .2em; padding-left: 9px; }
   .top .btn.sm { padding: 6px 9px; }
 }
-@media (max-width: 380px) { .top .wide-only { display: none; } }   /* the logo and LIVE never get squeezed; the Venues link is in the page and the footer too */
+@media (max-width: 510px) { .top .wide-only { display: none; } }   /* the logo and LIVE never get squeezed; the Venues link is in the page and the footer too */
 /* a 44px tap box (Apple's minimum) around the logo and small header buttons, invisible, so the header keeps its height */
 @media (max-width: 600px) {
   .top .brand, .top .btn.sm, .ahead .mid { position: relative; }

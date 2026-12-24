@@ -199,6 +199,7 @@ function enterStage() {
           ${show.waves && !isHost() ? '<button class="btn" id="waveBtn">' + ic('hand') + 'Wave to the venue</button>' : ''}
           ${isHost() ? '<button class="btn" id="editShowBtn">' + ic('edit') + 'Edit show</button>' : ''}
           ${show.dj && show.dj.handle && !isHost() ? followBtn(show.dj.handle, show.dj.name) : ''}
+          ${!isHost() ? '<button class="btn" id="bringBtn">' + ic('users') + 'Bring a friend</button>' : ''}
           <button class="btn" id="shareBtn">${ic('share')}Share</button>
           ${v && !isVip() ? '<button class="btn vip" id="upBtn">' + ic('vip') + 'Go VIP</button>' : ''}
           ${!isHost() ? '<button class="btn ghost" id="linkBtn">My ticket link</button>' : ''}
@@ -344,7 +345,7 @@ async function beat(takeover) {
     $('#cnt').innerHTML = `${ic('users')}${Number(r.count) || 0} in the virtual crowd`;
     $('#topCount').innerHTML = `${ic('users')}${Number(r.count) || 0}`; $('#topCount').classList.remove('hidden');
     $('#crowdN').textContent = r.count;
-    if (r.seat === 'revoked') { S.seat = 'taken'; $('#player').innerHTML = '<div class="blocker"><div><h2>Ticket refunded</h2><p class="steel">This ticket was cancelled.</p></div></div>'; return }
+    if (r.seat === 'revoked') { S.seat = 'taken'; $('#player').innerHTML = '<div class="blocker"><div><h2>This ticket moved on</h2><p class="steel">It was refunded, or given to a friend.</p></div></div>'; return }
     if (r.seat === 'taken' && S.seat !== 'taken') { S.seat = 'taken'; seatBlock() }
     else if (r.seat === 'ok' && S.seat === 'taken') { S.seat = 'ok'; S.rendered = null }
     if (r.status !== S.status || S.rendered === null) setStatus(r.status);
@@ -512,7 +513,8 @@ function waveModal() {
 function linkModal() {
   const url = `${location.origin}/watch/${slug}?pass=${encodeURIComponent(ticket.pass)}`;
   modal(`<h3>Your ticket link</h3><p class="steel">Open this link to watch on another phone, tablet or TV browser. It's your ticket, so don't post it. One screen plays at a time.</p>
-    <div class="copybox"><code>${esc(url)}</code><button class="btn sm" id="cpy">Copy</button></div>`, { onOpen: m => m.querySelector('#cpy').addEventListener('click', () => copy(url, 'Ticket link copied')) });
+    <div class="copybox"><code>${esc(url)}</code><button class="btn sm" id="cpy">Copy</button></div>
+    <p class="steel" style="margin:18px 0 10px">Can’t make it?</p><button class="btn block" data-close data-give>${ic('ticket')}Give this ticket to a friend</button>`, { onOpen: m => m.querySelector('#cpy').addEventListener('click', () => copy(url, 'Ticket link copied')) });
 }
 
 init();

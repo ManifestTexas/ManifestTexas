@@ -198,7 +198,7 @@ function renderSafety() {
   const openDel = sd.deletes.filter(r => r.st !== 'done');
   sc.innerHTML = `<h2 style='margin:0'>Safety & privacy</h2>
     <p class='small steel' style='margin:6px 0 0'>${sd.reports.length} open chat report${sd.reports.length === 1 ? '' : 's'} · ${openDel.length} deletion request${openDel.length === 1 ? '' : 's'} · ${sd.banned} banned from all chats</p>
-    ${sd.reports.length ? `<details open><summary>${ic('flag')}Chat reports</summary>${sd.reports.map(r => `<div class='li'><div class='grow'><b>${esc(r.title)}</b> · ${esc(r.name || 'Someone')}: ${esc(r.text)}<small>${esc(r.why)} · ${r.count} report${r.count === 1 ? '' : 's'} · ${esc(ago(r.at))}</small></div><a class='btn sm' href='#show/${esc(r.show)}'>Review</a></div>`).join('')}</details>` : ''}
+    ${sd.reports.length ? `<details open><summary>${ic('flag')}Chat reports</summary>${sd.reports.map(r => r.show === 'people' ? repHtml([r]) : `<div class='li'><div class='grow'><b>${esc(r.title)}</b> · ${esc(r.name || 'Someone')}: ${esc(r.text)}<small>${esc(r.why)} · ${r.count} report${r.count === 1 ? '' : 's'} · ${esc(ago(r.at))}</small></div><a class='btn sm' href='#show/${esc(r.show)}'>Review</a></div>`).join('')}</details>` : ''}
     <details ${openDel.length ? 'open' : ''}><summary>${ic('trash')}Data deletion requests${openDel.length ? ' · ' + openDel.length : ''}</summary>
       ${sd.mail ? '' : `<p class='small steel' style='margin:6px 0'>Email isn't set up, so people can't confirm by link. Email each person from anthonyjones@manifesttexas.com to make sure the request is theirs, then press Delete their data. Answer within 30 days.</p>`}
       ${sd.deletes.length ? sd.deletes.map(r => `<div class='li'><div class='grow'><b>${esc(r.email || 'Deleted')}</b> · ${esc(DST[r.st] || r.st)}<small>Asked ${esc(ago(r.at))}${r.done.length ? ' · Removed: ' + esc(r.done.join(', ')) : ''}</small>${r.todo.length ? `<small style='color:var(--gold)'>To do: ${esc(r.todo.join(' '))}</small>` : ''}</div>
@@ -217,6 +217,7 @@ function placeSafety() {
   if (!sc) {
     sc = document.createElement('section'); sc.id = 'safecard'; sc.className = 'card'; sc.style.marginBottom = '14px';
     sc.addEventListener('click', async e => {
+      const rp = e.target.closest('[data-rep]'); if (rp) { if (await repAct(rp)) await loadSafety(); return }   // friends, walls and messages: there's no show page to review them on
       const b = e.target.closest('[data-del]'); if (!b || scBusy) return;
       if (b.dataset.do === 'run' && !confirm('Delete everything tied to this email? This cannot be undone.')) return;
       scBusy = true; busy(b, true);
