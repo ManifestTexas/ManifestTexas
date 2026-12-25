@@ -484,8 +484,8 @@ try {
     const e2 = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const css = document.createElement('style');
     css.textContent = `.fx-bad{outline:2px solid #ff5d6c!important;outline-offset:1px}
-.fx-msg{display:block;margin:6px 0 0;color:#ff9aa3;font:700 13px/1.35 Archivo,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:left}
-.fx-sum{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,93,108,.55);border-radius: var(--r);background:rgba(255,93,108,.12);color:#ffe1e4;font:600 14px/1.45 Archivo,system-ui,sans-serif;text-align:left}
+.fx-msg{display:block;margin:6px 0 0;color:#ff9aa3;font:700 13px/1.35 'Manifest Sans',system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:left}
+.fx-sum{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,93,108,.55);border-radius: var(--r);background:rgba(255,93,108,.12);color:#ffe1e4;font:600 14px/1.45 'Manifest Sans',system-ui,sans-serif;text-align:left}
 .fx-sum b{color:#fff}.fx-sum ul{margin:6px 0 0;padding-left:18px}.fx-sum li{margin:2px 0}
 .fx-sum button{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;font-weight: 600;color:#fff;text-decoration:underline;cursor:pointer;min-height:0}`;
     document.head.appendChild(css);

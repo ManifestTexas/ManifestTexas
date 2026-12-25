@@ -1,20 +1,20 @@
 /* ---------- parts every page is built from ---------- */
 /* a page's title: engraved capitals and one line, always on the left */
-.pt { padding: 30px 0 4px; } .pt h1 { font-size: 34px; letter-spacing: .05em; } .pt p { max-width: 560px; margin: 10px 0 0; color: var(--steel); font-size: 16px; line-height: 1.55; }
+.pt { padding: 30px 0 4px; } .pt h1 { font-size: 34px; letter-spacing: -.018em; } .pt p { max-width: 560px; margin: 10px 0 0; color: var(--steel); font-size: 16px; line-height: 1.55; }
 @media (min-width: 900px) { .pt { padding: 72px 0 12px; } .pt h1 { font-size: 56px; } .pt p { margin-top: 16px; font-size: 18px; } }
 /* sections: a quiet serif title, one line that says something, and the way to more on the right */
 .sx { padding: 52px 0 0; scroll-margin-top: var(--top); }
 .sech { display: flex; align-items: baseline; gap: 16px; margin: 0 0 16px; }
-.sech h2 { font-size: 22px; letter-spacing: .075em; } .sech a { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; color: var(--gold2); font-size: 14.5px; font-weight: 550; text-decoration: none; white-space: nowrap; } .sech a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.sech h2 { font-size: 26px; letter-spacing: -.018em; } .sech a { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; color: var(--gold2); font-size: 14.5px; font-weight: 550; text-decoration: none; white-space: nowrap; } .sech a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .sx > .wrap > .say { max-width: 520px; margin: -6px 0 20px; color: var(--steel); font-size: 15.5px; line-height: 1.55; }
 .wrap { padding: 0 var(--edge); }
-@media (min-width: 900px) { .sx { padding-top: 92px; } .sech { margin-bottom: 26px; } .sech h2 { font-size: 30px; } .sx > .wrap > .say { margin-top: -14px; margin-bottom: 30px; font-size: 17px; } }
+@media (min-width: 900px) { .sx { padding-top: 92px; } .sech { margin-bottom: 26px; } .sech h2 { font-size: 36px; } .sx > .wrap > .say { margin-top: -14px; margin-bottom: 30px; font-size: 17px; } }
 /* a row that slides: bleeds off both edges of the screen, with the next one showing */
 .slide { display: grid; grid-auto-flow: column; grid-auto-columns: min(68vw, 300px); gap: 14px; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain; }
 .slide::-webkit-scrollbar { display: none; } .slide > * { scroll-snap-align: start; }
 .slide :focus-visible { outline-offset: -2px; }
 @media (min-width: 900px) { .slide { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); grid-auto-columns: auto; gap: 40px 22px; margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; } .slide:is(.rooms, .i-rooms) { row-gap: 22px; } .slide :focus-visible { outline-offset: 2px; } }   /* a mouse can't slide a row, so on a computer everything stands in a grid */
-.showcard .meta { padding: 13px 0 0; } .showcard .meta h3 { transition: color .18s; font-size: 23px; line-height: 1.15; letter-spacing: .005em; text-transform: none; }   /* a name is a name: as typed, not in capitals */ .showcard .meta p { margin-top: 6px; } .showcard .meta p + p { margin-top: 1px; color: var(--muted); }
+.showcard .meta { padding: 13px 0 0; } .showcard .meta h3 { transition: color .18s; font-size: 23px; line-height: 1.15; letter-spacing: -.018em; text-transform: none; }   /* a name is a name: as typed, not in capitals */ .showcard .meta p { margin-top: 6px; } .showcard .meta p + p { margin-top: 1px; color: var(--muted); }
 @media (hover: hover) { .showcard:hover .meta h3 { color: var(--gold2); } }
 .showcard .art { container-type: inline-size; } .showcard:not(.f-next) .art .ph { font-size: clamp(13px, 8cqw, 24px); }   /* no flyer yet: the name is sized to its ring, so a long one stays inside */
 /* the alerts form: the button is as tall as the boxes beside it */
@@ -28,7 +28,7 @@
 @media (max-width: 899px) { .mwall > :nth-child(n+7) { display: none; } }
 /* Manifest Social on the home page: laid out like the social apps on everyone's phone. Story rings, then posts edge to edge that you swipe. Plain letters here, not the serif */
 .sx.ig { padding-top: 64px; }
-.ig-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; } .ig-h h2 { font: 700 23px/1.2 var(--body); letter-spacing: -.02em; text-transform: none; color: #f6f1e6; } .ig-h .btn { width: auto; min-height: 44px; padding: 0 22px; border-radius: 10px; font-size: 15px; }
+.ig-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; } .ig-h h2 { display: flex; align-items: center; gap: 11px; font-size: 30px; color: #f6f1e6; } .ig-h h2 img { display: block; width: 25px; height: 40px; } .ig-h .btn { width: auto; min-height: 44px; padding: 0 22px; border-radius: 10px; font-size: 15px; }
 .ig-s, .ig-f { display: flex; overflow-x: auto; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); scrollbar-width: none; overscroll-behavior-x: contain; } .ig-s::-webkit-scrollbar, .ig-f::-webkit-scrollbar { display: none; }
 .ig-s { gap: 14px; padding-bottom: 22px; } .ig-s a { flex: none; display: grid; justify-items: center; gap: 7px; width: 72px; color: var(--chrome); font-size: 12.5px; line-height: 1.2; text-decoration: none; }
 :is(.ig-s, .ig-by) i:not(.frf) { display: block; flex: none; border-radius: 50%; padding: 2px; background: linear-gradient(#000, #000) content-box, linear-gradient(45deg, #8a5a1c, #f8ebc6 48%, #d9a441 72%, #b06a2c); } :is(.ig-s, .ig-by) i img { display: block; border-radius: 50%; border: 3px solid #000; width: 68px; height: 68px; object-fit: cover; }
@@ -39,7 +39,7 @@
 .ig-a { display: flex; gap: 16px; margin: 12px 0 8px; color: #f6f1e6; } .ig-a .i { width: 25px; height: 25px; }
 .ig-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14.5px; line-height: 1.4; } .ig-t b { font-weight: 650; color: #f6f1e6; }
 .ig-n { margin: 18px 0 0; color: var(--muted); font-size: 13.5px; } .ig-n a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; color: var(--gold2); }
-@media (min-width: 900px) { .sx.ig { padding-top: 104px; } .ig-h h2 { font-size: 30px; } .ig-s { gap: 22px; } .ig-f { gap: 22px; } .ig-c { width: 340px; } }
+@media (min-width: 900px) { .sx.ig { padding-top: 104px; } .ig-h h2 { font-size: 38px; } .ig-s { gap: 22px; } .ig-f { gap: 22px; } .ig-c { width: 340px; } }
 @media (min-width: 900px) { .mwall { grid-template-columns: repeat(5, 1fr); margin: 0; } .mwall > :nth-child(n+8) { display: none; } }
 /* rows: a serif name and one plain line, between hairlines */
 .lrows { border-top: 1px solid var(--line); }

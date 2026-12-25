@@ -4,13 +4,13 @@ import { esc } from './common.js';
 const cv = document.createElement('canvas').getContext('2d'), title = () => document.querySelector('#dTitle');
 export function light(name, h = title()) {
   const r = h.parentElement.getBoundingClientRect(), W = r.width || 300, H = r.height || 150, see = Math.min(W, document.documentElement.clientWidth - 24), words = String(name).trim().split(/\s+/); let best = null;
-  cv.font = "100px 'Manifest Serif', Didot, Georgia, serif"; const w = L => cv.measureText(L.toUpperCase()).width + L.length * 3;
+  cv.font = "100px 'Manifest Display', sans-serif"; const w = L => cv.measureText(L).width + L.length * 3;
   const go = (left, lines) => { if (!left.length) { const px = Math.min(94 * see / Math.max(...lines.map(w)), .86 * H / (lines.length * 1.02), .5 * H); if (!best || px > best.px) best = { px, lines }; return } if (lines.length < 4) for (let i = 1; i <= left.length; i++) go(left.slice(i), [...lines, left.slice(0, i).join(' ')]) };
   go(words.slice(0, 9), []); h.innerHTML = best.lines.map(l => `<span>${esc(l)}</span>`).join(' '); h.style.fontSize = (best.px / W * 100).toFixed(2) + 'cqw'; h.classList.remove('off');
 }
 // the name that belongs there: measured once the serif is here, and again whenever the window changes
 export function put(name, h = title()) {
   if (h.dataset.n === name) return; h.dataset.n = name; const go = () => { if (h.dataset.n === name) light(name, h) };
-  (document.fonts && document.fonts.load ? document.fonts.load("100px 'Manifest Serif'") : Promise.resolve()).then(go, go);
+  (document.fonts && document.fonts.load ? document.fonts.load("100px 'Manifest Display'") : Promise.resolve()).then(go, go);
 }
 addEventListener('resize', () => { for (const h of document.querySelectorAll('.dr-scr [data-n]')) light(h.dataset.n, h) });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang='en' data-b='ba1d20c6'>
+<html lang='en' data-b='b6bac3a6'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
@@ -7,10 +7,10 @@
 <title>Venue screen · Manifest Live</title>
 <meta name='robots' content='noindex'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
-<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=a4264e4483'>
-<link rel='stylesheet' href='/assets/show.css?v=a19100fe3a'>
+<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=63019c1197'>
+<link rel='stylesheet' href='/assets/show.css?v=f65bbf56e8'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <link rel='modulepreload' href='/assets/reactions.js'>
@@ -21,12 +21,12 @@ html, body { height: 100%; overflow: hidden; background: #000; } body { --edge: 
 .vs { display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 5vh; height: 100vh; cursor: none; }
 .vs > .key { grid-column: 1 / -1; width: auto; height: 3.4vh; margin: 0; border-width: 0; background: var(--key) 50% 50% / auto 1.9vh repeat-x; opacity: 1; } .vs > .key:first-child { border-bottom: 1px solid var(--gold3); } .vs > .key:last-child { border-top: 1px solid var(--gold3); }
 .vs header { grid-column: 1 / -1; display: flex; align-items: center; gap: 3.4vh; padding: 2.6vh var(--edge) 2.2vh; }
-.vs h1 { min-width: 0; font-size: 9.4vh; line-height: 1.04; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #fffaf0 4%, #f3dfae 46%, #dcb974 88%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; }
+.vs h1 { min-width: 0; font-size: 9.4vh; line-height: 1.04; letter-spacing: -.018em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #fffaf0 4%, #f3dfae 46%, #dcb974 88%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; }
 #sl { flex: none; color: var(--steel); font-size: 3vh; } #sl.on { padding: .9vh 1.5vh .7vh; border-radius: 2px; background: var(--live); color: #fff; font-size: 2.8vh; font-weight: 700; line-height: 1.1; letter-spacing: .06em; }
 .vs header img { flex: none; height: 6.6vh; width: auto; margin-left: auto; }
 .vs-crowd { display: flex; flex-direction: column; min-height: 0; padding: 0 0 2vh var(--edge); }
 .vs-n { display: flex; align-items: baseline; gap: 2.4vh; margin: 0; } .vs-n b { color: var(--gold2); font: 400 17vh/.92 var(--display); font-variant-numeric: tabular-nums; } .vs-n span { color: var(--chrome); font-size: 3.6vh; line-height: 1.3; }
-#map { flex: 1; min-height: 0; margin-top: 2vh; } #map svg { display: block; width: 100%; height: 100%; overflow: visible; } #map text { font: 400 60px 'Manifest Serif', Didot, Georgia, serif; fill: var(--chrome); } #away { margin: 1.4vh 0 0; color: var(--steel); font-size: 2.6vh; } #away:empty { display: none; }
+#map { flex: 1; min-height: 0; margin-top: 2vh; } #map svg { display: block; width: 100%; height: 100%; overflow: visible; } #map text { font: 400 60px 'Manifest Display', sans-serif; fill: var(--chrome); } #away { margin: 1.4vh 0 0; color: var(--steel); font-size: 2.6vh; } #away:empty { display: none; }
 #sx { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4vh 5vh; margin-top: 2vh; } #sx:empty { display: none; } #sx small { display: block; color: var(--steel); font-size: 2.4vh; line-height: 1.3; } #sx b { display: block; font: 400 4vh/1.15 var(--display); } #sx .g { flex: 1 1 40vh; } #sx .g i { display: block; height: .7vh; margin: 1.1vh 0 .9vh; background: linear-gradient(90deg, var(--gold) var(--p), var(--line2) var(--p)); } #sx img { height: 5vh; width: auto; max-width: 26vh; object-fit: contain; } #sx .sp { display: flex; flex-wrap: wrap; align-items: center; gap: 1vh 3vh; } #sx .sp small { width: 100%; }
 .vs-feed { display: flex; flex-direction: column; min-height: 0; padding: 0 var(--edge) 2vh 0; }
 #spot { position: relative; flex: 1; min-height: 0; overflow: hidden; animation: vsin .7s var(--ease); } @keyframes vsin { from { opacity: 0; } }

@@ -8,8 +8,8 @@ usage: python3 lite_html.py /home/claude/manifesttexas/livesite/pages/*.html   (
 import hashlib, os, re, sys
 SITE = '/home/claude/cal/site'; LS = os.environ.get('LS', '/home/claude/manifesttexas/livesite')
 OTHERS = {'host2.js', 'session.js'}            # edited in the main repo by others: never pinned
-FONTS = ("<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>\n"
-         "<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>\n")
+FONTS = ("<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>\n"
+         "<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>\n")
 def ver(name):
     return hashlib.sha1(open(f'{LS}/{name}', 'rb').read()).hexdigest()[:10]
 def deps(name, seen):

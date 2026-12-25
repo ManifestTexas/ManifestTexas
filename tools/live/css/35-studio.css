@@ -4,9 +4,9 @@
 .stu .top .brand { margin-right: auto; }
 .stu .top button.go { padding: 0 0 0 12px; border: 0; background: none; cursor: pointer; }
 .stu .adm { max-width: 760px; padding: 0 var(--edge) 64px; }
-.stu h1 { font-size: 34px; letter-spacing: .05em; overflow-wrap: anywhere; }
-.stu h1.nm { font-size: 32px; letter-spacing: .01em; text-transform: none; }
-.stu h2, .stu .card h2 { margin: 0; font: 400 24px/1.18 var(--display); letter-spacing: .01em; text-transform: none; }
+.stu h1 { font-size: 34px; letter-spacing: -.018em; overflow-wrap: anywhere; }
+.stu h1.nm { font-size: 32px; letter-spacing: -.018em; text-transform: none; }
+.stu h2, .stu .card h2 { margin: 0; font: 400 24px/1.18 var(--display); letter-spacing: -.018em; text-transform: none; }
 .stu h3, .stu h4, .stu .card h3 { margin: 0; color: var(--chrome); font: 600 16px/1.4 var(--body); letter-spacing: 0; text-transform: none; -webkit-text-stroke: 0; }
 .stu :is(h2, h3) > .i { display: none; }
 .stu .sub { max-width: 560px; margin: 6px 0 0; color: var(--steel); font-size: 15px; line-height: 1.55; }
@@ -51,7 +51,7 @@ html body:has(.mnu) .toast.toast { bottom: auto; top: calc(12px + env(safe-area-
 @media (min-width: 900px) { .mnu { background: none; } .mnl { left: auto; bottom: auto; width: 290px; padding: 6px 0; background: var(--panel2); border: 1px solid var(--line2); box-shadow: 0 22px 60px rgba(0,0,0,.7); animation: none; } .mnt { padding: 10px 18px 6px; font-size: 19px; } .mnl :is(button, a) { min-height: 46px; padding: 7px 18px; font-size: 15px; } .mnl hr { margin: 6px 18px; } .mnl :is(button, a):hover { background: var(--panel3); } }
 .stu .modal { background: rgba(0,0,0,.72); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .stu .modal .sheet { background: var(--panel); border: 0; border-top: 1px solid var(--gold3); border-radius: 0; padding: 26px var(--edge) calc(22px + var(--safe-b)); }
-.stu .modal .sheet :is(h2, h3:first-of-type) { margin: 0 34px 0 0; font: 400 25px/1.18 var(--display); letter-spacing: .01em; text-transform: none; overflow-wrap: anywhere; } .stu .modal .sheet > h2 + p { margin-top: 10px; }
+.stu .modal .sheet :is(h2, h3:first-of-type) { margin: 0 34px 0 0; font: 400 25px/1.18 var(--display); letter-spacing: -.018em; text-transform: none; overflow-wrap: anywhere; } .stu .modal .sheet > h2 + p { margin-top: 10px; }
 .stu .modal .sheet p { line-height: 1.55; }
 .sheet .acts { display: grid; gap: 8px; margin-top: 20px; } .sheet .acts .btn { min-height: 52px; } .sheet .btn.quiet { border-color: transparent; background: none; color: var(--steel); }
 .stu .who { display: grid; gap: 10px; margin: 16px 0 0; padding: 14px 0; border-block: 1px solid var(--line); list-style: none; color: var(--steel); line-height: 1.5; } .stu .who b { color: var(--chrome); font-weight: 600; }

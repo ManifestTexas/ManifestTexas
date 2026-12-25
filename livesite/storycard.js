@@ -1,5 +1,5 @@
 // "I'm going": a tall picture for someone's story, made on their phone from the show's own flyer, with their name on the ticket under it. Nothing is uploaded.
-// The site's own pieces: the gold ring and the key band (css), the logo, Manifest Serif. drawStory gives back the canvas; storySheet shows it with the ways to share it
+// The site's own pieces: the gold ring and the key band (css), the logo, Manifest Display. drawStory gives back the canvas; storySheet shows it with the ways to share it
 import { $, billing, esc, modal, busy, store, toast, copy } from './common.js';
 import { showTime } from './time.js';
 import { mood } from './mood.js';
@@ -12,7 +12,7 @@ const soon = (p, ms, or = null) => Promise.race([Promise.resolve(p).catch(() => 
 // the flyer matters most: if it hangs, it's asked for a second way
 const FLY = {};
 const flyer = src => FLY[src] || (FLY[src] = soon(Promise.any([pic(src), new Promise(r => setTimeout(r, 2500)).then(() => fetch(src, { cache: 'reload' })).then(r => r.ok ? r.blob() : Promise.reject()).then(b => pic(URL.createObjectURL(b)))]), 9000).then(i => { if (!i) delete FLY[src]; return i }));
-const fonts = () => Promise.all(["400 40px 'Manifest Serif'", '500 30px Archivo'].map(f => soon(document.fonts.load(f, 'A\u00e99'), 2500)));
+const fonts = () => Promise.all(["400 40px 'Manifest Display'", '500 30px \'Manifest Sans\''].map(f => soon(document.fonts.load(f, 'A\u00e99'), 2500)));
 const logoPic = () => pic('/assets/manifest-gold.png');
 // on the ticket screen: get the parts ready, so the picture is there when they ask for it
 export const warm = s => { if (s.poster) flyer(s.poster); fonts(); logoPic().catch(() => { }) };
@@ -30,7 +30,7 @@ function inGold(im, w, h, tile) { const [c, x] = sheetOf(w, h); if (tile) for (l
 function fit(x, t, max, size, least, font) { let s = size; for (; s > least; s -= 2) { x.font = font(s); if (x.measureText(t).width <= max) break } x.font = font(s); if (x.measureText(t).width > max) { while (t.length > 3 && x.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…' } return [t, s] }
 
 export async function drawStory(s, name, face) {
-  const [c, x] = sheetOf(W, H), serif = n => `400 ${n}px 'Manifest Serif'`, sans = (n, w = 500) => `${w} ${n}px Archivo`, t = showTime(s.startsAt), [who] = billing(s);
+  const [c, x] = sheetOf(W, H), serif = n => `400 ${n}px 'Manifest Display'`, sans = (n, w = 500) => `${w} ${n}px 'Manifest Sans'`, t = showTime(s.startsAt), [who] = billing(s);
   const [fly, ring, key, logo, me2, tone] = await Promise.all([s.poster ? flyer(s.poster) : null, soon(cssPic('--ring', 620, 620), 2500), soon(cssPic('--key', 36, 30), 2500), soon(logoPic(), 4000), face ? soon(pic(face), 4000) : null, soon(mood(s.poster), 4000), fonts()]);
   x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
   if (fly) { const [b, y] = sheetOf(18, 32), k = Math.max(18 / fly.width, 32 / fly.height); y.drawImage(fly, (18 - fly.width * k) / 2, (32 - fly.height * k) / 2, fly.width * k, fly.height * k); x.globalAlpha = .62; x.drawImage(b, -60, -60, W + 120, H + 120); x.globalAlpha = 1 }   // the flyer, far out of focus: drawn tiny, then large
@@ -39,7 +39,7 @@ export async function drawStory(s, name, face) {
   // the flyer, whole, in a thin gold frame
   const top = 216, room = 1078, wide = 880; let fw = 620, fh = 620; if (fly) { const k = Math.min(wide / fly.width, room / fly.height); fw = fly.width * k; fh = fly.height * k } const fx = (W - fw) / 2, fy = top + (room - fh) / 2;
   if (fly) { x.save(); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 70; x.shadowOffsetY = 26; x.fillStyle = '#000'; x.fillRect(fx, fy, fw, fh); x.restore(); x.drawImage(fly, fx, fy, fw, fh); x.strokeStyle = gold(x, fx, fy, fx + fw, fy + fh); x.lineWidth = 3; x.strokeRect(fx - 13, fy - 13, fw + 26, fh + 26) }
-  else { if (ring) x.drawImage(inGold(ring, 620, 620), fx, fy); x.textAlign = 'center'; x.fillStyle = '#f1e1b4'; let L = [], z = 92; do { z -= 6; x.font = serif(z); L = ['']; for (const w of who.toUpperCase().split(' ')) { const t2 = (L[L.length - 1] + ' ' + w).trim(); if (x.measureText(t2).width <= 400 || !L[L.length - 1]) L[L.length - 1] = t2; else L.push(w) } } while (z > 34 && (L.length * z * 1.14 > 330 || L.some(l => x.measureText(l).width > 410))); L.forEach((l, i) => x.fillText(l, W / 2, fy + 310 + z * .36 + (i - (L.length - 1) / 2) * z * 1.14)) }
+  else { if (ring) x.drawImage(inGold(ring, 620, 620), fx, fy); x.textAlign = 'center'; x.fillStyle = '#f1e1b4'; let L = [], z = 92; do { z -= 6; x.font = serif(z); L = ['']; for (const w of who.split(' ')) { const t2 = (L[L.length - 1] + ' ' + w).trim(); if (x.measureText(t2).width <= 400 || !L[L.length - 1]) L[L.length - 1] = t2; else L.push(w) } } while (z > 34 && (L.length * z * 1.14 > 330 || L.some(l => x.measureText(l).width > 410))); L.forEach((l, i) => x.fillText(l, W / 2, fy + 310 + z * .36 + (i - (L.length - 1) / 2) * z * 1.14)) }
   // the ticket: notched where it tears, the date (or your face) in the ring, your name on it
   const tx = 70, ty = 1376, tw = W - 140, th = 326, cut = 322, r = 22, path = () => { x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + cut - r, ty); x.arc(tx + cut, ty, r, Math.PI, 0, true); x.lineTo(tx + tw, ty); x.lineTo(tx + tw, ty + th); x.lineTo(tx + cut + r, ty + th); x.arc(tx + cut, ty + th, r, 0, Math.PI, true); x.lineTo(tx, ty + th); x.closePath() };
   x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.shadowOffsetY = 18; path(); const bg = x.createLinearGradient(tx, ty, tx + tw, ty + th); bg.addColorStop(0, (tone && tone.dark) || '#1c150b'); bg.addColorStop(.6, '#0a0805'); x.fillStyle = bg; x.fill(); x.restore(); path(); x.strokeStyle = gold(x, tx, ty, tx + tw, ty + th); x.lineWidth = 3; x.stroke();
