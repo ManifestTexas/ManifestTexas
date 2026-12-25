@@ -3,7 +3,8 @@
 @media (max-width: 299px) {
   body .pt h1, body .none h1, body .stu h1 { font-size: 27px; } body .sech h2 { font-size: 19px; }
   body .dock a { gap: 0; font-size: 0; }   /* the five icons alone: their names ran into each other (they're still read out) */
-  body .f-go { flex-wrap: wrap; } body .f-go .btn.primary { flex: 1 1 100%; } body .f-hero h1 { font-size: 32px; } body .f-hero h1.long { font-size: 26px; }
+  body .f-go { flex-wrap: wrap; } body .f-go .btn.primary { flex: 1 1 100%; }
+  body .rc .rc-w { grid-template-columns: 44px minmax(0, 1fr) 44px; padding-inline: 0; } body .rc .rc-t :is(h1, h2) { font-size: 21px; } body .rc .rc-g { grid-auto-flow: row; } body .rc-h h1 { font-size: 23px; }
   body .f-next.showcard { grid-template-columns: minmax(0, 1fr); } body .f-next .art { width: 128px; }
   body .tk2 { --cut: 58px; } body .tk2-seal { --s: 48px; } body .tk2-seal b { font-size: 18px; } body .tk2-seal span { margin: 0; font-size: 9.5px; } body .tk2-body { padding: 15px 11px 15px 13px; } body .tk2-body h3 { font-size: 20px; }
   body .f-face.f-face h3 { font-size: 17px; } body .f-row, body #app #alertcard { flex-wrap: wrap; gap: 11px; } body .f-row .grow, body #app #alertcard .grow { flex: 1 1 100%; } body .f-row .btn, body #app #alertcard .btn { flex: 1; }

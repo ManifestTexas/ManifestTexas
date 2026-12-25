@@ -1,4 +1,5 @@
-// A channel's own page (/artist/handle, and the old /dj/handle): the photo with the name over it, one gold button (Follow, or Watch now while they're live),
+// A channel's own page (/artist/handle, and the old /dj/handle): the record with this channel at the top (record.js; turn it and you're on the one beside it),
+// the name under it, one gold button (Follow, or Watch now while they're live),
 // the next show, a few words about them, their music (nothing from Spotify or SoundCloud loads until it's tapped), their artists, and what's been.
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
 import { $, api, esc, share, store, every, modal, priceOf, soon, toCome } from './common.js';
@@ -6,6 +7,8 @@ import { day, clock, both, showTime } from './time.js';
 import { ic } from './icons.js';
 import { followBtn, count, wireFollow, isFollowing } from './follow.js';
 import { joinRow, wireJoin } from './member.js';
+import { record } from './record.js';
+import { number, places, same, keep, kept, who as whoIs, url as chanUrl } from './dial.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
@@ -51,6 +54,32 @@ function links(L, name) {
 // a bio pasted from somewhere else brings its line breaks along: a long line that stops mid-sentence runs on into the next one
 const flow = t => String(t).trim().split('\n').reduce((a, l) => { const p = a[a.length - 1]; if (p && l.trim() && p.length > 30 && !/[.!?:…]\s*$/.test(p)) a[a.length - 1] = p.trimEnd() + ' ' + l.trim(); else a.push(l); return a }, []).join('\n');
 
+/* ---------- the record: this channel at the top, the others beside it ---------- */
+let rec = null, chans = [], seen = '', going = '', here = null;   // here: who's at the top right now
+function disc() {
+  const me = chans.find(c => c.handle === handle) || (D && { ...D, no: '', since: '' }); if (!me) return; if (D) me.live = on ? { slug: on.slug, watching: on.watching || 0 } : null; const all = chans.includes(me) ? chans : [me], P = places(all), key = same(P); if (key === seen) return; seen = key;
+  if (!rec) rec = record($('#chh'), { quiet: true, onPick: pick, onOpen: () => true, onStill: p => { if (p.id !== handle && going !== p.id) leave(p.c) } });
+  rec.set(P, P.findIndex(p => p.id === handle)); for (const b of document.querySelectorAll('#chh [data-by]')) b.hidden = P.length < 2;
+}
+// turning: the name and the facts change with the picture. Turned back, they're this channel's again
+function pick(p, i, dir) {
+  const c = p.c, away = p.id !== handle, el = $('#djw'); here = away ? c : null; if (!dir) return; app.classList.toggle('turn', away); title(c); facts(c); $('#djlive').hidden = !c.live; $('#djsoon').textContent = '';
+  if (away) $('#follow').innerHTML = `${followBtn(c.handle, c.name)}${shareBtn(c)}`; else if (D) { buttons(); gold() }
+  el.style.setProperty('--d', dir * 14 + 'px'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+}
+// it stopped on somebody else: that's their page now. The picture they start from is cut exactly like this one, so nothing jumps
+function leave(c) {
+  going = c.handle; const k = rec.crop(), b = $('#rcP'), g = getComputedStyle($('#chh')); let box = null;
+  if (k) { const im = `left:${k.x}px;top:${k.y}px;width:${k.dw}px;height:${k.dh}px;object-fit:fill`; box = [`left:50%;top:0;width:${k.w}px;height:${k.h}px;transform:none;margin-left:${-k.w / 2}px;-webkit-clip-path:${g.getPropertyValue('--rc-shape')};clip-path:${g.getPropertyValue('--rc-shape')}`, im, innerWidth + 'x' + innerHeight]; b.innerHTML = `<img src="${esc(k.src)}" alt="" style="${im}">`; b.hidden = false; b.style.viewTransitionName = 'art' }
+  try { sessionStorage.mtlart = JSON.stringify({ h: chanUrl(c), i: k ? k.src : '', n: c.name, w: '', k: box }) } catch { }
+  location.replace(chanUrl(c));
+}
+addEventListener('pageshow', e => { if (!e.persisted) return; going = ''; const b = $('#rcP'); if (b) { b.hidden = true; b.innerHTML = ''; b.style.viewTransitionName = '' } });
+async function neighbors() { try { const L = (await api('/api/channels?a=list')).channels || []; if (L.length) { chans = number(L); keep(L); disc() } } catch { } }
+const shareBtn = c => `<button type="button" class="btn sq" id="shareBtn" aria-label="Share ${esc(c.name)}">${ic('share')}</button>`;
+const title = c => { const h = $('#djn'), n = c.name || ''; h.textContent = n; h.className = n.length > 30 ? 'xl' : n.length > 17 ? 'l' : '' };
+function facts(d) { const w = whoIs(d), tags = [d.level > 2 ? '<b>Headliner</b>' : '', esc(d.genres)].filter(Boolean).join(', '); $('#djf').innerHTML = `${w ? `<span>${esc(w)}</span>` : ''}<span>${tags ? `<i>${tags}</i>` : ''}${count(d.handle, d.followers)}</span>` }
+
 /* ---------- the page ---------- */
 // It's drawn once; every 45 seconds only what's on and coming up is refreshed, so a song that's playing keeps playing.
 let D = null, on = null, next = null, added = null, was = '';
@@ -61,7 +90,7 @@ function gold() {
   $('#djsoon').textContent = on || next ? '' : `Nothing on the calendar yet.${f ? '' : ' Follow to get an alert when they go live.'}`;
 }
 function buttons() {
-  $('#follow').innerHTML = `${on ? `<a class="btn primary" href="${url(on)}">Watch now</a>` : ''}${followBtn(D.handle, D.name, on ? 'q' : '')}<button type="button" class="btn sq" id="shareBtn" aria-label="Share ${esc(D.name)}">${ic('share')}</button>`;
+  $('#follow').innerHTML = `${on ? `<a class="btn primary" href="${url(on)}">Watch now</a>` : ''}${followBtn(D.handle, D.name, on ? 'q' : '')}${shareBtn(D)}`;
 }
 // fresh: skip the few-second cache (right after Manifest books a show here); show: that new show, until the list has it
 async function load(fresh, show) {
@@ -80,8 +109,8 @@ async function load(fresh, show) {
   } else added = null;
   const live = shows.filter(s => s.status === 'live'), up = shows.filter(toCome).sort((a, b) => t(a) - t(b)), past = shows.filter(s => s.status === 'ended').sort((a, b) => t(b) - t(a)), first = !D, had = on && on.slug;
   D = d; on = live[0] || null; next = up[0] || null;
-  if (first) draw(d);
-  if (first || had !== (on && on.slug)) { buttons(); $('#chh').classList.toggle('on', !!on); $('#djlive').hidden = !on }
+  if (first) draw(d); else if (had !== (on && on.slug) && !app.classList.contains('turn')) disc();
+  if ((first || had !== (on && on.slug)) && !app.classList.contains('turn')) { buttons(); $('#djlive').hidden = !on }
   const key = JSON.stringify([live, up, past, live.concat(up).map(mine)]); if (key === was) return; was = key;
   $('#liveSec').innerHTML = on ? sec('nowSec', 'On now', live.map(big).join('')) : '';
   $('#upSec').hidden = !next && !store.get('mtl:admin'); $('#upList').innerHTML = next ? big(next) : ''; $('.f-two').classList.toggle('one', $('#upSec').hidden || !$('#abouts').childElementCount);
@@ -92,11 +121,8 @@ async function load(fresh, show) {
 }
 function draw(d) {
   document.title = `${d.name} · Manifest Live`; const L = d.links || {}, name = d.name || '', av = $('#djav');
-  if (!$('b', av)) av.innerHTML = '<b></b>'; $('b', av).textContent = [...(name.trim() || '?')][0]; $('b', av).setAttribute('aria-hidden', 'true');
-  const im = $('img', av); if (d.avatar && !(im && im.getAttribute('src') === d.avatar)) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = d.avatar; i.onerror = () => { i.remove(); $('#chh').classList.add('nop') }; if (im) im.replaceWith(i); else av.append(i) } else if (!d.avatar && im) im.remove();
-  $('#chh').classList.toggle('nop', !d.avatar); $('#djn').textContent = name; $('#djn').classList.toggle('long', name.length > 18);
-  const who = d.kind && d.city ? `${d.kind} in ${d.city}` : d.kind || d.city || '', tags = [d.level > 2 ? '<b>Headliner</b>' : '', esc(d.genres)].filter(Boolean).join(', ');
-  $('#djf').innerHTML = `${who ? `<span>${esc(who)}</span>` : ''}<span>${tags ? `<i>${tags}</i>` : ''}${count(d.handle, d.followers)}</span>`;
+  const im = $('img', av); if (d.avatar && !im) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = d.avatar; i.onerror = () => i.remove(); av.append(i) } else if (!d.avatar && im) im.remove();
+  title(d); facts(d); disc();
   const about = `${d.bio ? `<div class="f-bio"><p id="bio">${esc(flow(d.bio))}</p><button type="button" class="f-moreb" id="bioMore" aria-controls="bio" aria-expanded="false" hidden>More</button></div>` : ''}${links(L, name)}`, join = joinRow(d), mus = music(L, name);
   $('#djb').innerHTML = `<div id="liveSec"></div><div class="wrap f-two"><section class="sx" id="upSec" hidden><div class="sech"><h2>Next show</h2></div><div id="upList"></div></section>
     <div id="abouts">${about ? `<section class="sx" id="abSec"><div class="sech"><h2>About</h2></div>${about}</section>` : ''}${join ? `<div id="joinSec">${join}</div>` : ''}${mus ? `<section class="sx" id="listen"><div class="sech"><h2>Listen</h2></div>${mus}</section>` : ''}</div></div>
@@ -106,7 +132,7 @@ function draw(d) {
     m.addEventListener('click', () => { const on = b.classList.toggle('all'); b.textContent = on ? all : short; m.textContent = on ? 'Less' : 'More'; m.setAttribute('aria-expanded', String(on)) }) }
   document.addEventListener('mtl:follow', gold); wireFollow(); wireJoin(d); if (d.crew) crew(d).catch(() => { });
 }
-app.addEventListener('click', e => { if (e.target.closest('#shareBtn')) share(`${D.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(D.handle)}${refQ}`) });
+app.addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b && rec) return rec.by(+b.dataset.by); if (e.target.closest('#shareBtn')) { const c = here || D; share(`${c.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(c.handle)}${here ? '' : refQ}`) } });
 addEventListener('scroll', () => document.documentElement.classList.toggle('stuck', scrollY > 90), { passive: true });
 
 /* ---------- a crew's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */
@@ -120,5 +146,6 @@ async function crew(d) {
   const deep = list.find(m => '#' + m.slug === decodeURIComponent(location.hash)); if (deep) open(deep);
 }
 
-load();
+{ chans = number(kept()); if (chans.some(c => c.handle === handle)) disc() }   // the record from last time, until today's arrives
+load(); neighbors();
 every(45000, () => { if (!(document.activeElement && document.activeElement.closest('form'))) return load() });
