@@ -56,10 +56,10 @@ const btn = (id, icon, text, attr = '') => `<button type="button" id="${id}" ${a
 function four() {
   const el = $('#four'); if (!el) return; const s = W.show, end = S.status === 'ended';
   // a wave only ever shows on the screen at the venue, so a show without one doesn't offer it
-  el.innerHTML = host() ? btn('editShowBtn', 'edit', 'Edit show') + (S.status === 'scheduled' && !S.peek ? btn('peekBtn', 'play', 'Preview') : '') + btn('shareBtn', 'share', 'Share')
+  el.innerHTML = host() ? btn('editShowBtn', 'edit', 'Edit show') + (S.status === 'scheduled' && !S.peek ? btn('peekBtn', 'play', 'Preview') : '') + (!end && !s.practice && s.published !== false ? btn('fanBtn', 'ticket', 'Tickets') : '') + btn('shareBtn', 'share', 'Share')
     : (end ? btn('postBtn', 'camera', 'Post', 'data-post') + btn('shareBtn', 'share', 'Share') : (s.tips ? btn('tipBtn', 'tip', 'Tip') : '') + (s.waves && s.venue ? btn('waveBtn', 'hand', 'Wave') : '') + btn('invBtn', 'invite', 'Invite')) + btn('moreBtn', 'more', 'More', 'aria-haspopup="dialog"');
   const on = (id, fn) => { const b = $('#' + id, el); if (b) b.addEventListener('click', () => fn(b)) };
-  on('tipBtn', tipSheet); on('waveBtn', waveSheet); on('invBtn', () => invite(W)); on('moreBtn', more); on('editShowBtn', editShow); on('peekBtn', () => { S.peek = true; four(); renderPlayer() }); on('shareBtn', () => share(`${W.name()} on Manifest`, link()));
+  on('tipBtn', tipSheet); on('waveBtn', waveSheet); on('invBtn', () => invite(W)); on('moreBtn', more); on('editShowBtn', editShow); on('fanBtn', () => { location.href = `/watch/${encodeURIComponent(W.slug)}?fan=1` }); on('peekBtn', () => { S.peek = true; four(); renderPlayer() }); on('shareBtn', () => share(`${W.name()} on Manifest`, link()));
 }
 function more() {
   const s = W.show, x = W.extra(), on = S.status === 'live', up = S.status === 'scheduled', el = document.createElement('div'); el.id = 'more';

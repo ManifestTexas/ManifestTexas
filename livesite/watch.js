@@ -14,9 +14,11 @@ const app = $('#app'), html = document.documentElement, q = new URLSearchParams(
 const PK = 'mtl:pass:' + slug, OLD = 'mtl:pass0:' + slug, PAY = 'mtl:paid:' + slug, NM = 'mtl:name:' + slug, wait = ms => new Promise(r => setTimeout(r, ms));
 const showUrl = () => `/api/public?a=show&slug=${encodeURIComponent(slug)}${W.host ? '&preview=1&t=' + Date.now() : ''}`;
 
+// ?fan=1: Manifest's own login looking at the page the way a fan does, tickets and all (the Tickets button in showroom.js)
+const FAN = q.has('fan');
 const W = {
   slug, dev: deviceId(), s0: null, get show() { return this.s0 }, set show(s) { if (s && !VIP) s.vip = null; this.s0 = s },   // one ticket per show while VIP is off (common.js)
-  ticket: store.get(PK), host: store.get('mtl:admin'),   // ticket: { pass, tier, name }. host: Manifest's own login can watch without one
+  ticket: store.get(PK), host: FAN ? null : store.get('mtl:admin'),   // ticket: { pass, tier, name }. host: Manifest's own login can watch without one
   isHost: () => !!W.host && !W.ticket, vip: () => VIP && !!W.ticket && W.ticket.tier === 'vip',
   name: () => billing(W.show)[0], sub: () => { const s = billing(W.show)[1]; return /\bpresents?\b/i.test(s) ? '' : s },
   fan: () => store.get(NM) || String((W.ticket || {}).name || '').split(' ')[0] || '', call: n => store.set(NM, String(n).trim().slice(0, 30)),
@@ -45,7 +47,7 @@ async function init() {
   if (!await open()) return;
   if (q.get('kept') || store.get('mtl:kept:' + slug)) { const k = await import('./keep.js'); if (await k.keepReturn(W)) W.fresh = 1 }
   if (!W.ticket && !W.host) await memberIn();
-  if (!W.host) api('/api/pay', { a: 'visit', slug, d: W.dev }).catch(() => { });   // counts how many people opened this page, one per device
+  if (!W.host && !(FAN && store.get('mtl:admin'))) api('/api/pay', { a: 'visit', slug, d: W.dev }).catch(() => { });   // counts how many people opened this page, one per device
   if (W.ticket || W.host) enter(); else gate();
   if (owed) collect(owed, true);
   if (tip && W.ticket) tipped(tip);
