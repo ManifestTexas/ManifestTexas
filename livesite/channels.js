@@ -17,7 +17,7 @@ const F = { all: () => true, live: c => c.live, mine: c => isFollowing(c.handle)
 function first(P) {
   const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(), at = h ? P.findIndex(p => String(p.no) === h || p.id === h) : -1; if (at >= 0) return at;
   const L = P.filter(p => p.c), live = L.find(p => p.live), next = L.filter(p => p.c.next && Date.parse(p.c.next.startsAt) - Date.now() < 7 * 864e5).sort((a, b) => Date.parse(a.c.next.startsAt) - Date.parse(b.c.next.startsAt))[0], pics = L.filter(p => !p.mark), d = Math.floor((Date.now() - 6 * 36e5) / 864e5);
-  return Math.max(0, P.indexOf(live || next || pics[(d + 1) % (pics.length || 1)] || P[0]));
+  return Math.max(0, P.indexOf(live || next || pics[(d + 2) % (pics.length || 1)] || P[0]));
 }
 
 // the words under the dial
