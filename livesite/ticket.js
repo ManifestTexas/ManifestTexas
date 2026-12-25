@@ -1,10 +1,11 @@
 // The ticket itself. Right after someone gets in: "You're in", the ticket, and the ways back to the show (their calendar, a reminder, a friend); then it steps
 // aside for the room, which has been opening behind it. "Your ticket" in the room opens the same screen again. Nothing here changes a ticket.
-import { esc, toast, modal, busy, store, copy, over, billing } from './common.js';
-import { showTime, setTimes, shareTime } from './time.js';
+import { esc, toast, modal, busy, store, over, billing } from './common.js';
+import { showTime, setTimes } from './time.js';
 import { ic } from './icons.js';
 import { alertsOn, pushReady, needsApp } from './alerts.js';
 import { textRow } from './textme.js';
+import { going, sign, bring, link as myLink, send, me, GOLD } from './list.js';
 
 const native = () => typeof window.mtlNative === 'function', app = () => native() || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const iphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -41,23 +42,19 @@ export function invite(W) {
   modal(`<h3>Invite friends</h3><p class="steel">${s.free ? 'Send them the show. Their ticket is free too.' : 'Send them the show, or buy their tickets yourself.'}</p><div class="yn">
     <button type="button" class="btn primary block" data-send>Send the show</button>${!s.free && W.gift ? '<button type="button" class="btn block" data-gift>Buy tickets for friends</button>' : ''}
     <button type="button" class="btn block" data-soc>Watch together on Social</button></div>`, {
-    onOpen: (sh, close) => sh.addEventListener('click', async e => {
+    onOpen: (sh, close) => { let url = link(s); myLink(s.slug).then(d => { url = d.url }).catch(() => { }); sh.addEventListener('click', async e => {
       const t = k => e.target.closest(`[data-${k}]`);
       if (t('gift')) { close(); W.gift() } else if (t('soc')) { close(); setTimeout(social, 30) }
-      else if (t('send')) {
-        const text = `${billing(s)[0]} on Manifest, ${s.status === 'live' ? 'live right now' : shareTime(s.startsAt)}. Watch with me:`;
-        if (!navigator.share) { close(); return copy(link(s), 'Link copied. Paste it to your friends.') }
-        try { await navigator.share({ title: billing(s)[0], text, url: link(s) }); close() } catch (x) { if (!x || x.name !== 'AbortError') copy(link(s), 'Link copied. Paste it to your friends.') }
-      }
-    })
+      else if (t('send')) { close(); send(s, url) }
+    }) }
   });
 }
 
 /* ---------- the ticket, as an object (.tk2: the same one as on the Tickets page) ---------- */
 export function ticketHtml(W) {
   const s = W.show, t = showTime(s.startsAt), n = String((W.ticket || {}).pass || '').replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase(), me = W.fan(), tl = t.tile || { big: '', top: '' };
-  return `<article class="tk2${W.vip() ? ' vip' : ''}${s.status === 'live' ? ' live' : ''}"><div class="tk2-seal" aria-hidden="true"><b>${esc(tl.big)}</b><span>${esc(tl.top.split(/,?\s+/).pop())}</span></div>
-    <div class="tk2-body"><h3>${esc(billing(s)[0])}</h3><p>${s.status === 'live' ? 'On right now' : esc(t.short)}</p>${t.home && s.status !== 'live' ? `<p>${esc(t.home)}</p>` : ''}<p>${esc([me, W.vip() ? 'VIP' : 'virtual ticket'].filter(Boolean).join(', '))}</p>${n ? `<p>No. ${esc(n)}</p>` : ''}</div></article>`;
+  return `<article class="tk2${W.vip() ? ' vip' : W.plus >= GOLD ? ' gold' : ''}${s.status === 'live' ? ' live' : ''}"><div class="tk2-seal" aria-hidden="true"><b>${esc(tl.big)}</b><span>${esc(tl.top.split(/,?\s+/).pop())}</span></div>
+    <div class="tk2-body"><h3>${esc(billing(s)[0])}</h3><p>${s.status === 'live' ? 'On right now' : esc(t.short)}</p>${t.home && s.status !== 'live' ? `<p>${esc(t.home)}</p>` : ''}<p>${esc(me)}<em class="tk2-pl">${W.plus ? ` +${W.plus}` : ''}</em>${me ? ', ' : ''}${W.vip() ? 'VIP' : me ? 'virtual ticket' : 'Virtual ticket'}</p>${n ? `<p>No. ${esc(n)}</p>` : ''}</div></article>`;
 }
 
 let shown = null;
@@ -69,8 +66,10 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
   let paid = false; try { paid = JSON.parse(atob(W.ticket.pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).k === 'paid' } catch { }   // a ticket somebody bought: it was emailed to them as well
   const go = 'Go to the room', rem = () => reminded(s.slug) ? ic('check') + 'Reminder is set' : ic('bell') + 'Remind me';
   el.innerHTML = `<button type="button" class="tkt-x" aria-label="Close" data-go>${ic('close', 'alone')}</button><div class="tkt-i"><h1 id="tktH" tabindex="-1">${up ? 'You’re VIP' : fresh ? 'You’re in' : 'Your ticket'}</h1>${ticketHtml(W)}
-    <div class="tkt-d">${live || ended ? `<button type="button" class="btn primary block" data-go>${live ? 'Watch now' : go}</button>` : `<button type="button" class="btn primary block" data-cal>${ic('calendar')}Add to calendar</button>
-      ${plain ? '<p class="fine">Your calendar reminds you an hour before, and again ten minutes before.</p>' : ''}<div class="tkt-2">${plain ? '' : `<button type="button" class="btn" data-rem>${rem()}</button>`}<button type="button" class="btn" data-inv>${ic('users')}Invite friends</button></div><div class="tm" data-tm></div>
+    <div class="tkt-d">${live || ended ? `<button type="button" class="btn primary block" data-go>${live ? 'Watch now' : go}</button>` : `<button type="button" class="btn primary block" data-story>${ic('share')}Share that you’re going</button>
+      <div class="tkt-2"><button type="button" class="btn" data-cal>${ic('calendar')}${plain ? 'Add to calendar' : 'Calendar'}</button>${plain ? '' : `<button type="button" class="btn" data-rem>${rem()}</button>`}</div>${plain ? '<p class="fine">Your calendar reminds you an hour before, and again ten minutes before.</p>' : ''}<div class="tm" data-tm></div>
+      <section class="tkt-n"><h2>Who’s going</h2><div id="tkWho"></div><div data-sg></div></section>
+      <section class="tkt-n"><h2>Bring your people</h2><div class="brg" data-br><p>One moment.</p></div>${me() ? `<button type="button" class="btn block" data-inv>${ic('users')}Invite friends on Social</button>` : W.gift && !s.free ? '<button type="button" class="btn block" data-gift2>Buy tickets for friends</button>' : ''}</section>
       <section class="tkt-n"><h2>What happens next</h2><p>The show plays on this page, ${esc(when(t))}. The room is open already, so come in and say hi.</p><p>${paid ? 'Your ticket comes to your email too. Open it from there on any phone or computer, or tap “Already have a ticket?” on this page.' : `Your ticket stays on this ${hands ? 'phone' : 'computer'}. Anywhere else, open this page, tap “Already have a ticket?” and ${s.free ? 'use the same email' : 'we email you a code'}.`}</p>${hands && !app() ? '<p><a href="/app#install">Get the app</a>, and your tickets are one tap away.</p>' : ''}</section>
       <button type="button" class="btn block" data-go>${go}</button>`}</div></div>`;
   let done = () => { }, timer = 0;
@@ -79,10 +78,18 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
     if (now === true || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove(); el.classList.add('bye'); setTimeout(() => el.remove(), 260);
   };
   el.addEventListener('click', async e => {
-    if (quick || e.target.closest('[data-go]')) return close(); if (e.target.closest('[data-cal]')) return calendar(s); if (e.target.closest('[data-inv]')) return invite(W);
+    if (quick || e.target.closest('[data-go]')) return close(); if (e.target.closest('[data-story]')) return import('./storycard.js').then(m => m.storySheet(W)); if (e.target.closest('[data-gift2]')) { close(); return W.gift() }
+    const sg = e.target.closest('[data-sign]'); if (sg) { busy(sg, true); try { const f = el.querySelector('[data-sg] input'); if (f && !f.value.trim()) { busy(sg, false); return f.focus() } await sign(W, sg.dataset.sign === '1', f ? f.value.trim() : ''); await people() } catch (x) { busy(sg, false); toast(x.message, true) } return } if (e.target.closest('[data-cal]')) return calendar(s); if (e.target.closest('[data-inv]')) return invite(W);
     const r = e.target.closest('[data-rem]'); if (r && await remind(W, r)) r.innerHTML = rem();
   });
+  // who's going, whether they're on it, and how many came with their link: three make this ticket gold
+  const q = x => el.querySelector(x), gold = n => { W.plus = Math.max(W.plus || 0, n || 0); const k = q('.tk2'), pl = q('.tk2-pl'); if (k && W.plus >= GOLD) k.classList.add('gold'); if (pl && W.plus) pl.textContent = ` +${W.plus}` };
+  const people = async () => {
+    await W.here; await going(q('#tkWho'), W); const d = W.going, my = d && d.me, sg = q('[data-sg]'); if (!sg) return; sg.closest('section').hidden = !d || !d.on; if (my) gold(my.pl); const nm = my && (my.n || W.fan());
+    sg.innerHTML = !d || !d.on || !my ? '' : my.on ? `<p class="fine">${my.see === 'friends' ? 'You’re on it. Only your friends see you, because your page is for friends.' : 'You’re on it.'} <button type="button" class="linkish" data-sign="0">Take my name off</button></p>` : `${me() || my.n ? '' : `<label class="field"><span>First name</span><input type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" value="${esc(nm)}"></label>`}<button type="button" class="btn block" data-sign="1">Put my name on the list</button><p class="fine">${me() && ((me().me || {}).see || 'all') !== 'all' ? 'Only your friends will see you, because your page is for friends.' : `Everyone on this page sees ${me() ? 'your page’s name and picture' : my.n ? `“${esc(my.n)}”` : 'that name'}, and that you’re going. Nothing else.`}</p>`;
+  };
   document.body.append(el); document.documentElement.classList.add('tkton'); done = over(el, close); shown = close;
+  if (q('#tkWho')) { people(); Promise.resolve(W.here).then(() => bring(q('[data-br]'), s)).then(d => { if (d) gold(d.pl); else if (d === undefined && q('[data-br]')) q('[data-br]').closest('section').hidden = q('[data-story]').hidden = true }) }
   if (quick) timer = setTimeout(close, 2600);   // the show is on: a look at the ticket, and in you go
   else if (!live && !ended) textRow(el.querySelector('[data-tm]'), s.slug);
   return close;

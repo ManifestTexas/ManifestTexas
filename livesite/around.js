@@ -35,7 +35,7 @@ async function pics() {
 }
 if (slug) setInterval(pics, 60000);
 document.addEventListener('click', e => {   // the buttons watch.js and live2.js draw
-  const at = s => e.target.closest(s), p = at('[data-post]'), s = at('[data-seepost]'), c = at('#frRow [data-a]'); if (at('#bringBtn')) bring(); else if (at('[data-give]')) setTimeout(give, 60); else if (at("[data-tab='crowd']")) setTimeout(pics, 30);
+  const at = s => e.target.closest(s), p = at('[data-post]'), s = at('[data-seepost]'), c = at('#frRow [data-a]'), u = at('[data-seepage]'); if (u && me()) { e.preventDefault(); people({ view: 'page', arg: u.dataset.seepage }) } else if (at('#bringBtn')) bring(); else if (at('[data-give]')) setTimeout(give, 60); else if (at("[data-tab='crowd']")) setTimeout(pics, 30);
   else if (c) people({ first: { ...c.dataset }, just: c.dataset.a === 'stories' ? 1 : 0, closed: () => { open = null; strip().catch(() => { }) } }); else if (s) people({ view: 'post', arg: s.dataset.seepost }); else if (p) people({ first: p.dataset.post ? { a: 'makeWith', k: 'clip', c: p.dataset.post } : { a: 'make0' } });
 });
 button();

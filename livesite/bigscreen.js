@@ -1,11 +1,11 @@
 // The venue's big screen, in a picture of a room (.dr-scr inside .dr-room): a name goes on it in as many lines as makes it largest, sized to the
-// screen itself, so it fits and stays put at any width. Used by the home page and the competition pages.
+// screen itself (and never wider than the phone, when the room's picture is), so it fits and stays put at any width. Used by the home page and the competition pages.
 import { esc } from './common.js';
 const cv = document.createElement('canvas').getContext('2d'), title = () => document.querySelector('#dTitle');
 export function light(name, h = title()) {
-  const r = h.parentElement.getBoundingClientRect(), W = r.width || 300, H = r.height || 150, words = String(name).trim().split(/\s+/); let best = null;
+  const r = h.parentElement.getBoundingClientRect(), W = r.width || 300, H = r.height || 150, see = Math.min(W, document.documentElement.clientWidth - 24), words = String(name).trim().split(/\s+/); let best = null;
   cv.font = "100px 'Manifest Serif', Didot, Georgia, serif"; const w = L => cv.measureText(L.toUpperCase()).width + L.length * 3;
-  const go = (left, lines) => { if (!left.length) { const px = Math.min(94 * W / Math.max(...lines.map(w)), .86 * H / (lines.length * 1.02), .5 * H); if (!best || px > best.px) best = { px, lines }; return } if (lines.length < 4) for (let i = 1; i <= left.length; i++) go(left.slice(i), [...lines, left.slice(0, i).join(' ')]) };
+  const go = (left, lines) => { if (!left.length) { const px = Math.min(94 * see / Math.max(...lines.map(w)), .86 * H / (lines.length * 1.02), .5 * H); if (!best || px > best.px) best = { px, lines }; return } if (lines.length < 4) for (let i = 1; i <= left.length; i++) go(left.slice(i), [...lines, left.slice(0, i).join(' ')]) };
   go(words.slice(0, 9), []); h.innerHTML = best.lines.map(l => `<span>${esc(l)}</span>`).join(' '); h.style.fontSize = (best.px / W * 100).toFixed(2) + 'cqw'; h.classList.remove('off');
 }
 // the name that belongs there: measured once the serif is here, and again whenever the window changes

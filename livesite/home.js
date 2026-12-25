@@ -15,6 +15,7 @@ function now(s, c) {
   $('#nWhen').innerHTML = live ? `<span class="pill live">Live now</span>` : `${esc(day(s.startsAt))}, ${esc(clock(s.startsAt))}`;
   const where = [sub && !/\bpresents?\b/i.test(sub) ? sub : '', s.venue].filter(Boolean).join(', '), far = soon(s.startsAt), home = both(s.startsAt);
   $('#nSub').textContent = live ? `${s.watching > 1 ? `${s.watching} people are in the room. ` : ''}Watch on your phone, or walk in.` : `${far}${where ? ', ' + where : ''}. ${home ? `That’s ${home}. ` : ''}${have(s) ? 'You have a ticket.' : s.free ? 'Free to watch, from anywhere.' : `Watch from anywhere, ${priceOf(s).replace('From ', 'from ')}.`}`;
+  $('#nGo').dataset.go = s.slug; $('#nGo')._h = 0;
   $('#nAct').innerHTML = `<a class="btn primary" href="${watchUrl(s)}">${live ? 'Watch now' : have(s) ? 'Open the show' : s.free ? 'Get a free ticket' : 'Get a ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">Walk in</a>`;
   $('#nDj').innerHTML = c ? `<a class="ndj" href="/compete/${encodeURIComponent(c.slug)}">${spots(c) ? `DJs, ${spots(c)} ${spots(c) === 1 ? 'spot is' : 'spots are'} open` : 'DJs, the lineup is full'}<b>${spots(c) ? 'Apply' : 'Join the waitlist'}</b></a>` : '';
 }
@@ -31,8 +32,8 @@ addEventListener('load', () => setTimeout(alive, 900));
 /* ---------- what's coming up: streams and shows in person, one list, soonest first ---------- */
 const card = x => `<a class="showcard ${x.live ? 'is-live' : ''}" href="${esc(x.href)}" ${x.out ? 'target="_blank" rel="noopener"' : 'data-art'}>
     <div class="art" ${x.img ? `data-bg="${esc(x.img)}"` : ''}>${x.img ? '' : `<div class="ph">${esc(x.name)}</div>`}${x.live ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
-    <div class="meta"><h3>${esc(x.name)}</h3><p>${esc(x.when)}</p><p>${esc(x.where)}</p></div></a>`;
-const stream = s => ({ at: Date.parse(s.startsAt), live: s.status === 'live', href: watchUrl(s), img: s.poster, name: billing(s)[0], when: s.status === 'live' ? 'On right now' : `${day(s.startsAt)}, ${clock(s.startsAt)}`, where: have(s) ? 'You have a ticket' : `Online, ${priceOf(s).replace('Free', 'free').replace('From ', 'from ')}` });
+    <div class="meta"><h3>${esc(x.name)}</h3><p>${esc(x.when)}</p><p>${esc(x.where)}</p>${x.go ? `<div class="cgo" data-go="${esc(x.go)}"></div>` : ''}</div></a>`;
+const stream = s => ({ go: s.status === 'ended' ? '' : s.slug, at: Date.parse(s.startsAt), live: s.status === 'live', href: watchUrl(s), img: s.poster, name: billing(s)[0], when: s.status === 'live' ? 'On right now' : `${day(s.startsAt)}, ${clock(s.startsAt)}`, where: have(s) ? 'You have a ticket' : `Online, ${priceOf(s).replace('Free', 'free').replace('From ', 'from ')}` });
 // flyers load as you get near them, down the page and along the row
 const near = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.style.backgroundImage = `url("${e.target.dataset.bg}")` }), { rootMargin: '350px 200px' }), hang = el => el.querySelectorAll('[data-bg]').forEach(a => near.observe(a));
 let shows = [], comps = [], inPerson = [], drawn = '';
@@ -43,7 +44,14 @@ function draw() {
   const L = [...live, ...up].map(stream).concat(inPerson).sort((a, b) => !!b.live - !!a.live || a.at - b.at);
   $('#upShows').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">Nothing on the calendar yet. <a href="#follow">Get alerts</a> and you’ll hear first.</div>';
   $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => `<a href="/compete/${encodeURIComponent(c.slug)}"><b>${esc(c.title)}</b><span>${esc(`${day(c.startsAt)}, ${clock(c.startsAt)}. ${c.open ? `Apply by ${day(c.deadline + "T12:00:00")}` : "Sign-up is closed"}`)}</span></a>`).join('');
-  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); hang($('#upShows')); hang($('#pastShows'));
+  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); hang($('#upShows')); hang($('#pastShows')); paintGo(); going();
+}
+// who's going (list.js), only when somebody is: under the show on the big screen, and on each show's card. Last time's answer shows at once
+let G = store.get('mtl:going', {}) || {}, LL = null, goAt = 0;
+function paintGo() { if (LL) for (const el of document.querySelectorAll('[data-go]')) { const d = G[el.dataset.go], h = d && LL.total(d) ? `${LL.faces(d.list, el.id ? 5 : 4, el.id ? 30 : 26)}<span>${LL.say(d)}</span>` : ''; if (el._h !== h) { el._h = h; el.innerHTML = h; el.hidden = !h } } }
+async function going() {
+  const any = () => Object.keys(G).length, get = async () => { if (!LL && any()) LL = await import('./list.js').catch(() => null); paintGo() }; await get(); if (Date.now() - goAt < 12e4) return; goAt = Date.now();
+  try { const t = store.get('mtl:me'), r = t && t.tok ? await api('/api/list', { a: 'home' }, { headers: { authorization: 'Bearer ' + t.tok } }) : await api('/api/list?a=home'); G = r.shows || {}; store.set('mtl:going', G) } catch { } get();
 }
 async function load() { try { shows = (await api('/api/public?a=shows')).shows || []; store.set('mtl:shows', shows.slice(0, 6)); draw() } catch (e) { if (!drawn) { light('Manifest'); $('#upShows').innerHTML = `<div class="empty">${esc(e.message)}</div>` } } }
 async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (drawn) draw() } catch { } }

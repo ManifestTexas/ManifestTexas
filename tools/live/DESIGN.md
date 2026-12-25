@@ -81,6 +81,10 @@ saved and with an older page still open on someone's phone. List each changed fi
 4. Report, under 700 words: what changed, by file; what you tested and saw; what you could not test or left undone; anything the lead must do
    (old rules to delete from 00-base.css, shared changes you need, server files changed). Plus the paths of 2 to 6 pictures worth looking at.
 
+## Going out together (Dec 24, 2026)
+The idea: a door list. Who's going leads, the flyer sets the color of its own page, your ticket has your name on it before you have it, and your friends are a
+plus by your name. Real people only: no made-up faces or numbers on a show, and no count under ten. Gold ring round a face: it opens something. Thin gold ring: a friend.
+
 ## Shell variants (shell.py)
 `<!--shell dock=channels-->` fan pages. `<!--shell top=show at=shows-->` a show's own page: how many are watching (`#topCount`), Social (`.frb`), the room (`#vrBtn`), `#topTitle`.
 `<!--shell top=desk title='Studio' home=/studio-->` the Studio and the control room: Guide and Log out (`#logout`), no site links. `dock=none` stamps the dock with nothing lit; leave `dock` out for no

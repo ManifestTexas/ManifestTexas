@@ -1,12 +1,14 @@
 // A show's page (/watch/SLUG), up to the moment you're in: the flyer, the ticket, coming back from paying, guest codes. Then showroom.js takes over (the
 // video, the chat, the crowd) with ticket.js in between ("You're in"). W is what they share: the show, this phone's ticket, and who it belongs to.
-import { $, $$, api, esc, money, billing, toast, modal, busy, share, store, deviceId, every, allIn, feeOn, VIP } from './common.js';
+import { $, $$, api, esc, money, billing, toast, modal, busy, share, store, deviceId, every, allIn, feeOn, onBack, VIP } from './common.js';
 import { showTime } from './time.js';
 import { ic } from './icons.js';
 import { mark, upNext, fanInfo } from './upnext.js';
 import { mountSets, countdown } from './lineup.js';
 import { chanRow, wireFollow } from './follow.js';
 import { fill, remember } from './whoami.js';
+import { going, invited, arrived, face, me } from './list.js';
+import { mood } from './mood.js';
 
 const app = $('#app'), html = document.documentElement, q = new URLSearchParams(location.search), slug = decodeURIComponent(location.pathname.split('/')[2] || q.get('show') || '');
 const PK = 'mtl:pass:' + slug, OLD = 'mtl:pass0:' + slug, PAY = 'mtl:paid:' + slug, NM = 'mtl:name:' + slug, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -32,10 +34,11 @@ const clean = (...k) => { const u = new URL(location.href); (k.length ? k : [...
 /* ---------- opening the page ---------- */
 async function init() {
   if (!slug) return missing('Pick a show', 'This address doesn’t say which one.');
-  creator(); const paid = q.get('paid'), tip = q.get('tip'), code = q.get('code'), pass = q.get('pass');
+  creator(); const paid = q.get('paid'), tip = q.get('tip'), code = q.get('code'), pass = q.get('pass'), by = String(q.get('by') || '').toUpperCase();
+  if (/^[A-Z0-9]{7}$/.test(by) && !W.ticket) store.set('mtl:by:' + slug, { c: by, at: Date.now() });   // a friend sent them (list.js): whoever it was gets the plus when the ticket's here
   if (paid) store.set(PAY, { s: paid, at: Date.now() });   // the receipt stays on this phone until the ticket does
   if (pass) { if (W.ticket && W.ticket.pass !== pass) store.set(OLD, W.ticket); W.ticket = { pass, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); W.ticket.tier = o.t; W.ticket.name = o.n } catch { } store.set(PK, W.ticket) }
-  if (paid || tip || pass || code) clean('paid', 'tip', 'pass', 'code');
+  if (paid || tip || pass || code || by) clean('paid', 'tip', 'pass', 'code', 'by');
   justPaid();
   const due = store.get(PAY), owed = due && due.s && Date.now() - due.at < 14 * 864e5 ? due.s : '';
   if (owed && !W.ticket) { paying(); if (window.mtlShow) window.mtlShow.then(r => { if (r && r.ok && !W.show) { W.show = r.data.show; if (!W.ticket) paying() } }); return collect(owed) }
@@ -47,6 +50,12 @@ async function init() {
   if (owed) collect(owed, true);
   if (tip && W.ticket) tipped(tip);
   if (code && !W.ticket) codeSheet(code); else comeBack();
+  if (!W.ticket && !W.host && me()) mineHere();
+}
+// signed in to Social, with a ticket they got on another phone: it's simply here. Asked for once in a while, and it never sends an email
+async function mineHere() {
+  const k = 'mtl:mine:' + slug; try { if (Date.now() - (+sessionStorage.getItem(k) || 0) < 6e5) return; sessionStorage.setItem(k, Date.now()) } catch { }
+  try { const F = await finder(), t = (await api('/api/public', { a: 'mytickets' }, F.signed())).tickets.find(x => x.slug === slug); if (t && !W.ticket) opened(t) } catch { }
 }
 // the show itself. The page asks for it in its head, before any script loads; a weak signal gets a second try, and a way to try again
 async function open() {
@@ -79,6 +88,7 @@ function justPaid() {
 let entering = 0;
 async function enter(how = {}) {
   const n = ++entering; leave(); html.classList.remove('ongate', 'noshow', 'stuck'); html.classList.add('inroom'); scrollTo(0, 0);
+  if (W.ticket) W.here = arrived(W, how.fresh || W.fresh);   // on the list, and a plus for whoever sent them
   const [r, t] = await Promise.all([import('./showroom.js'), import('./ticket.js')]); if (n !== entering) return;   // a new ticket landed while the room was loading: that one opens it
   r.enterRoom(W); if ((how.fresh || W.fresh) && W.ticket) { t.ticketScreen(W, { fresh: true, up: how.up || W.up }); W.fresh = W.up = 0 }
 }
@@ -134,8 +144,8 @@ function art(box) {
   if (im && im.src === u) { im.alt = `${W.name()} flyer`; return }
   box.style.setProperty('--im', `url(${JSON.stringify(u)})`); box.innerHTML = `<img src="${esc(s.poster)}" alt="${esc(W.name())} flyer" fetchpriority="high" decoding="async">`;
 }
-let timers = [], bar = null, eye = null;
-const leave = () => { timers.forEach(clearInterval); timers = []; if (eye) { eye.disconnect(); eye = null } if (bar) { bar.remove(); bar = null } };
+let timers = [], bar = null, eye = null, shutTk = null;
+const leave = () => { timers.forEach(clearInterval); timers = []; if (shutTk) shutTk(); if (eye) { eye.disconnect(); eye = null } if (bar) { bar.remove(); bar = null } };
 const spots = c => c.live.left + c.mix.left;
 let comp; const comps = store.get('mtl:pass:' + slug) ? null : fetch('/api/compete?a=list').then(r => r.json()).then(r => { comp = (r.comps || []).find(c => c.slug === slug && c.open) || null; return comp }).catch(() => null);
 
@@ -149,29 +159,35 @@ const GA = () => { const s = W.show; return s.status === 'ended' ? 'Watch the re
 const PERKS = () => W.show.vip.perks || 'Everything in a ticket, plus a VIP badge, the video meet & greet with the artist, and first in line for the screen at the venue.';
 
 async function gate(note = '') {
-  entering++; leave(); const g = frame(), s = W.show, v = s.vip, nyp = !s.free && s.ga.nyp, live = s.status === 'live', gone = s.status === 'ended' && !s.replay; let tier = 'ga';
+  entering++; leave(); const g = frame(), s = W.show, v = s.vip, nyp = !s.free && s.ga.nyp, live = s.status === 'live', gone = s.status === 'ended' && !s.replay, page = (me() || {}).me, soc = page && page.e && page.n ? page : null; let tier = 'ga';
   if (comp === undefined && comps) await Promise.race([comps, wait(400)]);
   art(g.firstElementChild); g.dataset.st = s.status;
   const price = s.free ? 'Free' : nyp ? 'You choose' : all(s.ga.price), left = v && v.cap ? v.left ? `${v.left} left` : 'Sold out' : '';
-  g.lastElementChild.innerHTML = `<header class="ghead">${head()}</header><div id="gateCd"></div>${note ? `<p class="gnote" role="alert">${esc(note)}</p>` : ''}<div id="djs"></div>
+  g.lastElementChild.innerHTML = `<header class="ghead">${head()}</header><div id="gateCd"></div>${note ? `<p class="gnote" role="alert">${esc(note)}</p>` : ''}<div id="byl"></div><div id="who"></div><div id="djs"></div>
     ${gone ? `<div id="over"><p>This show is over, and there’s no replay.</p></div>` : `<form id="buy" novalidate>
       ${v ? `<div class="tiers" role="radiogroup" aria-label="Which ticket"><button type="button" class="tier on" data-tier="ga" role="radio" aria-checked="true"><span class="nm">Ticket</span><span class="price">${esc(price)}</span><span class="perks">${esc(GA())} ${nyp ? '' : feeSay(s.ga.price)}</span></button>
         <button type="button" class="tier" data-tier="vip" role="radio" aria-checked="false"${v.cap && !v.left ? ' disabled' : ''}><span class="nm">VIP ticket</span><span class="price">${all(v.price)}</span><span class="perks">${esc(PERKS())} ${feeSay(v.price)}</span>${left ? `<span class="left">${left}</span>` : ''}</button></div>`
       : `<div class="tone" data-tier="ga"><h2>Virtual ticket</h2><b>${esc(price)}</b><p>${esc(GA())} ${nyp ? '' : feeSay(s.ga.price)}</p></div>`}
-      <div class="bf"><label class="field${nyp ? '' : ' hidden'}" id="nypField"><span>Your price, from ${money(least())}</span><input type="number" name="amount" min="${least() / 100}" step="1" value="${least() / 100}" inputmode="decimal"><small id="nypAll"></small></label>
-        <label class="field half"><span>First name</span><input type="text" name="name" autocomplete="given-name" autocapitalize="words" maxlength="30" required></label><label class="field half"><span>Email</span><input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></label>
+      <button type="button" class="btn primary block" id="getBtn"></button><div class="bfv" id="bfv"></div>
+      <div class="bf" id="bf" tabindex="-1"><button type="button" class="bf-x" id="bfx" aria-label="Close">${ic('close', 'alone')}</button>${stub()}
+        <label class="field${nyp ? '' : ' hidden'}" id="nypField"><span>Your price, from ${money(least())}</span><input type="number" name="amount" min="${least() / 100}" step="1" value="${least() / 100}" inputmode="decimal"><small id="nypAll"></small></label>
+        ${soc ? `<div class="bf-me">${face(soc, 44, ' fr')}<p><b>${esc(soc.n)}</b><span>${esc(soc.e)}</span></p><button type="button" class="linkish" id="notMe">Not you?</button></div>` : ''}
+        <label class="field half${soc ? ' hidden' : ''}"><span>First name</span><input type="text" name="name" autocomplete="given-name" autocapitalize="words" maxlength="30" required></label><label class="field half${soc ? ' hidden' : ''}"><span>Email</span><input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></label>
         ${s.free ? '' : '<label class="check"><input type="checkbox" name="optin" checked> <span>Email me about Manifest shows</span></label>'}
-        <button class="btn primary block" id="buyBtn" type="submit"></button><p class="err" id="buyErr" role="alert"></p></div>
-      <p class="fine">${s.free ? 'A free ticket puts you on the Manifest email list. Every email has a link to stop them. ' : `You pay on Stripe’s secure page. ${s.dj ? '' : 'Promo codes work there. '}${s.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}Your ticket comes to your email too, so check the spelling. `}It plays on one screen at a time. We don’t sell or share your info. <a href="/privacy">Privacy policy</a></p>
+        <button class="btn primary block" id="buyBtn" type="submit"></button><p class="err" id="buyErr" role="alert"></p>
+        <p class="fine">${s.free ? 'A free ticket puts you on the Manifest email list. Every email has a link to stop them. ' : `You pay on Stripe’s secure page. ${s.dj ? '' : 'Promo codes work there. '}${s.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}Your ticket comes to your email too, so check the spelling. `}It plays on one screen at a time. We don’t sell or share your info. <a href="/privacy">Privacy policy</a></p></div>
       <div class="blk"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a code?</button><button type="button" class="linkish" id="shrGate">Share</button></div></form>`}
     ${s.dj && s.dj.join && !s.free && !gone ? `<a class="memrow" href="/artist/${encodeURIComponent(s.dj.handle)}?join=1">${ic('crown')}<span><b>Members watch free</b><small>Join ${esc(s.dj.name)} for ${money(s.dj.join.price)} a month</small></span></a>` : ''}
     ${gone ? '' : `<a class="walk" href="/vr/${encodeURIComponent(slug)}"><img src="/assets/img/room/club-s.webp" alt="" width="92" height="115" loading="lazy" decoding="async"><span><b>Walk in</b><small>${live ? 'Stand in the crowd in a VR room, and watch on its big screen.' : 'The show plays in a VR room too. Stand in the crowd and watch on its big screen.'} No headset needed.</small></span></a>`}
     <section class="gs" id="gSets"></section>${s.about ? `<section class="gs abt"><div class="sech"><h2>About</h2></div><p>${esc(s.about)}</p></section>` : ''}
     ${s.dj && s.dj.handle && s.dj.name ? `<section class="gs">${chanRow(s.dj)}</section>` : ''}<section class="gs" id="upnext"></section>`;
-  mountSets($('#gSets'), s); upNext($('#upnext'), s); djs(); if (comps) comps.then(djs);
+  mountSets($('#gSets'), s); upNext($('#upnext'), s); djs(); if (comps) comps.then(djs); tint(s); invited($('#byl'), W); going($('#who'), W); timers.push(every(60000, () => going($('#who'), W)));
   const cd = $('#gateCd'), tick = () => { const h = W.show.status === 'scheduled' ? countdown(W.show.startsAt) : ''; if (cd.dataset.h !== h) { cd.innerHTML = h; cd.dataset.h = h } }; tick(); timers.push(setInterval(tick, 1000));
   timers.push(every(45000, follow)); form(g, () => tier, t => { tier = t }); if (s.status === 'ended' && !gone) import('./keep.js').then(k => k.gateKeep(W, g)); else member(g);
 }
+// the page takes its color from the flyer, and the ticket is drawn before it's theirs, with their name going on it as they type
+const tint = s => mood(s.poster).then(c => { if (c) for (const [k, v] of Object.entries({ '--md': c.dark, '--mm': c.mid, '--mf': c.full })) html.style.setProperty(k, v) });
+const stub = () => { const t = showTime(W.show.startsAt), tl = t.tile || { big: '', top: '' }; return `<article class="tk2 lv" aria-hidden="true"><div class="tk2-seal"><b>${esc(tl.big)}</b><span>${esc(tl.top.split(/,?\s+/).pop())}</span></div><div class="tk2-body"><h3>${esc(W.name())}</h3><p>${W.show.status === 'live' ? 'On right now' : esc(W.show.status === 'ended' ? 'Replay' : t.short)}</p><p class="tk2-nm" data-nm>Your name</p></div></article>` };
 const djs = () => { const el = $('#djs'); if (el) el.innerHTML = comp ? `<a class="djl" href="/compete/${encodeURIComponent(slug)}">${spots(comp) ? `DJs, ${spots(comp)} ${spots(comp) === 1 ? 'spot is' : 'spots are'} open` : 'DJs, the lineup is full'}<b>${spots(comp) ? 'Apply' : 'Join the waitlist'}</b></a>` : '' };
 // Manifest Pass: a member's way in without a ticket (and where it's sold, once it is)
 async function member(g) {
@@ -187,17 +203,25 @@ async function follow() {
 }
 
 function form(g, tierOf, pick) {
-  const f = $('#buy', g); if (!f) return; const s = W.show, v = s.vip, btn = $('#buyBtn', f), err = $('#buyErr', f), nyp = !s.free && s.ga.nyp;
+  const f = $('#buy', g); if (!f) return; const s = W.show, v = s.vip, btn = $('#buyBtn', f), get = $('#getBtn', f), box = $('#bf', f), err = $('#buyErr', f), nyp = !s.free && s.ga.nyp;
   const typed = () => Math.max(least(), Math.round(+f.amount.value * 100) || 0), sum = () => tierOf() === 'vip' ? v.price : s.free ? 0 : nyp ? typed() : s.ga.price;
   bar = document.createElement('div'); bar.id = 'buyBar'; bar.className = 'buybar'; bar.hidden = true; bar.innerHTML = '<div class="grow"><b></b><span></span></div><button type="button" class="btn primary"></button>';
-  const label = by => {   // the button in the form and the bar at the bottom always name the ticket you've picked, at its price
-    if (g.keep) { $('b', bar).textContent = g.keep.price; $('span', bar).textContent = 'Yours for good'; $('button', bar).textContent = g.keep.what; if (by instanceof Element) { eye.disconnect(); eye.observe(by) } return }   // the replay is over: only the show itself is for sale (keep.js)
+  const label = () => {   // the button in the form and the bar at the bottom always name the ticket you've picked, at its price
+    if (g.keep) { $('b', bar).textContent = g.keep.price; $('span', bar).textContent = 'Yours for good'; $('button', bar).textContent = g.keep.what; get.textContent = `${g.keep.what}, ${g.keep.price}`; get.disabled = false; return }   // the replay is over: only the show itself is for sale (keep.js)
     const vip = tierOf() === 'vip', free = s.free && !vip, p = free ? 'Free' : all(sum()), what = free ? 'Get a free ticket' : vip ? 'Get a VIP ticket' : 'Get a ticket', shut = !s.payments && !free;
-    btn.textContent = free ? what : `${what}, ${p}`; btn.disabled = shut; err.textContent = shut ? 'Tickets go on sale soon.' : '';
+    get.textContent = shut ? 'Tickets go on sale soon' : btn.textContent = free ? what : `${what}, ${p}`; btn.disabled = get.disabled = shut; err.textContent = shut ? 'Tickets go on sale soon.' : '';
     $('b', bar).textContent = p; const st = W.show.status, t = showTime(W.show.startsAt); $('span', bar).textContent = st === 'live' ? 'On right now' : `${st === 'ended' ? 'Replay, ' : vip ? 'VIP ticket, ' : ''}${st === 'ended' || vip ? t.day : t.main}`; $('button', bar).textContent = what; $('button', bar).disabled = shut;
     $('#nypField', f).classList.toggle('hidden', !(nyp && !vip)); if (nyp && s.ff) $('#nypAll', f).textContent = `${all(typed())} in all, with the ${money(feeOn(typed(), s.ff))} streaming fee`;
   };
   g.relabel = label; label(); fill(f); f.amount.addEventListener('input', label);
+  // your name goes on the ticket as you type it. Signed in to Social, it's already there, and one tap gets it
+  const nm = $('[data-nm]', f), write = () => { const n = f.name.value.trim().split(/\s+/)[0]; nm.textContent = n || 'Your name'; nm.classList.toggle('on', !!n) }, soc = $('.bf-me', f), page = (me() || {}).me;
+  if (soc) { f.name.value = page.n.split(' ')[0]; f.email.value = page.e; $('#notMe', f).addEventListener('click', () => { soc.remove(); $$('.half', f).forEach(x => x.classList.remove('hidden')); f.name.value = f.email.value = ''; write(); f.name.focus() }) } f.name.addEventListener('input', write); write();
+  // on a phone the ticket comes up over the page. Back, Esc, the cross and a tap beside it put it away
+  const phone = matchMedia('(max-width: 899px)'), away = () => { if (!shutTk) return; const done = shutTk.done; shutTk = null; html.classList.remove('tkopen'); box.removeAttribute('role'); box.removeAttribute('aria-modal'); done(); if (get.isConnected) get.focus({ preventScroll: true }) };
+  const pull = () => { if (!phone.matches) return ($$('.half input', f).find(x => !x.value) || btn).focus(); if (shutTk) return; shutTk = () => away(); shutTk.done = onBack(away, box); html.classList.add('tkopen'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', btn.textContent); box.scrollTop = 0; box.focus({ preventScroll: true }) };
+  get.addEventListener('click', pull); for (const x of ['#bfx', '#bfv']) $(x, f).addEventListener('click', away); phone.addEventListener('change', away);
+  box.addEventListener('keydown', e => { if (e.key !== 'Tab' || !shutTk) return; const L = $$('button, input, a[href]', box).filter(x => x.offsetParent && !x.disabled), a = L[0], z = L[L.length - 1]; if (e.shiftKey ? document.activeElement === a || document.activeElement === box : document.activeElement === z) { e.preventDefault(); (e.shiftKey ? z : a).focus() } });
   const tiers = $$('button.tier', f), take = b => { if (b.disabled) return; pick(b.dataset.tier); tiers.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); x.tabIndex = x === b ? 0 : -1 }); label() };
   tiers.forEach((b, i) => { b.tabIndex = b.classList.contains('on') ? 0 : -1; b.addEventListener('click', () => take(b)); b.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); const o = tiers[1 - i]; if (o && !o.disabled) { take(o); o.focus() } } }) });
   f.addEventListener('submit', async e => {
@@ -212,8 +236,8 @@ function form(g, tierOf, pick) {
   });
   $('#haveTicket', f).addEventListener('click', () => findSheet()); $('#shrGate', f).addEventListener('click', () => share(W.name(), `${location.origin}/watch/${encodeURIComponent(slug)}`));   // session.js opens its own share sheet first, when it's there
   $('#haveCode', f).addEventListener('click', () => codeSheet(''));
-  $('button', bar).addEventListener('click', () => { const i = [f.name, f.email].find(x => !x.value) || btn; i.focus({ preventScroll: true }); (tierOf() === 'ga' && v ? f : $('.bf', f)).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }) });
-  document.body.append(bar); eye = new IntersectionObserver(([e]) => { if (bar) bar.hidden = e.isIntersecting }, { threshold: .6 }); eye.observe(btn);
+  $('button', bar).addEventListener('click', pull);
+  document.body.append(bar); eye = new IntersectionObserver(([e]) => { if (bar) bar.hidden = e.isIntersecting }, { threshold: .6 }); eye.observe(get);
 }
 
 /* ---------- a ticket you already have, and guest codes ---------- */

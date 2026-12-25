@@ -1,5 +1,5 @@
-// Tickets (/app): every ticket on this phone as an object (.tk2 in css/31-fans.css, the same one the show page draws), with one button that changes with the
-// night: Add to calendar, then Walk in, then Watch now. Under them: finding a ticket by email, go-live alerts (alerts.js puts its row in #app), getting the app,
+// Tickets (/app): every ticket on this phone as an object (.tk2 in css/31-fans.css, the same one the show page draws), with who's going on it (list.js) and a main
+// button that changes with the night: Bring your people (the calendar is by the date), then Walk in, then Watch now. Under them: finding a ticket by email, go-live alerts (alerts.js puts its row in #app), getting the app,
 // what's coming up, and the calendar (/app#calendar). Tickets are the ones the show page saves on this phone.
 // Opens at once from the last list it saw (even offline), then refreshes quietly. Every time is the fan's own (time.js).
 import { $, $$, api, esc, money, toast, modal, store, every, billing, priceOf, inIos, toCome, VIP } from './common.js';
@@ -23,9 +23,9 @@ const wait = s => { const t = showTime(s.startsAt), h = t.home; return t.soon + 
 function ticket(t, s, gold) {
   const p = phase(s), href = p === 'door' ? room(t.slug) : url(t.slug), first = String(t.name || '').trim().split(/\s+/)[0], vip = VIP && t.tier === 'vip', b = `btn${gold ? ' primary' : ''}`;
   const L = p === 'live' ? ['<span class="pill live">Live</span>On right now'] : p === 'kept' ? [fresh ? 'Saved on this phone' : '&nbsp;'] : p === 'replay' ? ['The replay is up', '<span data-kp></span>'] : [esc(at(s.startsAt)), `<span data-wait="${esc(s.slug)}">${esc(wait(s))}</span>`];
-  L.push(esc([first, vip ? 'VIP' : 'virtual ticket'].filter(Boolean).join(', ').replace(/^v/, 'V')));
-  const act = p === 'soon' ? `<button type="button" class="${b}" data-cal="${esc(t.slug)}">Add to calendar</button>` : `<a class="${b}" href="${href}">${{ live: 'Watch now', door: 'Walk in', replay: 'Watch the replay', kept: 'Open the show' }[p]}</a>`;
-  return `<article class="tk2${vip ? ' vip' : ''}${p === 'live' ? ' live' : ''}" data-tk="${esc(t.slug)}"><div class="tk2-seal" aria-hidden="true">${seal(s)}</div><div class="tk2-body"><h3><a href="${url(t.slug)}">${esc(nameOf(s, t.slug))}</a></h3>${L.map(x => `<p>${x}</p>`).join('')}${act}</div></article>`;
+  L.push(`${first ? `${esc(first)}<em class="tk2-pl"></em>, ` : ''}${first ? '' : '<em class="tk2-pl"></em>'}${vip ? 'VIP' : first ? 'virtual ticket' : 'Virtual ticket'}`); const near = p === 'soon' || p === 'door' || p === 'live';
+  const act = `${near ? '<button type="button" class="tk2-w" data-who hidden></button>' : ''}<div class="tk2-a">${p === 'soon' ? `<button type="button" class="${b}" data-bring>Bring your people</button>` : `<a class="${b}" href="${href}">${{ live: 'Watch now', door: 'Walk in', replay: 'Watch the replay', kept: 'Open the show' }[p]}</a>${near ? `<button type="button" class="btn sq" data-bring aria-label="Bring your people">${ic('invite')}</button>` : ''}`}</div>`;
+  return `<article class="tk2${vip ? ' vip' : ''}${p === 'live' ? ' live' : ''}" data-tk="${esc(t.slug)}"><div class="tk2-seal" aria-hidden="true">${seal(s)}</div><div class="tk2-body"><h3><a href="${url(t.slug)}">${esc(nameOf(s, t.slug))}</a></h3>${p === 'soon' ? `<button type="button" class="tk2-cal" data-cal="${esc(t.slug)}" aria-label="Add to calendar">${ic('calendar')}</button>` : ''}${L.map(x => `<p>${x}</p>`).join('')}${act}</div></article>`;
 }
 function renderTickets() {
   const map = bySlug(), R = { live: 0, door: 1, soon: 2, kept: 3, replay: 4, over: 5 }, all = passes().map(t => ({ t, s: map[t.slug], p: phase(map[t.slug]) })).sort((a, b) => R[a.p] - R[b.p] || (a.p === 'replay' || a.p === 'over' ? ms(b.s) - ms(a.s) : ms(a.s) - ms(b.s)));
@@ -34,6 +34,19 @@ function renderTickets() {
     : `<article class="tk2 nil"><div class="tk2-seal" aria-hidden="true"></div><div class="tk2-body"><h3>No tickets here yet</h3><p>When you get one, it’s kept here.</p><button type="button" class="btn primary" data-find>Find my ticket</button></div></article>`;
   $('#findRow').hidden = !now.length; const old = $('#pastTix'); if (old) old.remove();
   if (past.length) $('#tickets').insertAdjacentHTML('beforeend', `<div class="i-folds" id="pastTix"><details><summary>Past tickets</summary><div class="lrows">${past.map(x => `<a href="${url(x.t.slug)}"><b>${esc(nameOf(x.s, x.t.slug))}</b><span>${esc(day(x.s.startsAt))}</span></a>`).join('')}</div></details></div>`);
+}
+
+/* ---------- your people at each show (list.js): who's going, and a plus by your name for everyone who came with your link ---------- */
+const GO = 'mtl:app:going'; let goMap = store.get(GO, {}) || {}, goAt = 0, LL = null;
+function paintGo() {
+  for (const row of LL ? $$('[data-tk]') : []) {
+    const d = goMap[row.dataset.tk], el = $('[data-who]', row); if (!el) continue; const pl = (d && d.me && d.me.pl) || 0, on = d && d.on && LL.total(d), D = on && d.me && d.me.on ? { ...d, list: [{ me: 1, n: '' }, ...d.list] } : d;
+    const h = on ? `${d.list.length ? LL.faces(d.list, 3, 30) : ''}<span>${LL.say(D, { are: '', is: '' })}</span>` : ''; if (el._h !== h) { el._h = h; el.innerHTML = h; el.hidden = !h } $('.tk2-pl', row).textContent = pl ? ` +${pl}` : ''; row.classList.toggle('gold', pl >= LL.GOLD);
+  }
+}
+async function going(force) {
+  const map = bySlug(), items = passes().filter(t => ['soon', 'door', 'live'].includes(phase(map[t.slug]))).map(t => ({ slug: t.slug, pass: t.pass })).slice(0, 12); if (!items.length) return; if (!LL) LL = await import('./list.js').catch(() => null); if (!LL) return; paintGo();
+  if (!force && Date.now() - goAt < 9e4) return; goAt = Date.now(); try { goMap = (await LL.ask('tickets', { items })).shows || {}; store.set(GO, goMap) } catch { goAt = 0 } paintGo();
 }
 
 /* ---------- Keep the show: which tickets are kept, and when free replays end ---------- */
@@ -71,7 +84,7 @@ function alive(mine) {
 /* ---------- drawing, only when something changed ---------- */
 function renderAll(force) {
   const P = passes(), mine = new Set(P.map(p => p.slug)), next = JSON.stringify([shows, fresh, P.map(p => [p.slug, p.tier]), shows.filter(s => mine.has(s.slug)).map(phase)]);
-  if (next !== sig || force) { sig = next; renderTickets(); renderUp(mine); loadKeep(); if (cal()) renderCal() }
+  if (next !== sig || force) { sig = next; renderTickets(); renderUp(mine); loadKeep(); going(); if (cal()) renderCal() }
   alive(mine); tick();
 }
 function tick() { const map = bySlug(); for (const el of $$('[data-wait]')) { const s = map[el.dataset.wait], t = s && wait(s); if (t && el.textContent !== t) el.textContent = t } paintKeep() }
@@ -179,11 +192,12 @@ function view() { const c = cal(); document.title = `${c ? 'Calendar' : 'Tickets
 addEventListener('hashchange', view);
 
 /* ---------- start ---------- */
-document.addEventListener('click', e => { if (e.target.closest('#findBtn, [data-find]')) return find(); const b = e.target.closest('[data-cal]'), s = b && bySlug()[b.dataset.cal]; if (s) calendar(s) });
+document.addEventListener('click', e => { if (e.target.closest('#findBtn, [data-find]')) return find(); const b = e.target.closest('[data-cal]'), s = b && bySlug()[b.dataset.cal]; if (s) return calendar(s);
+  const w = e.target.closest('[data-who], [data-bring]'), S = w && bySlug()[w.closest('[data-tk]').dataset.tk]; if (S) import('./list.js').then(m => w.dataset.who !== undefined ? m.openList({ show: S, slug: S.slug }) : m.bringSheet(S)).catch(x => toast(x.message, true)) });
 if (bringTickets()) toast('Your tickets are here');
 renderCreator(); renderDesk(); if (shows.length || passes().length) renderAll(); else renderTickets(); view(); load();
 if (location.hash === '#install' && !isApp() && !native()) setTimeout(() => getApp(), 300);
 comeBack(); bringMine();
 every(30000, load); setInterval(() => { if (!document.hidden) renderAll() }, 20000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadKeep(true); renderCreator(); renderDesk() } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadKeep(true); going(true); renderCreator(); renderDesk() } });
 addEventListener('online', load); addEventListener('pageshow', e => { if (e.persisted) load() });

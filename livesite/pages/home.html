@@ -59,6 +59,7 @@ html:not(.stuck) .top { background: linear-gradient(rgba(0,0,0,.62), transparent
 .dr-now p { margin: 0; }
 .nwhen { min-height: 29px; color: var(--chrome); font: 400 23px/1.25 var(--display); letter-spacing: .01em; }
 .dr-now .nsub { max-width: 330px; margin: 5px 0 0; min-height: 44px; color: var(--steel); font-size: 14.5px; line-height: 1.5; }
+.ngo { justify-content: center; margin: 9px 0 0; text-align: left; } .ngo[hidden] { display: none; }
 .nact { display: flex; gap: 10px; width: 100%; max-width: 420px; margin: 16px 0 0; }
 .nact .btn { flex: 1; min-height: 52px; font-size: 15.5px; } .nact .btn.primary { flex: 1.7; }
 .ndj { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 -10px; color: var(--steel); font-size: 14px; text-decoration: none; } .ndj b { margin-left: 6px; color: var(--gold2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--gold3); }
@@ -125,7 +126,7 @@ html { --d0: 15.5vmax; --s0: .318; }
     <div class='dr-scr'><h1 id='dTitle' class='off'>Manifest Live</h1></div>
   </div></div>
   <i class='ring ringd' aria-hidden='true'></i>
-  <div class='dr-now' id='now'><p class='nwhen' id='nWhen'>Live shows, wherever you are</p><p class='nsub' id='nSub'>Watch from your phone, or walk into the room in VR.</p>
+  <div class='dr-now' id='now'><p class='nwhen' id='nWhen'>Live shows, wherever you are</p><p class='nsub' id='nSub'>Watch from your phone, or walk into the room in VR.</p><div class='cgo ngo' id='nGo' hidden></div>
     <div class='nact' id='nAct'><a class='btn primary' href='#shows'>See what’s coming up</a><a class='btn' href='/vr'>Walk in</a></div><div id='nDj'></div></div>
 </section>
 <main>

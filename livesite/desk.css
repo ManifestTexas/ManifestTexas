@@ -68,6 +68,7 @@ html body:has(.mnu) .toast.toast { bottom: auto; top: calc(12px + env(safe-area-
 .ln > .g { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ln > .btn, .ln > .avatar { flex: none; }
 .ln .n { display: block; font: 400 20px/1.2 var(--display); } .ln b { font-weight: 600; } .ln small { display: block; margin-top: 3px; color: var(--steel); font-size: 14px; line-height: 1.45; } .ln small + small { margin-top: 1px; color: var(--muted); }
 .ln .amt { flex: none; text-align: right; font: 400 21px/1.1 var(--display); white-space: nowrap; } .ln .amt small { font: 400 13px/1.3 var(--body); }
+.lpl { margin-left: 5px; color: var(--gold2); font: 400 18px/1 var(--display); }
 .ln > .i, .ln > .go { width: 23px; height: 23px; margin: 0; color: var(--gold); stroke-width: 1.4; } .ln > .go { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); }
 .fold { border-bottom: 1px solid var(--line); } .fold:first-of-type { border-top: 1px solid var(--line); }
 .stu details.fold > summary { gap: 14px; min-height: 60px; padding: 10px 0; font: 400 21px/1.2 var(--display); } .stu details.fold > summary small { flex: 1; min-width: 0; color: var(--muted); font: 400 14px/1.4 var(--body); text-align: right; }
@@ -171,7 +172,7 @@ html body:has(.mnu) .toast.toast { bottom: auto; top: calc(12px + env(safe-area-
 .stu #app[data-crtab] .card, .stu #app[data-crtab] > #cr ~ section.card { margin: 0; padding: 26px 0; border: 0; border-bottom: 1px solid var(--line); }
 .stu .card[data-fold] h2[data-fh] { min-height: 44px; margin: -9px 0 0 !important; } .stu .card[data-fold=shut] h2[data-fh] { margin: 0 !important; } .stu .card[data-fold] h2[data-fh]::before { max-width: 52%; overflow: hidden; text-overflow: ellipsis; font: 400 14px/1.4 var(--body); } .stu .card[data-fold] h2[data-hot]::before { color: var(--gold2); font-weight: 550; } .stu #app[data-crtab] .card[data-fold=shut], .stu #app[data-crtab] > #cr ~ section.card[data-fold=shut] { padding: 8px 0; }
 .card[data-fold] h2[data-fh]:focus-visible { outline-offset: 2px; }
-#rdy { order: 10; } #lsset { order: 12; } .crg.g1 { order: 20; } #cStream { order: 21; } #cLinks { order: 22; } #greenroom { order: 23; } #camcard { order: 24; } .crg.g2 { order: 30; } #cCodes { order: 31; } #repcard { order: 32; } #vpshow { order: 33; } #sesscard { order: 40; } #kinds { order: 50; }
+#rdy { order: 10; } #lsset { order: 12; } .crg.g1 { order: 20; } #cStream { order: 21; } #cLinks { order: 22; } #greenroom { order: 23; } #camcard { order: 24; } .crg.g2 { order: 30; } #listcard { order: 31; } #cCodes { order: 32; } #repcard { order: 33; } #vpshow { order: 34; } #sesscard { order: 40; } #kinds { order: 50; }
 #lslive { order: 11; } #stagecard { order: 12; } #cWaves { order: 13; } .lvside { order: 14; } #cVip { order: 15; } #xhost { order: 16; }
 #lsafter { order: 11; } #cSales { order: 12; } #keepcard2 { order: 13; } #recmail { order: 14; } #albcard { order: 15; }
 #app :is(#lsset, #sesscard)[data-off] { display: none; }

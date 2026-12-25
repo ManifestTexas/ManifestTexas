@@ -10,6 +10,7 @@ import { followBtn, chanRow } from './follow.js';
 import { mountPlayer, warm } from './player.js';
 import { CODES, rx, rxName, rxChar, drawn, onlyRx } from './reactions.js';
 import { ticketScreen, invite, remind, reminded } from './ticket.js';
+import { going } from './list.js';
 import { guestSound } from './stage.js';
 import { mountCams, camsNow } from './cams.js';
 import { mountKeep, locked } from './keep.js';
@@ -33,7 +34,7 @@ export function enterRoom(w) {
       <div class="pane" id="pane-chat"><div class="chatw"><div class="msgs" id="msgs" role="log" aria-live="polite" tabindex="0" aria-label="Chat"><div class="msg sys" data-tip="1">Welcome in. Be kind. Tap a message to report it or block someone.</div></div><button type="button" class="btn sm primary newpill hidden" id="newPill">New messages</button></div>
         <div class="composer"><div class="me"><button type="button" id="editMe">Your name in the chat</button></div><div class="emotes" id="rxs" hidden>${CODES.map(k => `<button type="button" data-rx="${k}" aria-label="${esc(rxName(k))}">${rx(k)}</button>`).join('')}</div>
           <form id="chatForm"><button type="button" class="rxb" id="rxBtn" aria-label="Reactions" aria-expanded="false" aria-controls="rxs">${rx('fire')}</button><input type="text" id="chatIn" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your message"><button class="btn primary" type="submit">Send</button></form></div></div>
-      <div class="pane hidden" id="pane-crowd"><div class="crowdpane"><div id="crowdPics"></div><div id="crowdBody"><p class="muted">Counting…</p></div></div></div>
+      <div class="pane hidden" id="pane-crowd"><div class="crowdpane"><div id="who" class="no"></div><div id="crowdPics"></div><div id="crowdBody"><p class="muted">Counting…</p></div></div></div>
       <div class="pane hidden" id="pane-show"><div class="crowdpane" id="showPane"></div></div><div class="pane hidden" id="pane-vip"><div class="crowdpane vipp" id="vipBody"></div></div></aside></div>`;
   if (was) $('#player').replaceWith(was);
   info = document.createElement('div'); info.className = 'shwi'; info.id = 'shwi';
@@ -216,7 +217,8 @@ if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', () =
 
 /* ---------- the crowd ---------- */
 async function loadCrowd() {
-  const el = $('#crowdBody'); try {
+  const el = $('#crowdBody'), who = $('#who'); if (S.status === 'scheduled') { if (Date.now() - (S.goAt || 0) > 12e4) { S.goAt = Date.now(); going(who, W) } } else if (who) { who.innerHTML = ''; who.classList.add('no') }   // before the show it's who's going; once it's on, who's here
+  try {
     const c = await live('crowd'), max = Math.max(1, ...c.cities.map(x => x.n)), one = c.count === 1;
     el.innerHTML = `<div class="bignum">${c.count}<small>${one ? 'person is' : 'people are'} here${c.cityCount > 1 ? `, from ${c.cityCount} cities` : ''}</small></div>${c.peak > c.count ? `<p class="muted small" style="margin:8px 0 0">${c.peak} at the most${VIP && c.vip ? `, ${c.vip} with VIP` : ''}</p>` : ''}
       ${c.cities.length ? `<div class="cities">${c.cities.slice(0, 10).map(x => `<div class="cbar"><i style="width:${Math.round(x.n / max * 100)}%"></i><span>${esc(x.label)}</span><span>${x.n}</span></div>`).join('')}</div>` : ''}
