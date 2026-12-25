@@ -54,7 +54,7 @@ function draw(force) {
   $('#chmore').hidden = L.length <= shown;
 }
 
-// somebody stopped at a channel, not just passed it: counted for that channel's own numbers (hit.js)
+// somebody stopped at a channel, not just passed it: counted for that channel's own numbers (tally.js)
 let stopT = 0; const stop = p => { clearTimeout(stopT); if (p.c) stopT = setTimeout(() => { if (rec && rec.items()[rec.at()] && rec.items()[rec.at()].id === p.id) document.dispatchEvent(new CustomEvent('mtl:stat', { detail: ['r', p.id] })) }, 900) };
 
 /* ---------- putting it together ---------- */

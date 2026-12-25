@@ -25,7 +25,7 @@ function big(s) {   // the show that's on, or the next one
   return `<a class="f-next showcard" href="${url(s)}" data-art>${pic(s, seal)}<div class="meta"><h3>${esc(nameOf(s))}</h3>${P.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>${live ? '' : `<span class="btn">${esc(words(s))}</span>`}</a>`;
 }
 
-// what they tap, counted for the channel's own numbers (hit.js): their music, their links, the share button
+// what they tap, counted for the channel's own numbers (tally.js): their music, their links, the share button
 const tapped = w => document.dispatchEvent(new CustomEvent('mtl:stat', { detail: ['t', handle, w] }));
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.f-links a'); if (a) tapped(/instagram\.com/.test(a.href) ? 'ig' : /spotify\./.test(a.href) ? 'sp' : /soundcloud\./.test(a.href) ? 'sc' : 'wb') });
 

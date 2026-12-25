@@ -2,7 +2,7 @@
 // you tap travels to its own page, and the next page starts coming the moment your finger lands on a link (where the browser can, never on data saver).
 import './fresh.js';
 import './flyer.js';
-import './hit.js';
+import('./tally.js').catch(() => { });   // counts visits. On its own, so a blocker that stops it stops nothing else
 const d = document, get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
 const go = d.querySelector(".top a.go[href='/start']"); if (go) {
   const mine = get('mtl:admin') ? ['/admin', 'Control room'] : get('mtl:dj') ? ['/studio', 'My studio'] : null; if (mine) [go.href, go.textContent] = mine; const was = [go.href, go.textContent];

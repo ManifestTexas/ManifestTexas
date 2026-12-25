@@ -1,5 +1,5 @@
 // Made-up numbers for a look at Analytics before there's a real crowd. Never mixed with the real ones: the page says Sample on everything drawn from here
-// (analytics.js), and nothing here is sent or saved. The same seed every time, so the page doesn't change under somebody's finger.
+// (numbers.js), and nothing here is sent or saved. The same seed every time, so the page doesn't change under somebody's finger.
 import { txToday } from './plot.js';
 const rnd = s => () => { s = Math.imul(s ^ s >>> 15, 2246822519); s = Math.imul(s ^ s >>> 13, 3266489917); return ((s ^= s >>> 16) >>> 0) / 4294967296 };
 const sum = a => a.reduce((t, v) => t + v, 0), split = (n, L) => L.map(([k, p]) => [k, Math.round(n * p)]).filter(x => x[1]);

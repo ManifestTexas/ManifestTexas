@@ -1,4 +1,4 @@
-// After a show: its crowd as a gold record, a tall picture for a story. Made on their phone from the show's own numbers, nothing is uploaded (analytics.js opens it).
+// After a show: its crowd as a gold record, a tall picture for a story. Made on their phone from the show's own numbers, nothing is uploaded (numbers.js opens it).
 import { modal, toast, copy, busy } from './common.js';
 import { showTime } from './time.js';
 import { disc, fine } from './plot.js';
