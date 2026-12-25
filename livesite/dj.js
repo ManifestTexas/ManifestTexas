@@ -25,6 +25,10 @@ function big(s) {   // the show that's on, or the next one
   return `<a class="f-next showcard" href="${url(s)}" data-art>${pic(s, seal)}<div class="meta"><h3>${esc(nameOf(s))}</h3>${P.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>${live ? '' : `<span class="btn">${esc(words(s))}</span>`}</a>`;
 }
 
+// what they tap, counted for the channel's own numbers (hit.js): their music, their links, the share button
+const tapped = w => document.dispatchEvent(new CustomEvent('mtl:stat', { detail: ['t', handle, w] }));
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.f-links a'); if (a) tapped(/instagram\.com/.test(a.href) ? 'ig' : /spotify\./.test(a.href) ? 'sp' : /soundcloud\./.test(a.href) ? 'sc' : 'wb') });
+
 /* ---------- music: Spotify and SoundCloud play right here, once they're tapped ----------
    Short share links (spotify.link, on.soundcloud.com) can't be played inside a page, so those stay links. */
 function player(k, link, name) {
@@ -41,7 +45,7 @@ const SITES = { spotify: 'Spotify', soundcloud: 'SoundCloud' }, plays = (L, name
 const music = (L, name) => { const P = plays(L, name); return P.length ? `<div class="lrows f-music">${P.map(k => `<button type="button" data-play="${k}" data-u="${esc(L[k])}" data-n="${esc(name)}">${ic('play')}<b>${SITES[k]}</b><span>Play it here</span></button>`).join('')}</div>` : '' };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-play]'), p = b && player(b.dataset.play, b.dataset.u, b.dataset.n); if (!p) return;
-  const f = document.createElement('iframe'); Object.assign(f, { src: p.src, title: p.title, allow: p.allow, className: 'f-player ' + b.dataset.play + (p.tall ? ' tall' : '') }); b.replaceWith(f);
+  tapped(b.dataset.play === 'spotify' ? 'sp' : 'sc'); const f = document.createElement('iframe'); Object.assign(f, { src: p.src, title: p.title, allow: p.allow, className: 'f-player ' + b.dataset.play + (p.tall ? ' tall' : '') }); b.replaceWith(f);
 });
 // everything that's a link and not a player, on one line. A link to somewhere people know is called by its name
 const KNOWN = { 'music.apple.com': 'Apple Music', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'music.youtube.com': 'YouTube Music', 'tiktok.com': 'TikTok', 'facebook.com': 'Facebook', 'x.com': 'X', 'twitter.com': 'X', 'twitch.tv': 'Twitch', 'bandcamp.com': 'Bandcamp', 'beatport.com': 'Beatport', 'mixcloud.com': 'Mixcloud', 'audiomack.com': 'Audiomack', 'tidal.com': 'Tidal', 'patreon.com': 'Patreon', 'linktr.ee': 'Linktree', 'spotify.link': 'Spotify', 'soundcloud.com': 'SoundCloud', 'open.spotify.com': 'Spotify' };
@@ -69,7 +73,7 @@ function pick(p, i, dir) {
 }
 // it stopped on somebody else: that's their page now. The picture they start from is cut exactly like this one, so nothing jumps
 function leave(c) {
-  going = c.handle; const k = rec.crop(), b = $('#rcP'), g = getComputedStyle($('#chh')); let box = null;
+  going = c.handle; try { sessionStorage.mtlvia = 'rec' } catch { } const k = rec.crop(), b = $('#rcP'), g = getComputedStyle($('#chh')); let box = null;
   if (k) { const im = `left:${k.x}px;top:${k.y}px;width:${k.dw}px;height:${k.dh}px;object-fit:fill`; box = [`left:50%;top:0;width:${k.w}px;height:${k.h}px;transform:none;margin-left:${-k.w / 2}px;-webkit-clip-path:${g.getPropertyValue('--rc-shape')};clip-path:${g.getPropertyValue('--rc-shape')}`, im, innerWidth + 'x' + innerHeight]; b.innerHTML = `<img src="${esc(k.src)}" alt="" style="${im}">`; b.hidden = false; b.style.viewTransitionName = 'art' }
   try { sessionStorage.mtlart = JSON.stringify({ h: chanUrl(c), i: k ? k.src : '', n: c.name, w: '', k: box }) } catch { }
   location.replace(chanUrl(c));
@@ -132,7 +136,7 @@ function draw(d) {
     m.addEventListener('click', () => { const on = b.classList.toggle('all'); b.textContent = on ? all : short; m.textContent = on ? 'Less' : 'More'; m.setAttribute('aria-expanded', String(on)) }) }
   document.addEventListener('mtl:follow', gold); wireFollow(); wireJoin(d); if (d.crew) crew(d).catch(() => { });
 }
-app.addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b && rec) return rec.by(+b.dataset.by); if (e.target.closest('#shareBtn')) { const c = here || D; share(`${c.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(c.handle)}${here ? '' : refQ}`) } });
+app.addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b && rec) return rec.by(+b.dataset.by); if (e.target.closest('#shareBtn')) { const c = here || D; if (!here) tapped('sh'); share(`${c.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(c.handle)}${here ? '' : refQ}`) } });
 addEventListener('scroll', () => document.documentElement.classList.toggle('stuck', scrollY > 90), { passive: true });
 
 /* ---------- a crew's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */

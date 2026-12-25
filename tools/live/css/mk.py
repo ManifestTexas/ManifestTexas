@@ -1,11 +1,11 @@
 # Builds the site's stylesheets from the numbered parts in this folder:
 #   app.css   every page                                         00 10 20 31 32 33 36 99
 #   show.css  a show's page, clips, the embed, the pass, the venue screen   30
-#   desk.css  the control room, the Studio, venue, sponsor and backstage    35
+#   desk.css  the control room, the Studio, venue, sponsor and backstage    35 37
 # and links the second sheet from the pages that need it. mk.py [livesite folder]
 import glob, re, sys, os; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import orn
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/manifesttexas/livesite'
-ONLY = {'30': 'show', '35': 'desk'}; PAGES = {'show': ['watch', 'clip', 'embed', 'pass', 'screen'], 'desk': ['admin', 'studio', 'venue', 'sponsor', 'backstage']}
+ONLY = {'30': 'show', '35': 'desk', '37': 'desk'}; PAGES = {'show': ['watch', 'clip', 'embed', 'pass', 'screen'], 'desk': ['admin', 'studio', 'venue', 'sponsor', 'backstage']}
 S = {'app': '', 'show': '', 'desk': ''}
 for f in sorted(glob.glob(H + '/[0-9][0-9]-*.css')):
     s = open(f).read().rstrip() + '\n'

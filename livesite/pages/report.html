@@ -10,7 +10,7 @@
 <meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
-<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/report.js":"/assets/report.js?v=d5b3acf35a","/assets/shell.js":"/assets/shell.js?v=209bc14dc5","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/hit.js":"/assets/hit.js?v=e8cb59e499","/assets/report.js":"/assets/report.js?v=d5b3acf35a","/assets/shell.js":"/assets/shell.js?v=3a278b7a9c","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
 <script>(() => {
 const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
 // Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
@@ -25,6 +25,7 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
 <link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
 <link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
+<link rel='modulepreload' href='/assets/hit.js?v=e8cb59e499'>
 <link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
 <style>@view-transition { navigation: auto; }</style>
 <style>
@@ -48,7 +49,7 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <main class='wrap' id='rep'><div class='pt'><h1>Ticket report</h1><p>Getting the numbers…</p></div></main>
 <!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
 <!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
-<script type='module' src='/assets/shell.js?v=209bc14dc5'></script><!--/dock-->
+<script type='module' src='/assets/shell.js?v=3a278b7a9c'></script><!--/dock-->
 <script type='module' src='/assets/report.js?v=d5b3acf35a'></script>
 </body>
 </html>

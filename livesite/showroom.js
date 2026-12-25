@@ -109,7 +109,7 @@ function card(box, words) {
   for (const n of [...box.children]) if (n !== c && !n.matches('.wm,.wmFs')) n.remove(); const w = c.lastElementChild; if (w.dataset.h !== words) { w.innerHTML = words; w.dataset.h = words } return w;
 }
 async function renderPlayer() {
-  const box = $('#player'); if (!box) return; if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } const st = S.rendered = S.status;
+  const box = $('#player'); if (!box) return; if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } const st = S.rendered = S.status; document.documentElement.classList.toggle('replaying', st === 'ended');
   if (S.seat === 'taken') return seatBlock(); if (st === 'scheduled' && !(host() && S.peek)) return waiting();
   if (st === 'ended' && !W.show.replay && !host()) return wrap(box);
   const words = card(box, '<h2>Connecting…</h2>');

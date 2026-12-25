@@ -18,7 +18,7 @@ let timer = null, stopPreview = null, shows = [], nd = lastNeeds(), ndAt = 0;
 const auth = () => ({ headers: { authorization: 'Bearer ' + token } });
 const A = (a, body = {}) => api('/api/admin', { a, ...body }, auth()).catch(e => { if (e.status === 401 && a !== 'login') logout(); throw e });
 function logout() {
-  store.del(TK); token = null; me = null; shows = []; nd = null; forgetNeeds(); closeMenu(); document.body.removeAttribute('data-look'); $('#logout').classList.add('hidden'); clearInterval(timer);
+  store.del(TK); if (DJ) { store.del('mtl:mychan'); store.del('mtl:myshows') } token = null; me = null; shows = []; nd = null; forgetNeeds(); closeMenu(); document.body.removeAttribute('data-look'); $('#logout').classList.add('hidden'); clearInterval(timer);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search); titled(''); route();
 }
 $('#logout').addEventListener('click', logout);
@@ -30,11 +30,11 @@ const crewOn = () => !!(DJ && me && me.dj && me.dj.crew && me.dj.status === 'app
 
 /* ---------- the menu: the site's dock on a phone (four places and More), a rail on a computer ---------- */
 function places() {
-  if (!DJ) return [['shows', 'Shows', 'shows'], ['cal', 'Calendar', 'calendar'], ['bookings', 'Bookings', 'clipboard'], ['djs', 'Channels', 'chan'], ['money', 'Money', 'tip'], ['email', 'Email', 'mail'], ['people', 'People', 'users'], ['venues', 'Venues', 'temple'], ['safety', 'Safety', 'flag'], ['setup', 'Setup', 'sliders']];
+  if (!DJ) return [['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ['cal', 'Calendar', 'calendar'], ['djs', 'Channels', 'chan'], ['bookings', 'Bookings', 'clipboard'], ['money', 'Money', 'tip'], ['email', 'Email', 'mail'], ['people', 'People', 'users'], ['venues', 'Venues', 'temple'], ['safety', 'Safety', 'flag'], ['setup', 'Setup', 'sliders']];
   if (!me || !me.member && me.dj.status !== 'approved') return [];   // waiting for a yes: nothing to go to yet
   const crew = crewOn() ? [['artists', !me.member && me.dj.kind !== 'Collective' ? 'Crew' : 'Artists', 'mic']] : [];
-  if (me.member) return [['shows', 'Shows', 'shows'], ...(me.member.run ? crew : []), ['cal', 'Calendar', 'calendar'], ['team', 'My team', 'users'], ...(me.member.run ? [['setup', 'Setup', 'sliders']] : [])];
-  return [['channel', 'Channel', 'chan'], ['shows', 'Shows', 'shows'], ...crew, ['cal', 'Calendar', 'calendar'], ['me', 'Earn', 'wallet'], ['team', 'Team', 'users'], ['me/profile', 'Profile', 'user'], ['setup', 'Setup', 'sliders']];
+  if (me.member) return [['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ...(me.member.run ? crew : []), ['cal', 'Calendar', 'calendar'], ['team', 'My team', 'users'], ...(me.member.run ? [['setup', 'Setup', 'sliders']] : [])];
+  return [['channel', 'Channel', 'chan'], ['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ...crew, ['me', 'Earn', 'wallet'], ['cal', 'Calendar', 'calendar'], ['team', 'Team', 'users'], ['me/profile', 'Profile', 'user'], ['setup', 'Setup', 'sliders']];
 }
 const badge = k => (nd && nd.counts[k]) || 0;
 function nav(active) {
@@ -90,6 +90,7 @@ function route(again) {
   tally();
   if (view === 'show' && id) return controlView(id);
   if (view === 'edit') return edit(id);
+  if (view === 'stats') return screen('stats', './analytics.js', m => m.analytics({ app, nav: nav('stats'), token, DJ, me }));
   if (view === 'djs') return screen('djs', './chanadmin.js', m => m.channelsPage({ app, token, nav: nav('djs'), A }));
   if (view === 'people') return screen('people', './people.js', m => m.peopleView({ app, token, nav: `${nav('people')}<div class="pagehead"><h1>People</h1></div>` }));
   if (view === 'money') return screen('money', './money.js', m => { app.innerHTML = `${nav('money')}<div class="pagehead"><h1>Money</h1></div><div data-mny></div>`; return m.moneyView($('[data-mny]'), token) });
@@ -142,7 +143,7 @@ async function checkNeeds(now) {   // asked for after the list is up, so the lis
 const tally = () => { if (!nd || !nd.at || Date.now() - nd.at > 3e5) setTimeout(() => { if (token) checkNeeds() }, 1500) };
 addEventListener('mtl:changed', () => checkNeeds(true));   // a report answered, a DJ let in: the counts on the menu follow
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && $('#needs') && Date.now() - ndAt > 60000) loadShows().then(drawShows).then(() => checkNeeds(true)).catch(() => { }) });
-const loadShows = async () => (shows = (await A('shows')).shows);
+const loadShows = async () => { shows = (await A('shows')).shows; if (DJ) store.set('mtl:myshows', shows.map(s => s.slug)); return shows };   // hit.js: a channel opening its own shows isn't counted
 async function showsView() {
   const run = canRun(), back = listY; allPast = allPast && shows.length > 0;
   app.innerHTML = `${nav('shows')}<div class="pagehead"><h1>Shows</h1>${run ? DJ ? `<div class="pair"><button class="btn" type="button" id="quickLive">${ic('live')}Go live now</button>${newMenu()}</div>` : newMenu() : ''}${me && me.member ? `<p>${esc(me.dj.name)}${run ? '' : '. You can watch every show free and see sales. To run them, ask for Run the shows to be turned on for you.'}</p>` : ''}</div>
@@ -387,6 +388,8 @@ async function djRoute(view, id) {
   const mem = me.member, profile = at => screen(at, './profile.js', m => m.profilePage({ app, nav: nav(at), A, token, me, setToken, again: () => route() }));
   if (!mem && me.dj.status !== 'approved') return view === 'me' ? profile('') : import('./door.js').then(m => m.pendingView({ app, me })).catch(e => oops('', e));
   if (crewOn() && canRun()) { import('./stagehost.js').catch(() => { }); if (view === 'artists') return screen('artists', './roster.js', m => m.rosterView({ app, token, nav: nav('artists'), practice, title: me.dj.kind === 'Collective' ? 'Artists' : 'Crew' })) }
+  store.set('mtl:mychan', me.dj.handle);   // their own visits to their page aren't counted (hit.js)
+  if (view === 'stats') return screen('stats', './analytics.js', m => m.analytics({ app, nav: nav('stats'), token, DJ, me }));
   if (view === 'show' && id) return controlView(id);
   if (view === 'edit' && canRun()) return edit(id);
   if (view === 'setup' && canRun()) return screen('setup', './streamkit.js', m => m.setupScreen({ app, nav: nav('setup'), A, me, token, practice }));

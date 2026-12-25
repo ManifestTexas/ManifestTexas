@@ -15,7 +15,7 @@
 <meta name='apple-mobile-web-app-title' content='Manifest Live'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
-<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/backstage.js":"/assets/backstage.js?v=429c5f6120","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/sheets.js":"/assets/sheets.js?v=d7ec399fc2","/assets/shell.js":"/assets/shell.js?v=209bc14dc5","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/backstage.js":"/assets/backstage.js?v=429c5f6120","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/hit.js":"/assets/hit.js?v=e8cb59e499","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/sheets.js":"/assets/sheets.js?v=d7ec399fc2","/assets/shell.js":"/assets/shell.js?v=3a278b7a9c","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
 <script>(() => {
 const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
 // Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
@@ -27,10 +27,11 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=bd5367e6a5'>
-<link rel='stylesheet' href='/assets/desk.css?v=4d2e0f2622'>
+<link rel='stylesheet' href='/assets/desk.css?v=1e81ccd4e2'>
 <link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
 <link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
 <link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
+<link rel='modulepreload' href='/assets/hit.js?v=e8cb59e499'>
 <link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
 <link rel='modulepreload' href='/assets/sheets.js?v=d7ec399fc2'>
 <link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
@@ -52,6 +53,6 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <script type='module' src='/assets/app-mode.js?v=818817d3e8'></script>
 <script type='module' src='/assets/backstage.js?v=429c5f6120'></script>
 <!--dock-->
-<script type='module' src='/assets/shell.js?v=209bc14dc5'></script><!--/dock-->
+<script type='module' src='/assets/shell.js?v=3a278b7a9c'></script><!--/dock-->
 </body>
 </html>

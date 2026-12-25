@@ -54,11 +54,14 @@ function draw(force) {
   $('#chmore').hidden = L.length <= shown;
 }
 
+// somebody stopped at a channel, not just passed it: counted for that channel's own numbers (hit.js)
+let stopT = 0; const stop = p => { clearTimeout(stopT); if (p.c) stopT = setTimeout(() => { if (rec && rec.items()[rec.at()] && rec.items()[rec.at()].id === p.id) document.dispatchEvent(new CustomEvent('mtl:stat', { detail: ['r', p.id] })) }, 900) };
+
 /* ---------- putting it together ---------- */
 let seen = '';
 function show(L) {
   list = number(L); chips(); draw(); const P = places(list, true), key = same(P);
-  if (!rec) { rec = record($('#rc'), { onPick: (p, i, d) => say(p, d), onStill: p => { store.set('mtl:turned', 1); try { history.replaceState(history.state, '', '#' + p.no) } catch { } }, onOpen: (p, e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return false; if (p.c) leave(p.c); return false } }); }
+  if (!rec) { rec = record($('#rc'), { onPick: (p, i, d) => say(p, d), onStill: p => { stop(p); try { history.replaceState(history.state, '', '#' + p.no) } catch { } }, onOpen: (p, e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return false; if (p.c) leave(p.c); return false } }); }
   if (key !== seen) { seen = key; rec.set(P, first(P)) }
   if (cur) { const p = P.find(x => x.id === cur.id); if (p && JSON.stringify(p.c) !== JSON.stringify(cur.c)) say(p) }
 }
