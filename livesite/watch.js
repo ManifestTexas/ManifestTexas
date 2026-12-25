@@ -35,7 +35,7 @@ const clean = (...k) => { const u = new URL(location.href); (k.length ? k : [...
 async function init() {
   if (!slug) return missing('Pick a show', 'This address doesn’t say which one.');
   creator(); const paid = q.get('paid'), tip = q.get('tip'), code = q.get('code'), pass = q.get('pass'), by = String(q.get('by') || '').toUpperCase();
-  if (/^[A-Z0-9]{7}$/.test(by) && !W.ticket) store.set('mtl:by:' + slug, { c: by, at: Date.now() });   // a friend sent them (list.js): whoever it was gets the plus when the ticket's here
+  if (/^[A-Z0-9]{7}$/.test(by) && !W.ticket && by !== store.get('mtl:my:' + slug)) store.set('mtl:by:' + slug, { c: by, at: Date.now() });   // a friend sent them (list.js): whoever it was gets the plus when the ticket's here
   if (paid) store.set(PAY, { s: paid, at: Date.now() });   // the receipt stays on this phone until the ticket does
   if (pass) { if (W.ticket && W.ticket.pass !== pass) store.set(OLD, W.ticket); W.ticket = { pass, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); W.ticket.tier = o.t; W.ticket.name = o.n } catch { } store.set(PK, W.ticket) }
   if (paid || tip || pass || code || by) clean('paid', 'tip', 'pass', 'code', 'by');

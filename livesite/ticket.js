@@ -5,7 +5,7 @@ import { showTime, setTimes } from './time.js';
 import { ic } from './icons.js';
 import { alertsOn, pushReady, needsApp } from './alerts.js';
 import { textRow } from './textme.js';
-import { going, sign, bring, link as myLink, send, me, GOLD } from './list.js';
+import { nameBox, going, sign, bring, link as myLink, send, me, GOLD } from './list.js';
 
 const native = () => typeof window.mtlNative === 'function', app = () => native() || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const iphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -78,15 +78,15 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
     if (now === true || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove(); el.classList.add('bye'); setTimeout(() => el.remove(), 260);
   };
   el.addEventListener('click', async e => {
-    if (quick || e.target.closest('[data-go]')) return close(); if (e.target.closest('[data-story]')) return import('./storycard.js').then(m => m.storySheet(W)); if (e.target.closest('[data-gift2]')) { close(); return W.gift() }
+    if (quick || e.target.closest('[data-go]')) return close(); const st = e.target.closest('[data-story]'); if (st) { if (st.disabled) return; st.disabled = true; return import('./storycard.js').then(m => m.storySheet(W)).catch(x => toast(x.message, true)).finally(() => setTimeout(() => { st.disabled = false }, 400)) } if (e.target.closest('[data-gift2]')) { close(); return W.gift() }
     const sg = e.target.closest('[data-sign]'); if (sg) { busy(sg, true); try { const f = el.querySelector('[data-sg] input'); if (f && !f.value.trim()) { busy(sg, false); return f.focus() } await sign(W, sg.dataset.sign === '1', f ? f.value.trim() : ''); await people() } catch (x) { busy(sg, false); toast(x.message, true) } return } if (e.target.closest('[data-cal]')) return calendar(s); if (e.target.closest('[data-inv]')) return invite(W);
     const r = e.target.closest('[data-rem]'); if (r && await remind(W, r)) r.innerHTML = rem();
   });
   // who's going, whether they're on it, and how many came with their link: three make this ticket gold
   const q = x => el.querySelector(x), gold = n => { W.plus = Math.max(W.plus || 0, n || 0); const k = q('.tk2'), pl = q('.tk2-pl'); if (k && W.plus >= GOLD) k.classList.add('gold'); if (pl && W.plus) pl.textContent = ` +${W.plus}` };
   const people = async () => {
-    await W.here; await going(q('#tkWho'), W); const d = W.going, my = d && d.me, sg = q('[data-sg]'); if (!sg) return; sg.closest('section').hidden = !d || !d.on; if (my) gold(my.pl); const nm = my && (my.n || W.fan());
-    sg.innerHTML = !d || !d.on || !my ? '' : my.on ? `<p class="fine">${my.see === 'friends' ? 'You’re on it. Only your friends see you, because your page is for friends.' : 'You’re on it.'} <button type="button" class="linkish" data-sign="0">Take my name off</button></p>` : `${me() || my.n ? '' : `<label class="field"><span>First name</span><input type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" value="${esc(nm)}"></label>`}<button type="button" class="btn block" data-sign="1">Put my name on the list</button><p class="fine">${me() && ((me().me || {}).see || 'all') !== 'all' ? 'Only your friends will see you, because your page is for friends.' : `Everyone on this page sees ${me() ? 'your page’s name and picture' : my.n ? `“${esc(my.n)}”` : 'that name'}, and that you’re going. Nothing else.`}</p>`;
+    await W.here; await going(q('#tkWho'), W); const d = W.going, my = d && d.me, sg = q('[data-sg]'); if (!sg) return; sg.closest('section').hidden = !d || !d.on; if (my) gold(my.pl);
+    sg.innerHTML = !d || !d.on || !my ? '' : my.on ? `<p class="fine">${my.see === 'friends' ? 'You’re on it. Only your friends see you, because your page is for friends.' : 'You’re on it.'}</p><button type="button" class="linkish" data-sign="0">Take my name off</button>` : `${nameBox(my, W.fan())}<button type="button" class="btn block" data-sign="1">Put my name on the list</button><p class="fine">${me() && ((me().me || {}).see || 'all') !== 'all' ? 'Only your friends will see you, because your page is for friends.' : `Everyone on this page sees ${me() ? 'your page’s name and picture' : my.n ? `“${esc(my.n)}”` : 'that name'}, and that you’re going. Nothing else.`}</p>`;
   };
   document.body.append(el); document.documentElement.classList.add('tkton'); done = over(el, close); shown = close;
   if (q('#tkWho')) { people(); Promise.resolve(W.here).then(() => bring(q('[data-br]'), s)).then(d => { if (d) gold(d.pl); else if (d === undefined && q('[data-br]')) q('[data-br]').closest('section').hidden = q('[data-story]').hidden = true }) }

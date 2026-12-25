@@ -12,7 +12,7 @@
 /* the list itself, the way a door has it: names, and a plus */
 .gl { margin: 0 0 18px; padding: 0; list-style: none; } .gl:empty { display: none; } .gl li { display: flex; align-items: center; gap: 12px; min-height: 68px; border-top: 1px solid var(--line); } .gl li > :first-child { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 68px; color: inherit; text-decoration: none; }
 .gl li span { min-width: 0; } .gl li b { display: block; color: var(--chrome); font: 400 21px/1.2 var(--display); overflow-wrap: anywhere; } .gl li small { display: block; margin-top: 2px; color: var(--steel); font-size: 14px; } .gl em { margin-left: 9px; color: var(--gold2); font: 400 19px/1 var(--display); } .gl .gl-k { flex: none; color: var(--steel); font-size: 14px; } .gl .btn.sm { flex: none; min-width: 74px; }
-.gl-m .fine { margin: 10px 0 0; } .gl-m a { color: var(--gold2); }
+.gl-m .fine { margin: 10px 0 0; } .gl-m .field { margin: 0 0 12px; } .gl-m a { color: var(--gold2); }
 /* bring your people */
 .pl3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; } .pl3 i { display: grid; place-items: center; min-height: 58px; border: 1px solid var(--line2); color: #8f8470; font: 400 27px/1 var(--display); } .pl3 i.on { border-color: #d2b171; background: var(--foil-b); color: var(--vip-ink); }
 .pl-w { color: var(--gold2) !important; } .brg p { margin: 0; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .brg .pl-w { margin-top: 12px; } .brg .tkt-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
