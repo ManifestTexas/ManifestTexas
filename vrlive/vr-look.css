@@ -2,7 +2,9 @@
    Paint only: colors, corners, borders and type. Sizes and places stay in the modules' own styles, so nothing can start to overlap here
    (the one exception is the last block: buttons inside the menus grow to a 44 px tap target).
    "html body" in front of each rule lets this file win over the styles the modules add while the page runs. */
-@font-face{font-family:'Manifest Serif';font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
+/* the venue wears the site's letters: everything here, the signs in the rooms too, asks for 'Manifest Serif' and Archivo, and these are what it gets */
+@font-face{font-family:'Manifest Serif';font-weight:100 900;font-display:swap;src:url(/assets/fonts/manifest-display.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:100 900;font-display:swap;src:url(/assets/fonts/manifest-sans.woff2) format('woff2')}
 html:root{--bg:#060607;--panel:#0d0c0b;--panel2:rgba(255,255,255,.03);--panel3:rgba(217,185,120,.1);--line:rgba(217,185,120,.16);--line2:rgba(217,185,120,.26);--chrome:#f3efe7;--steel:#b6b0a6;--muted:#8d877d;
   --vip:#d9b978;--vip-ink:#171106;--gold:#d9b978;--gold2:#f1e1b4;--foil:linear-gradient(180deg,#f2e1b3,#dcbe7e 52%,#c9a567);--serif:'Manifest Serif',Didot,'Bodoni 72',Georgia,serif;--r:6px;--r-sm:4px;
   --glass:rgba(9,8,7,.78);--edge:rgba(217,185,120,.28)}
@@ -10,7 +12,7 @@ html body{color:var(--chrome)}
 /* the top bar */
 html body .top{background:rgba(6,6,7,.92);border-bottom-color:var(--line)}
 html body .top .brand b{font:600 11px/1.5 Archivo,'Helvetica Neue',Arial,sans-serif;letter-spacing:.24em;color:var(--gold);border-left-color:var(--line2)}
-html body .top .title{font:400 18px/1.2 var(--serif);letter-spacing:.05em}
+html body .top .title{font:400 18px/1.2 var(--serif);letter-spacing:-.015em}
 @media(max-width:480px){html body .top .title{font-size:0}}   /* no room for a name up here on a phone; the place button under it says where you are */
 @media(max-width:374px){html body .top .brand b{display:none}}
 html body .pill{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--gold2);font-weight:600;letter-spacing:.12em}
@@ -25,9 +27,9 @@ html body .pmenu a{border-radius:var(--r-sm)}
 html body .pmenu a:hover,html body .pmenu a:focus-visible{background:var(--panel3)}
 /* the entry card */
 html body .vrcard{border-radius:var(--r);border-color:var(--line2);background:rgba(9,8,7,.95)}
-html body .vrcard h1{font:400 clamp(32px,9vw,50px)/1.05 var(--serif);letter-spacing:.035em;background:linear-gradient(180deg,#f8ebc6,#dfc286 43%,#eed9a6 50%,#b18b4c) 0 0/100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .vrcard h1{text-transform:none;font:400 clamp(32px,9vw,50px)/1.05 var(--serif);letter-spacing:-.015em;background:linear-gradient(180deg,#f8ebc6,#dfc286 43%,#eed9a6 50%,#b18b4c) 0 0/100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent}
 html body .vrshow{border-radius:var(--r-sm);border-color:var(--line2)}
-html body .vsec b{font-weight:600;letter-spacing:.2em;font-size:11px;color:var(--gold)}
+html body .vsec b{font-weight:600;letter-spacing:0;font-size:15px;text-transform:none;color:var(--chrome)}
 html body .vimg{border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px var(--line2)}
 html body .vcard.on .vimg{box-shadow:0 0 0 1px var(--gold),0 0 0 3px rgba(217,185,120,.25)}
 html body .vok{border-radius:3px;background:var(--foil);color:var(--vip-ink)}
@@ -66,7 +68,7 @@ html body .pri .fic-t,html body .primary .fic-t,html body .vip .fic-t{color:inhe
 /* sheets and cards */
 html body .vrsh,html body .fcard,html body .vrcap{border-radius:10px;border:1px solid var(--line2);background:rgba(9,8,7,.96)}
 html body .fcard{background:rgba(9,8,7,.9)}
-html body .sh-h b{font:400 22px/1.15 var(--serif);letter-spacing:.035em;text-transform:uppercase;color:var(--gold2)}
+html body .sh-h b{font:400 22px/1.15 var(--serif);letter-spacing:-.015em;text-transform:none;color:var(--gold2)}
 html body .sh-h small{font-weight:400}
 html body .sh-x{border-radius:var(--r-sm)}
 html body .sh-row,html body .sh-sq,html body .ffr-r,html body .fpcode,html body .sh-photo,html body .fmapc,html body .fsay input,html body .fform input,html body .fcode button,html body .fpcode button,html body .fsays button,html body .fst span{border-radius:var(--r-sm)}
@@ -87,16 +89,16 @@ html body .qa i{border-radius:var(--r);border-color:var(--line2);background:rgba
 html body .td{border-radius:var(--r-sm)}
 html body .td i{border-radius:var(--r);background:rgba(217,185,120,.09);color:var(--gold2)}
 html body .td b{font-weight:600}
-html body .td-h{font-weight:600;letter-spacing:.2em;color:var(--gold)}
+html body .td-h{font-weight:600;font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold)}
 html body .fcard-h .fcard-i{border-radius:var(--r);background:rgba(217,185,120,.12);color:var(--gold2)}
 html body .fcard-t i{background:var(--gold)}
 html body .fchat p{border-radius:8px}
 html body .fchat .me{background:var(--gold2);color:var(--vip-ink)}
 html body .fst b{font:400 24px/1 var(--serif);color:var(--gold2)}
 html body .fst span{border-color:var(--line);background:rgba(255,255,255,.02)}
-html body .vrcap b{font:400 26px/1.1 var(--serif);letter-spacing:.035em;color:var(--gold2)}
+html body .vrcap b{font:400 26px/1.1 var(--serif);letter-spacing:-.015em;color:var(--gold2)}
 html body .vrcap small{font-weight:600;color:var(--gold)}
-html body .fshot{font-family:var(--serif);font-weight:400;letter-spacing:.06em}
+html body .fshot{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
 html body .shr-p{border-radius:var(--r)}
 html body .toast{border-radius:var(--r-sm);border:1px solid var(--line2);background:#12100c;color:var(--chrome);font-weight:600}
 /* a thumb-sized target for every button in the menus */
@@ -114,7 +116,7 @@ html body .vrsh .vrpour,html body #vrPour{border-radius:10px;border-color:var(--
 /* the live site's own pop-ups over the venue (finding a ticket, posting to Social): the same sheet as on the rest of the site (css/25-sheets.css there) */
 html body .modal .sheet{max-width:500px;padding:24px 20px calc(22px + var(--safe-b));border:0;border-top:1px solid rgba(217,185,120,.55);border-radius:0;background:#0c0b09}
 @media(min-width:640px){html body .modal .sheet{padding:28px 28px 26px;border:1px solid var(--line2)}}
-html body .modal .sheet h3{margin:0 44px 0 0;font:400 26px/1.15 var(--serif);letter-spacing:.01em;text-transform:none;color:#f6f1e6}
+html body .modal .sheet h3{margin:0 44px 0 0;font:400 26px/1.15 var(--serif);letter-spacing:-.015em;text-transform:none;color:#f6f1e6}
 html body .modal .sheet h3+p{margin:9px 0 18px;font-size:15.5px;line-height:1.55}
 html body .modal .sheet .field>span{font:500 13px/1.4 Archivo,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-transform:none}
 html body .modal .sheet .btn{min-height:52px;font-size:16px}html body .modal .sheet .btn.sm{min-height:44px;font-size:14px}html body .modal .sheet input:not([type=checkbox]){min-height:52px}
