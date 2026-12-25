@@ -7,14 +7,23 @@
 <title>Venue screen · Manifest Live</title>
 <meta name='robots' content='noindex'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<script type='importmap'>{"imports":{"/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/reactions.js":"/assets/reactions.js?v=e3c3d2069f","/assets/screen.js":"/assets/screen.js?v=ca6df2a0ec","/assets/screen2.js":"/assets/screen2.js?v=954d66410d","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=63019c1197'>
 <link rel='stylesheet' href='/assets/show.css?v=f65bbf56e8'>
-<link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/icons.js'>
-<link rel='modulepreload' href='/assets/reactions.js'>
-<link rel='modulepreload' href='/assets/time.js'>
+<link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
+<link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
+<link rel='modulepreload' href='/assets/reactions.js?v=e3c3d2069f'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
 <style>
 /* The big screen at the venue: read from the back of a dark room, so everything is sized to the screen's height. The Greek band is its frame. */
 html, body { height: 100%; overflow: hidden; background: #000; } body { --edge: 4.4vh; }

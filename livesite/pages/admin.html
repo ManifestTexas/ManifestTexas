@@ -10,20 +10,29 @@
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' href='https://manifesttexas.com/assets/img/manifest-app-512.png'>
 <link rel='manifest' href='/manifest.webmanifest'>
+<script type='importmap'>{"imports":{"/assets/admin.js":"/assets/admin.js?v=76c872611a","/assets/alerts.js":"/assets/alerts.js?v=43ef15c42a","/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/board.js":"/assets/board.js?v=6805a7a9d6","/assets/bookings.js":"/assets/bookings.js?v=ad1a791995","/assets/calendar.js":"/assets/calendar.js?v=aacae89680","/assets/cashout.js":"/assets/cashout.js?v=c453339327","/assets/chanadmin.js":"/assets/chanadmin.js?v=4a3130e730","/assets/channel.js":"/assets/channel.js?v=73c6686bb5","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/creators.js":"/assets/creators.js?v=08a2f20ad6","/assets/djinvites.js":"/assets/djinvites.js?v=044189b96b","/assets/door.js":"/assets/door.js?v=c1b480f905","/assets/earn.js":"/assets/earn.js?v=aedfc67482","/assets/emailpage.js":"/assets/emailpage.js?v=6b18910c28","/assets/flags.js":"/assets/flags.js?v=c6811be967","/assets/follow.js":"/assets/follow.js?v=893551355e","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/keepcard.js":"/assets/keepcard.js?v=77bf1bedd0","/assets/lessonhost.js":"/assets/lessonhost.js?v=b43528af58","/assets/lessonplay.js":"/assets/lessonplay.js?v=50c37f7ebf","/assets/links.js":"/assets/links.js?v=ef88771326","/assets/list.js":"/assets/list.js?v=6b15735b01","/assets/listdesk.js":"/assets/listdesk.js?v=44980e8c9d","/assets/money.js":"/assets/money.js?v=681f969e38","/assets/needs.js":"/assets/needs.js?v=50fea9db9f","/assets/people.js":"/assets/people.js?v=823b9914a3","/assets/player.js":"/assets/player.js?v=27432bfed8","/assets/profile.js":"/assets/profile.js?v=53758ca593","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/recmail.js":"/assets/recmail.js?v=4111a3528a","/assets/reports.js":"/assets/reports.js?v=3dfe7434a4","/assets/room.js":"/assets/room.js?v=b99fb3d43e","/assets/roster.js":"/assets/roster.js?v=4ab4fc581c","/assets/schedule.js":"/assets/schedule.js?v=bee4e7718b","/assets/setup2.js":"/assets/setup2.js?v=6d27d4db21","/assets/setupqr.js":"/assets/setupqr.js?v=cda19994f0","/assets/sheets.js":"/assets/sheets.js?v=d7ec399fc2","/assets/shell.js":"/assets/shell.js?v=c6cf971a98","/assets/showform.js":"/assets/showform.js?v=636ea4e955","/assets/stagehost.js":"/assets/stagehost.js?v=1e649e44f5","/assets/streamkit.js":"/assets/streamkit.js?v=987d0509c1","/assets/team.js":"/assets/team.js?v=0910aa0130","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/tipfee.js":"/assets/tipfee.js?v=0c8cfadd31","/assets/venues.js":"/assets/venues.js?v=a3a1dde0a3","/assets/whep.js":"/assets/whep.js?v=7beb88005b","/assets/whoami.js":"/assets/whoami.js?v=f6d80a7964"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=63019c1197'>
 <link rel='stylesheet' href='/assets/desk.css?v=4d2e0f2622'>
-<link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/fresh.js'>
-<link rel='modulepreload' href='/assets/icons.js'>
-<link rel='modulepreload' href='/assets/lessonplay.js'>
-<link rel='modulepreload' href='/assets/list.js'>
-<link rel='modulepreload' href='/assets/needs.js'>
-<link rel='modulepreload' href='/assets/player.js'>
-<link rel='modulepreload' href='/assets/sheets.js'>
-<link rel='modulepreload' href='/assets/time.js'>
-<link rel='modulepreload' href='/assets/whep.js'>
+<link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
+<link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
+<link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
+<link rel='modulepreload' href='/assets/lessonplay.js?v=50c37f7ebf'>
+<link rel='modulepreload' href='/assets/list.js?v=6b15735b01'>
+<link rel='modulepreload' href='/assets/needs.js?v=50fea9db9f'>
+<link rel='modulepreload' href='/assets/player.js?v=27432bfed8'>
+<link rel='modulepreload' href='/assets/sheets.js?v=d7ec399fc2'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
+<link rel='modulepreload' href='/assets/whep.js?v=7beb88005b'>
 <style>@view-transition { navigation: auto; }</style>
 </head>
 <body class='stu'>
@@ -33,7 +42,7 @@
   <a class='go' href='/guide'>Guide</a>
   <button type='button' class='go hidden' id='logout'>Log out</button>
 </header><!--/top-->
-<main id='app' class='adm'><div class='empty ld'>Loading…</div></main>
+<main id='app' class='adm'><div class='empty ld' data-boot><p>Loading…</p></div></main>
 <script type='module' src='/assets/admin.js?v=76c872611a'></script>
 <script type='module-later' src='/assets/schedule.js?v=bee4e7718b'></script>
 <script type='module-later' src='/assets/calendar.js?v=aacae89680'></script>

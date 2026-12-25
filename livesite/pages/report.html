@@ -10,12 +10,21 @@
 <meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/report.js":"/assets/report.js?v=d5b3acf35a","/assets/shell.js":"/assets/shell.js?v=c6cf971a98","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=63019c1197'>
-<link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/fresh.js'>
-<link rel='modulepreload' href='/assets/time.js'>
+<link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
+<link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
 <style>@view-transition { navigation: auto; }</style>
 <style>
 /* a show's name is a name, so it stays as typed; the one number that matters comes first */
