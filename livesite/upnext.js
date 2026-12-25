@@ -20,6 +20,6 @@ export async function upNext(el, s, title = 'What else is on') {
   const own = x => !!(x.dj && s.dj && x.dj.handle === s.dj.handle), t = x => Date.parse(x.startsAt) || 0, at = x => x.status === 'live' ? 'On right now' : `${day(x.startsAt)}, ${clock(x.startsAt)}`;
   L = L.filter(x => x.slug !== s.slug && (x.status === 'live' || (x.status === 'scheduled' && t(x) > Date.now() - 36e5))).sort((a, b) => (b.status === 'live') - (a.status === 'live') || own(b) - own(a) || t(a) - t(b)).slice(0, 6);
   if (!L.length || !el.isConnected) return false;
-  el.innerHTML = `<div class="sech"><h2>${esc(title)}</h2><a href="/#shows">All shows</a></div><div class="slide">${L.map(x => { const [n] = billing(x); return `<a class="showcard" href="/watch/${encodeURIComponent(x.slug)}" data-art><div class="art"${x.poster ? ` style="background-image:url('${esc(x.poster)}')"` : ''}>${x.poster ? '' : `<div class="ph">${esc(n)}</div>`}</div><div class="meta"><h3>${esc(n)}</h3><p>${esc(at(x))}</p><p>${esc(priceOf(x))}</p></div></a>` }).join('')}</div>`;
+  el.innerHTML = `<div class="sech"><h2>${esc(title)}</h2><a href="/#shows">All shows</a></div><div class="slide">${L.map(x => { const [n] = billing(x); return `<a class="showcard" href="/watch/${encodeURIComponent(x.slug)}" data-art><div class="art"${x.poster ? ` data-bg="${esc(x.poster)}"` : ''}>${x.poster ? '' : `<div class="ph">${esc(n)}</div>`}</div><div class="meta"><h3>${esc(n)}</h3><p>${esc(at(x))}</p><p>${esc(priceOf(x))}</p></div></a>` }).join('')}</div>`;
   return true;
 }

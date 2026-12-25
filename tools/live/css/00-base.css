@@ -193,6 +193,9 @@ body:has(.modal, #more) .toast.show { transform: translateX(-50%) translateY(0);
 /* the whole flyer always shows: when it isn't 4:5 the space around it is a dim blur of itself */
 .showcard .art { position: relative; aspect-ratio: 4/5; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: #09090a center / cover no-repeat; display: grid; place-items: center; transition: border-color .25s; }
 .showcard .art[style]::before { content: ''; position: absolute; inset: 0; background: inherit; background-size: contain; -webkit-backdrop-filter: blur(20px) brightness(.45); backdrop-filter: blur(20px) brightness(.45); transition: transform .7s var(--ease); }
+/* flyer.js: a quiet shine until the whole flyer is here, then it fades in */
+.showcard .art[data-bg]:not(.got) { background: linear-gradient(100deg, var(--panel) 30%, var(--panel2) 50%, var(--panel) 70%) var(--panel); background-size: 250% 100%; animation: ldshine 1.6s linear infinite; }
+.showcard .art.fi::before { animation: fadein .4s ease-out; } @media (prefers-reduced-motion: reduce) { .showcard .art[data-bg]:not(.got), .showcard .art.fi::before { animation: none; } } html.lite .showcard .art[data-bg]:not(.got) { animation: none; }
 .showcard:hover .art { border-color: var(--hair); }
 @media (hover: hover) { .showcard:hover .art[style]::before { transform: scale(1.025); } }
 .showcard .tags { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; }

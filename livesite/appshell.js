@@ -67,7 +67,7 @@ async function loadKeep(force) {
 }
 
 /* ---------- what's coming up ---------- */
-const card = (s, mine) => `<a class="showcard${s.status === 'live' ? ' is-live' : ''}" href="${url(s.slug)}" data-art><div class="art"${s.poster ? ` style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(billing(s)[0])}</div>`}${s.status === 'live' ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
+const card = (s, mine) => `<a class="showcard${s.status === 'live' ? ' is-live' : ''}" href="${url(s.slug)}" data-art><div class="art"${s.poster ? ` data-bg="${esc(s.poster)}"` : ''}>${s.poster ? '' : `<div class="ph">${esc(billing(s)[0])}</div>`}${s.status === 'live' ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
     <div class="meta"><h3>${esc(billing(s)[0])}</h3><p>${s.status === 'live' ? 'On right now' : esc(at(s.startsAt))}</p><p>${mine.has(s.slug) ? 'You have a ticket' : esc(priceOf(s))}</p></div></a>`;
 function renderUp(mine) {
   const up = shows.filter(s => s.status === 'live' || toCome(s)).sort((a, b) => (b.status === 'live') - (a.status === 'live') || ms(a) - ms(b));

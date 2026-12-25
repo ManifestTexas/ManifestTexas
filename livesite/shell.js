@@ -1,6 +1,7 @@
 // On every page with the top bar and the dock (stamped by shell.py): people who run a channel or the control room get a way back to it, a flyer
 // you tap travels to its own page, and the next page starts coming the moment your finger lands on a link (where the browser can, never on data saver).
 import './fresh.js';
+import './flyer.js';
 const d = document, get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
 const go = d.querySelector(".top a.go[href='/start']"); if (go) {
   const mine = get('mtl:admin') ? ['/admin', 'Control room'] : get('mtl:dj') ? ['/studio', 'My studio'] : null; if (mine) [go.href, go.textContent] = mine; const was = [go.href, go.textContent];
@@ -14,7 +15,7 @@ const go = d.querySelector(".top a.go[href='/start']"); if (go) {
 addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[data-art]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const p = a.querySelector('.art'); if (!p) return;
   for (const x of d.querySelectorAll('.art')) x.style.viewTransitionName = ''; p.style.viewTransitionName = 'art';
-  try { sessionStorage.mtlart = JSON.stringify({ h: a.pathname, i: (/url\(["']?(.*?)["']?\)/.exec(p.style.backgroundImage) || [])[1] || '', n: (a.querySelector('h3') || {}).textContent || '', w: (a.querySelector('.meta p') || {}).textContent || '' }) } catch { }
+  try { sessionStorage.mtlart = JSON.stringify({ h: a.pathname, i: (/url\(["']?(.*?)["']?\)/.exec(p.style.backgroundImage) || [])[1] || p.dataset.bg || '', n: (a.querySelector('h3') || {}).textContent || '', w: (a.querySelector('.meta p') || {}).textContent || '' }) } catch { }
 }, true);
 // a door (the ring in the dock, or any Walk in) opens as a circle from where you tapped, onto the room (vr.html reads mtldoor)
 addEventListener('click', e => { const a = e.target.closest && e.target.closest("a[href^='/vr']"); if (a) try { const r = a.getBoundingClientRect(); sessionStorage.mtldoor = `${Math.round(r.left + r.width / 2)},${Math.round(r.top + r.height / 2)}` } catch { } }, true);

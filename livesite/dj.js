@@ -13,7 +13,7 @@ const refQ = /^[A-Z0-9]{4,10}$/.test(ref) ? '?ref=' + ref : '';
 const app = $('#app'), url = s => `/watch/${encodeURIComponent(s.slug)}${refQ}`, nameOf = s => s.title || s.artist, mine = s => !!store.get('mtl:pass:' + s.slug);
 
 /* ---------- shows: the next one large, the rest in a row that slides ---------- */
-const pic = (s, ph) => `<div class="art"${s.poster ? ` style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${ph || esc(nameOf(s))}</div>`}</div>`;
+const pic = (s, ph) => `<div class="art"${s.poster ? ` data-bg="${esc(s.poster)}"` : ''}>${s.poster ? '' : `<div class="ph">${ph || esc(nameOf(s))}</div>`}</div>`;
 const card = s => `<a class="showcard" href="${url(s)}" data-art>${pic(s)}<div class="meta"><h3>${esc(nameOf(s))}</h3><p>${esc(day(s.startsAt))}${s.status === 'ended' ? '' : ', ' + esc(clock(s.startsAt))}</p><p>${s.status === 'ended' ? s.replay ? 'Replay' : 'Ended' : mine(s) ? 'You have a ticket' : esc(priceOf(s))}</p></div></a>`;
 const words = s => mine(s) ? 'Open the show' : s.free ? 'Get a free ticket' : `Get a ticket, ${priceOf(s).replace('From ', 'from ')}`;
 function big(s) {   // the show that's on, or the next one

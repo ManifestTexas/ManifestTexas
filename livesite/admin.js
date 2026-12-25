@@ -111,7 +111,7 @@ const newMenu = () => `<div class="newmenu"><button class="btn primary" type="bu
   <button class="btn" type="button" id="practiceBtn">${ic('eye')}<span>Practice session</span><small>Private: try everything before the real night</small></button></div></div>`;
 const price = s => `${s.ga && s.ga.price ? money(s.ga.price) : 'Free'}${VIP && s.vip && s.vip.enabled ? `, VIP ${money(s.vip.price)}` : ''}`;
 const under = s => s.practice ? 'Private, only people with the link' : !DJ && s.owner ? `${s.djName || 'A channel'}’s channel` : (DJ ? '' : billing(s)[1]);
-const art = s => `<div class="art"${s.poster ? ` style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : esc((nameOf(s, DJ) || '?')[0])}</div>`;
+const art = s => `<div class="art"${s.poster ? ` data-bg="${esc(s.poster)}"` : ''}>${s.poster ? '' : esc((nameOf(s, DJ) || '?')[0])}</div>`;
 const showRow = s => {
   const live = s.status === 'live', past = s.status === 'ended', sc = nd && nd.sc && nd.sc[s.id], off = !past && s.ga && s.ga.price && (DJ ? me && !me.member && !me.payouts.ready : s.owner && nd && nd.pay && nd.pay[s.owner] && nd.pay[s.owner] !== 'ready');
   const note = off ? `Nobody can buy yet: ${DJ ? 'turn on payouts' : 'their payouts are off'}` : sc && !past ? `Soundcheck ${when(sc)}` : '', hidden = s.published === false && !s.practice && !past;

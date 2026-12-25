@@ -11,6 +11,7 @@
 import { api, esc, store, share, shrinkImage, toast, VIP } from './common.js';
 import { ic } from './icons.js';
 import { both } from './time.js';
+import './flyer.js';
 import { social, ph, night, RING, RING2 } from './social.js';
 import { say as goSay, total as goAll, ask as goAsk, everywhere, link as goLink } from './list.js';
 import { mood } from './mood.js';
@@ -213,7 +214,7 @@ const passOf = slug => { const p = store.get('mtl:pass:' + slug); return p && p.
 const few = L => L.length ? `<span class="fr-few">${L.slice(0, 4).map(u => face(u, 28)).join('')}</span>` : '';
 // a show, wherever it comes up in Social: its flyer standing up (or the key ring with its first letter), its name and when, then what to do about it.
 // Watching and walking in both take a ticket, so without one the way in is the ticket
-const poster = s => s && s.poster ? `<i class="fr-po" style="background-image:url('${esc(s.poster)}')"></i>` : `<i class="fr-po no">${esc((name1(s) || '?')[0].toUpperCase())}</i>`;
+const poster = s => s && s.poster ? `<i class="fr-po" data-bg="${esc(s.poster)}"></i>` : `<i class="fr-po no">${esc((name1(s) || '?')[0].toUpperCase())}</i>`;
 const showing = (s, top, sub) => `<div class="fr-ch">${poster(s)}<div>${top ? `<small>${top}</small>` : ''}<h3>${esc(name1(s))}</h3><p>${s.st === 'live' ? '<em class="fr-lv">Live now</em>' : esc(s.st === 'ended' ? 'It’s over' : night(s.at))}</p>${sub || s.st !== 'live' && s.st !== 'ended' && both(s.at) ? `<p class="u">${sub || esc(both(s.at))}</p>` : ''}</div></div>`;
 const ways = (s, gold, o = {}) => { const live = s.st === 'live', has = passOf(s.slug), g = gold && !S.demo ? 'pri' : '', bring = btn(o.inv && o.inv.n ? `Go with ${esc(first(o.inv.n))}` : 'Invite friends', 'invite', { s: s.slug, ...o.inv }); return !has ? btn(s.free ? 'Get a free ticket' : 'Get a ticket', 'open', { u: '/watch/' + s.slug }, g) + bring : !live ? btn('Your ticket', 'open', { u: '/watch/' + s.slug }) + bring : (o.to ? btn(`Go to ${esc(first(o.to.n))}`, 'join', { p: o.to.here.p, st: o.to.here.st, s: s.slug, id: o.to.id, n: o.to.n }, g) : btn('Walk in', 'open', { u: '/vr/' + s.slug }, g)) + btn('Watch', 'open', { u: '/watch/' + s.slug }) };
 const PLAIN = /^(Coming up|On right now|Tonight)$/;   // the date already says so

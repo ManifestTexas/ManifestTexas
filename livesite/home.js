@@ -34,8 +34,6 @@ const card = x => `<a class="showcard ${x.live ? 'is-live' : ''}" href="${esc(x.
     <div class="art" ${x.img ? `data-bg="${esc(x.img)}"` : ''}>${x.img ? '' : `<div class="ph">${esc(x.name)}</div>`}${x.live ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
     <div class="meta"><h3>${esc(x.name)}</h3><p>${esc(x.when)}</p><p>${esc(x.where)}</p>${x.go ? `<div class="cgo" data-go="${esc(x.go)}"></div>` : ''}</div></a>`;
 const stream = s => ({ go: s.status === 'ended' ? '' : s.slug, at: Date.parse(s.startsAt), live: s.status === 'live', href: watchUrl(s), img: s.poster, name: billing(s)[0], when: s.status === 'live' ? 'On right now' : `${day(s.startsAt)}, ${clock(s.startsAt)}`, where: have(s) ? 'You have a ticket' : `Online, ${priceOf(s).replace('Free', 'free').replace('From ', 'from ')}` });
-// flyers load as you get near them, down the page and along the row
-const near = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.style.backgroundImage = `url("${e.target.dataset.bg}")` }), { rootMargin: '350px 200px' }), hang = el => el.querySelectorAll('[data-bg]').forEach(a => near.observe(a));
 let shows = [], comps = [], inPerson = [], drawn = '';
 function draw() {
   const live = shows.filter(s => s.status === 'live'), up = shows.filter(toCome), past = shows.filter(s => s.status === 'ended' && s.replay), first = live[0] || up[0], mine = first && comps.find(c => c.slug === first.slug), others = comps.filter(c => c !== mine);
@@ -44,7 +42,7 @@ function draw() {
   const L = [...live, ...up].map(stream).concat(inPerson).sort((a, b) => !!b.live - !!a.live || a.at - b.at);
   $('#upShows').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">Nothing on the calendar yet. <a href="#follow">Get alerts</a> and you’ll hear first.</div>';
   $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => `<a href="/compete/${encodeURIComponent(c.slug)}"><b>${esc(c.title)}</b><span>${esc(`${day(c.startsAt)}, ${clock(c.startsAt)}. ${c.open ? `Apply by ${day(c.deadline + "T12:00:00")}` : "Sign-up is closed"}`)}</span></a>`).join('');
-  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); hang($('#upShows')); hang($('#pastShows')); paintGo(); going();
+  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); paintGo(); going();
 }
 // who's going (list.js), only when somebody is: under the show on the big screen, and on each show's card. Last time's answer shows at once
 let G = store.get('mtl:going', {}) || {}, LL = null, goAt = 0;

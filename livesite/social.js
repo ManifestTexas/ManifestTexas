@@ -5,6 +5,7 @@
 // your own the moment you want to do something (NEED in friends.js).
 import { esc, store, share } from './common.js';
 import { day, clock } from './time.js';
+import './flyer.js';
 
 export const pics = new Map(), ph = (id, t) => pics.has(id) ? pics.get(id)[t ? 1 : 0] : `/api/me?a=ph&i=${encodeURIComponent(id)}${t ? '&t=1' : ''}`;   // pics: the demo's own photos (demo.js)
 export const night = iso => iso ? `${day(iso)}, ${clock(iso)}` : '';
@@ -18,7 +19,7 @@ export function social(F) {
   const admin = () => !S.demo && !!store.get('mtl:admin'), num = (n, w) => `${(+n || 0).toLocaleString('en-US')} ${w}${+n === 1 ? '' : 's'}`, short = n => n < 1e4 ? (+n || 0).toLocaleString('en-US') : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0).replace(/\.0$/, '') + 'K' : (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
   const words = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)}</a>`).replace(/(^|[^\w.@/&#;])@([a-z0-9][a-z0-9_.]{1,18}[a-z0-9])/gi, (m, a, h) => `${a}<button type="button" class="so-at" data-a="page" data-h="${h.toLowerCase()}">@${h}</button>`).replace(/\n/g, '<br>');
   const when1 = t => { const m = Date.now() - t; return m < 6e4 ? 'Just now' : m < 864e5 ? `${ago(t)} ago` : m < 6 * 864e5 ? new Date(t).toLocaleDateString('en-US', { weekday: 'long' }) : new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...(m > 3e10 ? { year: 'numeric' } : {}) }) };
-  const art = s => s && s.poster ? `background-image:url('${esc(s.poster)}')` : '', stop = '<i class="so-end" aria-hidden="true"></i>', storyOf = id => H.st.find(x => x.u.id === id), hereOf = id => ((H.ton ? H.ton.on : []).find(u => u.id === id) || {}).here;
+  const art = s => s && s.poster ? `data-bg="${esc(s.poster)}"` : '', stop = '<i class="so-end" aria-hidden="true"></i>', storyOf = id => H.st.find(x => x.u.id === id), hereOf = id => ((H.ton ? H.ton.on : []).find(u => u.id === id) || {}).here;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), TP = document.createElement('template'), html = (e, s) => { if (!e) return; TP.innerHTML = s; if (e.innerHTML !== TP.innerHTML) e.innerHTML = s };   // written only when it's different, so nothing blinks
 
   /* ---------- one post ---------- */
@@ -28,7 +29,7 @@ export function social(F) {
       const p = x.p[0] || { w: 4, h: 5 }, r = Math.min(1.25, Math.max(0.5236, p.h / p.w)), n = x.p.length, side = (d, l) => `<button type="button" class="so-ar${d > 0 ? ' nx' : ''}" data-a="slide" data-d="${d}" aria-label="${l}"${d < 0 ? ' hidden' : ''}>${i(d > 0 ? 'fwd' : 'back')}</button>`;
       return `<div class="so-m" style="--r:${(r * 100).toFixed(2)}%" data-dbl="${x.id}"><div class="so-sl"${n > 1 ? ` tabindex="0" role="group" aria-label="${n} photos"` : ''}>${x.p.map((q, k) => `<img src="${ph(q.i)}" width="${q.w}" height="${q.h}" alt="Photo by ${esc(x.by.n)}${x.t ? ': ' + esc(x.t.slice(0, 100)) : ''}"${near && !k ? '' : ' loading="lazy"'} decoding="async">`).join('')}</div>${n > 1 ? side(-1, 'The photo before') + side(1, 'The next photo') : ''}</div>`;
     }
-    if (x.k === 'clip') return `<div class="so-m clip" style="--r:56.25%"><button type="button" class="so-pl" data-a="playclip" data-p="${x.id}" style="${art(x.s)}" aria-label="Play 30 seconds${x.s ? ' of ' + esc(x.s.t) : ''}"><span>${i('play')}</span></button></div>`;
+    if (x.k === 'clip') return `<div class="so-m clip" style="--r:56.25%"><button type="button" class="so-pl" data-a="playclip" data-p="${x.id}" ${art(x.s)} aria-label="Play 30 seconds${x.s ? ' of ' + esc(x.s.t) : ''}"><span>${i('play')}</span></button></div>`;
     if (x.k === 'show' && x.s) { const s = x.s, over = s.st === 'ended', who = esc(first(x.by.n)); return `<div class="so-tk">${showing(s, x.mine ? over ? 'You went' : 'You’re going' : over ? `${who} went` : `${who} is going`)}${s.slug && !over ? `<div class="fr-two">${ways(s, 0, x.mine ? {} : { inv: { to: x.by.id, n: x.by.n } })}</div>` : ''}</div>` }
     return '';
   }
@@ -48,7 +49,7 @@ export function social(F) {
       html(q('header'), top(x)); html(q('.so-u'), foot(x, +e.dataset.solo || 0)); if (x.k === 'txt') html(q('.so-w p'), words(x.t));
     }
   }
-  const tile = (x, big, k) => { const bg = big && k % 18 === (k % 36 < 18 ? 1 : 9); return `<button type="button" data-a="post" data-p="${x.id}" class="${x.k}${bg ? ' bg' : ''}" aria-label="${x.i ? 'Photo' : 'Post'}${x.by ? ' by ' + esc(x.by.n) : ''}${x.t ? ': ' + esc(x.t) : ''}">${x.i ? `<img src="${ph(x.i, !bg)}" alt="" loading="lazy" decoding="async">` : x.k === 'txt' ? `<span>${esc(x.t)}</span>` : x.s && x.s.poster ? `<i style="${art(x.s)}"></i>` : `<b>${esc(x.s ? x.s.t : '')}</b>`}${x.n > 1 ? `<em>${i('stack')}</em>` : x.k === 'clip' ? `<em>${i('play')}</em>` : x.k === 'show' ? `<em>${i('ticket')}</em>` : ''}</button>` }, tiles = (L, big) => `<div class="so-g">${L.map((x, k) => tile(x, big, k)).join('')}</div>`;
+  const tile = (x, big, k) => { const bg = big && k % 18 === (k % 36 < 18 ? 1 : 9); return `<button type="button" data-a="post" data-p="${x.id}" class="${x.k}${bg ? ' bg' : ''}" aria-label="${x.i ? 'Photo' : 'Post'}${x.by ? ' by ' + esc(x.by.n) : ''}${x.t ? ': ' + esc(x.t) : ''}">${x.i ? `<img src="${ph(x.i, !bg)}" alt="" loading="lazy" decoding="async">` : x.k === 'txt' ? `<span>${esc(x.t)}</span>` : x.s && x.s.poster ? `<i ${art(x.s)}></i>` : `<b>${esc(x.s ? x.s.t : '')}</b>`}${x.n > 1 ? `<em>${i('stack')}</em>` : x.k === 'clip' ? `<em>${i('play')}</em>` : x.k === 'show' ? `<em>${i('ticket')}</em>` : ''}</button>` }, tiles = (L, big) => `<div class="so-g">${L.map((x, k) => tile(x, big, k)).join('')}</div>`;
 
   /* ---------- Friends: the first screen ---------- */
   // you, then whoever you could walk in to right now, then new stories, whoever else is around, and what you've seen
@@ -107,7 +108,7 @@ export function social(F) {
     return `<div class="so-w1 so-pg"><div class="so-ph">${st && S.me ? `<button type="button" data-a="stories" data-id="${esc(p.id)}" aria-label="${a}’s story">${av(p, 88, h, st)}</button>` : me ? `<button type="button" data-a="story0" aria-label="Add to your story">${av(p, 88, null, null, `<em class="ad">${i('plus')}</em>`)}</button>` : av(p, 88, h)}<div><h1>${nm(p)}</h1><p>@${esc(p.h)}</p>${p.c ? `<p>${esc(p.c)}</p>` : ''}</div></div>
       ${p.b ? `<p class="so-bio">${words(p.b)}</p>` : ''}${p.mu ? `<p class="so-mu">${esc(p.mu)}</p>` : ''}${web ? `<a class="so-web" href="${esc(p.w)}" target="_blank" rel="noopener nofollow ugc">${esc(web.slice(0, 44))}</a>` : ''}<div class="so-nu">${so.posts == null ? '' : stat(so.posts, 'post')}${x.friends != null ? stat(x.friends, 'friend', 'fr') : ''}${so.op || so.fw ? stat(so.fw, 'follower', 'fw') : ''}${so.fos && x.open ? stat(so.fos, 'following', me ? 'fo' : '') : ''}</div>
       ${!me && x.mutual ? `<p class="fr-y">${F.few(x.mu)}<span>${num(x.mutual, 'friend')} in common</span></p>` : ''}${h ? `<p class="so-hr">${esc(at(h))}</p>` : ''}${meet ? `<div class="fr-two one">${meet}</div>` : ''}<div class="fr-two${(act.match(/<button|<span/g) || []).length < 2 ? ' one' : ''}">${act}</div>
-      ${x.open && x.going && x.going.length ? `<div class="so-go">${x.going.map(s => `<button type="button" data-a="open" data-u="/watch/${esc(s.slug)}"><i style="${art(s)}">${s.poster ? '' : esc((s.title || '?')[0])}</i><span><small>${s.st === 'live' ? '<em class="fr-lv">Live now</em>' : esc(night(s.at))}</small><b>${esc(s.title)}</b></span></button>`).join('')}</div>` : ''}${body}</div>`;
+      ${x.open && x.going && x.going.length ? `<div class="so-go">${x.going.map(s => `<button type="button" data-a="open" data-u="/watch/${esc(s.slug)}"><i ${art(s)}>${s.poster ? '' : esc((s.title || '?')[0])}</i><span><small>${s.st === 'live' ? '<em class="fr-lv">Live now</em>' : esc(night(s.at))}</small><b>${esc(s.title)}</b></span></button>`).join('')}</div>` : ''}${body}</div>`;
   }
   const inner = () => {
     const x = S.d.x, k = S.d.k, g = (S.d.g || {})[k], me = x.rel === 'me', f = x.rel === 'friend', p = x.p, a = esc(first(p.n));
