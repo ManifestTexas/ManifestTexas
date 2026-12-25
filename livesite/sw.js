@@ -3,7 +3,7 @@
 //   the last saved copy shows right away while the fresh one loads behind it for next time.
 // - Fonts and versioned files (?v=...) never change, so they're kept on the phone and never downloaded twice.
 // - Other files come from the network, with the saved copy only when there's no connection. Video and data are never cached.
-const V = 'mtl-app-9';   // Dec 24, 2026: the new look, then who's going on every show (a new number clears the saved copies of the old one)
+const V = 'mtl-app-10';   // Dec 24, 2026: the new look, then who's going on every show (a new number clears the saved copies of the old one)
 const OFFLINE = '/offline.html';
 const KEEP = ['/assets/manifest-gold.png'];   // fonts are kept as pages use them (a page that never needs the big set never downloads it)
 const SLOW_MS = 3500;
@@ -50,7 +50,9 @@ self.addEventListener('fetch', e => {
       const saved = await caches.match(key);
       if (!saved) return net.catch(async () => (await caches.match(OFFLINE)) || Response.error());
       // whichever comes first: the fresh page, or (after a few slow seconds) the saved one
-      const slow = new Promise(res => setTimeout(() => res(saved), SLOW_MS));
+      // (the saved one only if the styles it was made with are saved too: an old page with new styles falls apart)
+      const css = /\/assets\/app\.css\?v=\w+/.exec(await saved.clone().text()), fits = !css || await caches.match(css[0]);
+      const slow = new Promise(res => { if (fits) setTimeout(() => res(saved), SLOW_MS) });
       return Promise.race([net.catch(() => saved), slow]);
     })());
     return;

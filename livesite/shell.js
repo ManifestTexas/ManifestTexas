@@ -1,5 +1,6 @@
 // On every page with the top bar and the dock (stamped by shell.py): people who run a channel or the control room get a way back to it, a flyer
 // you tap travels to its own page, and the next page starts coming the moment your finger lands on a link (where the browser can, never on data saver).
+import './fresh.js';
 const d = document, get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
 const go = d.querySelector(".top a.go[href='/start']"); if (go) {
   const mine = get('mtl:admin') ? ['/admin', 'Control room'] : get('mtl:dj') ? ['/studio', 'My studio'] : null; if (mine) [go.href, go.textContent] = mine; const was = [go.href, go.textContent];

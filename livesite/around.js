@@ -3,6 +3,7 @@
 // file; the rest (friends.js) comes when they're signed in, or when someone opens it.
 import { $, store, esc, toast } from './common.js';
 import { ic } from './icons.js';
+import './fresh.js';
 
 const me = () => { const t = store.get('mtl:me'); return t && t.tok ? t.me || {} : null }, slug = (/^\/watch\/([^/]+)/.exec(location.pathname) || [])[1], F = () => import('./friends.js');
 const face = (u, s) => `<i class='frf' style="width:${s}px;height:${s}px${u.pic ? `;background-image:url('/api/me?a=pic&u=${esc(u.id)}&v=${+u.pic}')` : ''}">${u.pic ? '' : esc((u.n || '?')[0].toUpperCase())}</i>`;
@@ -20,13 +21,14 @@ function button() { const b = $('.frb'), u = me(), k = $('.dock .frd'); if (k &&
 // the home page's Social section (home.html: a title, one line, #frWall). Signed in, the pictures give way to your people: who you could walk in to right
 // now, and their stories. The title and its Open stay as they are
 async function strip() {
-  const el = $('#frHome .wrap'); if (!el || !me()) return; let r = $('#frRow'), t = $('#frSay'); if (!r) { r = document.createElement('div'); r.id = 'frRow'; r.style.minHeight = '126px'; const w = $('#frWall'); w ? w.replaceWith(r) : el.append(r); t = $('.say', el) || r.parentNode.insertBefore(document.createElement('p'), r); t.id = 'frSay'; t.className = 'say'; t.textContent = 'Your people, their nights, and who’s around right now.' }
+  const el = $('#frHome .wrap'); if (!el || !me()) return; const j = $('.ig-h .btn', el); if (j) { j.className = 'btn'; j.textContent = 'Open' } let r = $('#frRow'), t = $('#frSay'); if (!r) { r = document.createElement('div'); r.id = 'frRow'; r.style.minHeight = '126px'; const w = $('#frWall'); w ? w.replaceWith(r) : el.append(r); t = $('.say', el) || r.parentNode.insertBefore(document.createElement('p'), r); t.id = 'frSay'; t.className = 'say'; t.textContent = 'Your people, their nights, and who’s around right now.' }
   const m = await F(), q = await m.row(r), n = q.on.length, k = q.st.filter(x => !x.seen).length; t.textContent = n ? `${n} of your friends ${n === 1 ? 'is' : 'are'} around right now.` : k ? `${k} new ${k === 1 ? 'story' : 'stories'} from your people.` : q.friends ? 'Nobody’s around right now. Post something, or send someone an invite.' : 'Bring your friends in. One link, and you’re together.';
 }
-// Signed out: the newest photos from open pages (Manifest says yes to each one first), fetched when you get near them. Six on a phone and seven on a
-// computer, the first one big (.mwall); with fewer than six the sample pictures stay
+// Signed out: the newest photos from open pages (Manifest says yes to each one first), fetched when you get near them. Laid out like a feed
+// you swipe (.ig-f); with fewer than six the sample posts stay
 const pic = (x, small) => `/api/me?a=ph&i=${esc(x.i)}${small ? '&t=1' : ''}`, shot = (x, big) => `<button type='button' data-seepost='${esc(x.id)}' aria-label='Photo by ${esc(x.by.n)}'><img src='${pic(x, 1)}'${big === true ? ` srcset='${pic(x, 1)} 360w, ${pic(x)} 1080w' sizes='(min-width: 900px) 40vw, 66vw'` : ''} alt='' width='360' height='450' loading='lazy' decoding='async'></button>`, crowd = s => fetch('/api/me?a=crowd' + (s ? '&s=' + s : '')).then(x => x.ok ? x.json() : null).then(r => r && r.list.filter(x => x.i)).catch(() => null);
-if ($('#frWall') && !me()) new IntersectionObserver(async (E, o) => { if (!E.some(e => e.isIntersecting)) return; o.disconnect(); const L = await crowd(), w = $('#frWall'); if (L && L.length > 5 && w) w.innerHTML = `<div class='mwall'>${L.slice(0, 7).map((x, k) => shot(x, !k)).join('')}</div><p class='mwalln'>From people with open pages.</p>` }, { rootMargin: '400px' }).observe($('#frHome'));
+const post = x => `<button type='button' class='ig-c' data-seepost='${esc(x.id)}' aria-label='Photo by ${esc(x.by.n)}'><span class='ig-by'>${face(x.by, 38)}<span><b>${esc(x.by.n)}</b>${x.by.c ? `<small>${esc(x.by.c)}</small>` : ''}</span></span><img class='ig-p' src='${pic(x, 1)}' srcset='${pic(x, 1)} 360w, ${pic(x)} 1080w' sizes='(min-width: 900px) 360px, 86vw' alt='' width='864' height='1080' loading='lazy' decoding='async'>${x.t ? `<span class='ig-t' style='margin-top:12px'><b>${esc(x.by.n)}</b> ${esc(x.t)}</span>` : ''}</button>`;
+if ($('#frWall') && !me()) new IntersectionObserver(async (E, o) => { if (!E.some(e => e.isIntersecting)) return; o.disconnect(); const L = await crowd(), w = $('#frWall'); if (L && L.length > 5 && w) w.innerHTML = `<div class='ig-f' tabindex='0' role='group' aria-label='Posts'>${L.slice(0, 8).map(post).join('')}</div><p class='ig-n'>From people with open pages.</p>` }, { rootMargin: '400px' }).observe($('#frHome'));
 // photos people posted from this show (Manifest says yes to each one first), at the top of the Crowd tab
 let shown = null;
 async function pics() {

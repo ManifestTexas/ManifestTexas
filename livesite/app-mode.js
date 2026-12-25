@@ -1,6 +1,7 @@
 // The Manifest Live app: what changes when the site runs from a phone's home screen (the arrow, the screen that stays awake, tickets and logins coming along),
 // and the Get the app row on the home page in a browser. Tickets stay on the phone (mtl:pass:SHOW), exactly as watch.js saves them.
 import { $, store } from './common.js';
+import './fresh.js';
 
 export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

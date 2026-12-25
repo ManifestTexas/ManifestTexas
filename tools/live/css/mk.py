@@ -15,7 +15,9 @@ S['app'] = S['app'].replace('%%ORN%%', '\n'.join(f'  {k}: {v};' for k, v in orn.
 def slim(s, keep):   # comments stay in this folder; the first one in app.css (the fonts' license) goes along
     k = s.index('*/') + 2 if keep else 0; return s[:k] + re.sub(r'\n\s*\n+', '\n', re.sub(r'/\*.*?\*/', '', s[k:], flags=re.S))
 for n, s in S.items():
-    s = slim(s, n == 'app'); open(f'{OUT}/{n}.css', 'w').write(s); print(n + '.css', len(s), 'bytes')
+    s = slim(s, n == 'app')
+    if n == 'app': import hashlib; s += ':root { --build: "' + hashlib.sha1(s.encode()).hexdigest()[:8] + '"; }\n'   # the pages carry the same stamp (lite_html.py): fresh.js
+    open(f'{OUT}/{n}.css', 'w').write(s); print(n + '.css', len(s), 'bytes')
 for n, P in PAGES.items():
     for p in P:
         f = f'{OUT}/pages/{p}.html'
