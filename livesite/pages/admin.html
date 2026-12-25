@@ -12,15 +12,17 @@
 <link rel='manifest' href='/manifest.webmanifest'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
-<link rel='stylesheet' href='/assets/desk.css'>
-<style>@view-transition { navigation: auto; }</style>
+<link rel='stylesheet' href='/assets/app.css?v=82819fb875'>
+<link rel='stylesheet' href='/assets/desk.css?v=09a58deed9'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <link rel='modulepreload' href='/assets/lessonplay.js'>
+<link rel='modulepreload' href='/assets/needs.js'>
 <link rel='modulepreload' href='/assets/player.js'>
-<link rel='modulepreload' href='/assets/team.js'>
+<link rel='modulepreload' href='/assets/sheets.js'>
+<link rel='modulepreload' href='/assets/time.js'>
 <link rel='modulepreload' href='/assets/whep.js'>
+<style>@view-transition { navigation: auto; }</style>
 </head>
 <body class='stu'>
 <!--shell top=desk title='Control room' home=/admin-->
@@ -30,21 +32,21 @@
   <button type='button' class='go hidden' id='logout'>Log out</button>
 </header><!--/top-->
 <main id='app' class='adm'><div class='empty ld'>Loading…</div></main>
-<script type='module' src='/assets/admin.js?v=18b212895d'></script>
-<script type='module-later' src='/assets/schedule.js?v=0fa4f45187'></script>
-<script type='module-later' src='/assets/calendar.js?v=332acc0e5d'></script>
-<script type='module' src='/assets/app-mode.js?v=94475dc422'></script>
-<script type='module-later' src='/assets/bookings.js?v=633faf7064'></script>
-<script type='module-later' src='/assets/reports.js?v=d292a510e0'></script>
-<script type='module-later' src='/assets/creators.js?v=978b6e569c'></script>
-<script type='module-later' src='/assets/stagehost.js?v=6a956c0cc7'></script>
-<script type='module-later' src='/assets/keepcard.js?v=e9814df934'></script>
-<script type='module-later' src='/assets/venues.js?v=ff2d631682'></script>
+<script type='module' src='/assets/admin.js?v=76c872611a'></script>
+<script type='module-later' src='/assets/schedule.js?v=bee4e7718b'></script>
+<script type='module-later' src='/assets/calendar.js?v=aacae89680'></script>
+<script type='module' src='/assets/app-mode.js?v=97250439b3'></script>
+<script type='module-later' src='/assets/bookings.js?v=ad1a791995'></script>
+<script type='module-later' src='/assets/reports.js?v=3dfe7434a4'></script>
+<script type='module-later' src='/assets/creators.js?v=08a2f20ad6'></script>
+<script type='module-later' src='/assets/stagehost.js?v=1e649e44f5'></script>
+<script type='module-later' src='/assets/keepcard.js?v=77bf1bedd0'></script>
+<script type='module-later' src='/assets/venues.js?v=a3a1dde0a3'></script>
 <script type='module' src='/assets/host2.js'></script>
-<script type='module-later' src='/assets/flags.js?v=994bee32fb'></script>
-<script type='module-later' src='/assets/recmail.js?v=9192d13810'></script>
-<script type='module-later' src='/assets/lessonhost.js?v=78029b2e64'></script>
-<script type='module-later' src='/assets/room.js?v=d03c1ae4a7'></script>
+<script type='module-later' src='/assets/flags.js?v=c6811be967'></script>
+<script type='module-later' src='/assets/recmail.js?v=4111a3528a'></script>
+<script type='module-later' src='/assets/lessonhost.js?v=b43528af58'></script>
+<script type='module-later' src='/assets/room.js?v=b99fb3d43e'></script>
 <script type='module'>
 // The extra tools (calendar, bookings, reports, venues...) load once the main screen is up, so on a weak signal you can log in and
 // see your shows first. Then the page gives them a nudge so each one catches up with what's already on screen.
@@ -56,6 +58,6 @@ const obs = new MutationObserver(go); obs.observe(app, { childList: true }); con
 if (!/Loading/.test(app.textContent)) setTimeout(go, 0);   // the main screen is already up
 </script>
 <!--dock-->
-<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script type='module' src='/assets/shell.js?v=d7c62a631b'></script><!--/dock-->
 </body>
 </html>

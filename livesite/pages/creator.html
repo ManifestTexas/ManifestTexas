@@ -17,11 +17,12 @@
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
-<style>@view-transition { navigation: auto; }</style>
+<link rel='stylesheet' href='/assets/app.css?v=82819fb875'>
 <link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/player.js'>
 <link rel='modulepreload' href='/assets/time.js'>
 <link rel='modulepreload' href='/assets/whep.js'>
+<style>@view-transition { navigation: auto; }</style>
 <style>
 /* a DJ's booth (and a creator's camera): where they stand is pinned on top, the one thing to do next is pinned at the bottom */
 .bohd { padding-top: 24px; padding-bottom: 20px; } .bohd h1 { font-size: 26px; letter-spacing: .06em; overflow-wrap: anywhere; } .bohd p { margin: 7px 0 0; color: var(--steel); font-size: 15px; line-height: 1.5; }
@@ -63,8 +64,8 @@ body:has(.bobar:not([hidden])) { padding-bottom: calc(96px + var(--safe-b)); } b
 </header><!--/top-->
 <main id='cr'><div class='wrap'><div class='pt'><h1>Your booth</h1><p>Opening it…</p></div></div></main>
 <!--dock-->
-<script type='module' src='/assets/shell.js'></script><!--/dock-->
-<script type='module' src='/assets/app-mode.js'></script>
-<script type='module' src='/assets/creator.js'></script>
+<script type='module' src='/assets/shell.js?v=d7c62a631b'></script><!--/dock-->
+<script type='module' src='/assets/app-mode.js?v=97250439b3'></script>
+<script type='module' src='/assets/creator.js?v=fcd186ce16'></script>
 </body>
 </html>

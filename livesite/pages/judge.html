@@ -12,13 +12,16 @@
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
-<style>@view-transition { navigation: auto; }</style>
-<link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/time.js'>
+<link rel='stylesheet' href='/assets/app.css?v=82819fb875'>
 <link rel='modulepreload' href='/assets/bigscreen.js'>
+<link rel='modulepreload' href='/assets/common.js'>
+<link rel='modulepreload' href='/assets/icons.js'>
 <link rel='modulepreload' href='/assets/judgepanel.js'>
 <link rel='modulepreload' href='/assets/lessonplay.js'>
+<link rel='modulepreload' href='/assets/player.js'>
+<link rel='modulepreload' href='/assets/time.js'>
+<link rel='modulepreload' href='/assets/whep.js'>
+<style>@view-transition { navigation: auto; }</style>
 <style>
 #dTitle.off { opacity: 0; }   /* from the very first paint: the shared sheet comes a moment later and would fade it out in front of you */
 /* the chamber fills the screen until the first set starts */
@@ -69,7 +72,7 @@
   <section class='brpanel jfirst' id='jPanel' aria-label='The judges’ panel'></section></div></section>
 </main>
 <!--dock-->
-<script type='module' src='/assets/shell.js'></script><!--/dock-->
-<script type='module' src='/assets/judge.js'></script>
+<script type='module' src='/assets/shell.js?v=d7c62a631b'></script><!--/dock-->
+<script type='module' src='/assets/judge.js?v=8748377173'></script>
 </body>
 </html>
