@@ -62,7 +62,7 @@ export function openList(W) {
 }
 
 /* ---------- your name on it ---------- */
-export async function sign(W, on = true, name) { const r = await ask('put', { slug: W.slug, pass: passOf(W.slug), on, ...(name ? { name } : {}) }); store.set('mtl:gl:' + W.slug, on ? 1 : 2); toast(r.on ? r.see === 'friends' ? 'You’re on the list. Your friends see you.' : 'You’re on the list.' : 'Your name is off the list.'); const el = $('#who'); if (el) going(el, W); return r }
+export async function sign(W, on = true, name) { const r = await ask('put', { slug: W.slug, pass: passOf(W.slug), on, ...(name ? { name } : {}) }); store.set('mtl:gl:' + W.slug, on ? 1 : 2); toast(r.on ? r.see === 'friends' ? 'You’re on the list. Your friends see you.' : 'You’re on the list.' : 'Your name is off the list.'); const el = $('#who'); if (el) going(el, W); dispatchEvent(new CustomEvent('mtl:signed')); return r }
 // a ticket is here: whoever's link they came with gets the plus, and someone signed in to Social is on the list the way their own page is set
 export async function arrived(W, fresh) {
   const slug = W.slug, B = 'mtl:by:' + slug, o = store.get(B), L = []; if (W.ticket && W.ticket.pass) HAND[slug] = W.ticket.pass; const pass = passOf(slug); if (!pass) return;
