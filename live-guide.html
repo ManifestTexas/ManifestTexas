@@ -1,452 +1,324 @@
 <!doctype html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<script>/* This page's address is manifesttexaslive.com/guide. The same file also answers at manifesttexas.com/live-guide, where the bar's links don't exist, so people there go on to the live site */
+if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElement.style.visibility = 'hidden'; location.replace('https://manifesttexaslive.com/guide' + location.search + location.hash) }</script>
 <title>Streaming guide · Manifest Live</title>
-<meta name="description" content="How to go live on Manifest Live: play a DJ competition from your own booth, or apply, set up the free Moblin app on your iPhone (or OBS on a laptop), get your mix into the stream, and go live. Step by step for first-timers.">
-<meta name="theme-color" content="#060607">
-<link rel="canonical" href="https://manifesttexaslive.com/guide">
-<link rel="icon" href="https://manifesttexaslive.com/assets/favicon-gold.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="https://manifesttexas.com/assets/img/manifest-app-180.png">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="Manifest Live">
-<meta property="og:title" content="Streaming guide · Manifest Live">
-<meta property="og:description" content="Step by step: from your first stream key to your first live set.">
-<meta property="og:url" content="https://manifesttexaslive.com/guide">
-<meta property="og:image" content="https://manifesttexas.com/assets/img/share/guide-v3.jpg">
-<meta property="og:image:secure_url" content="https://manifesttexas.com/assets/img/share/guide-v3.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Manifest logo: Streaming guide for DJs">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Streaming guide · Manifest Live">
-<meta name="twitter:description" content="Step by step: from your first stream key to your first live set.">
-<meta name="twitter:image" content="https://manifesttexas.com/assets/img/share/guide-v3.jpg">
+<meta name='description' content='How to go live on Manifest Live from an iPhone, an Android phone or a laptop, how to play a DJ competition, and how to stream a venue. Step by step, for first-timers.'>
+<meta name='theme-color' content='#000000'>
+<link rel='canonical' href='https://manifesttexaslive.com/guide'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<meta property='og:type' content='article'>
+<meta property='og:site_name' content='Manifest Live'>
+<meta property='og:title' content='Streaming guide · Manifest Live'>
+<meta property='og:description' content='Step by step: from your first stream key to your first live set.'>
+<meta property='og:url' content='https://manifesttexaslive.com/guide'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/guide-v3.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/guide-v3.jpg'>
+<meta property='og:image:type' content='image/jpeg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest logo: Streaming guide for DJs'>
+<meta name='twitter:card' content='summary_large_image'>
+<meta name='twitter:title' content='Streaming guide · Manifest Live'>
+<meta name='twitter:description' content='Step by step: from your first stream key to your first live set.'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/guide-v3.jpg'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css'>
+<style>@view-transition { navigation: auto; }</style>
 <style>
-@font-face{font-family:'Manifest Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
-:root{--bg:#060607;--panel:#0d0d0f;--panel2:#141417;--line:#252428;--line2:#3d3a35;--chrome:#f3efe7;--steel:#b6b0a6;--muted:#8f897f;--gold:#d9b978;--gold2:#f1e1b4;--gold3:#a07a3c;--hair:rgba(217,185,120,.4);--wash:rgba(217,185,120,.07);--live:#e62b4c;--vip:#dfc286;--vip-ink:#161005;--ok:#93d7a9;--warn:#ecbb66;--foil:linear-gradient(180deg,#f8ebc6 0%,#dfc286 43%,#eed9a6 50%,#b18b4c 100%);--foil-b:linear-gradient(180deg,#f2e1b3,#dcbe7e 52%,#c9a567);--r:4px;--r-sm:3px;--key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' fill='none' stroke='%23d9b978'%3E%3Cpath d='M.5 10V.5h9v6h-3v-3h-3v6h9'/%3E%3C/svg%3E");--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23000' stroke-width='1.05'%3E%3Cdefs%3E%3Cg id='a'%3E%3Cpath d='M100 19.57L100 8.34A91.66 91.66 0 0 1 111.96 9.13L110.99 16.55A84.17 84.17 0 0 0 107.34 16.15L107.66 12.42A87.91 87.91 0 0 0 103.83 12.17L103.51 19.65A80.43 80.43 0 0 1 113.97 20.8'/%3E%3C/g%3E %3Cg id='b'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(10 100 100)'/%3E%3Cuse href='%23a' transform='rotate(20 100 100)'/%3E%3C/g%3E%3Cg id='c'%3E%3Cuse href='%23b'/%3E%3Cuse href='%23b' transform='rotate(30 100 100)'/%3E%3Cuse href='%23b' transform='rotate(60 100 100)'/%3E%3Cuse href='%23b' transform='rotate(90 100 100)'/%3E%3C/g%3E%3C/defs%3E %3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='rotate(120 100 100)'/%3E%3Cuse href='%23c' transform='rotate(240 100 100)'/%3E%3Ccircle cx='100' cy='100' r='97.5' stroke-width='.7'/%3E%3Ccircle cx='100' cy='100' r='94.8' stroke-width='.9'/%3E%3Ccircle cx='100' cy='100' r='77.28' stroke-width='.9'/%3E%3C/svg%3E");--drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23d9b978' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");--display:'Manifest Serif',Didot,'Bodoni 72',Georgia,serif;--body:'Archivo','Helvetica Neue',Arial,sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--chrome);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img{max-width:100%;display:block}
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(6,6,7,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top .brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
-.top .brand img{height:30px;width:auto}
-.top .brand b{font: 400 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--steel);padding-left:10px;border-left:1px solid var(--line2)}
-.top .grow{flex:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius: var(--r-sm);border:1px solid var(--line2);background:var(--panel2);color:var(--chrome);font-weight:700;text-decoration:none}
-.btn.primary{background:var(--chrome);color:#000;border-color:var(--chrome)}
-.btn.sm{min-height:44px;padding:6px 14px;font-size:14px}
-.wrap{max-width:860px;margin:0 auto;padding:0 18px}
-h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1;margin:0}
-.hero{padding:40px 0 26px;border-bottom:1px solid var(--line);background:radial-gradient(1000px 360px at 50% -10%,rgba(217,185,120,.10),transparent 60%)}
-.kick{font: 600 13px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--steel)}
-.hero h1{font-size:clamp(42px,9vw,84px);font-weight: 400;margin-top:12px;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--steel);font-size:17px;max-width:640px;margin:14px 0 0}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.toc{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
-.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius: var(--r-sm);border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:700;color:var(--steel);text-decoration:none}
-section.step{padding:30px 0;border-bottom:1px solid var(--line)}
-.sh{display:flex;gap:14px;align-items:baseline;margin-bottom:12px}
-.num{flex:none;font: 400 44px/.85 var(--display);color:var(--steel)}
-.sh h2{font-size:clamp(28px,5vw,38px)}
-.sh p{margin:6px 0 0;color:var(--steel)}
-p{margin:0 0 12px}
-.steel{color:var(--steel)}
-ol,ul{margin:0 0 12px;padding-left:22px}
-li{margin:0 0 9px}
-li b,p b{color:var(--chrome)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius: var(--r);padding:16px 18px;margin:14px 0}
-.card h3{font-size:22px;margin-bottom:10px}
-.tip{border-color:rgba(217,185,120,.45);background:linear-gradient(135deg,rgba(217,185,120,.10),rgba(217,185,120,.02) 60%),var(--panel)}
-.tip h3{color:var(--vip)}
-.warn{border-color:rgba(230,43,76,.5)}
-.warn h3{color:#ff8fa5}
-table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);font-weight: 600}
-td:first-child{color:var(--steel);width:42%}
-td b{color:var(--chrome)}
-code,.k{font:600 14px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chrome)}
-.path{font-weight:700;color:var(--chrome)}
-.check{list-style:none;padding:0}
-.check li{position:relative;padding-left:28px}
-.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:4px;border:2px solid var(--steel)}
-details{background:var(--panel);border:1px solid var(--line);border-radius: var(--r);padding:12px 16px;margin:10px 0}
-details summary{cursor:pointer;font-weight: 600;color:var(--chrome)}
-details[open] summary{margin-bottom:8px}
-details p:last-child,details ul:last-child{margin-bottom:0}
-.two{display:grid;gap:14px}
-@media(min-width:760px){.two{grid-template-columns:1fr 1fr}.two .card{margin:0}}
-.foot{padding:24px 0 46px;color:var(--muted);font-size:14px;line-height:1.5}
-.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--steel)}
-.only-print{display:none}
-@media print{
-  :root{color-scheme:light}
-  html,body{background:#fff;color:#111;font-size:11pt}
-  .top,.acts,.toc,.no-print{display:none!important}
-  .only-print{display:block}
-  .hero{background:none;border-bottom:2px solid #111;padding:0 0 14px}
-  .hero h1{background:none;color:#111;-webkit-text-fill-color:#111;font-size:40pt}
-  .hero p,.sh p,.steel,td:first-child{color:#444}
-  .kick{color:#555}
-  .num{color:#999}
-  li b,p b,td b,details summary,.path{color:#000}
-  h2,h3,.sh{break-after:avoid;page-break-after:avoid}
-  ol,ul{orphans:3;widows:3}
-  .card,details{background:#fff;border:1px solid #bbb;break-inside:avoid}
-  .tip{background:#fff8e6;border-color:#d9b24a}.tip h3{color:#7a5a00}
-  .warn{border-color:#d33}.warn h3{color:#b00020}
-  code,.k{background:#f2f2f2;border-color:#ccc;color:#000}
-  th{color:#555}th,td{border-color:#ddd}
-  section.step{border-color:#ddd;padding:18px 0}
-  .sh h2{break-after:avoid}
-  details{display:block}details summary{list-style:none}
-  details>*{display:block}
-  .wrap{max-width:none;padding:0}
-  .foot{color:#555}
-  .pbar{display:flex!important;align-items:center;justify-content:space-between;background:#060607;color:#c9d1d8;border-radius: var(--r);padding:12px 18px;margin-bottom:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .pbar img{height:34px;width:auto}
-  .pbar span{font:800 13pt/1 var(--display);letter-spacing:.16em;text-transform:uppercase}
-  .tip,.pbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  a{text-decoration:none}
+/* Which are you? Only the parts for that person show (data-for); with no script, everything does */
+#guide[data-who='ios'] [data-for]:not([data-for~='ios']), #guide[data-who='android'] [data-for]:not([data-for~='android']), #guide[data-who='laptop'] [data-for]:not([data-for~='laptop']),
+#guide[data-who='mix'] [data-for]:not([data-for~='mix']), #guide[data-who='venue'] [data-for]:not([data-for~='venue']), #guide[data-who='cam'] [data-for]:not([data-for~='cam']) { display: none; }
+#guide[data-who] .g-on { display: none; } #guide:not([data-who]) span[data-for] + span[data-for]::before { content: ' '; } #guide:not([data-who]) .g-alt > span[data-for] + span[data-for]::before { content: ' or '; }
+.g-who { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; } .g-who legend { padding: 0 0 12px; font: 400 22px/1.1 var(--display); letter-spacing: .075em; text-transform: uppercase; } .g-who > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.g-who label { position: relative; padding: 13px 8px 13px 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; } .g-who label:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); } .g-who input { position: absolute; opacity: 0; }
+.g-who b { display: block; font: 400 21px/1.15 var(--display); } .g-who small { display: block; margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.35; }
+.g-who label:has(:checked) b { color: var(--gold2); } .g-who label:has(:checked)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); } .g-who label:nth-child(even):has(:checked)::after { left: -1px; } .g-who label:has(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; } .g-who label:hover b { color: var(--gold2); }
+#guide .sx { padding-top: 44px; } #guide .i-say { margin-top: 0; } #guide [id] { scroll-margin-top: calc(var(--top) + 12px); }
+/* the numbered fold-outs: the numeral stands where it does in every other list of steps */
+.g-num { counter-reset: gn; } .g-num > details.g-n { counter-increment: gn; } .g-num > details > summary::before { content: ''; flex: none; align-self: flex-start; width: 32px; margin-top: 1px; color: var(--gold); } .g-num > details.g-n > summary::before { content: counter(gn, upper-roman); } .g-num .i-in { padding-left: 50px; }
+.i-in h3 { margin: 22px 0 8px; color: var(--chrome); font: 400 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; -webkit-text-stroke: 0; } .i-in li > ul { margin: 9px 0 0; } .i-in .btn { margin: 4px 0 0; } .i-in .btn.primary { min-height: 52px; padding: 0 26px; }
+.g-key > b:first-child { color: var(--gold2); }
+.g-set { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: 14.5px; line-height: 1.4; } .g-set :is(th, td) { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .g-set th { color: var(--chrome); font-weight: 600; } .g-set td:first-child { width: 44%; } .g-set small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.g-or { margin-top: 40px; } .g-paper { display: none; }
+@media (max-width: 599px) { .g-num .i-in { padding-left: 0; } }
+@media (min-width: 900px) { .g-who legend { font-size: 25px; } .g-num > details > summary::before { width: 52px; } .g-num .i-in { padding-left: 70px; } .i-in h3 { font-size: 23px; } #guide .sx { padding-top: 70px; } }
+@media (min-width: 1000px) { .g-cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 70px; align-items: start; } .g-who { position: sticky; top: calc(var(--top) + 26px); margin-top: 34px; } .g-who > div { grid-template-columns: minmax(0, 1fr); } .g-who label:nth-child(even) { padding-left: 0; border-left: 0; } .g-who label:nth-child(even):has(:checked)::after { left: 0; } #guide .g-cols .sx:first-child { padding-top: 34px; } }
+/* on paper: black on white, every step open, no bars */
+@media print {
+  .top, .dock, .foot, .g-who, .i-go, .i-links, .sech a, .btn { display: none !important; } .sech, .i-say, .i-in > h3 { break-after: avoid; } .i-folds > details > summary { break-inside: avoid; } .g-paper { display: block; } html, body { padding: 0 !important; background: #fff; color: #111; font-size: 11pt; } #guide, #guide * { color: #111 !important; background: none !important; -webkit-text-stroke: 0; } .g-cols { display: block !important; }
+  .pt { padding: 0 0 10pt; } .pt h1 { font-size: 26pt; } .pt p, .i-in, .i-steps p { max-width: none; font-size: 10.5pt; } .sx { padding-top: 16pt !important; } .i-folds, .i-folds > details, .i-steps, .i-steps > li, .g-set :is(th, td) { border-color: #ccc !important; } .i-folds > details > summary { min-height: 0; padding: 8pt 0 4pt; font-size: 14pt; break-after: avoid; } .i-folds > details > summary::after { display: none; } .i-in li, .i-steps > li { break-inside: avoid; }
 }
-
-/* the live site's look (livesite/app.css), for this page on its own */
-html{font-synthesis-weight:none}
-h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.035em;line-height:1.08;-webkit-text-stroke:.011em currentColor;text-wrap:balance}
-.i{display:inline-block;width:1.25em;height:1.25em;flex:none;margin-right:.45em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.btn>.i,.ic>.i{margin-right:0}
-.key{height:18px;border:solid var(--hair);border-width:1px 0;background:var(--key) 50% 50%/12px 10px repeat-x;opacity:.85}
-.top .brand b,.brand b{font:600 11px/1.5 var(--body);letter-spacing:.24em;color:var(--gold)}
-.top .btn{min-height:44px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
-.kick,.kick.cr{display:inline-block;padding:0;border:0;background:none;font:600 11.5px/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.hero h1,.hero h1.cr{font-weight:400;line-height:1.06;background:var(--foil) 0 0/100% 1.06em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
-.btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.022);font-weight:600}
-.btn:hover{border-color:var(--hair);background:var(--wash)}
-.btn.primary,.btn.pri,.btn.grad{background:var(--foil-b);border-color:#d2b171;color:var(--vip-ink);font-weight:700}
-.btn.primary:hover,.btn.pri:hover,.btn.grad:hover{background:linear-gradient(180deg,#f8eac4,#e4c98d 52%,#d2b074)}
-::selection{background:var(--gold);color:var(--vip-ink)}
-.hero{padding:0 0 26px;background:radial-gradient(760px 420px at 50% 0,rgba(217,185,120,.11),transparent 70%)}
-.hero .key{margin:16px 0 30px}
-.hero h1{font-size:clamp(42px,12vw,84px);margin-top:14px}
-.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:26px 0 0;border-top:1px solid var(--line)}
-.toc a{display:flex;min-height:46px;padding:0 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:14px;font-weight:600}
-.toc a:hover{color:var(--gold2)}
-@media(min-width:720px){.toc{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.num{font:400 46px/.9 var(--display);color:var(--gold)}
-.sh h2{font-size:clamp(26px,5.4vw,38px)}
-.card h3{font-size:20px}
-li b,p b,td b,.path,details summary{font-weight:600}
-.check li::before{border:1px solid var(--gold3);border-radius:2px}
-details{padding:0 16px}details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;list-style:none;font-weight:600}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:'';flex:none;width:12px;height:8px;background:var(--drop) center/contain no-repeat;transition:transform .2s}
-details[open] summary::after{transform:rotate(180deg)}details[open]{padding-bottom:14px}
-.comp{border-color:var(--hair);background:radial-gradient(420px 200px at 50% 0,rgba(217,185,120,.10),transparent 75%),var(--panel)}
-.comp h2{font-size:clamp(26px,6vw,36px);margin-bottom:8px}
-@media print{.key,.i,.foot{display:none}section.step:last-child{padding-bottom:0}.two .card:last-child{margin-bottom:0}.comp{break-inside:auto}details{padding:10px 14px}details summary{min-height:0}details summary::after{display:none}.hero .key{display:none}h1,h2,h3{-webkit-text-stroke:0}.hero h1{-webkit-text-fill-color:#111;background:none;font-size:34pt}.num{color:#8a6a2c}.pbar{background:#060607;color:#d9b978}.pbar span{font:600 9pt/1 var(--body);letter-spacing:.24em}.tip,.comp{background:#fbf6ea;border-color:#d9b978}.tip h3{color:#6e5117}.check li::before{border-color:#999}}
-@media(max-width:480px){.top .wide{display:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="https://manifesttexaslive.com/"><img src="https://manifesttexaslive.com/assets/manifest-gold.png" width="69" height="30" alt="Manifest"><b>Live</b></a>
-  <div class="grow"></div>
-  <a class="btn sm" href="https://manifesttexas.com/artists">For artists</a>
-  <a class="btn sm wide" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Live-Streaming-Guide.pdf">Download PDF</a>
-</header>
+<!--shell at=guide dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='wrap' id='guide'>
+  <div class='pt'><h1>Go live, step by step</h1><p>Never streamed before? Start here. Give it about 20 minutes the first time, and do a test before your real set.</p><p class='g-paper'>Online: manifesttexaslive.com/guide</p></div>
+  <div class='g-cols'>
+  <fieldset class='g-who'><legend>Which are you?</legend><div>
+    <label><input type='radio' name='who' value='ios' autocomplete='off'><b>iPhone</b><small>With Moblin, the easiest</small></label>
+    <label><input type='radio' name='who' value='android' autocomplete='off'><b>Android</b><small>With Larix</small></label>
+    <label><input type='radio' name='who' value='laptop' autocomplete='off'><b>Laptop</b><small>With OBS</small></label>
+    <label><input type='radio' name='who' value='mix' autocomplete='off'><b>DJ competition</b><small>Play live, or send a mix</small></label>
+    <label><input type='radio' name='who' value='venue' autocomplete='off'><b>Venue crew</b><small>Stream from the room</small></label>
+    <label><input type='radio' name='who' value='cam' autocomplete='off'><b>Creator</b><small>Film from the crowd</small></label>
+  </div></fieldset>
+  <div>
 
-<section class="hero">
-  <div class="wrap">
-    <div class="key" aria-hidden="true"></div>
-    <div class="only-print pbar"><img src="https://manifesttexaslive.com/assets/manifest-gold.png" alt="Manifest"><span>Live · Streaming guide</span></div>
-    <div class="kick">Streaming guide · DJs &amp; streamers</div>
-    <h1>Go live,<br>step by step</h1>
-    <p>Never streamed before? Start here. This walks you from applying, to setting up the free <b>Moblin</b> app on your iPhone, to pressing Go live. Give yourself about 20 minutes the first time, and do a test before your real set. Streaming from a laptop? OBS works too.</p>
-    <a class="card tip" href="https://manifesttexas.com/artists" style="display:block;text-decoration:none;color:inherit;margin:16px 0 0;max-width:640px"><h3>Playing a Manifest show?</h3><p style="margin:0">Start with <b>How it works for artists</b>: booking, your set in the VR venue, practice sessions and getting paid, plus a one-minute demo video. →</p></a>
-    <div class="acts">
-      <a class="btn primary" href="https://apps.apple.com/us/app/moblin/id6466745933">Download Moblin (free, iPhone)</a>
-      <a class="btn" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Live-Streaming-Guide.pdf">Download the guide (PDF)</a>
-      <a class="btn" href="https://manifesttexaslive.com/studio?apply=1">Apply to stream</a>
-      <a class="btn" href="https://manifesttexaslive.com/studio">Open the Artist Studio</a>
-    </div>
-    <ul class="toc">
-      <li><a href="#compete">DJ competitions</a></li>
-      <li><a href="#need">What you need</a></li>
-      <li><a href="#s1">1 · Apply</a></li>
-      <li><a href="#s2">2 · Payouts</a></li>
-      <li><a href="#s3">3 · Moblin</a></li>
-      <li><a href="#s4">4 · Your mix</a></li>
-      <li><a href="#s5">5 · Go live</a></li>
-      <li><a href="#obs">Laptop (OBS)</a></li>
-      <li><a href="#android">Android</a></li>
-      <li><a href="#vr">VR venue</a></li>
-      <li><a href="#venue">Venue crews</a></li>
-      <li><a href="#creators">Creator cams</a></li>
-      <li><a href="#fix">Fixes</a></li>
-    </ul>
-    <p class="only-print" style="margin-top:12px">Online version: <b>manifesttexaslive.com/guide</b></p>
-  </div>
-</section>
+  <!-- iPhone, Android, laptop: a channel of your own -->
+  <section class='sx' data-for='ios android laptop'><div class='sech'><h2>Your steps</h2><a href='https://manifesttexaslive.com/guide.pdf' download='Manifest-Live-Streaming-Guide.pdf'>Download the PDF</a></div>
+    <div class='i-folds g-num'>
+      <details id='need'><summary><span>What you need<small data-for='ios android'>A phone, a cable, good internet</small><small data-for='laptop'>A laptop, a camera, good internet</small></span></summary><div class='i-in'><p class='g-on'>One of the first three, and the rest of the list.</p><ul>
+        <li data-for='ios'><b>An iPhone with the free Moblin app.</b> One tap sets it up for your channel. <a href='https://apps.apple.com/us/app/moblin/id6466745933'>Get Moblin on the App Store</a>. It needs iOS 16.4 or later.</li>
+        <li data-for='android'><b>An Android phone with Larix Broadcaster,</b> from Google Play.</li>
+        <li data-for='laptop'><b>A laptop with OBS Studio,</b> which is free. It’s the way to go for on-screen overlays, or a camera with a capture card. A webcam works too.</li>
+        <li><b>Your DJ gear:</b> controller, mixer or CDJs.</li>
+        <li data-for='ios android'><b>A small USB audio interface</b> (an iRig, Focusrite, Behringer or any class-compliant one) and a USB-C or Lightning adapter, to send your mix into the phone.</li>
+        <li data-for='ios android'><b>A phone tripod or mount, and a charger.</b> Streaming uses a lot of battery.</li>
+        <li><b>Good upload speed.</b> Run the <a href='/speed'>internet check</a> (or speedtest.net) where you’ll play and look at the upload number. 10 Mbps or more is 1080p, 6 to 10 is 720p. Under 6, find a stronger connection first.</li>
+        <li><b>Headphones,</b> so you can hear what fans hear.</li>
+      </ul></div></details>
 
-<main class="wrap">
+      <details class='g-n' id='s1'><summary><span>Start a channel<small>Your own page and stream key</small></span></summary><div class='i-in'>
+        <ol>
+          <li>Go to <b>manifesttexaslive.com/start</b>.</li>
+          <li>Pick what kind of channel it is, then fill in your <strong>Channel name</strong> and <strong>Handle</strong>. Your handle becomes your link: <b>manifesttexaslive.com/artist/yourhandle</b>.</li>
+          <li>Add your email and a password (8 characters or more). You’ll log in with these.</li>
+          <li>Add your city, your Instagram, and <strong>A song, set or video we can check out</strong>. It helps us say yes faster. Music links and a bio can wait.</li>
+          <li>Tick the box (you’re 18 or older, you agree to the terms, and you’ll only stream music you have the rights to play), then tap <strong>Start a channel</strong>.</li>
+        </ol>
+        <p>Manifest looks at each new channel, usually within a day or two. Log back in at <b>manifesttexaslive.com/studio</b> to check. Once you’re in, your stream key shows up.</p>
+        <p><a class='btn primary' href='/start'>Start a channel</a></p></div></details>
 
-<section class="step" id="compete">
-  <div class="card comp"><h2>Playing a DJ competition?</h2><p>You don't need a studio account. Your own link does everything.</p>
-  <ol style="margin-bottom:6px">
-    <li><b>Apply</b> at <a href="https://manifesttexaslive.com/compete">manifesttexaslive.com/compete</a>. If you're in, your link comes by email. Keep it to yourself: it's your key.</li>
-    <li><b>Playing live:</b> open your <b>booth link</b> on the phone you'll stream from. Pick <b>This phone</b> to go live with no app, or Moblin (iPhone) or Larix (Android) if you want to keep the recording. One tap sets either one up.</li>
-    <li><b>Get your mix into the phone</b> with a cable and a small audio interface: <a href="#s4">step 4</a> shows you how.</li>
-    <li><b>Try it any day before.</b> Go live from your booth and you're in the green room, where fans can't see you.</li>
-    <li><b>On the night,</b> go live from your booth a little early and wait. You get a countdown before you're put on stage.</li>
-    <li><b>Sending a mix instead?</b> Open your <b>upload link</b>, pick the file (MP3 is best, up to 500 MB) and send it any time before the night. You can replace it until it plays.</li>
-  </ol></div>
-</section>
+      <details class='g-n' id='s2'><summary><span>Set up payouts<small>Only to sell tickets or take tips</small></span></summary><div class='i-in'>
+        <ol>
+          <li>In the Studio, open <strong>Earn</strong>.</li>
+          <li>Tap <strong>Set up payouts</strong> and follow Stripe’s steps. It takes about 5 minutes. Stripe asks for your name, birthday, the last 4 of your SSN and your bank.</li>
+          <li>When it says <strong>Payouts are on</strong>, you can sell tickets and get tips. Your share goes to your bank through Stripe on its normal schedule. The same tab shows what you keep, and how your share grows with your channel.</li>
+        </ol>
+        <p>Payouts go to US bank accounts for now. Free shows work without payouts, so you can go live and build your crowd first.</p></div></details>
 
-<section class="step" id="need">
-  <div class="sh"><div><h2>What you need</h2><p>Check these off before your first stream.</p></div></div>
-  <ul class="check">
-    <li><b>An iPhone with the free Moblin app.</b> It's the easiest way to stream: one tap sets it up for your channel. <a href="https://apps.apple.com/us/app/moblin/id6466745933">Get Moblin on the App Store</a> (it needs iOS 16.4 or later). On Android, use Larix Broadcaster; see <a href="#android">Android phones</a>.</li>
-    <li><b>Your DJ gear:</b> controller, mixer or CDJs.</li>
-    <li><b>A small USB audio interface</b> (an iRig, Focusrite, Behringer or any class-compliant one) and a USB-C or Lightning adapter, to send your mix into the phone. See <a href="#s4">step 4</a>.</li>
-    <li><b>A phone tripod or mount and a charger.</b> Streaming uses a lot of battery.</li>
-    <li><b>Good upload speed.</b> Run the <a href="https://manifesttexaslive.com/speed">venue internet check</a> (or speedtest.net) where you'll play and look at the <b>Upload</b> number. 10 Mbps or more: 1080p. 6 to 10 Mbps: 720p. Under 6: find a stronger connection first.</li>
-    <li><b>Headphones</b>, so you can hear what fans hear.</li>
-    <li><b>Rather use a laptop?</b> OBS Studio (free) works too, and it's the way to go for on-screen overlays or a camera with a capture card. See <a href="#obs">Laptop with OBS</a>.</li>
-  </ul>
-</section>
+      <details class='g-n' id='s3' data-for='ios'><summary><span id='phone'>Set up Moblin<small>Once, about 5 minutes</small></span></summary><div class='i-in'>
+        <ol>
+          <li>On the iPhone you’ll stream with, install <a href='https://apps.apple.com/us/app/moblin/id6466745933'>Moblin from the App Store</a> and open it once. It’s free, and every feature is included. Allow the camera and microphone.</li>
+          <li>On the same iPhone, open the Studio in Safari (<b>manifesttexaslive.com/studio</b>). Tap <strong>More</strong>, then <strong>Setup</strong>, and pick <strong>iPhone</strong>.</li>
+          <li>Tap <strong>Set up Moblin</strong>. Moblin opens and adds your Manifest Live stream, already set to 1080p with music-quality sound. There’s nothing to type. Is the Studio open on a computer? Tap <strong>Show the QR code</strong> there and scan it with the iPhone.</li>
+          <li>In Moblin, open <b>Settings → Streams</b> and make sure the <b>Manifest Live</b> stream is the one switched on.</li>
+        </ol>
+        <p>Your stream key stays the same for every stream, like a Twitch channel, so you only do this once. Under <strong>Other apps and encoders</strong>, Setup also has your <strong>Server</strong> and <strong>Stream key</strong>, and an SRT link that holds up better on a weak cell signal.</p>
+        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Moblin link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, message Manifest right away.</p></div></details>
 
-<section class="step" id="s1">
-  <div class="sh"><div class="num">1</div><div><h2>Apply and get approved</h2><p>Every artist gets their own channel and stream key.</p></div></div>
-  <ol>
-    <li>Go to <span class="path">manifesttexaslive.com/studio?apply=1</span>.</li>
-    <li>Fill in your <b>artist name</b> and <b>handle</b>. Your handle becomes your channel link: <span class="path">manifesttexaslive.com/artist/yourhandle</span>.</li>
-    <li>Add your email and a password (8 characters or more). You'll log in with these.</li>
-    <li>Add your city, genres, Instagram, Spotify and SoundCloud. <b>Link a song, set or video we can check out.</b> It gets you approved faster.</li>
-    <li>Tick the box agreeing to only stream music you have the rights to play, then tap <b>Apply to stream</b>.</li>
-  </ol>
-  <p class="steel">Manifest reviews new artists, usually within a day or two. Log back in at <span class="path">manifesttexaslive.com/studio</span> to check. Once you're approved, your stream key shows up.</p>
-</section>
+      <details class='g-n' id='android' data-for='android'><summary><span>Set up Larix<small>Once. Moblin is only for iPhone</small></span></summary><div class='i-in'>
+        <ol>
+          <li>Install <b>Larix Broadcaster</b> from Google Play.</li>
+          <li>On the same phone, open the Studio (<b>manifesttexaslive.com/studio</b>). Tap <strong>More</strong>, then <strong>Setup</strong>, and pick <strong>Android</strong>.</li>
+          <li>Tap <strong>Set up Larix</strong>. Larix opens with your stream filled in at 1080p.</li>
+        </ol>
+        <p>The free version of Larix may put a small watermark on your video. Larix Premium removes it.</p>
+        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Larix link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, message Manifest right away.</p></div></details>
 
-<section class="step" id="s2">
-  <div class="sh"><div class="num">2</div><div><h2>Set up payouts</h2><p>Only needed to sell tickets or take tips.</p></div></div>
-  <ol>
-    <li>In the Artist Studio, open <b>Earn</b>.</li>
-    <li>Tap <b>Set up payouts with Stripe</b> and follow Stripe's steps. Have your bank details and ID ready.</li>
-    <li>When it says <b>Payouts are on</b>, you can sell tickets and get tips. Your share goes to your bank through Stripe on its normal schedule. The same tab shows what you keep, and how your share grows with your channel.</li>
-  </ol>
-  <p class="steel">Free streams work without payouts. You can go live and build your crowd first.</p>
-</section>
+      <details class='g-n' id='obs' data-for='laptop'><summary><span id='s6'>Set up OBS<small>Once, at home. Then it’s ready every time</small></span></summary><div class='i-in'>
+        <h3>Connect it to your channel</h3>
+        <ol>
+          <li>Install <b>OBS Studio</b> (free) from <b>obsproject.com</b>.</li>
+          <li>In the Studio, open <strong>Setup</strong>, pick <strong>Laptop</strong>, and copy the <strong>Server</strong> and the <strong>Stream key</strong>. Tap <strong>Copy</strong> rather than typing them.</li>
+          <li>In OBS, go to <b>Settings → Stream</b>, pick Service: <b>Custom…</b>, paste both and click <b>Apply</b>.</li>
+        </ol>
+        <h3>Quality settings</h3>
+        <p>In <b>Settings → Output</b>, switch <b>Output Mode</b> to <b>Advanced</b> first. The keyframe setting only shows up in Advanced mode.</p>
+        <table class='g-set'>
+          <tr><th>Setting</th><th>1080p<small>10+ Mbps upload</small></th><th>720p<small>6–10 Mbps</small></th></tr>
+          <tr><td>Video Encoder<small>Output → Streaming</small></td><td colspan='2'>A hardware one if you have it (NVIDIA NVENC H.264, Apple VT H264 Hardware, or QuickSync H.264). Otherwise <b>x264</b>.</td></tr>
+          <tr><td>Rate Control<small>Output → Streaming</small></td><td colspan='2'><b>CBR</b></td></tr>
+          <tr><td>Bitrate<small>Output → Streaming</small></td><td><b>4500</b> Kbps</td><td><b>3000</b> Kbps</td></tr>
+          <tr><td>Keyframe Interval<small>Output → Streaming</small></td><td colspan='2'><b>2</b> seconds</td></tr>
+          <tr><td>Track 1 Audio Bitrate<small>Output → Audio</small></td><td colspan='2'><b>320</b></td></tr>
+          <tr><td>Base and Output Resolution<small>Video</small></td><td><b>1920×1080</b></td><td>Base 1920×1080, Output <b>1280×720</b></td></tr>
+          <tr><td>Common FPS Values<small>Video</small></td><td colspan='2'><b>30</b></td></tr>
+          <tr><td>Sample Rate<small>Audio</small></td><td colspan='2'><b>48 kHz</b></td></tr>
+        </table>
+        <h3>Add your camera</h3>
+        <ol>
+          <li>In the <b>Sources</b> box at the bottom, click <b>+</b>, then <b>Video Capture Device</b>, and pick your webcam or capture card.</li>
+          <li>Drag the corners so it fills the screen. Make sure the room is lit and your hands and gear are in the shot.</li>
+        </ol>
+        <h3>Put tips and shoutouts on your video</h3>
+        <ol>
+          <li>In the Studio, open your show, then <strong>Links and screens</strong>, and tap <strong>Copy</strong> beside <strong>Overlay for OBS</strong>.</li>
+          <li>In OBS: <b>Sources → + → Browser</b>. Paste the link, set width <b>1920</b> and height <b>1080</b>, and click OK.</li>
+          <li>Make sure the Browser source sits <b>above</b> your camera in the Sources list. The background is see-through, so it only shows alerts and the crowd count.</li>
+        </ol>
+        <p class='g-key'><b>Keep your stream key secret.</b> It lets anyone stream to your channel. Don’t post it, screenshot it or send it in a group chat. If it gets out, message Manifest right away.</p></div></details>
 
-<section class="step" id="s3">
-  <span id="phone"></span>
-  <div class="sh"><div class="num">3</div><div><h2>Set up Moblin on your iPhone</h2><p>One time, about 5 minutes. Moblin is free, and every feature is included.</p></div></div>
-  <div class="acts" style="margin:0 0 14px"><a class="btn primary" href="https://apps.apple.com/us/app/moblin/id6466745933">Download Moblin (free)</a></div>
-  <p class="only-print">Search <b>Moblin</b> in the App Store, or go to <b>apps.apple.com/app/moblin/id6466745933</b>.</p>
-  <ol>
-    <li>On the iPhone you'll stream with, install <b>Moblin</b> from the App Store and open it once. Allow the camera and microphone.</li>
-    <li>On the same iPhone, open the Artist Studio in Safari (<span class="path">manifesttexaslive.com/studio</span>) and tap <b>Setup</b>.</li>
-    <li>Tap <b>Set up Moblin</b>. Moblin opens and adds your Manifest Live stream, already set to 1080p with music-quality sound. There's nothing to type.</li>
-    <li>In Moblin, open <span class="path">Settings → Streams</span> and make sure the <b>Manifest Live</b> stream is the one switched on.</li>
-  </ol>
-  <p class="steel">Your stream key stays the same for every stream, like a Twitch channel, so you only do this once. Setup also shows your <b>Server</b> and <b>Stream key</b> for OBS, and an <b>SRT</b> link that holds up better on a weak cell signal.</p>
-  <div class="card warn"><h3>Keep your stream key secret</h3><p style="margin:0">Your stream key, and the Set up Moblin link that carries it, let anyone stream to your channel. Don't post them, screenshot them or send them in a group chat. If they get out, message Manifest right away.</p></div>
-</section>
+      <details class='g-n' id='s4' data-for='ios android'><summary><span>Get your mix in<span class='g-on'>, on a phone</span><small>The step that matters most</small></span></summary><div class='i-in'>
+        <p>Fans should hear exactly what your speakers play, not your room.</p>
+        <ol>
+          <li>Run a cable from your mixer’s or controller’s <b>Booth</b> or <b>Rec</b> out into a small USB audio interface.</li>
+          <li>Plug the interface into the phone with a <b>USB-C</b> or <b>Lightning</b> adapter <b>before</b> you open <span class='g-alt'><span data-for='ios'>Moblin</span><span data-for='android'>Larix</span></span>. The phone uses it as the microphone.</li>
+          <li>Turning the booth knob changes the stream volume, so set it during your test and leave it.</li>
+        </ol>
+        <ul>
+          <li><b>Skip Bluetooth</b> mics and speakers for the mix. They sound like a phone call.</li>
+          <li><b>Listen like a fan.</b> During your test, open <strong>Preview the stream</strong> on another device with headphones. If loud parts crackle, turn the booth knob down, not your speakers.</li>
+          <li><b>No interface yet?</b> The phone’s own mic works in a pinch, but fans hear the room and the crowd, not your mix.</li>
+        </ul></div></details>
 
-<section class="step" id="s4">
-  <div class="sh"><div class="num">4</div><div><h2>Get your mix into the stream</h2><p>The most important step. Fans should hear exactly what your speakers play, not your room.</p></div></div>
-  <ol>
-    <li>Run a cable from your mixer's or controller's <b>Booth</b> or <b>Rec</b> out into a small USB audio interface.</li>
-    <li>Plug the interface into the iPhone with a <b>USB-C</b> or <b>Lightning</b> adapter <b>before</b> you open Moblin. The iPhone uses it as the microphone.</li>
-    <li>Turning the booth knob changes the stream volume, so set it during your test and leave it.</li>
-  </ol>
-  <div class="card tip"><h3>Sound checklist</h3>
-    <ul style="margin-bottom:0">
-      <li><b>Skip Bluetooth</b> mics and speakers for the mix. They sound like a phone call.</li>
-      <li><b>Listen like a fan:</b> during your test, open <b>Preview stream</b> on another device with headphones. If loud parts crackle, turn the booth knob down, not your speakers.</li>
-      <li><b>No interface yet?</b> The phone's own mic works in a pinch, but fans hear the room and the crowd, not your mix.</li>
-    </ul>
-  </div>
-</section>
+      <details class='g-n' id='s4b' data-for='laptop'><summary><span>Get your mix in<span class='g-on'>, on a laptop</span><small>The step that matters most</small></span></summary><div class='i-in'>
+        <p>Fans should hear exactly what your speakers play, not your room.</p>
+        <h3>A controller or mixer on USB</h3>
+        <ol>
+          <li>In OBS: <b>Sources → + → Audio Input Capture</b>.</li>
+          <li>Pick your controller, mixer or audio interface from the list.</li>
+          <li>Play a track and watch the meter move in OBS’s <b>Audio Mixer</b>.</li>
+        </ol>
+        <h3>CDJs or a club mixer</h3>
+        <ol>
+          <li>Run a cable from the mixer’s <b>Rec</b> or <b>Booth</b> out into an audio interface.</li>
+          <li><b>Sources → + → Audio Input Capture</b>, and pick the interface.</li>
+          <li>Turning the booth knob changes the stream volume, so set it and leave it.</li>
+        </ol>
+        <p><b>If your controller doesn’t show up,</b> capture the DJ app itself. On Windows use <b>Sources → + → Application Audio Capture</b>. On a Mac use <b>macOS Audio Capture</b>. Then pick rekordbox, Serato, Traktor or VirtualDJ.</p>
+        <h3>Before you play</h3>
+        <ul>
+          <li><b>Mute Mic/Aux and Desktop Audio</b> in the Audio Mixer (click the speaker icons). That keeps room noise, notifications and double audio out.</li>
+          <li><b>Levels:</b> loud parts should hit the yellow on the OBS meter and never the red. If it’s red, turn the input down, not your speakers.</li>
+          <li><b>Want to talk on the mic?</b> Add it as its own source and keep it muted until you talk.</li>
+          <li><b>Video late or early?</b> Go to <b>Edit → Advanced Audio Properties</b> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until hand moves match the sound.</li>
+        </ul></div></details>
 
-<section class="step" id="s5">
-  <span id="s7"></span>
-  <div class="sh"><div class="num">5</div><div><h2>Go live</h2><p>The same steps every time.</p></div></div>
-  <ol>
-    <li>Put the iPhone on a tripod, <b>sideways</b>, plugged into a charger, with <b>Do Not Disturb</b> on. Get your hands and gear in the shot.</li>
-    <li>On a second device (a laptop, tablet or another phone), open the Artist Studio → <b>Streams</b> and pick one:
-      <ul>
-        <li><b>Go live now</b> makes a free stream right away, with tips on.</li>
-        <li><b>New → Stream</b> lets you set a time, flyer and ticket price, plus VIP or pay-what-you-want options.</li>
-      </ul>
-    </li>
-    <li>Tap <b>Control room</b> on the stream. The checklist at the top shows what's ready and what's left. Keeping it on the second device lets Moblin stay open on the streaming iPhone.</li>
-    <li>In Moblin, tap the red <b>Go Live</b> button. Within a few seconds the control room should say <b>Receiving video</b>.</li>
-    <li>Open the <b>Stream</b> card and tap <b>Preview stream</b>. Only you see this. Check the picture and listen with headphones.</li>
-    <li>Press <b>Go live</b> in the control room and confirm. Fans with tickets see you right away.</li>
-    <li>Tap <b>Copy fan link</b> and post it to your Instagram story. Your channel link (<span class="path">manifesttexaslive.com/artist/yourhandle</span>) is great for your bio.</li>
-    <li>During the set, the control room shows who's in the <b>virtual crowd</b>, ticket sales and tips. Tap the <b>megaphone</b> beside a name to send that fan a shoutout.</li>
-    <li>When you're done, press <b>End show</b> in the control room first, then stop the stream in Moblin.</li>
-  </ol>
-  <div class="card tip"><h3>Do a test run first</h3><p style="margin:0">Before your first real set, start streaming from Moblin but <b>don't</b> press Go live in the control room. Use <b>Preview stream</b> to check your picture, sound and sync. Fans can't see anything until you press Go live. For a full dress rehearsal, start one from <b>New → Practice session</b>: a private stream only people with its link can watch.</p></div>
-</section>
+      <details class='g-n' id='s5'><summary><span id='s7'>Go live<small>The same every time. Do a test run first</small></span></summary><div class='i-in'>
+        <ol>
+          <li data-for='ios android'>Put the phone on a tripod, <b>sideways</b>, plugged into a charger, with <b>Do Not Disturb</b> on. Get your hands and gear in the shot.</li>
+          <li data-for='laptop'>Plug the laptop into your router with a network cable if you can. Wi-Fi drops are the number one cause of choppy streams.</li>
+          <li><span data-for='ios android'>On a second device (a laptop, tablet or another phone), open the Studio, then <strong>Shows</strong>, and pick one:</span><span data-for='laptop'>In the Studio, open <strong>Shows</strong> and pick one:</span>
+            <ul><li><strong>Go live now</strong> makes a free show right away, with tips on.</li><li><strong>New</strong>, then <strong>Show</strong>, lets you set a time, flyer and ticket price, or let fans pay what they want.</li></ul></li>
+          <li>Tap the show to open it. <strong>What’s left</strong> lists what’s ready and what isn’t. <span data-for='ios android'>Keeping it on the second device lets the streaming app stay open on your phone.</span></li>
+          <li><span data-for='ios'>In Moblin, tap the red <b>Go Live</b> button.</span><span data-for='android'>In Larix, tap the big record button.</span><span data-for='laptop'>In OBS, click <b>Start Streaming</b>.</span> Within a few seconds the show’s page says <strong>Video is coming in</strong>.</li>
+          <li>Open <strong>Send your video</strong> and tap <strong>Preview the stream</strong>. Only you see this. Check the picture and listen with headphones.</li>
+          <li>Press <strong>Go live</strong> on the show’s page and confirm. Fans with tickets see you right away.</li>
+          <li>Tap <strong>Copy the link</strong> and post it to your Instagram story. Your channel link (<b>manifesttexaslive.com/artist/yourhandle</b>) is great for your bio.</li>
+          <li>During the set, the show’s page has who’s watching, ticket sales and tips. Tap the megaphone beside a name to send that fan a shoutout.</li>
+          <li>When you’re done, press <strong>End the show</strong> first, then <span class='g-alt'><span data-for='ios'>stop the stream in Moblin</span><span data-for='android'>stop it in Larix</span><span data-for='laptop'>click <b>Stop Streaming</b> in OBS</span></span>.</li>
+        </ol>
+        <p class='g-key'><b>Do a test run first.</b> Before your first real set, start streaming but <b>don’t</b> press Go live in the Studio. Use <strong>Preview the stream</strong> to check your picture, sound and sync. Fans can’t see anything until you press Go live. For a full dress rehearsal, tap <strong>New</strong>, then <strong>Practice session</strong>: a private show only people with its link can watch.</p></div></details>
 
-<section class="step" id="obs">
-  <span id="s6"></span>
-  <div class="sh"><div><h2>Laptop instead: OBS</h2><p>Optional. Use OBS if you stream from a computer, want on-screen overlays, or film with a camera and a capture card. Set it up once, at home.</p></div></div>
-  <h3 style="font-size:22px;margin:4px 0 8px">Connect OBS to your channel</h3>
-  <ol>
-    <li>Install <b>OBS Studio</b> (free) from <b>obsproject.com</b>.</li>
-    <li>In the Artist Studio, open <b>Setup</b> and copy the <b>Server</b> and the <b>Stream key</b>. Tap <b>Copy</b> rather than typing them.</li>
-    <li>In OBS, go to <span class="path">Settings → Stream</span>, pick Service: <b>Custom…</b>, paste both and click <b>Apply</b>.</li>
-  </ol>
-  <h3 style="font-size:22px;margin:18px 0 8px">Quality settings</h3>
-  <p class="steel">In <span class="path">Settings → Output</span>, switch <b>Output Mode</b> to <b>Advanced</b> first. The keyframe setting only shows up in Advanced mode.</p>
-  <div class="card" style="padding:6px 14px">
-  <table>
-    <tr><th>Setting</th><th>1080p (10+ Mbps upload)</th><th>720p (6–10 Mbps)</th></tr>
-    <tr><td>Output → Streaming → <b>Video Encoder</b></td><td colspan="2">A hardware one if you have it (NVIDIA NVENC H.264, Apple VT H264 Hardware, or QuickSync H.264). Otherwise <b>x264</b>.</td></tr>
-    <tr><td>Output → Streaming → <b>Rate Control</b></td><td colspan="2"><b>CBR</b></td></tr>
-    <tr><td>Output → Streaming → <b>Bitrate</b></td><td><b>4500</b> Kbps</td><td><b>3000</b> Kbps</td></tr>
-    <tr><td>Output → Streaming → <b>Keyframe Interval</b></td><td colspan="2"><b>2</b> seconds</td></tr>
-    <tr><td>Output → Audio → <b>Track 1 Audio Bitrate</b></td><td colspan="2"><b>320</b></td></tr>
-    <tr><td>Video → <b>Base and Output Resolution</b></td><td><b>1920×1080</b></td><td>Base 1920×1080, Output <b>1280×720</b></td></tr>
-    <tr><td>Video → <b>Common FPS Values</b></td><td colspan="2"><b>30</b></td></tr>
-    <tr><td>Audio → <b>Sample Rate</b></td><td colspan="2"><b>48 kHz</b></td></tr>
-  </table>
-  </div>
-  <h3 style="font-size:22px;margin:18px 0 8px">Add your camera</h3>
-  <ol>
-    <li>In the <b>Sources</b> box at the bottom, click <b>+</b> → <b>Video Capture Device</b> and pick your webcam or capture card.</li>
-    <li>Drag the corners so it fills the screen. Make sure the room is lit and your hands and gear are in the shot.</li>
-  </ol>
-  <h3 style="font-size:22px;margin:18px 0 8px">Get your mix into OBS</h3>
-  <div class="two">
-    <div class="card"><h3>Controller or mixer by USB</h3>
-      <ol style="margin-bottom:0">
-        <li><b>Sources → + → Audio Input Capture.</b></li>
-        <li>Pick your controller, mixer or audio interface from the list.</li>
-        <li>Play a track and watch the meter move in OBS's <b>Audio Mixer</b>.</li>
-      </ol></div>
-    <div class="card"><h3>CDJs or a club mixer</h3>
-      <ol style="margin-bottom:0">
-        <li>Run a cable from the mixer's <b>Rec</b> or <b>Booth</b> out into an audio interface.</li>
-        <li><b>Sources → + → Audio Input Capture</b> and pick the interface.</li>
-        <li>Turning the booth knob changes the stream volume, so set it and leave it.</li>
-      </ol></div>
-  </div>
-  <p style="margin-top:14px"><b>If your controller doesn't show up:</b> capture the DJ app itself. On Windows use <b>Sources → + → Application Audio Capture</b>. On a Mac use <b>macOS Audio Capture</b>. Then pick rekordbox, Serato, Traktor or VirtualDJ.</p>
-  <div class="card tip"><h3>OBS sound checklist</h3>
-    <ul style="margin-bottom:0">
-      <li><b>Mute Mic/Aux and Desktop Audio</b> in the Audio Mixer (click the speaker icons). That keeps room noise, notifications and double audio out.</li>
-      <li><b>Levels:</b> loud parts should hit the yellow on the OBS meter and never the red. If it's red, turn the input down, not your speakers.</li>
-      <li><b>Want to talk on the mic?</b> Add it as its own source and keep it muted until you talk.</li>
-      <li><b>Video late or early?</b> In OBS go to <span class="path">Edit → Advanced Audio Properties</span> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until hand moves match the sound.</li>
-    </ul>
-  </div>
-  <h3 style="font-size:22px;margin:18px 0 8px">Add tips and shoutouts to your video</h3>
-  <ol>
-    <li>In your stream's control room, open <b>Links &amp; screens</b> and tap <b>Copy OBS overlay link</b>.</li>
-    <li>In OBS: <b>Sources → + → Browser</b>. Paste the link, set width <b>1920</b> and height <b>1080</b>, and click OK.</li>
-    <li>Make sure the Browser source sits <b>above</b> your camera in the Sources list. The background is see-through, so it only shows alerts and the crowd count.</li>
-  </ol>
-  <p class="steel">To go live, follow <a href="#s5">step 5</a>, but click <b>Start Streaming</b> in OBS instead of Go Live in Moblin, and <b>Stop Streaming</b> when you're done. Plug the laptop into your router with a network cable if you can: Wi-Fi drops are the number one cause of choppy streams.</p>
-</section>
+      <details id='vr'><summary><span>Your set in the VR rooms<small>Nothing extra to set up</small></span></summary><div class='i-in'><ul>
+        <li>When you press <strong>Go live</strong>, your video plays on the big screen of every VR room, at <a href='/vr'>manifesttexaslive.com/vr</a>.</li>
+        <li>Fans pick a room: Cyber Dome, Neon Skyline, The Lost Temple, The Canyon, The Crystal Palace, Starlight Carnival (with a Ferris wheel to ride) and more. Your set is on the screen in all of them.</li>
+        <li>It runs on any phone or computer, and fully around you on a Meta Quest. Fans can bring friends in with a party link.</li>
+        <li>Your shoutouts pop up on the big screen, and the crowd reacts to your drops with lasers, flames and fireworks.</li>
+        <li>See the rooms first in <a href='/artists#demo'>a one-minute film</a>.</li>
+      </ul></div></details>
+    </div></section>
 
-<section class="step" id="android">
-  <div class="sh"><div><h2>Android phones: Larix Broadcaster</h2><p>Moblin is iPhone only. On Android, use Larix Broadcaster.</p></div></div>
-  <ol>
-    <li>Install <b>Larix Broadcaster</b> from Google Play.</li>
-    <li>On the same phone, open the Artist Studio → <b>Setup</b> and tap <b>Set up Larix</b>. Larix opens with your stream filled in at 1080p.</li>
-    <li>Then follow <a href="#s4">steps 4 and 5</a>, tapping the big record button in Larix instead of Go Live in Moblin.</li>
-  </ol>
-  <p class="steel">The free version of Larix may put a small watermark on your video. Larix Premium removes it.</p>
-</section>
+  <!-- a DJ competition -->
+  <section class='sx' id='compete' data-for='mix'><div class='sech'><h2>Playing a competition</h2></div>
+    <p class='i-say i-up'>You don’t need a channel or a login. Your own link does everything.</p>
+    <ol class='i-steps'>
+      <li><b>Apply</b><p>Do it at <a href='/compete'>manifesttexaslive.com/compete</a>. If you’re in, your link comes by email. Keep it to yourself: it’s your key.</p></li>
+      <li><b>Playing live</b><p>Open your <strong>booth link</strong> on the phone you’ll stream from. Pick <strong>This phone</strong> to go live with no app, or Moblin (iPhone) or Larix (Android) if you want to keep the recording. One tap sets either one up.</p></li>
+      <li><b>Get your mix into the phone</b><p>Run a cable from your mixer’s or controller’s Booth or Rec out into a small USB audio interface, and plug that into the phone with a USB-C or Lightning adapter before you open the camera. Skip Bluetooth. Set the booth knob in your test, then leave it.</p></li>
+      <li><b>Try it any day before</b><p>Go live from your booth and you’re in the green room, where fans can’t see you.</p></li>
+      <li><b>On the night</b><p>Go live from your booth a little early and wait. You get a countdown before you’re put on stage.</p></li>
+    </ol>
+    <div class='sech g-or'><h2 id='mix'>Sending a mix instead</h2></div>
+    <p class='i-say i-up'>Open your <b>upload link</b>, pick the file (MP3 is best, up to 500 MB) and send it any time before the night. You can replace it until it plays.</p></section>
 
-<section class="step" id="vr">
-  <div class="sh"><div><h2>Your set in the VR venue</h2><p>Every stream also plays inside the Manifest Live VR venue.</p></div></div>
-  <ol>
-    <li>When you press <b>Go live</b>, your video plays on the <b>big screen</b> of every VR venue at <span class="path">manifesttexaslive.com/vr</span>. Nothing extra to set up.</li>
-    <li>Fans pick a venue: the <b>Cyber Dome</b>, <b>Neon Skyline</b>, <b>The Lost Temple</b>, <b>The Canyon</b>, <b>The Crystal Palace</b>, the <b>Starlight Carnival</b> (with a Ferris wheel to ride) and more. Your set is on the big screen in all of them.</li>
-    <li>It runs on any phone or computer, and fully immersive on a Meta Quest. Fans can bring friends into the venue with a party link.</li>
-    <li>Your shoutouts from the control room pop up on the big screen in the venue, and the crowd reacts to your drops with lasers, flames and fireworks.</li>
-  </ol>
-  <div class="card tip"><h3>See it before your show</h3><p style="margin:0">Watch the <a href="https://manifesttexas.com/artists#demo">one-minute video</a>, then open <a href="https://manifesttexaslive.com/vr">the VR venue</a> during your test run to see your stream on the big screen.</p></div>
-</section>
+  <!-- the team at a venue -->
+  <section class='sx' id='venue' data-for='venue'><div class='sech'><h2>Streaming from the venue</h2></div>
+    <ol class='i-steps'>
+      <li><b>The show</b><p>In the control room, open the show, tap <strong>Edit</strong>, and check that <strong>How you’ll stream</strong> is set to <strong>From a phone or OBS</strong>.</p></li>
+      <li><b>The stream</b><p>On the show’s page, open <strong>Send your video</strong>. On the streaming iPhone, pick <strong>iPhone</strong> and tap <strong>Set up Moblin</strong>. For OBS, pick <strong>Laptop</strong> and copy the <strong>Server</strong> and <strong>Stream key</strong>. Each show has its own key.</p></li>
+      <li><b>The sound</b><p>Take a feed from the DJ mixer’s Booth or Rec out, or a send from front of house, into your audio interface. Never use a mic in the room.</p></li>
+      <li><b>The internet</b><p>Use a wired connection, and <a href='/speed'>test the venue’s upload</a> during soundcheck.</p></li>
+      <li><b>The projector</b><p>On the venue computer, open <strong>Links and screens</strong>, tap <strong>Open</strong> beside <strong>Venue screen</strong>, and make it full screen. Approved waves and shoutouts pop up there.</p></li>
+      <li><b>Go live</b><p>Press Go Live in Moblin (or Start Streaming in OBS), wait for <strong>Video is coming in</strong>, check the preview, then press <strong>Go live</strong>. Then tap <strong>Email fans</strong>.</p></li>
+    </ol></section>
 
-<section class="step" id="venue">
-  <div class="sh"><div><h2>Venue crews: streaming a Manifest show</h2><p>For the team streaming a live show from the venue.</p></div></div>
-  <ol>
-    <li>In the Control Room, open the show and make sure its stream is set to <b>Go live from your phone (Moblin) or OBS</b>.</li>
-    <li>On the streaming iPhone, open the show's <b>Stream</b> card and tap <b>Set up Moblin</b>. For OBS, tap <b>Show stream settings</b> and copy the <b>Server</b> and <b>Stream key</b>. Each show has its own key.</li>
-    <li><b>Audio:</b> take a feed from the DJ mixer's Booth or Rec out, or a send from front of house, into your audio interface. Never use a mic in the room.</li>
-    <li><b>Internet:</b> use a wired connection, and test the venue's upload speed during soundcheck.</li>
-    <li><b>Projector:</b> on the venue computer, open <b>Links &amp; screens</b>, tap <b>Open venue screen</b> and make it full screen. Approved <b>waves</b> and shoutouts pop up there.</li>
-    <li>Same go-live steps: Go Live in Moblin (or Start Streaming in OBS) → <b>Receiving video</b> → Preview → <b>Go live</b>. Then tap <b>Email fans: we're live</b>.</li>
-  </ol>
-</section>
+  <!-- a creator in the crowd -->
+  <section class='sx' id='creators' data-for='cam'><div class='sech'><h2>Filming from the crowd</h2></div>
+    <p class='i-say i-up'>Go live from your phone with no app. Fans at home can switch to your camera.</p>
+    <ol class='i-steps'>
+      <li><b>Open your invite link</b><p>Use the phone you’ll film with: Safari on iPhone, Chrome on Android. The link Manifest sent logs you in as you, so keep it private.</p></li>
+      <li><b>Pick This phone</b><p>It’s under <strong>How you’ll go live</strong>. There’s nothing to install.</p></li>
+      <li><b>Turn on your camera</b><p>Plug in any mic or audio interface first. Then tap <strong>Turn on my camera</strong> and allow the camera and microphone. Under Sound, pick <strong>Music</strong> for stage or mixer sound, or <strong>Voice</strong> for talking to camera.</p></li>
+      <li><b>Go live</b><p>Tap <strong>Go live</strong>. The line at the top turns red and says <strong>Fans can see you</strong>, with how many people are watching your camera.</p></li>
+      <li><b>Keep the page open</b><p>If it says <strong>Weak signal</strong>, open <strong>Camera and picture</strong> and switch to <strong>Data saver</strong>. Tap <strong>End my cam</strong> when you’re done.</p></li>
+      <li><b>Share your fan link</b><p>It’s under <strong>Bring your fans</strong>. Tickets bought through it are credited to you.</p></li>
+    </ol>
+    <p class='i-say' style='margin-top:18px'><b>Want a replay?</b> This phone is live only, so it isn’t recorded. To have your camera saved for fans to rewatch, pick <strong>Moblin</strong> (iPhone) or <strong>Larix Broadcaster</strong> (Android) on the same page and tap <strong>Set up my camera</strong>.</p>
+    <div class='i-links'><a href='https://manifesttexas.com/assets/docs/manifest-live-creator-cam-guide-2026-12-v2.pdf' download='Manifest-Live-Creator-Cam-Guide.pdf'>Download the creator cam guide (PDF)</a></div></section>
 
-<section class="step" id="creators">
-  <div class="sh"><div><h2>Creator cams: go live from your phone, no app</h2><p>For content creators filming a show from the crowd. Fans watching on Manifest Live can switch to your camera.</p></div></div>
-  <ol>
-    <li>Open the <b>invite link</b> Manifest sent you, on the phone you'll film with (Safari on iPhone, Chrome on Android). It logs you in as you, so keep it private.</li>
-    <li>Under <b>How you go live</b>, tap <b>This phone</b>. There's nothing to install.</li>
-    <li>Plug in any mic or audio interface first. Then tap <b>Turn on camera</b> and <b>Allow</b> the camera and microphone. Pick <b>Music</b> for stage or mixer sound, or <b>Voice</b> for talking to camera.</li>
-    <li>Tap <b>Go live</b>. The box at the top turns red, <b>You're live in the app</b>, and shows how many people are watching your cam.</li>
-    <li>Keep the page open while you film. If the signal tag says <b>Weak</b>, switch Picture to <b>Data saver</b>. Tap <b>End my cam</b> when you're done.</li>
-    <li>Share your <b>fan link</b> from the bottom of the page. Tickets bought through it are credited to you.</li>
-  </ol>
-  <p class="steel"><b>Want a replay?</b> This phone is live only, so it isn't recorded. To have your cam saved for fans to rewatch, pick <b>Moblin</b> (iPhone) or <b>Larix</b> (Android) on the same page and tap <b>Set up my camera</b>.</p>
-  <div class="acts"><a class="btn" href="/assets/docs/manifest-live-creator-cam-guide-2026-12.pdf" download="Manifest-Live-Creator-Cam-Guide.pdf">Download the Creator Cam Guide (PDF)</a></div>
-</section>
+  <section class='sx' id='fix'><div class='sech'><h2>If something’s wrong</h2></div>
+    <div class='i-folds'>
+      <details data-for='ios android laptop venue'><summary>It says “No video coming in”</summary><div class='i-in'>
+        <p data-for='ios venue'><b>Moblin:</b> check that you tapped <b>Go Live</b> and that the Manifest Live stream is the one switched on in <b>Settings → Streams</b>. Not sure? Tap <strong>Set up Moblin</strong> in Setup again.</p>
+        <p data-for='android'><b>Larix:</b> check that you tapped the big record button. Not sure? Tap <strong>Set up Larix</strong> in Setup again.</p>
+        <p data-for='laptop venue'><b>OBS:</b> make sure it shows <b>Stop Streaming</b> (which means it’s streaming) and the bottom bar shows a green square. Paste the <strong>Server</strong> and <strong>Stream key</strong> again with the Copy buttons, so there are no extra spaces or missing characters.</p></div></details>
+      <details data-for='ios android laptop venue'><summary>Fans see a waiting screen</summary><div class='i-in'><p>You’re streaming, but you haven’t pressed <strong>Go live</strong> on your show’s page yet. Moblin, Larix or OBS alone only feeds your private preview.</p></div></details>
+      <details data-for='ios android mix venue cam'><summary>The stream is choppy or drops</summary><div class='i-in'><ul>
+        <li>Run the <a href='/speed'>internet check</a>. Under 6 Mbps upload, move closer to the Wi-Fi or switch to 5G.</li>
+        <li>Keep the phone plugged in, close other apps and turn on Do Not Disturb.</li>
+        <li>On a weak cell signal, the <b>SRT</b> link in Setup holds up better than the regular one. Message Manifest and we’ll help you switch.</li></ul></div></details>
+      <details data-for='laptop venue'><summary>OBS says “Failed to connect to server”</summary><div class='i-in'><ul>
+        <li>Check that the Server field is exactly what Setup shows.</li>
+        <li>Some work and school networks block streaming. Try home internet or a phone hotspot.</li></ul></div></details>
+      <details data-for='laptop venue'><summary>OBS is choppy or keeps buffering</summary><div class='i-in'><ul>
+        <li>Look at the bottom of OBS. A yellow or red square, or “dropped frames,” means your internet can’t keep up.</li>
+        <li>Plug in a network cable, pause cloud backups and downloads, and keep others off the Wi-Fi.</li>
+        <li>Drop to the <b>720p</b> settings (3000 Kbps).</li>
+        <li>If OBS warns that encoding is overloaded, pick a hardware encoder or lower the resolution.</li></ul></div></details>
+      <details data-for='ios android laptop mix venue'><summary>No sound, or fans hear the room</summary><div class='i-in'>
+        <p data-for='ios android mix venue'><b>Phone:</b> plug the audio interface in before you open the streaming app. If it was already open, close it fully and open it again.</p>
+        <p data-for='laptop venue'><b>OBS:</b> check that <b>Audio Input Capture</b> is set to your controller, mixer or interface, and that its meter moves. Unmute it in the Audio Mixer, and mute <b>Mic/Aux</b>.</p></div></details>
+      <details data-for='laptop venue'><summary>Fans hear the music twice, or it echoes</summary><div class='i-in'><p>Two sources are capturing the same sound, usually <b>Desktop Audio</b> plus your controller. Mute one of them.</p></div></details>
+      <details data-for='ios android laptop mix venue'><summary>The sound is distorted or crunchy</summary><div class='i-in'><p>The input is too loud. Turn the booth knob or the interface gain down until the loud parts stop crackling. <span data-for='laptop venue'>In OBS, keep the meter in the yellow, never the red.</span></p></div></details>
+      <details data-for='laptop venue'><summary>My video and music are out of sync</summary><div class='i-in'><p>Go to <b>Edit → Advanced Audio Properties</b> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until it lines up.</p></div></details>
+      <details data-for='ios android laptop'><summary>I can’t sell tickets or get tips</summary><div class='i-in'><p>In <strong>Earn</strong>, finish <strong>Set up payouts</strong>. Paid tickets and tips switch on when it says <strong>Payouts are on</strong>.</p></div></details>
+      <details data-for='ios android laptop'><summary>I forgot my password</summary><div class='i-in'><p>Message Manifest and we’ll send you a reset link.</p></div></details>
+      <details><summary>Something else</summary><div class='i-in'><p>Email <b>anthonyjones@manifesttexas.com</b> or message <a href='https://www.instagram.com/manifesttexas' target='_blank' rel='noopener'>@manifesttexas</a> on Instagram. Include a screenshot of Moblin, OBS or the problem.</p></div></details>
+    </div></section>
 
-<section class="step" id="fix">
-  <div class="sh"><div><h2>Quick fixes</h2><p>Tap a problem to see the fix.</p></div></div>
-  <details><summary>The control room says “No video coming in”</summary>
-    <ul><li><b>Moblin:</b> check that you tapped <b>Go Live</b> and that the Manifest Live stream is the one switched on in <span class="path">Settings → Streams</span>. Not sure? Tap <b>Set up Moblin</b> in Setup again.</li><li><b>OBS:</b> make sure it shows <b>Stop Streaming</b> (which means it's streaming) and the bottom bar shows a green square. Paste the <b>Server</b> and <b>Stream key</b> again with the Copy buttons, so there are no extra spaces or missing characters.</li></ul></details>
-  <details><summary>Fans see a waiting screen, but I'm streaming</summary>
-    <p>You haven't pressed <b>Go live</b> in the control room yet. Streaming from Moblin or OBS alone only feeds your private preview.</p></details>
-  <details><summary>The phone stream is choppy or keeps reconnecting</summary>
-    <ul><li>Run the <a href="https://manifesttexaslive.com/speed">venue internet check</a>. Under 6 Mbps upload, move closer to the Wi-Fi or switch to 5G.</li><li>Keep the phone plugged in, close other apps and turn on Do Not Disturb.</li><li>On a weak cell signal, the <b>SRT</b> link in Setup holds up better than the regular one. Message Manifest and we'll help you switch.</li></ul></details>
-  <details><summary>OBS says “Failed to connect to server”</summary>
-    <ul><li>Check that the Server field is exactly what Setup shows.</li><li>Some work and school networks block streaming. Try home internet or a phone hotspot.</li></ul></details>
-  <details><summary>OBS: the stream is choppy or keeps buffering</summary>
-    <ul><li>Look at the bottom of OBS. A yellow or red square, or "dropped frames," means your internet can't keep up.</li><li>Plug in a network cable, pause cloud backups and downloads, and keep others off the Wi-Fi.</li><li>Drop to the <b>720p</b> settings (3000 Kbps).</li><li>If OBS warns that encoding is overloaded, pick a hardware encoder or lower the resolution.</li></ul></details>
-  <details><summary>No sound, or fans hear the room</summary>
-    <ul><li><b>Phone:</b> plug the audio interface in before you open Moblin. If Moblin was already open, close it fully and open it again.</li><li><b>OBS:</b> check that <b>Audio Input Capture</b> is set to your controller, mixer or interface, and that its meter moves.</li><li>Unmute it in the Audio Mixer, and mute <b>Mic/Aux</b>.</li></ul></details>
-  <details><summary>OBS: fans hear the music twice, or it echoes</summary>
-    <p>Two sources are capturing the same sound, usually <b>Desktop Audio</b> plus your controller. Mute one of them.</p></details>
-  <details><summary>The sound is distorted or crunchy</summary>
-    <p>The input is too loud. Turn the booth knob or the interface gain down until the loud parts stop crackling. In OBS, keep the meter in the yellow, never the red.</p></details>
-  <details><summary>OBS: my video and music are out of sync</summary>
-    <p>Go to <span class="path">Edit → Advanced Audio Properties</span> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until it lines up.</p></details>
-  <details><summary>I can't sell tickets or get tips</summary>
-    <p>Finish <b>Earn → Set up payouts with Stripe</b>. Paid tickets and tips switch on when it says <b>Payouts are on</b>.</p></details>
-  <details><summary>I forgot my Artist Studio password</summary>
-    <p>Message Manifest and we'll send you a reset link.</p></details>
-</section>
-
-<section class="step" style="border-bottom:0">
-  <div class="two">
-    <div class="card"><h3>The rules</h3>
-      <ul style="margin-bottom:0">
-        <li>Only stream music you have the rights to play.</li>
-        <li>Keep your stream key private.</li>
-        <li>Test before your first real set.</li>
-        <li>Be good to the crowd. Chat is moderated.</li>
-      </ul></div>
-    <div class="card"><h3>Need help?</h3>
-      <p>Email <b>anthonyjones@manifesttexas.com</b> or DM <b>@manifesttexas</b> on Instagram. Include a screenshot of Moblin, OBS or the problem.</p>
-      <p class="no-print" style="margin:0"><a class="btn sm" href="https://manifesttexaslive.com/guide.pdf" download="Manifest-Live-Streaming-Guide.pdf">Download this guide (PDF)</a></p></div>
-  </div>
-</section>
-
+  <section class='sx' id='rules'><div class='sech'><h2>The rules</h2></div>
+    <p class='i-say i-up'>Only stream music you have the rights to play. Keep your stream key private. Test before your first real set. Be good to the crowd: chat is moderated.</p>
+    <div class='i-links'><a href='https://manifesttexaslive.com/guide.pdf' download='Manifest-Live-Streaming-Guide.pdf'>Download the PDF</a><a href='/studio'>Open the Studio</a></div></section>
+  </div></div>
 </main>
-<footer class="foot"><div class="wrap">© Manifest · <a href="https://manifesttexaslive.com/">More shows</a> · <a href="https://manifesttexaslive.com/studio">Artist Studio</a> · <a href="https://manifesttexaslive.com/studio?apply=1">Apply to stream</a></div></footer>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script>
+/* who's reading decides which steps show. An address with an anchor (/guide#obs) picks the right person and opens the right step. /guide?all shows everything, open: for the PDF */
+(function () {
+  var g = document.getElementById('guide'), R = [].slice.call(g.querySelectorAll('[name=who]')), KEY = 'mtl:guide', WHO = { s3: 'ios', phone: 'ios', android: 'android', obs: 'laptop', s6: 'laptop', s4b: 'laptop', compete: 'mix', mix: 'mix', venue: 'venue', creators: 'cam' };
+  function open(all) { [].forEach.call(g.querySelectorAll('details'), function (d) { d.open = all }) }
+  if (/[?&]all\b/.test(location.search)) { open(true); return }
+  function pick(w) { g.setAttribute('data-who', w); R.forEach(function (r) { r.checked = r.value === w }) }
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id); if (!el || !g.contains(el)) return;
+    var now = g.getAttribute('data-who'), box = el.closest('[data-for]'), F = box ? box.getAttribute('data-for').split(' ') : []; if (WHO[id] && WHO[id] !== now) pick(WHO[id]); else if (box && F.indexOf(now) < 0) pick(F[0]);
+    var d = el.closest('details'); if (d) d.open = true; requestAnimationFrame(function () { (d || el).scrollIntoView() });
+  }
+  var was = null; try { was = localStorage.getItem(KEY) } catch (e) { }
+  pick(R.some(function (r) { return r.value === was }) ? was : 'ios');   // iPhone first: it's the easiest way
+  g.addEventListener('change', function (e) { if (e.target.name !== 'who') return; pick(e.target.value); try { localStorage.setItem(KEY, e.target.value) } catch (x) { } });
+  g.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (a) setTimeout(go, 0) });
+  addEventListener('hashchange', go); if (location.hash) go();
+  addEventListener('beforeprint', function () { open(true) });
+})();
+</script>
 </body>
 </html>

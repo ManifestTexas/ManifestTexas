@@ -14,23 +14,24 @@ export async function people(o = {}) {
 export const bring = s => people({ first: { a: 'invite', s: s || slug } }), give = s => people({ first: { a: 'give', s: s || slug } });
 const here = () => slug ? { w: 'watch', slug: decodeURIComponent(slug) } : { w: 'site' };
 
-function dot(n) { for (const b of document.querySelectorAll(".frb, .tabbar a[href='/friends']")) dot1(b, n) }
+function dot(n) { for (const b of document.querySelectorAll(".frb, .dock .frd, .tabbar a[href='/friends']")) dot1(b, n) }
 function dot1(b, n) { let e = $('em', b); if (!e) { e = document.createElement('em'); b.appendChild(e) } e.hidden = !n; e.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', n ? `Manifest Social, ${n} new` : 'Manifest Social') }
-function button() { const b = $('.frb'), u = me(); if (!b) return; if (u && u.pic) b.innerHTML = face(u, 30) + '<em hidden></em>'; if (slug) b.addEventListener('click', e => { e.preventDefault(); people() }) }
-const at = h => h.w === 'vr' ? 'In the venue' : h.w === 'watch' ? 'Watching a show' : 'Around now';
-async function strip() {   // the home page, signed in: your stories row, with who's around right now
-  const el = $('#frHome'); if (!el || !me()) return; if (!$('#frRow')) el.innerHTML = `<h2>Manifest Social</h2><p class='secsub' id='frSay'>Your people, their nights, and who’s around right now.</p><div id='frRow'></div><div class='frg'><a class='btn primary' href='/friends'>Open Social</a><button type='button' class='btn' data-post>${ic('camera')}Post</button><a class='btn' href='/friends#chats'>${ic('chat')}Chats</a></div>`;
-  const m = await F(), r = await m.row($('#frRow')), n = r.on.length, k = r.st.filter(x => !x.seen).length;
-  $('#frSay').textContent = n ? `${n} of your friends ${n === 1 ? 'is' : 'are'} around right now.` : k ? `${k} new ${k === 1 ? 'story' : 'stories'} from your people.` : r.friends ? 'Nobody’s around right now. Post something, or send someone an invite.' : 'Bring your friends in. One link, and you’re together.';
+function button() { const b = $('.frb'), u = me(), k = $('.dock .frd'); if (k && u && u.pic) $('svg', k).outerHTML = face(u, 25); if (!b) return; if (u && u.pic) b.innerHTML = face(u, 30) + '<em hidden></em>'; if (slug) b.addEventListener('click', e => { e.preventDefault(); people() }) }
+// the home page's Social section (home.html: a title, one line, #frWall). Signed in, the pictures give way to your people: who you could walk in to right
+// now, and their stories. The title and its Open stay as they are
+async function strip() {
+  const el = $('#frHome .wrap'); if (!el || !me()) return; let r = $('#frRow'), t = $('#frSay'); if (!r) { r = document.createElement('div'); r.id = 'frRow'; r.style.minHeight = '126px'; const w = $('#frWall'); w ? w.replaceWith(r) : el.append(r); t = $('.say', el) || r.parentNode.insertBefore(document.createElement('p'), r); t.id = 'frSay'; t.className = 'say'; t.textContent = 'Your people, their nights, and who’s around right now.' }
+  const m = await F(), q = await m.row(r), n = q.on.length, k = q.st.filter(x => !x.seen).length; t.textContent = n ? `${n} of your friends ${n === 1 ? 'is' : 'are'} around right now.` : k ? `${k} new ${k === 1 ? 'story' : 'stories'} from your people.` : q.friends ? 'Nobody’s around right now. Post something, or send someone an invite.' : 'Bring your friends in. One link, and you’re together.';
 }
-// the home page, signed out: the newest photos from open pages (Manifest says yes to each one first), fetched when you get near them
-const shot = x => `<button type='button' data-seepost='${esc(x.id)}' aria-label='Photo by ${esc(x.by.n)}'><img src='/api/me?a=ph&t=1&i=${esc(x.i)}' alt='' loading='lazy' decoding='async'></button>`, crowd = s => fetch('/api/me?a=crowd' + (s ? '&s=' + s : '')).then(x => x.ok ? x.json() : null).then(r => r && r.list.filter(x => x.i)).catch(() => null);
-if ($('#frWall') && !me()) new IntersectionObserver(async (E, o) => { if (!E.some(e => e.isIntersecting)) return; o.disconnect(); const L = await crowd(); if (L && L.length > 2 && $('#frWall')) $('#frWall').innerHTML = `<div class='cwp'>${L.slice(0, L.length > 5 ? 6 : 3).map(shot).join('')}</div>` }, { rootMargin: '400px' }).observe($('#frHome'));
+// Signed out: the newest photos from open pages (Manifest says yes to each one first), fetched when you get near them. Six on a phone and seven on a
+// computer, the first one big (.mwall); with fewer than six the sample pictures stay
+const pic = (x, small) => `/api/me?a=ph&i=${esc(x.i)}${small ? '&t=1' : ''}`, shot = (x, big) => `<button type='button' data-seepost='${esc(x.id)}' aria-label='Photo by ${esc(x.by.n)}'><img src='${pic(x, 1)}'${big === true ? ` srcset='${pic(x, 1)} 360w, ${pic(x)} 1080w' sizes='(min-width: 900px) 40vw, 66vw'` : ''} alt='' width='360' height='450' loading='lazy' decoding='async'></button>`, crowd = s => fetch('/api/me?a=crowd' + (s ? '&s=' + s : '')).then(x => x.ok ? x.json() : null).then(r => r && r.list.filter(x => x.i)).catch(() => null);
+if ($('#frWall') && !me()) new IntersectionObserver(async (E, o) => { if (!E.some(e => e.isIntersecting)) return; o.disconnect(); const L = await crowd(), w = $('#frWall'); if (L && L.length > 5 && w) w.innerHTML = `<div class='mwall'>${L.slice(0, 7).map((x, k) => shot(x, !k)).join('')}</div><p class='mwalln'>From people with open pages.</p>` }, { rootMargin: '400px' }).observe($('#frHome'));
 // photos people posted from this show (Manifest says yes to each one first), at the top of the Crowd tab
 let shown = null;
 async function pics() {
   const el = $('#crowdPics'); if (!el || !el.offsetParent || document.hidden) return; const r = await crowd(slug); if (!r) return; const L = r.slice(0, 9), k = L.map(x => x.id).join(); if (k === shown && el.firstChild) return; shown = k;
-  el.innerHTML = `<h3>From the crowd</h3>${L.length ? `<div class='cwp'>${L.map(shot).join('')}</div>` : ''}<button type='button' class='btn' data-post>${ic('camera')}${L.length ? 'Post yours' : 'Post the first photo'}</button>`;
+  el.innerHTML = `<h3>From the crowd</h3>${L.length ? `<div class='cwp'>${L.map(x => shot(x)).join('')}</div>` : ''}<button type='button' class='btn' data-post>${ic('camera')}${L.length ? 'Post yours' : 'Post the first photo'}</button>`;
 }
 if (slug) setInterval(pics, 60000);
 document.addEventListener('click', e => {   // the buttons watch.js and live2.js draw

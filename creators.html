@@ -1,288 +1,96 @@
 <!doctype html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>For content creators: how it works · Manifest Live</title>
-<meta name="description" content="Content creators on Manifest Live: film shows with a creator cam from your phone, host listening parties in the VR venue&#39;s listening rooms, run your own channel and get paid for the tickets you sell.">
-<meta name="theme-color" content="#060607">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Manifest Live">
-<meta property="og:title" content="For content creators · Manifest Live">
-<meta property="og:description" content="Film the show, host a listening party in the VR venue, run your own channel. Here's how creators work with Manifest Live.">
-<meta property="og:image" content="https://manifesttexas.com/assets/img/stages/vinyl-v1.jpg">
-<link rel="icon" href="https://manifesttexas.com/assets/favicon-gold.svg" type="image/svg+xml">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<script>/* This page's address is manifesttexaslive.com/creators. The same file also answers at manifesttexas.com/creators, where the bar's links don't exist, so people there go on to the live site */
+if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElement.style.visibility = 'hidden'; location.replace('https://manifesttexaslive.com/creators' + location.search + location.hash) }</script>
+<title>For creators · Manifest Live</title>
+<meta name='description' content='Film a Manifest show from the crowd on your phone, host a listening party in a VR room, or run your own channel. How it works and what you get paid.'>
+<meta name='theme-color' content='#000000'>
+<link rel='canonical' href='https://manifesttexaslive.com/creators'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Live'>
+<meta property='og:title' content='Film the show · Manifest Live'>
+<meta property='og:description' content='Go live from the crowd on your phone, host a listening party, or run your own channel.'>
+<meta property='og:url' content='https://manifesttexaslive.com/creators'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta name='twitter:card' content='summary_large_image'>
+<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css'>
+<style>@view-transition { navigation: auto; }</style>
 <style>
-@font-face{font-family:'Manifest Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manifest-serif.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:100%;font-display:swap;src:url(/assets/fonts/archivo-basic2.woff2) format('woff2');unicode-range:U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193}
-:root{--bg:#060607;--panel:#0d0d0f;--panel2:#141417;--line:#252428;--line2:#3d3a35;--chrome:#f3efe7;--steel:#b6b0a6;--muted:#8f897f;--gold:#d9b978;--gold2:#f1e1b4;--gold3:#a07a3c;--hair:rgba(217,185,120,.4);--wash:rgba(217,185,120,.07);--live:#e62b4c;--vip:#dfc286;--vip-ink:#161005;--ok:#93d7a9;--warn:#ecbb66;--foil:linear-gradient(180deg,#f8ebc6 0%,#dfc286 43%,#eed9a6 50%,#b18b4c 100%);--foil-b:linear-gradient(180deg,#f2e1b3,#dcbe7e 52%,#c9a567);--r:4px;--r-sm:3px;--key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' fill='none' stroke='%23d9b978'%3E%3Cpath d='M.5 10V.5h9v6h-3v-3h-3v6h9'/%3E%3C/svg%3E");--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23000' stroke-width='1.05'%3E%3Cdefs%3E%3Cg id='a'%3E%3Cpath d='M100 19.57L100 8.34A91.66 91.66 0 0 1 111.96 9.13L110.99 16.55A84.17 84.17 0 0 0 107.34 16.15L107.66 12.42A87.91 87.91 0 0 0 103.83 12.17L103.51 19.65A80.43 80.43 0 0 1 113.97 20.8'/%3E%3C/g%3E %3Cg id='b'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(10 100 100)'/%3E%3Cuse href='%23a' transform='rotate(20 100 100)'/%3E%3C/g%3E%3Cg id='c'%3E%3Cuse href='%23b'/%3E%3Cuse href='%23b' transform='rotate(30 100 100)'/%3E%3Cuse href='%23b' transform='rotate(60 100 100)'/%3E%3Cuse href='%23b' transform='rotate(90 100 100)'/%3E%3C/g%3E%3C/defs%3E %3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='rotate(120 100 100)'/%3E%3Cuse href='%23c' transform='rotate(240 100 100)'/%3E%3Ccircle cx='100' cy='100' r='97.5' stroke-width='.7'/%3E%3Ccircle cx='100' cy='100' r='94.8' stroke-width='.9'/%3E%3Ccircle cx='100' cy='100' r='77.28' stroke-width='.9'/%3E%3C/svg%3E");--drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23d9b978' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");--display:'Manifest Serif',Didot,'Bodoni 72',Georgia,serif;--body:'Archivo','Helvetica Neue',Arial,sans-serif;color-scheme:dark}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-html, body { margin: 0; background: var(--bg); color: var(--chrome); font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
-a { color: var(--chrome); }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: .98; margin: 0; text-wrap: balance; }
-p { text-wrap: pretty; margin: 0; }
-:focus-visible { outline: 2px solid var(--chrome); outline-offset: 3px; }
-.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(6,6,7,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand img { height: 30px; width: auto; display: block; }
-.brand b { font: 400 14px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-left: 10px; border-left: 1px solid var(--line2); }
-.grow { flex: 1; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); font: 700 15px/1.2 var(--body); text-decoration: none; cursor: pointer; }
-.btn:hover { border-color: var(--steel); }
-.btn.pri { background: linear-gradient(180deg, #f4f6f8, #b9c0c8); color: #07080a; border-color: transparent; }
-.btn.sm { min-height: 44px; padding: 7px 14px; font-size: 14px; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
-.hero { text-align: center; padding: 42px 0 10px; }
-.kick { display: inline-block; padding: 5px 12px; border-radius: 2px; border: 1px solid var(--line2); color: var(--steel); font: 600 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; }
-.hero h1 { font-size: clamp(46px, 12vw, 92px); margin-top: 14px; background: linear-gradient(180deg, #fff 0%, #c9cfd6 55%, #8b939c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lead { color: var(--steel); max-width: 620px; margin: 16px auto 0; font-size: 17px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
-.jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 2px 4px; }
-.jump a:first-child { margin-left: auto; } .jump a:last-child { margin-right: auto; }   /* centred when they fit; when they don't, the row starts at the first link instead of cutting it off */
-.jump::-webkit-scrollbar { display: none; }
-.jump a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--steel); text-decoration: none; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-sm); }
-.jump a:hover { color: var(--chrome); border-color: var(--line2); }
-.vid { margin: 26px auto 0; max-width: 900px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line2); background: #000; aspect-ratio: 16/9; box-shadow: 0 30px 80px rgba(120,60,200,.18); }
-.vid video { width: 100%; height: 100%; display: block; object-fit: cover; }
-.cap { color: var(--muted); font-size: 13px; margin-top: 10px; text-align: center; }
-section.sec { padding: 64px 0 0; }
-.sh { margin-bottom: 22px; }
-.sh h2 { font-size: clamp(34px, 7vw, 54px); }
-.sh p { color: var(--steel); margin-top: 8px; max-width: 640px; }
-.steps { display: grid; gap: 12px; counter-reset: s; }
-.step { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); }
-.step .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 400 22px/1 var(--display); background: var(--panel2); border: 1px solid var(--line2); }
-.step h3 { font-size: 24px; }
-.step p { color: var(--steel); margin-top: 6px; }
-.step a.more { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 14.5px; }
-.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.card { padding: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); }
-.card .ic { font-size: 26px; }
-.card h3 { font-size: 23px; margin-top: 8px; }
-.card p { color: var(--steel); margin-top: 6px; font-size: 15px; }
-.stages { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-.stage { padding: 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); position: relative; overflow: hidden; }
-.stage::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
-.stage b { display: block; font: 400 21px/1 var(--display); text-transform: uppercase; margin-top: 4px; }
-.stage small { display: block; color: var(--steel); margin-top: 6px; font-size: 13.5px; line-height: 1.4; }
-.stage.new { border-color: #6b4bb0; }
-.stage .tag { position: absolute; top: 12px; right: 12px; font: 600 10.5px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #e2c8ff; background: #2c1a4a; padding: 4px 7px; border-radius: 2px; }
-.need { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 0; padding: 0; list-style: none; }
-.need li { display: flex; gap: 10px; align-items: flex-start; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--steel); font-size: 15px; }
-.need li b { color: var(--chrome); }
-details { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); margin-bottom: 8px; }
-summary { cursor: pointer; padding: 16px 18px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--steel); font-size: 20px; line-height: 1; }
-details[open] summary::after { content: "–"; }
-details p { padding: 0 18px 16px; color: var(--steel); }
-.cta { margin: 64px 0 0; padding: 34px 20px; text-align: center; border-radius: var(--r); border: 1px solid var(--line2); background: radial-gradient(120% 140% at 50% 0%, #1c1f25 0%, #0b0c0f 60%); }
-.cta h2 { font-size: clamp(34px, 7vw, 56px); }
-.cta p { color: var(--steel); margin: 10px auto 0; max-width: 520px; }
-footer { color: var(--muted); font-size: 13.5px; text-align: center; padding: 40px 18px calc(40px + env(safe-area-inset-bottom)); }
-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--steel); }   /* 44 px tap rows */
-@media (max-width: 560px) { .hero { padding-top: 28px; } .step { grid-template-columns: 1fr; gap: 10px; } .lead { font-size: 16px; } .brand b { display: none; } }
-
-:root { --g: linear-gradient(90deg, var(--gold), #fff1c2 42%, #c9cfd6 68%, var(--gold)); }   /* the creator sheen: gold into silver, the brand's two metals */
-.kick.cr { border-color: transparent; background: linear-gradient(#0b0c0f, #0b0c0f) padding-box, var(--g) border-box; border: 1px solid transparent; color: #f6e3ad; }
-.hero h1.cr { background: linear-gradient(180deg, #fff 0%, #f6e7bd 42%, #c9a44a 58%, #fff3c4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.btn.grad { background: var(--g); color: #08060c; border-color: transparent; }
-.vid.cr { box-shadow: 0 30px 90px rgba(217,185,120,.14), 0 10px 50px rgba(201,207,214,.10); }
-.fmt { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.fmt .card { position: relative; overflow: hidden; }
-.fmt .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--g); }
-.fmt .card .lbl { display: inline-block; margin-top: 10px; font: 600 11px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-.rooms { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.room { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line2); background: var(--panel); display: flex; flex-direction: column; }
-.room img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
-.room .rb { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.room h3 { font-size: 24px; }
-.room p { color: var(--steel); font-size: 14.5px; }
-.room a { margin-top: auto; align-self: flex-start; font-weight: 700; font-size: 14.5px; text-decoration: none; padding-top: 6px; }
-.room.s { --rc: #ffb36b; } .room.v { --rc: #ff5fa8; } .room.u { --rc: #ffc75a; }
-.room h3 { color: var(--rc); }
-.vs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.vs .card ul { margin: 10px 0 0; padding-left: 18px; color: var(--steel); font-size: 15px; }
-.vs .card li + li { margin-top: 4px; }
-.vs .card.me { background: linear-gradient(#0e0f12, #0e0f12) padding-box, var(--g) border-box; border: 1px solid transparent; }
-.tipbox { margin-top: 14px; padding: 14px 16px; border-radius: var(--r); border: 1px dashed var(--line2); color: var(--steel); font-size: 14.5px; }
-.tipbox code { color: var(--chrome); background: #16181c; padding: 2px 6px; border-radius: 6px; font-size: 13.5px; }
-.cta.cr { background: radial-gradient(120% 140% at 50% 0%, #221c10 0%, #0b0c0f 62%); border-color: #3a3222; }
-/* 44 px tap targets: the logo and every arrow link */
-.brand { min-height: 44px; }
-a.more, .room a { display: inline-flex !important; align-items: center; min-height: 44px; }
-.room a { padding-top: 0; }
-
-/* the live site's look (livesite/app.css), for this page on its own */
-html{font-synthesis-weight:none}
-h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.035em;line-height:1.08;-webkit-text-stroke:.011em currentColor;text-wrap:balance}
-.i{display:inline-block;width:1.25em;height:1.25em;flex:none;margin-right:.45em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.btn>.i,.ic>.i{margin-right:0}
-.key{height:18px;border:solid var(--hair);border-width:1px 0;background:var(--key) 50% 50%/12px 10px repeat-x;opacity:.85}
-.top .brand b,.brand b{font:600 11px/1.5 var(--body);letter-spacing:.24em;color:var(--gold)}
-.top .btn{min-height:44px;border-color:transparent;background:none;color:var(--steel);white-space:nowrap}
-.kick,.kick.cr{display:inline-block;padding:0;border:0;background:none;font:600 11.5px/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.hero h1,.hero h1.cr{font-weight:400;line-height:1.06;background:var(--foil) 0 0/100% 1.06em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
-.btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.022);font-weight:600}
-.btn:hover{border-color:var(--hair);background:var(--wash)}
-.btn.primary,.btn.pri,.btn.grad{background:var(--foil-b);border-color:#d2b171;color:var(--vip-ink);font-weight:700}
-.btn.primary:hover,.btn.pri:hover,.btn.grad:hover{background:linear-gradient(180deg,#f8eac4,#e4c98d 52%,#d2b074)}
-::selection{background:var(--gold);color:var(--vip-ink)}
-.top{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.hero{margin:0 -18px;padding:0 18px 10px;background:radial-gradient(700px 420px at 50% 0,rgba(217,185,120,.12),transparent 70%)}
-.hero .key{margin:16px 0 34px}
-.hero h1{font-size:clamp(42px,12vw,88px);margin-top:14px}
-.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:26px;padding:0;border-top:1px solid var(--line);overflow:visible;text-align:left}
-.jump a,.jump a:first-child,.jump a:last-child{display:flex;margin:0;min-height:46px;padding:0 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:14px;font-weight:600}
-.jump a:hover{color:var(--gold2)}
-@media(min-width:760px){.jump{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
-.vid,.vid.cr{border-radius:var(--r);box-shadow:none}
-section.sec{padding-top:54px}
-.sh h2{display:flex;align-items:center;gap:16px;font-size:clamp(28px,7vw,46px)}
-.sh h2::after{content:'';flex:1;height:1px;background:var(--line)}
-/* steps, as a program: serif numerals and hairlines */
-.steps{gap:0;border-top:1px solid var(--line)}
-.step{grid-template-columns:46px 1fr;gap:12px;padding:20px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
-.step .n{width:auto;height:auto;border:0;background:none;place-items:start center;font:400 36px/1 var(--display);color:var(--gold)}
-.step h3{font-size:22px}
-@media(max-width:560px){.step{grid-template-columns:38px 1fr;gap:12px}.brand b{display:block}}
-.card,.stage,.need li,details,.room{border-color:var(--line);border-radius:var(--r);background:linear-gradient(180deg,rgba(255,255,255,.018),transparent 140px),var(--panel)}
-.card .ic{font-size:0}.card .ic .i{width:30px;height:30px;color:var(--gold);stroke-width:1.2}
-.card h3{font-size:21px}.card h3 .i{width:.95em;height:.95em;color:var(--gold);vertical-align:-.12em}
-.sh h3 .i{width:.9em;height:.9em;color:var(--gold);vertical-align:-.1em}
-.need li>span:first-child .i{width:24px;height:24px;margin:0;color:var(--gold);stroke-width:1.3}
-.stage::before{height:2px}.stage b{font-weight:400;font-size:19px;letter-spacing:.035em}
-.stage.new{border-color:var(--hair)}.stage .tag{color:var(--gold2);background:none;border:1px solid var(--hair);border-radius:2px;font-weight:600}
-summary{align-items:center;font-weight:600}summary::after{content:'';flex:none;width:12px;height:8px;background:var(--drop) center/contain no-repeat;transition:transform .2s}details[open] summary::after{content:'';transform:rotate(180deg)}
-.cta,.cta.cr{padding:0 20px 40px;border:1px solid var(--line2);border-radius:var(--r);background:radial-gradient(600px 280px at 50% 0,rgba(217,185,120,.12),transparent 70%),var(--panel);overflow:hidden}
-.cta .key{margin:0 -20px 36px;border-top:0}
-.cta h2{font-size:clamp(34px,9vw,58px);background:var(--foil) 0 0/100% 1.08em;background-size:100% 1lh;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
-b{font-weight:600}
-.hero h1.cr{font-size:clamp(34px,10.2vw,84px)}
-.room img{height:auto}
-.fmt .card::before{display:none}.fmt .card .lbl{font-weight:600;color:var(--gold)}
-.room.s,.room.v,.room.u{--rc:var(--gold2)}.vs .card.me{border:1px solid var(--hair);background:var(--wash)}
-.tipbox{border:1px solid var(--line);border-radius:var(--r)}.tipbox .i{color:var(--gold)}
-/* the ad: its own play button sits under the screen in the picture, and nothing downloads until it's tapped */
-.vid{position:relative}
-.playb{position:absolute;left:50%;bottom:clamp(8px,3.2%,26px);width:clamp(48px,8vw,68px);aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center;padding:0;border:1px solid var(--gold);border-radius:50%;background:rgba(6,6,7,.78);color:var(--gold2);cursor:pointer;transition:background .2s,border-color .2s}
-.playb[hidden]{display:none}
-.playb:hover,.playb:focus-visible{background:rgba(217,185,120,.22);border-color:var(--gold2)}
-.playb .i{width:46%;height:46%;margin:0 0 0 6%;fill:currentColor;stroke-width:1}
+#demo img { aspect-ratio: 1/.92; object-position: 50% 42%; } @media (min-width: 700px) { #demo img { aspect-ratio: 16/8; object-position: 50% 44%; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="https://manifesttexaslive.com"><img src="https://manifesttexas.com/livesite/manifest-gold.png" width="69" height="30" alt="Manifest"><b>Live</b></a>
-  <div class="grow"></div>
-  <a class="btn sm" href="https://manifesttexaslive.com/vr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg>VR venue</a>
-</header>
+<!--shell at=creators dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='wrap'>
+  <div class='pt'><h1>Film the show</h1>
+    <p>Go live from the crowd on your phone, and fans at home can switch to your camera. There’s no app to install.</p>
+    <div class='i-go'><a class='btn primary' href='/start'>Start a channel</a></div>
+    <p class='i-fine'>Free to start. Tell us what you make, and Manifest answers, usually within a day or two.</p></div>
 
-<main class="wrap">
-<section class="hero">
-  <div class="key" aria-hidden="true"></div>
-  <span class="kick cr">For content creators</span>
-  <h1 class="cr">Make the show<br>your content</h1>
-  <p class="lead">Artists play the set. Creators make it travel. Film a Manifest show from the crowd, host a listening party in the VR venue, or run your own channel, and your fans follow you onto the watch page, the app and the VR venue.</p>
-  <div class="row">
-    <a class="btn grad" href="https://manifesttexaslive.com/studio?apply=1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="12.7" height="11" rx="1.5"/><path d="m15.5 10.8 5.7-3.3v9l-5.7-3.3"/></svg>Apply as a creator</a>
-    <a class="btn" href="#demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg>Watch the video</a>
-  </div>
-  <nav class="jump" aria-label="On this page">
-    <a href="#formats">Ways to create</a><a href="#rooms">Listening rooms</a><a href="#steps">How it works</a><a href="#vs">Creator or artist?</a><a href="#need">What you need</a><a href="#faq">Questions</a>
-  </nav>
-</section>
+  <figure class='i-pic' id='demo'><img src='/assets/img/room/club.webp' alt='A stage and its big screen, seen from the middle of the crowd' decoding='async' fetchpriority='high'></figure>
 
-<div id="demo" class="vid cr">
-  <video controls playsinline preload="none" poster="https://manifesttexas.com/assets/img/ad/your-stream-here-v1.webp" aria-label="The Manifest Live ad: the screens in the VR venues say your stream here, your DJ set here, your live band here">
-    <source src="https://manifesttexas.com/assets/video/your-stream-here-v2.mp4" type="video/mp4">
-  </video>
-  <button class="playb" type="button" aria-label="Play the video" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15l12-7.5z"/></svg></button>
-</div>
-<p class="cap">Filmed inside our VR venues. Sound on: the drop lands at 0:31.</p>
+  <section class='sx' id='formats'><div class='sech'><h2>What you can make</h2></div>
+    <div class='lrows'>
+      <div><b>A creator cam</b><span>Film a show from the crowd. Fans who buy a ticket through your link count as yours.</span></div>
+      <div><b>A listening party</b><span>Play a new record in a VR room, with your fans on the couches around you.</span></div>
+      <div><b>A channel of your own</b><span>Interviews, podcasts, backstage. Go live any time, sell tickets and take tips.</span></div>
+      <div><b>Clips</b><span>Anyone with a ticket can clip the last 30 seconds and share it. Each clip leads back to the show.</span></div>
+    </div></section>
 
-<section class="sec" id="formats">
-  <div class="sh"><h2>Ways to create</h2><p>Pick the one that fits your style, or stack them on the same night.</p></div>
-  <div class="fmt">
-    <div class="card"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10.8 18.3h2.4"/></svg></div><h3>Creator cam</h3><p>Film a Manifest show from the crowd on your phone, no app needed. Fans watching at home can switch to your angle, and tickets bought through your fan link are credited to you.</p><span class="lbl">At the show</span></div>
-    <div class="card"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/></svg></div><h3>Listening parties</h3><p>Host a first listen, an album drop or a reaction stream inside one of the VR listening rooms. Fans sit on the couches, chat with you and lose it together on the drop.</p><span class="lbl">In the VR venue</span></div>
-    <div class="card"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M9 21h6"/></svg></div><h3>Your own channel</h3><p>Interviews, live podcasts, backstage vlogs, watch-alongs. Go live from your phone (the free Moblin app on iPhone) or OBS on your own channel page, with chat, tickets or free RSVPs, and a text alert for fans when you're on.</p><span class="lbl">Anytime</span></div>
-    <div class="card"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.3" cy="7" r="2.6"/><circle cx="6.3" cy="17" r="2.6"/><path d="M8.5 8.5 20 17.5M8.5 15.5 20 6.5"/></svg></div><h3>Clips that travel</h3><p>The best moments become clips you can post to TikTok, Reels and Shorts, each one pointing fans back to the next show.</p><span class="lbl">After the show</span></div>
-  </div>
-</section>
+  <section class='sx' id='need'><div class='sech'><h2 id='steps'>On the night</h2><a href='/guide#creators'>Creator cam guide</a></div>
+    <ol class='i-steps'>
+      <li><b>Get your link</b><p>Manifest sends you a private link for the show. It logs you in, so keep it to yourself.</p></li>
+      <li><b>Open it on your phone</b><p>Safari on iPhone, Chrome on Android. Tap <strong>This phone</strong>, then <strong>Turn on my camera</strong>. Talking? Plug in a mic first.</p></li>
+      <li><b>Go live</b><p>You see how many people are on your camera. Pick <strong>Music</strong> for the stage sound, <strong>Voice</strong> when you talk.</p></li>
+      <li><b>Share your fan link</b><p>Put it in your story. Your page counts the taps and the tickets it sells.</p></li>
+    </ol>
+    <p class='i-say'>You need good 5G or Wi-Fi. <b>This phone</b> is live only. To have your camera saved as a replay, pick <b>Moblin</b> on iPhone or <b>Larix</b> on Android.</p></section>
 
-<section class="sec" id="rooms">
-  <div class="sh"><h2>The listening rooms</h2><p>Three rooms in the VR venue built for playback, not a packed dance floor: couches, a bar, warm light and your stream on the screen. Fans walk in from a phone, a laptop or a Meta Quest.</p></div>
-  <div class="rooms">
-    <div class="room s"><img src="https://manifesttexas.com/assets/img/stages/studio-v1.webp" alt="The Studio listening room. Its screen says: Your studio session here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Studio</h3><p>Studio A for the playback: a big console with live meters, soffit monitors, an ON AIR light and producer couches. Made for first listens and album breakdowns.</p><a href="https://manifesttexaslive.com/vr?stage=studio">Walk in →</a></div></div>
-    <div class="room v"><img src="https://manifesttexas.com/assets/img/stages/vinyl-v1.webp" alt="The Vinyl Room: walls of record sleeves and a giant record. Its screen says: Your listening party here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Vinyl Room</h3><p>A giant record turning behind the screen, walls of sleeves, crates fans can dig through, listening stations and turntables on the deck.</p><a href="https://manifesttexaslive.com/vr?stage=vinyl">Walk in →</a></div></div>
-    <div class="room u"><img src="https://manifesttexas.com/assets/img/stages/under-v1.webp" alt="The Underground: a speakeasy with a piano and red curtains. Its screen says: Your acoustic night here" loading="lazy" width="1280" height="720"><div class="rb"><h3>The Underground</h3><p>A vintage speakeasy cocktail party: brick, chandeliers, velvet booths, a bottle wall behind the bar and a bandstand with a ribbon mic and a baby grand.</p><a href="https://manifesttexaslive.com/vr?stage=under">Walk in →</a></div></div>
-  </div>
-  <div class="tipbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/></svg>Hosting a listening party? Tell us which room when we set up your show, or add <code>?stage=studio</code>, <code>?stage=vinyl</code> or <code>?stage=under</code> to your VR link and everyone you send it to walks straight into that room.</div>
-</section>
+  <section class='sx' id='pay'><div class='sech'><h2>What you’re paid</h2><a href='/earn'>How you get paid</a></div>
+    <p class='i-say i-up'>On your own channel you keep <span id='keep'>80% of every ticket, tip and replay to start, and up to 90%</span> as you grow. For a creator cam, what you earn on the tickets you sell is agreed with Manifest before the show. Payouts go to US bank accounts for now.</p></section>
 
-<section class="sec" id="steps">
-  <div class="sh"><h2>How it works</h2><p>From your first application to your first payout.</p></div>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><div><h3>Apply</h3><p>Apply in the Studio and tell us what you make: your handle, your city and links to your best content. Manifest reviews new creators, usually within a day or two.</p><a class="more" href="https://manifesttexaslive.com/studio?apply=1">Apply in the Studio →</a></div></div>
-    <div class="step"><div class="n">2</div><div><h3>Get your link</h3><p>For a show, you get a private creator cam invite. For your own channel, you get a channel page and a stream key, the same setup artists use.</p></div></div>
-    <div class="step"><div class="n">3</div><div><h3>Set up your phone</h3><p>Open your invite in Safari on iPhone or Chrome on Android and tap <b>This phone</b>. Want a replay saved for fans? Pick Moblin on iPhone or Larix on Android instead.</p><a class="more" href="https://manifesttexas.com/live-guide#creators">Creator cam guide →</a></div></div>
-    <div class="step"><div class="n">4</div><div><h3>Go live</h3><p>Tap <b>Go live</b>. You'll see how many people are watching your angle. Pick <b>Music</b> to carry the stage sound or <b>Voice</b> when you're talking to the camera.</p></div></div>
-    <div class="step"><div class="n">5</div><div><h3>Share your fan link</h3><p>Post your fan link in your stories and bio. Every ticket bought through it is credited to you, and your followers land right in the show.</p></div></div>
-    <div class="step"><div class="n">6</div><div><h3>Get paid</h3><p>Your share is paid to your bank through Stripe on the terms you agree with Manifest. Set up payouts once in the Studio.</p></div></div>
-  </div>
-</section>
+  <section class='sx' id='rooms'><div class='sech'><h2>Rooms to listen in</h2><a href='/artists#stages'>All twelve</a></div>
+    <p class='i-say i-up'>Couches, a bar, warm light, and your stream on the screen. Copy a room’s link, and everyone you send it to walks straight in.</p>
+    <div class='slide i-rooms'>
+      <div><a class='i-rm' href='/vr?stage=vinyl'><img src='/assets/img/room/vinyl.webp' alt='' loading='lazy' decoding='async'><span><b>The Vinyl Room</b><small>A giant record, and crates to dig through</small></span></a><div class='i-links'><button type='button' data-room='vinyl'>Copy link</button></div></div>
+      <div><a class='i-rm' href='/vr?stage=studio'><img src='/assets/img/room/studio.webp' alt='' loading='lazy' decoding='async'><span><b>The Studio</b><small>The console, big monitors and producer couches</small></span></a><div class='i-links'><button type='button' data-room='studio'>Copy link</button></div></div>
+      <div><a class='i-rm' href='/vr?stage=under'><img src='/assets/img/room/under.webp' alt='' loading='lazy' decoding='async'><span><b>The Underground</b><small>A speakeasy, with velvet booths and a baby grand</small></span></a><div class='i-links'><button type='button' data-room='under'>Copy link</button></div></div>
+    </div></section>
 
-<section class="sec" id="vs">
-  <div class="sh"><h2>Creator or artist?</h2><p>Different jobs, same night. Here's who does what.</p></div>
-  <div class="vs">
-    <div class="card me"><h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="12.7" height="11" rx="1.5"/><path d="m15.5 10.8 5.7-3.3v9l-5.7-3.3"/></svg>Creators</h3><ul><li>Film the show from your angle</li><li>Host listening parties and talk over the playback</li><li>Run interviews, podcasts and vlogs on your channel</li><li>Turn the night into clips and grow your following</li></ul></div>
-    <div class="card"><h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/></svg>Artists &amp; DJs</h3><ul><li>Play the set that goes up on the LED wall</li><li>Sell the virtual tickets for the show</li><li>Send shoutouts to the crowd from the stage</li><li>Premiere music in a listening room</li></ul><a class="more" style="display:inline-block;margin-top:12px;font-weight:700" href="https://manifesttexas.com/artists">How it works for artists →</a></div>
-  </div>
-</section>
-
-<section class="sec" id="need">
-  <div class="sh"><h2>What you need</h2><p>Most creators start with just a phone.</p></div>
-  <ul class="need">
-    <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10.8 18.3h2.4"/></svg></span><span><b>Your phone</b>: Safari on iPhone or Chrome on Android, nothing to install for a creator cam</span></li>
-    <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M9 21h6"/></svg></span><span><b>A mic</b> if you're talking to camera. Plug it in before you start</span></li>
-    <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5v3M8 7v10M12 4v16M16 7v10M20 10.5v3"/></svg></span><span><b>A strong signal</b>: good 5G or Wi-Fi. If it says Weak, switch Picture to Data saver</span></li>
-    <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16.5V20"/></svg></span><span><b>OBS</b> (free) on a laptop if you're running your own channel with overlays</span></li>
-  </ul>
-  <div class="row" style="justify-content:flex-start"><a class="btn" href="https://manifesttexas.com/live-guide#creators"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 3h6v3.2H9zM8.5 11h7M8.5 15h4.5"/></svg>Creator cam guide</a><a class="btn" href="https://manifesttexas.com/assets/docs/manifest-texas-live-creator-cam-guide-2026-12.pdf" download="Manifest-Live-Creator-Cam-Guide.pdf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M6 13.5l6 6 6-6"/></svg>Guide as a PDF</a><a class="btn" href="https://manifesttexaslive.com/sample"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>See creator cams in a sample show</a></div>
-</section>
-
-<section class="sec" id="faq">
-  <div class="sh"><h2>Questions</h2></div>
-  <details><summary>Do I have to be a musician?</summary><p>No. Creators film, host and talk. The artists play the music. If you make content people want to watch, there's a format for you.</p></details>
-  <details><summary>What can I stream?</summary><p>Your own content, and music you have the rights to play. At a Manifest show, fans hear the stage sound under your cam and your mic adds the crowd around you.</p></details>
-  <details><summary>How do I host a listening party in a room?</summary><p>Tell us which room when we set up your show, or add <code>?stage=studio</code>, <code>?stage=vinyl</code> or <code>?stage=under</code> to your VR link. Your stream plays on the room's screen while fans sit, chat and react.</p></details>
-  <details><summary>Do my followers need a VR headset?</summary><p>No. The VR venue runs on any phone or computer. A Meta Quest makes it fully immersive, but it's optional.</p></details>
-  <details><summary>How do I get paid?</summary><p>Tickets bought through your fan link are credited to you, and your share goes to your bank through Stripe on the terms you agree with Manifest.</p></details>
-</section>
-
-<section class="cta cr">
-  <div class="key" aria-hidden="true"></div>
-  <h2>Ready to create?</h2>
-  <p>Apply once, then bring your audience to the next show or your own listening party.</p>
-  <div class="row">
-    <a class="btn grad" href="https://manifesttexaslive.com/studio?apply=1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="12.7" height="11" rx="1.5"/><path d="m15.5 10.8 5.7-3.3v9l-5.7-3.3"/></svg>Apply as a creator</a>
-    <a class="btn" href="https://www.instagram.com/manifesttexas">DM @manifesttexas</a>
-  </div>
-</section>
+  <section class='sx' id='faq'><div class='sech'><h2>Questions</h2><a href='/artists#faq'>More questions</a></div>
+    <div class='i-folds'>
+      <details><summary>Do I have to be a musician?</summary><div class='i-in'><p>No. Creators film, host and talk. The artists play the music.</p></div></details>
+      <details id='vs'><summary>Creator or artist?</summary><div class='i-in'><p>Artists play the set, sell the tickets and send shoutouts from the stage. Creators film it, host it, talk over it and turn the night into clips. It’s the same kind of channel, so you can do both. <a href='/artists'>For artists</a></p></div></details>
+      <details><summary>What can I stream?</summary><div class='i-in'><p>Your own content, and music you have the rights to play. At a Manifest show, fans hear the stage sound under your camera, and your mic adds the crowd around you.</p></div></details>
+      <details><summary>Can I see one first?</summary><div class='i-in'><p>Yes. Switch cameras yourself in <a href='/sample#cams'>the sample show</a>, or read <a href='https://manifesttexas.com/assets/docs/manifest-live-creator-cam-guide-2026-12-v2.pdf' target='_blank' rel='noopener'>the creator cam guide as a PDF</a>.</p></div></details>
+    </div>
+    <div class='i-go'><a class='btn' href='/start'>Start a channel</a></div></section>
 </main>
-
-<footer>© Manifest · <a href="https://manifesttexas.com">manifesttexas.com</a> · <a href="https://manifesttexaslive.com">Manifest Live</a> · <a href="https://manifesttexaslive.com/vr">VR venue</a> · <a href="https://manifesttexas.com/artists">For artists</a> · <a href="https://manifesttexas.com/live-guide">Streaming guide</a></footer>
-<script>
-(() => {
-  const w = document.getElementById('demo'), v = w && w.querySelector('video'), b = w && w.querySelector('.playb'); if (!b) return;
-  const rest = () => { v.controls = false; b.hidden = false };
-  const play = () => { v.controls = true; b.hidden = true; const p = v.play(); if (p && p.catch) p.catch(() => { }) };
-  rest(); b.addEventListener('click', play); v.addEventListener('ended', () => { v.load(); rest() });
-  document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener('click', () => { if (!b.hidden) play() }));
-})();
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script type='module'>
+import { copy } from '/assets/common.js';
+document.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) copy('https://manifesttexaslive.com/vr?stage=' + b.dataset.room, 'Link copied. It opens in ' + b.closest('.i-rooms > div').querySelector('b').textContent + '.') });
+if (location.hash === '#vs') document.querySelector('#vs').open = true;
+// the share is set in the control room: today's numbers, the same call as How you get paid
+fetch('/api/pay?a=plan').then(r => r.ok ? r.json() : Promise.reject()).then(({ keep: k }) => { const p = v => +(+v).toFixed(1) + '%'; document.querySelector('#keep').textContent = `${p(k[0])} of every ticket, tip and replay to start, and up to ${p(k[2])}` }).catch(() => { });
 </script>
 </body>
 </html>

@@ -14,7 +14,7 @@ html body .top .title{font:400 18px/1.2 var(--serif);letter-spacing:.05em}
 @media(max-width:480px){html body .top .title{font-size:0}}   /* no room for a name up here on a phone; the place button under it says where you are */
 @media(max-width:374px){html body .top .brand b{display:none}}
 html body .pill{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--gold2);font-weight:600;letter-spacing:.12em}
-html body .pill.live{background:#e62b4c;border-color:#e62b4c;color:#fff}
+html body .pill.live{background:#e62b4c;border-color:#e62b4c;color:#fff;text-transform:uppercase;letter-spacing:.08em}
 html body .pill.count{display:inline-flex;align-items:center;gap:6px;color:var(--chrome);letter-spacing:.02em}
 html body .pill.count svg{width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html body .btn{border-radius:var(--r-sm);border-color:var(--line2);background:rgba(255,255,255,.03);color:var(--chrome);font-weight:600}

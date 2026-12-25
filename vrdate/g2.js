@@ -103,7 +103,7 @@ function buildVenue(){
  mesh(new T.CylinderGeometry(.16,.12,.24,16),lam(0xc9ccd3,{emissive:0x202024}),10.5,VIPT.top+.12,-7.9);
  for(const[dx,dz,c]of[[-.05,-.03,0x1c3a22],[.06,.04,0xe8f1ff]]){const b=makeBottle(c).g;b.position.set(10.5+dx,VIPT.top+.2,-7.9+dz);b.rotation.z=dx*2;scene.add(b)}
  sign(neon(['RESERVED','MANIFEST'],'#d4af37',{w:256,h:110,fs:[46,28]}),.36,.16,10.04,VIPT.top+.09,-7.0,-Math.PI/2);
- sign(neon(['VIP','BOTTLE SERVICE'],'#d4af37',{w:512,h:260,fs:[150,46],core:['#fff6d6','#c9ccd3']}),2.6,1.3,11.97,3.6,-7.2,-Math.PI/2);
+ sign(neon(['TABLES','BOTTLE SERVICE'],'#d4af37',{w:512,h:260,fs:[112,46],core:['#fff6d6','#c9ccd3']}),2.6,1.3,11.97,3.6,-7.2,-Math.PI/2);
  // trash cans
  for(const tr of TRASH){mesh(new T.CylinderGeometry(.24,.21,.72,16),lam(0x2b2d33),tr.x,.36,tr.z);mesh(new T.TorusGeometry(.235,.025,6,20),lam(0x45474f),tr.x,.72,tr.z).rotation.x=Math.PI/2;mesh(new T.CircleGeometry(.215,16),bas(0x050506),tr.x,.715,tr.z).rotation.x=-Math.PI/2;mesh(box(.2,.05,.01),bas(0x5e4c18),tr.x,.5,tr.z+.24)}
  // outside

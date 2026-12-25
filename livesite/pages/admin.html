@@ -3,15 +3,18 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
-<title>Control Room · Manifest Live</title>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<title>Control room · Manifest Live</title>
 <meta name='robots' content='noindex'>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' href='https://manifesttexas.com/assets/img/manifest-app-512.png'>
 <link rel='manifest' href='/manifest.webmanifest'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<link rel='stylesheet' href='/assets/desk.css'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <link rel='modulepreload' href='/assets/lessonplay.js'>
@@ -19,13 +22,13 @@
 <link rel='modulepreload' href='/assets/team.js'>
 <link rel='modulepreload' href='/assets/whep.js'>
 </head>
-<body>
-<header class='top'>
+<body class='stu'>
+<!--shell top=desk title='Control room' home=/admin-->
+<!--top--><header class='top'>
   <a class='brand' href='/admin'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Control room</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/guide'>Guide</a>
-  <button class='btn sm ghost hidden' id='logout'>Log out</button>
-</header>
+  <a class='go' href='/guide'>Guide</a>
+  <button type='button' class='go hidden' id='logout'>Log out</button>
+</header><!--/top-->
 <main id='app' class='adm'><div class='empty ld'>Loading…</div></main>
 <script type='module' src='/assets/admin.js?v=18b212895d'></script>
 <script type='module-later' src='/assets/schedule.js?v=0fa4f45187'></script>
@@ -35,15 +38,11 @@
 <script type='module-later' src='/assets/reports.js?v=d292a510e0'></script>
 <script type='module-later' src='/assets/creators.js?v=978b6e569c'></script>
 <script type='module-later' src='/assets/stagehost.js?v=6a956c0cc7'></script>
-<script type='module-later' src='/assets/djinvites.js?v=9acd3180bc'></script>
 <script type='module-later' src='/assets/keepcard.js?v=e9814df934'></script>
 <script type='module-later' src='/assets/venues.js?v=ff2d631682'></script>
 <script type='module' src='/assets/host2.js'></script>
 <script type='module-later' src='/assets/flags.js?v=994bee32fb'></script>
-<script type='module-later' src='/assets/setup2.js?v=f8dd6901e8'></script>
-<script type='module-later' src='/assets/tipfee.js?v=45f5587d7e'></script>
 <script type='module-later' src='/assets/recmail.js?v=9192d13810'></script>
-<script type='module-later' src='/assets/links.js?v=27f87313b8'></script>
 <script type='module-later' src='/assets/lessonhost.js?v=78029b2e64'></script>
 <script type='module-later' src='/assets/room.js?v=d03c1ae4a7'></script>
 <script type='module'>
@@ -56,5 +55,7 @@ const go = () => { if (started) return; started = true; obs.disconnect(); clearT
 const obs = new MutationObserver(go); obs.observe(app, { childList: true }); const t = setTimeout(go, 2500);
 if (!/Loading/.test(app.textContent)) setTimeout(go, 0);   // the main screen is already up
 </script>
+<!--dock-->
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 </body>
 </html>

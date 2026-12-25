@@ -1,140 +1,121 @@
-// An artist's public channel (/artist/handle, and the old /dj/handle): who they are, when they're live, their Spotify and
-// SoundCloud to play right here, and the follow button with how many follow them (follow.js).
+// A channel's own page (/artist/handle, and the old /dj/handle): the photo with the name over it, one gold button (Follow, or Watch now while they're live),
+// the next show, a few words about them, their music (nothing from Spotify or SoundCloud loads until it's tapped), their artists, and what's been.
 // A manager's or agent's sales link (?ref=CODE) is passed on to every show on the page, so the sale counts for them.
-import { $, api, esc, when, toast, busy, share, store, every, modal, priceOf } from './common.js';
+import { $, api, esc, share, store, every, modal, priceOf, soon, toCome } from './common.js';
+import { day, clock, both, showTime } from './time.js';
 import { ic } from './icons.js';
-import { followBtn, count, wireFollow } from './follow.js';
-import { joinBtn, wireJoin } from './member.js';
+import { followBtn, count, wireFollow, isFollowing } from './follow.js';
+import { joinRow, wireJoin } from './member.js';
 
 const handle = decodeURIComponent(location.pathname.split('/')[2] || '').toLowerCase();
 const ref = String(new URLSearchParams(location.search).get('ref') || '').toUpperCase();
 const refQ = /^[A-Z0-9]{4,10}$/.test(ref) ? '?ref=' + ref : '';
-const app = $('#app');
+const app = $('#app'), url = s => `/watch/${encodeURIComponent(s.slug)}${refQ}`, nameOf = s => s.title || s.artist, mine = s => !!store.get('mtl:pass:' + s.slug);
 
-function card(s) {
-  const tags = [
-    s.status === 'live' ? '<span class="pill live">Live</span>' : '',
-    s.status === 'live' && s.watching ? `<span class="pill count">\u{1F465} ${s.watching}</span>` : '',
-    s.status === 'ended' && s.replay ? '<span class="pill">Replay</span>' : '',
-    s.vip ? '<span class="pill vip">VIP</span>' : ''
-  ].join('');
-  return `<a class="showcard ${s.status === 'live' ? 'is-live' : ''}" href="/watch/${encodeURIComponent(s.slug)}${refQ}">
-    <div class="art" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(s.title || s.artist)}</div>`}<div class="tags">${tags}</div></div>
-    <div class="meta"><h3>${esc(s.title || s.artist)}</h3><p>${esc(when(s.startsAt))} · ${priceOf(s)}</p></div>
-  </a>`;
+/* ---------- shows: the next one large, the rest in a row that slides ---------- */
+const pic = (s, ph) => `<div class="art"${s.poster ? ` style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${ph || esc(nameOf(s))}</div>`}</div>`;
+const card = s => `<a class="showcard" href="${url(s)}" data-art>${pic(s)}<div class="meta"><h3>${esc(nameOf(s))}</h3><p>${esc(day(s.startsAt))}${s.status === 'ended' ? '' : ', ' + esc(clock(s.startsAt))}</p><p>${s.status === 'ended' ? s.replay ? 'Replay' : 'Ended' : mine(s) ? 'You have a ticket' : esc(priceOf(s))}</p></div></a>`;
+const words = s => mine(s) ? 'Open the show' : s.free ? 'Get a free ticket' : `Get a ticket, ${priceOf(s).replace('From ', 'from ')}`;
+function big(s) {   // the show that's on, or the next one
+  const live = s.status === 'live', home = both(s.startsAt), P = live ? [s.watching > 1 ? `${s.watching} watching` : 'On right now', mine(s) ? 'You have a ticket' : priceOf(s)] : [`${day(s.startsAt)}, ${clock(s.startsAt)}`, soon(s.startsAt) + (home ? `. That’s ${home}` : ''), mine(s) ? 'You have a ticket' : ''];
+  const t = showTime(s.startsAt).tile || {}, seal = `<b>${esc(t.big || '')}</b><span>${esc(String(t.top || '').replace(/^\S+\s/, ''))}</span>`;   // no flyer: the day, in the ring
+  return `<a class="f-next showcard" href="${url(s)}" data-art>${pic(s, seal)}<div class="meta"><h3>${esc(nameOf(s))}</h3>${P.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>${live ? '' : `<span class="btn">${esc(words(s))}</span>`}</a>`;
 }
 
-/* ---------- Listen: the artist's Spotify and SoundCloud, playable right on the page ----------
-   Short share links (spotify.link, on.soundcloud.com) can't be played inside a page, so those stay a button. */
-function spotifyPlayer(url, name) {
-  const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(artist|album|track|playlist|show|episode)\/([A-Za-z0-9]{10,40})/.exec(url || '');
-  if (!m) return '';
-  const tall = !(m[1] === 'track' || m[1] === 'episode');
-  return `<iframe class="player${tall ? ' tall' : ''}" title="${esc(name)} on Spotify" src="https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+/* ---------- music: Spotify and SoundCloud play right here, once they're tapped ----------
+   Short share links (spotify.link, on.soundcloud.com) can't be played inside a page, so those stay links. */
+function player(k, link, name) {
+  if (k === 'spotify') {
+    const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(artist|album|track|playlist|show|episode)\/([A-Za-z0-9]{10,40})/.exec(link || ''); if (!m) return null;
+    return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0`, tall: !/track|episode/.test(m[1]), title: `${name} on Spotify`, allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' };
+  }
+  let u; try { u = new URL(link) } catch { return null }
+  const p = u.pathname.split('/').filter(Boolean); if (!/^(www\.|m\.)?soundcloud\.com$/i.test(u.hostname) || !p.length) return null;
+  const one = p.length === 2 && !['sets', 'tracks', 'albums', 'popular-tracks', 'reposts', 'likes'].includes(p[1]);
+  return { src: 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/' + p.join('/')) + '&color=%23a07a3c&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false', tall: !one, title: `${name} on SoundCloud`, allow: 'autoplay' };
 }
-function soundcloudPlayer(url, name) {
-  let u; try { u = new URL(url) } catch { return '' }
-  if (!/^(www\.|m\.)?soundcloud\.com$/i.test(u.hostname)) return '';
-  const parts = u.pathname.split('/').filter(Boolean);
-  if (!parts.length) return '';
-  const one = parts.length === 2 && !['sets', 'tracks', 'albums', 'popular-tracks', 'reposts', 'likes'].includes(parts[1]);
-  const src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/' + parts.join('/')) +
-    '&color=%23e9edf1&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false';
-  return `<iframe class="player${one ? '' : ' tall'}" title="${esc(name)} on SoundCloud" src="${esc(src)}" loading="lazy" allow="autoplay"></iframe>`;
+const SITES = { spotify: 'Spotify', soundcloud: 'SoundCloud' }, plays = (L, name) => Object.keys(SITES).filter(k => player(k, L[k], name));
+const music = (L, name) => { const P = plays(L, name); return P.length ? `<div class="lrows f-music">${P.map(k => `<button type="button" data-play="${k}" data-u="${esc(L[k])}" data-n="${esc(name)}">${ic('play')}<b>${SITES[k]}</b><span>Play it here</span></button>`).join('')}</div>` : '' };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-play]'), p = b && player(b.dataset.play, b.dataset.u, b.dataset.n); if (!p) return;
+  const f = document.createElement('iframe'); Object.assign(f, { src: p.src, title: p.title, allow: p.allow, className: 'f-player ' + b.dataset.play + (p.tall ? ' tall' : '') }); b.replaceWith(f);
+});
+// everything that's a link and not a player, on one line. A link to somewhere people know is called by its name
+const KNOWN = { 'music.apple.com': 'Apple Music', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'music.youtube.com': 'YouTube Music', 'tiktok.com': 'TikTok', 'facebook.com': 'Facebook', 'x.com': 'X', 'twitter.com': 'X', 'twitch.tv': 'Twitch', 'bandcamp.com': 'Bandcamp', 'beatport.com': 'Beatport', 'mixcloud.com': 'Mixcloud', 'audiomack.com': 'Audiomack', 'tidal.com': 'Tidal', 'patreon.com': 'Patreon', 'linktr.ee': 'Linktree', 'spotify.link': 'Spotify', 'soundcloud.com': 'SoundCloud', 'open.spotify.com': 'Spotify' };
+const site = (u, or) => { try { const h = new URL(u).hostname.replace(/^(www|m|on)\./, ''); return KNOWN[h] || KNOWN[h.split('.').slice(-2).join('.')] || or } catch { return or } };
+function links(L, name) {
+  const P = plays(L, name), A = [L.instagram && ['https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram'], ...Object.keys(SITES).map(k => L[k] && !P.includes(k) && [L[k], SITES[k]]), L.listen && [L.listen, site(L.listen, 'Music')], L.other && [L.other, site(L.other, 'Website')]].filter(Boolean);
+  return A.length ? `<p class="f-links">${A.map(([h, t]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</p>` : '';
 }
-const css = document.createElement('style');
-css.textContent = `
-.chfol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 18px 0 14px; color: var(--steel); font-size: 15px; }
-#listen .players { display: grid; gap: 14px; }
-@media (min-width: 860px) { #listen .players.two { grid-template-columns: 1fr 1fr; align-items: start; } }
-#listen iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; }
-#listen iframe.player.tall { height: 352px; }
-`;
-document.head.appendChild(css);
 
-// The page is drawn once; every 45 seconds only the show lists are refreshed, so a song playing in Listen keeps playing.
-let drawn = false, added = null;
+// a bio pasted from somewhere else brings its line breaks along: a long line that stops mid-sentence runs on into the next one
+const flow = t => String(t).trim().split('\n').reduce((a, l) => { const p = a[a.length - 1]; if (p && l.trim() && p.length > 30 && !/[.!?:…]\s*$/.test(p)) a[a.length - 1] = p.trimEnd() + ' ' + l.trim(); else a.push(l); return a }, []).join('\n');
+
+/* ---------- the page ---------- */
+// It's drawn once; every 45 seconds only what's on and coming up is refreshed, so a song that's playing keeps playing.
+let D = null, on = null, next = null, added = null, was = '';
+const sec = (id, title, html, more = '') => `<section class="sx" id="${id}"><div class="wrap"><div class="sech"><h2>${title}</h2>${more}</div>${html}</div></section>`;
+// one gold button: Watch now while they're live, else Follow, and once you follow them, the ticket to their next show
+function gold() {
+  const f = isFollowing(D.handle), b = $('#upList .f-next .btn'); if (b && next) b.classList.toggle('primary', !on && f && !mine(next));
+  $('#djsoon').textContent = on || next ? '' : `Nothing on the calendar yet.${f ? '' : ' Follow to get an alert when they go live.'}`;
+}
+function buttons() {
+  $('#follow').innerHTML = `${on ? `<a class="btn primary" href="${url(on)}">Watch now</a>` : ''}${followBtn(D.handle, D.name, on ? 'q' : '')}<button type="button" class="btn sq" id="shareBtn" aria-label="Share ${esc(D.name)}">${ic('share')}</button>`;
+}
 // fresh: skip the few-second cache (right after Manifest books a show here); show: that new show, until the list has it
 async function load(fresh, show) {
   if (show) added = show;
   let r;
   try { r = await api(`/api/studio?a=dj&handle=${encodeURIComponent(handle)}${fresh ? '&t=' + Date.now() : ''}`) }
-  catch (e) { if (!drawn) app.innerHTML = `<div class="empty" style="margin:40px 0">${esc(e.message)} <a href="/">See all shows</a></div>`; return }
-  const d = r.dj, shows = r.shows;
-  const live = shows.filter(s => s.status === 'live');
+  catch (e) {
+    if (D || (app.dataset.gone && e.status !== 404)) return; const no = e.status === 404; delete app.dataset.wait; app.dataset.gone = 1;
+    app.innerHTML = `<div class="wrap"><section class="pt"><h1>${no ? 'Nobody here' : 'That didn’t load'}</h1><p>${no ? 'There’s no channel at this address. The link may be old, or spelled another way.' : esc(e.message)}</p></section><p class="i-go">${no ? '' : '<a class="btn primary" href="">Try again</a>'}<a class="btn${no ? ' primary' : ''}" href="/channels">All channels</a></p></div>`; return;
+  }
+  if (app.dataset.gone) return location.reload();   // it came through on a later try
+  const d = r.dj, shows = r.shows, t = s => Date.parse(s.startsAt) || 0;
   if (added && added.published !== false && !shows.some(s => s.id === added.id)) {
     const g = added.ga || {};
-    shows.push({ id: added.id, slug: added.slug, title: added.title, artist: added.artist, startsAt: added.startsAt, status: 'scheduled', poster: added.poster || '',
-      free: !(g.price > 0) && !g.nyp, ga: { price: g.price || 0, nyp: !!g.nyp }, vip: added.vip && added.vip.enabled ? added.vip : null });
+    shows.push({ id: added.id, slug: added.slug, title: added.title, artist: added.artist, startsAt: added.startsAt, status: 'scheduled', poster: added.poster || '', free: !(g.price > 0) && !g.nyp, ga: { price: g.price || 0, nyp: !!g.nyp }, vip: null });
   } else added = null;
-  const up = shows.filter(s => s.status === 'scheduled').sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  const past = shows.filter(s => s.status === 'ended').sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
-  if (!drawn) {
-    draw(d); drawn = true;
-    // signed in to the control room in this browser? then you can book this artist a show right here (fans never get this)
-    if (store.get('mtl:admin')) import('./djbook.js').then(m => m.mountBooking({ d, sec: $('#upSec'), reload: s => load(true, s) })).catch(() => { });
-  }
-  $('#djav').classList.toggle('live', live.length > 0);
-  $('#djlive').style.display = live.length ? '' : 'none';
-  $('#liveSec').innerHTML = live.length ? `<section class="section"><h2><span class="pill live">Live</span> Streaming now</h2><div class="shows">${live.map(card).join('')}</div></section>` : '';
-  $('#upList').innerHTML = up.map(card).join('') || `<div class="empty">No streams on the calendar. Follow ${esc(d.name)} to hear when they go live.</div>`;
-  $('#pastSec').innerHTML = past.length ? `<section class="section"><h2>Past streams</h2><div class="shows">${past.slice(0, 12).map(card).join('')}</div></section>` : '';
+  const live = shows.filter(s => s.status === 'live'), up = shows.filter(toCome).sort((a, b) => t(a) - t(b)), past = shows.filter(s => s.status === 'ended').sort((a, b) => t(b) - t(a)), first = !D, had = on && on.slug;
+  D = d; on = live[0] || null; next = up[0] || null;
+  if (first) draw(d);
+  if (first || had !== (on && on.slug)) { buttons(); $('#chh').classList.toggle('on', !!on); $('#djlive').hidden = !on }
+  const key = JSON.stringify([live, up, past, live.concat(up).map(mine)]); if (key === was) return; was = key;
+  $('#liveSec').innerHTML = on ? sec('nowSec', 'On now', live.map(big).join('')) : '';
+  $('#upSec').hidden = !next && !store.get('mtl:admin'); $('#upList').innerHTML = next ? big(next) : ''; $('.f-two').classList.toggle('one', $('#upSec').hidden || !$('#abouts').childElementCount);
+  $('#moreSec').innerHTML = up.length > 1 ? sec('alsoSec', 'Also coming up', `<div class="slide">${up.slice(1, 13).map(card).join('')}</div>`) : '';
+  $('#pastSec').innerHTML = past.length ? sec('beenSec', 'Past shows', `<div class="slide">${past.slice(0, 12).map(card).join('')}</div>`) : ''; gold();
+  // signed in to the control room in this browser? then you can book this artist a show right here (fans never get this)
+  if (first && store.get('mtl:admin')) import('./djbook.js').then(m => m.mountBooking({ d, sec: $('#upSec'), reload: s => load(true, s) })).catch(() => { });
 }
-
 function draw(d) {
-  document.title = `${d.name} · Manifest Live`;
-  const L = d.links || {};
-  const players = [spotifyPlayer(L.spotify, d.name), soundcloudPlayer(L.soundcloud, d.name)].filter(Boolean);
-  const btn = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
-  app.innerHTML = `
-  <section class="djhero">
-    <div class="avatar" id="djav" style="${d.avatar ? `background-image:url('${esc(d.avatar)}')` : ''}">${d.avatar ? '' : esc((d.name || '?')[0])}</div>
-    <div>
-      <span class="pill live" id="djlive" style="display:none">Live now</span>
-      <h1 style="font-size:clamp(36px,8vw,64px);margin-top:6px">${esc(d.name)}</h1>
-      <div class="steel">${d.level > 1 ? `<span class="lvtag">${ic('crown')}${d.level > 2 ? 'Headliner' : 'Support'}</span>` : ''}${esc([d.kind, d.city, d.genres].filter(Boolean).join(' · '))}</div>
-    </div>
-  </section>
-  <div class="chfol">${followBtn(d.handle, d.name)}${joinBtn(d)}${count(d.handle, d.followers)}</div>
-  ${d.bio ? `<p class="steel" style="white-space:pre-line;max-width:720px">${esc(d.bio)}</p>` : ''}
-  <div class="links">
-    ${L.instagram ? btn('https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram') : ''}
-    ${L.spotify ? btn(L.spotify, 'Spotify') : ''}
-    ${L.soundcloud ? btn(L.soundcloud, 'SoundCloud') : ''}
-    ${L.listen ? btn(L.listen, 'Listen') : ''}
-    ${L.other ? btn(L.other, 'Website') : ''}
-    <button class="btn sm" id="shareBtn">${ic('share')}Share</button>
-  </div>
-  <div id="liveSec"></div><div id="crewSec"></div>
-  <section class="section" id="upSec"><h2>Upcoming streams</h2><div class="shows" id="upList"></div></section>
-  ${players.length ? `<section class="section" id="listen"><h2>Listen</h2><div class="players${players.length > 1 ? ' two' : ''}">${players.join('')}</div></section>` : ''}
-  <div id="pastSec"></div>
-  <section class="section" id="follow"><div class="card" style="text-align:center"><h2 style="font-size:28px">Don't miss ${esc(d.name)}</h2>
-    <p class="steel" style="margin:6px auto 16px;max-width:420px">Follow and know when they go live.</p>${followBtn(d.handle, d.name)}</div></section>`;
-  if (d.crew) crew(d).catch(() => { });
-  $('#shareBtn').addEventListener('click', () => share(`${d.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(d.handle)}${refQ}`));
-  wireFollow(); wireJoin(d);
+  document.title = `${d.name} · Manifest Live`; const L = d.links || {}, name = d.name || '', av = $('#djav');
+  if (!$('b', av)) av.innerHTML = '<b></b>'; $('b', av).textContent = [...(name.trim() || '?')][0]; $('b', av).setAttribute('aria-hidden', 'true');
+  const im = $('img', av); if (d.avatar && !(im && im.getAttribute('src') === d.avatar)) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = d.avatar; i.onerror = () => { i.remove(); $('#chh').classList.add('nop') }; if (im) im.replaceWith(i); else av.append(i) } else if (!d.avatar && im) im.remove();
+  $('#chh').classList.toggle('nop', !d.avatar); $('#djn').textContent = name; $('#djn').classList.toggle('long', name.length > 18);
+  const who = d.kind && d.city ? `${d.kind} in ${d.city}` : d.kind || d.city || '', tags = [d.level > 2 ? '<b>Headliner</b>' : '', esc(d.genres)].filter(Boolean).join(', ');
+  $('#djf').innerHTML = `${who ? `<span>${esc(who)}</span>` : ''}<span>${tags ? `<i>${tags}</i>` : ''}${count(d.handle, d.followers)}</span>`;
+  const about = `${d.bio ? `<div class="f-bio"><p id="bio">${esc(flow(d.bio))}</p><button type="button" class="f-moreb" id="bioMore" aria-controls="bio" aria-expanded="false" hidden>More</button></div>` : ''}${links(L, name)}`, join = joinRow(d), mus = music(L, name);
+  $('#djb').innerHTML = `<div id="liveSec"></div><div class="wrap f-two"><section class="sx" id="upSec" hidden><div class="sech"><h2>Next show</h2></div><div id="upList"></div></section>
+    <div id="abouts">${about ? `<section class="sx" id="abSec"><div class="sech"><h2>About</h2></div>${about}</section>` : ''}${join ? `<div id="joinSec">${join}</div>` : ''}${mus ? `<section class="sx" id="listen"><div class="sech"><h2>Listen</h2></div>${mus}</section>` : ''}</div></div>
+    <div id="moreSec"></div><div id="crewSec"></div><div id="pastSec"></div>`;
+  delete app.dataset.wait;
+  const b = $('#bio'), m = $('#bioMore'); if (b) { const cut = () => { if (!b.classList.contains('all')) m.hidden = b.scrollHeight - b.clientHeight < 6 }; cut(); addEventListener('resize', cut); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cut); const all = b.textContent, short = all.replace(/\n+/g, '\n'); b.textContent = short; cut();
+    m.addEventListener('click', () => { const on = b.classList.toggle('all'); b.textContent = on ? all : short; m.textContent = on ? 'Less' : 'More'; m.setAttribute('aria-expanded', String(on)) }) }
+  document.addEventListener('mtl:follow', gold); wireFollow(); wireJoin(d); if (d.crew) crew(d).catch(() => { });
 }
+app.addEventListener('click', e => { if (e.target.closest('#shareBtn')) share(`${D.name} on Manifest Live`, `${location.origin}/artist/${encodeURIComponent(D.handle)}${refQ}`) });
+addEventListener('scroll', () => document.documentElement.classList.toggle('stuck', scrollY > 90), { passive: true });
 
-/* ---------- a collective's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */
+/* ---------- a crew's artists: everyone who set up their own page (lib/roster.js), with their music a tap away ---------- */
 async function crew(d) {
   const list = (await api(`/api/roster?a=list&handle=${encodeURIComponent(d.handle)}`)).artists || []; if (!list.length) return;
-  const c = document.createElement('style');
-  c.textContent = `
-#crewSec .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 44%), 1fr)); gap: 14px 12px; max-width: ${Math.min(6, list.length) * 230}px; }
-#crewSec .crew button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.crewpic { display: grid; place-items: center; aspect-ratio: 4/5; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel2) center 25%/cover; font: 400 64px/1 var(--display); color: var(--gold3); transition: border-color .2s; }
-#crewSec .crew button:hover .crewpic, #crewSec .crew button:focus-visible .crewpic { border-color: var(--gold); }
-#crewSec .crew b { display: block; margin-top: 10px; font: 400 23px/1.1 var(--display); letter-spacing: .02em; overflow-wrap: anywhere; } #crewSec .crew small { display: block; margin-top: 3px; color: var(--steel); font-size: 13.5px; }
-.crewsheet { clear: both; } .crewsheet .crewpic { width: min(100%, 280px); margin: 0 auto 16px; } .crewsheet h2, .crewsheet .role { text-align: center; } .crewsheet .role { color: var(--gold2); margin: 2px 0 12px; } .crewsheet p.bio { white-space: pre-line; color: var(--steel); } .crewsheet .links { justify-content: center; margin: 14px 0; } .crewsheet iframe.player { display: block; width: 100%; height: 166px; border: 0; border-radius: var(--r); background: #121212; margin-top: 12px; } .crewsheet iframe.player.tall { height: 352px; }`;
-  document.head.appendChild(c);
-  const pic = m => `<span class="crewpic" style="${m.photo ? `background-image:url('${esc(m.photo)}')` : ''}">${m.photo ? '' : esc(m.name[0] || '?')}</span>`;
-  $('#crewSec').innerHTML = `<section class="section"><h2>The artists</h2><div class="crew">${list.map(m => `<button type="button" data-m="${esc(m.slug)}" aria-haspopup="dialog">${pic(m)}<b>${esc(m.name)}</b>${m.role ? `<small>${esc(m.role)}</small>` : ''}</button>`).join('')}</div></section>`;
-  const open = m => {
-    const L = m.links || {}, b = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`, url = `${location.origin}/artist/${encodeURIComponent(d.handle)}#${m.slug}`;
-    modal(`<div class="crewsheet">${pic(m)}<h2>${esc(m.name)}</h2><p class="role">${esc([m.role, d.name].filter(Boolean).join(' · '))}</p>${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}
-      <div class="links">${L.instagram ? b('https://instagram.com/' + encodeURIComponent(L.instagram), 'Instagram') : ''}${L.spotify ? b(L.spotify, 'Spotify') : ''}${L.soundcloud ? b(L.soundcloud, 'SoundCloud') : ''}<button type="button" class="btn sm" data-sh>${ic('share')}Share</button></div>${spotifyPlayer(L.spotify, m.name)}${soundcloudPlayer(L.soundcloud, m.name)}</div>`, { onOpen: sh => sh.querySelector('[data-sh]').addEventListener('click', () => share(`${m.name} · ${d.name}`, url)) });
-  };
+  const face = m => `<div class="art"><b aria-hidden="true">${esc([...(m.name || '?')][0])}</b>${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" decoding="async">` : ''}</div>`;
+  $('#crewSec').innerHTML = sec('artSec', 'The artists', `<div class="f-wall">${list.map(m => `<div class="f-face"><button type="button" class="f-tap" data-m="${esc(m.slug)}" aria-haspopup="dialog">${face(m)}<h3>${esc(m.name)}</h3>${m.role ? `<p>${esc(m.role)}</p>` : ''}</button></div>`).join('')}</div>`);
+  const open = m => modal(`<div class="f-who">${m.photo ? face(m) : ''}<h3>${esc(m.name)}</h3>${m.role ? `<p class="steel">${esc(m.role)}</p>` : ''}${m.bio ? `<p class="f-whob">${esc(m.bio)}</p>` : ''}${links(m.links || {}, m.name)}${music(m.links || {}, m.name)}<button type="button" class="btn block" data-sh>${ic('share')}Share</button></div>`,
+    { onOpen: sh => sh.querySelector('[data-sh]').addEventListener('click', () => share(`${m.name}, ${d.name}`, `${location.origin}/artist/${encodeURIComponent(d.handle)}#${m.slug}`)) });
   $('#crewSec').addEventListener('click', e => { const b = e.target.closest('[data-m]'), m = b && list.find(x => x.slug === b.dataset.m); if (m) open(m) });
   const deep = list.find(m => '#' + m.slug === decodeURIComponent(location.hash)); if (deep) open(deep);
 }

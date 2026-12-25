@@ -1,10 +1,10 @@
-// Booking calendar for DJ Studio (/studio) and the control room (/admin).
-// Adds a Calendar tab (a month of streams, soundchecks and open prime-time nights, tap a time to book it), an Up next
-// list with Join buttons on the streams page, set times in the Schedule a stream form, and phone calendar alerts.
-// Runs next to admin.js and schedule.js and watches the page the way schedule.js does, so neither file changes.
-// Streams still save through /api/admin, soundchecks through /api/schedule; calendar files come from /api/calendar.
-import { $, $$, api, esc, toast, copy, store, billing } from './common.js';
+// The Calendar screen of the control room and the studio: a month of shows, soundchecks and open prime-time nights. Tap a day to see it, tap a time to
+// book it. It also turns the lineup box on the show form into rows with set times, and gives the link that puts every booking on a phone's calendar.
+// It draws itself when #cal is open, next to the menu admin.js draws. Everything here is Texas time: these are Manifest's nights.
+// Shows save through /api/admin, soundchecks through /api/schedule; calendar files come from /api/calendar.
+import { $, $$, api, esc, copy, store, billing } from './common.js';
 import { ic } from './icons.js';
+import { showMenu, DOTS } from './sheets.js';
 
 const DJ = location.pathname.startsWith('/studio');
 const TK = DJ ? 'mtl:dj' : 'mtl:admin';
@@ -29,11 +29,10 @@ function txToMs(local) {
 }
 const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * DAY).toISOString().slice(0, 10);
 const dowOf = ymd => new Date(ymd + 'T12:00:00Z').getUTCDay();
-const clock = ms => new Intl.DateTimeFormat('en-US', { timeZone: TXZ, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+const clock = ms => new Intl.DateTimeFormat('en-US', { timeZone: TXZ, hour: 'numeric', minute: '2-digit' }).format(new Date(ms)).replace(':00', '');
 const dayLong = ymd => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(ymd + 'T12:00:00Z'));
-const dayShort = ymd => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(ymd + 'T12:00:00Z'));
 const monthName = (y, m) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m, 15)));
-const hm12 = hm => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}` };
+const hm12 = hm => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}` };   // how a set time is saved, and read by lineup.js
 const ymdOf = ms => msToTx(ms).slice(0, 10);
 const today = () => ymdOf(Date.now());
 function rel(ms) {
@@ -75,7 +74,7 @@ let D = null, loading = null;
 function norm(s, sc) {
   const st = Date.parse(s.startsAt || '') || txToMs(s.startsLocal || '');
   const o = {
-    id: s.id, slug: s.slug || '', name: billing(s)[0] || 'Stream', title: billing(s)[1],
+    raw: s, id: s.id, name: s.practice ? 'Practice session' : (DJ || s.owner ? s.title || s.artist : billing(s)[0]) || 'Show', title: DJ || s.practice ? '' : s.owner ? '' : billing(s)[1],
     dj: s.owner ? (s.djName || '') : '', status: s.status || 'scheduled', hidden: s.published === false,
     venue: [s.venue, s.city].filter(Boolean).join(', '), lineup: Array.isArray(s.lineup) ? s.lineup : [], startMs: isFinite(st) ? st : 0
   };
@@ -128,186 +127,62 @@ function openSlots(d, ymd) {
 const isNow = e => Date.now() >= e.ms - 5 * MIN && Date.now() <= e.end + 10 * MIN;
 const isLive = e => e.k === 'show' && (e.s.status === 'live' || (e.s.status !== 'ended' && Date.now() >= e.ms && Date.now() <= e.end));
 
-/* ---------- styles ---------- */
-{
-  const st = document.createElement('style');
-  st.textContent = `
-body.calmode #app > :not(.navtabs):not(#calview) { display: none !important; }
-.calbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
-.calbar h1 { font-size: 30px; }
-.calbar .row { gap: 6px; }
-.calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.calgrid .dow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 0 0 4px; }
-.cday { min-height: 84px; padding: 5px 4px 4px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); color: var(--chrome); text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow: hidden; }
-.cday.prime { background: linear-gradient(180deg, rgba(217,185,120,.09), rgba(217,185,120,0) 70%), var(--panel); }
-.cday.out { opacity: .32; }
-.cday.past { opacity: .55; }
-.cday.sel { border-color: var(--chrome); box-shadow: inset 0 0 0 1px var(--chrome); opacity: 1; }
-.cday .n { font: 600 13px/1 var(--body); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.cday.today .n { background: var(--gold); color: var(--vip-ink); }
-.cday .ev { display: block; font-size: 10.5px; line-height: 1.2; font-weight: 700; padding: 2px 4px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ev.show { background: rgba(230,43,76,.2); color: #ffb3c1; }
-.ev.live { background: var(--live); color: #fff; }
-.ev.sc { background: rgba(233,237,241,.1); color: var(--chrome); }
-.ev.tk { background: var(--panel3); color: var(--muted); }
-.ev.open { background: transparent; color: var(--vip); padding-left: 0; }
-.ev.more { background: transparent; color: var(--muted); padding-left: 0; }
-.callegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: 12px; color: var(--steel); }
-.callegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-@media (max-width: 600px) {
-  .cday { min-height: 54px; padding: 4px 3px; gap: 2px; }
-  .cday .ev { font-size: 0; padding: 0; height: 5px; border-radius: 3px; }
-  .cday .ev.open { height: 5px; background: rgba(217,185,120,.55); }
-  .cday .ev.more { display: none; }
-  .calbar h1 { font-size: 24px; }
-}
-.calday { margin-top: 14px; }
-.calday h2 { margin-bottom: 4px; }
-.crow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.crow:last-of-type { border-bottom: 0; }
-.crow .ct b { display: block; font: 600 15px/1.1 var(--body); }
-.crow .ct small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; margin-top: 2px; }
-.crow h3 { font-size: 20px; margin: 6px 0 2px; }
-.crow .cb { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.crow.now { background: linear-gradient(90deg, rgba(217,185,120,.12), transparent); border-radius: var(--r); padding-left: 8px; padding-right: 8px; }
-.crow.muted h3 { color: var(--muted); }
-.crow .sets { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--steel); }
-.crow .sets b { color: var(--chrome); font-weight: 700; }
-.slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-.slots button { min-height: 38px; padding: 7px 12px; border-radius: var(--r-sm); border: 1px solid rgba(217,185,120,.55); background: rgba(217,185,120,.08); color: var(--vip); font-weight: 600; }
-.slots button[disabled] { opacity: .4; text-decoration: line-through; border-color: var(--line2); color: var(--muted); background: none; }
-.upnext { margin: 0 0 14px; }
-.upnext .tip { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r); background: rgba(217,185,120,.08); border: 1px solid rgba(217,185,120,.35); font-size: 13.5px; color: var(--chrome); }
-.alerts .row { margin-top: 10px; }
-.field.sets small { line-height: 1.4; }
-.setrows { display: grid; gap: 8px; margin: 4px 0; }
-.setrow { display: grid; grid-template-columns: minmax(0, 1fr) 118px 104px 44px; gap: 6px; align-items: center; }
-.setrow input[type=time] { width: 100%; min-height: 46px; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: #09090a; color: var(--chrome); font-size: 16px; color-scheme: dark; }
-.setrow select { padding: 9px 8px; }
-.setrow .rm { padding: 0; width: 44px; }
-@media (max-width: 560px) { .setrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } .setrow .sn { grid-column: 1 / -1; } }
-.setmsg { color: var(--warn) !important; }
-`;
-  document.head.appendChild(st);
+/* ---------- one line of a day ---------- */
+function rowHtml(e) {
+  const s = e.s, at = `<div class='ct'><b>${esc(clock(e.ms))}</b><small>${esc(rel(e.ms))}</small></div>`;
+  if (e.k === 'taken' || e.k === 'takensc') return `<div class='ln crow off'>${at}<div class='g'><span class='n'>Another artist</span><small>${e.k === 'taken' ? 'Pick a start at least 15 minutes away' : 'This soundcheck slot is taken'}</small></div></div>`;
+  const live = isLive(e), sc = e.k === 'sc', link = `<a class='n' href='#show/${esc(s.id)}'>${esc(s.name)}</a>`;
+  if (sc) return `<div class='ln crow'>${at}<div class='g'>${link}<small${isNow(e) && s.status !== 'ended' ? " class='hot'" : ''}>Soundcheck${isNow(e) && s.status !== 'ended' ? ' now' : `, until ${esc(clock(e.end))}`}</small></div>${ic('deck')}</div>`;
+  const sub = [s.sets.length ? `Until ${clock(e.end)}` : '', !DJ && s.dj ? `${s.dj}’s channel` : s.title, s.venue].filter(Boolean).join(', ');
+  return `<div class='ln crow'>${at}<div class='g'>${s.status === 'live' ? `<span class='pill live'>Live</span> ` : s.hidden && s.status !== 'ended' && !s.raw.practice ? `<span class='pill warn'>Hidden from fans</span> ` : ''}${link}${sub ? `<small>${esc(sub)}</small>` : ''}${s.sets.length ? `<small>${s.sets.map(x => `${esc(clock(x.a))} ${esc(x.name)}`).join(', ')}</small>` : ''}${s.status === 'scheduled' && !s.scMs && !s.raw.practice ? '<small>No soundcheck booked</small>' : ''}</div><button type='button' class='btn ic1' data-calmore='${esc(s.id)}' aria-haspopup='menu' aria-expanded='false' aria-label='More for ${esc(s.name)}'>${DOTS}</button></div>`;
 }
 
-/* ---------- shared row markup ---------- */
-const watchLink = s => s.slug ? `<a class='btn sm' href='/watch/${encodeURIComponent(s.slug)}' target='_blank' rel='noopener'>Watch page</a>` : '';
-const icsLink = (s, label) => `<a class='btn sm ghost' href='/api/calendar?a=ics&amp;id=${encodeURIComponent(s.id)}${DJ ? '' : '&amp;for=host'}'>${label}</a>`;
-const statusPill = s => s.status === 'live' ? `<span class='pill live'>Live</span>` : s.status === 'ended' ? `<span class='pill'>Ended</span>` : `<span class='pill ok'>Scheduled</span>`;
-function rowHtml(e, withDate) {
-  const s = e.s, when = `<div class='ct'><b>${withDate ? esc(dayShort(ymdOf(e.ms))) : esc(clock(e.ms))}</b><small>${withDate ? esc(clock(e.ms)) + ' · ' : ''}${esc(rel(e.ms))}</small></div>`;
-  if (e.k === 'taken' || e.k === 'takensc') return `<div class='crow muted'>${when}<div><span class='pill'>${e.k === 'taken' ? 'Booked' : ic('deck') + 'Soundcheck'}</span><h3>Another artist</h3><div class='small muted'>${e.k === 'taken' ? 'Pick a start at least 15 minutes away.' : 'This soundcheck slot is taken.'}</div></div></div>`;
-  const now = isNow(e) && s.status !== 'ended', live = isLive(e);
-  if (e.k === 'sc') {
-    const btns = `<button class='btn sm primary' data-go='#show/${esc(s.id)}'>${DJ ? 'Open control room' : 'Join soundcheck'}</button>${icsLink(s, DJ ? 'Add to my calendar' : 'Add to calendar')}`;
-    return `<div class='crow ${now ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'><span class='pill'>${ic('deck')}Soundcheck</span>${now ? `<span class='pill vip'>Happening now</span>` : ''}</div>
-      <h3>${esc(s.name)}</h3><div class='small steel'>${esc(clock(e.ms))} to ${esc(clock(e.end))} Central time${s.dj && !DJ ? ' · DJ ' + esc(s.dj) : ''}</div></div><div class='cb'>${btns}</div></div>`;
-  }
-  const sets = s.sets.length ? `<ul class='sets'>${s.sets.map(x => `<li>${esc(clock(x.a))} to ${esc(clock(x.b))} · <b>${esc(x.name)}</b></li>`).join('')}</ul>` : '';
-  const btns = `<button class='btn sm ${live ? 'live' : 'primary'}' data-go='#show/${esc(s.id)}'>Control room</button>${watchLink(s)}<button class='btn sm' data-go='#edit/${esc(s.id)}'>Edit</button>${s.status !== 'ended' ? icsLink(s, DJ ? 'Add to my calendar' : 'Add to calendar') : ''}`;
-  const sub = [`${clock(e.ms)} to ${clock(e.end)} Central time`, s.dj && !DJ ? 'DJ ' + s.dj : '', s.venue].filter(Boolean).join(' · ');
-  const warn = s.status !== 'scheduled' || s.scMs ? '' : `<div class='small' style='color:var(--warn);margin-top:4px'>${DJ ? 'No soundcheck booked yet. Tap Edit to add one.' : 'No soundcheck booked'}</div>`;
-  return `<div class='crow ${live ? 'now' : ''}'>${when}<div><div class='row' style='gap:6px'>${statusPill(s)}${s.hidden ? `<span class='pill warn'>Hidden</span>` : ''}</div>
-    <h3>${esc(s.name)}</h3><div class='small steel'>${esc(sub)}</div>${s.title ? `<div class='small muted'>${esc(s.title)}</div>` : ''}${sets}${warn}</div><div class='cb'>${btns}</div></div>`;
-}
-
-/* ---------- the Calendar tab ---------- */
+/* ---------- the Calendar screen ---------- */
 const isCal = () => /^#cal([/]|$)/.test(location.hash);
-let calEl = null, view = null, sel = null, alertsHtml = '';
+let calEl = null, view = null, sel = null, feed = null;
 function startView() { const t = today(); view = { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1 }; sel = t }
 function mountCal(nav) {
-  if (!calEl) { calEl = document.createElement('div'); calEl.id = 'calview'; calEl.innerHTML = `<div class='empty'>Loading the calendar…</div>`; startView(); renderCal() }
+  if (!calEl) { calEl = document.createElement('div'); calEl.id = 'calview'; calEl.innerHTML = `<div class='empty ld' style='min-height:420px;margin-top:26px'></div>`; startView(); renderCal() }
   if (calEl.previousElementSibling !== nav || calEl.parentNode !== app) nav.after(calEl);
 }
 async function renderCal(force) {
   let d;
-  try { d = await load(force) } catch (e) { if (calEl) calEl.innerHTML = `<div class='empty'>${esc(e.message)}</div>`; return }
+  try { d = await load(force) } catch (e) { if (calEl) calEl.innerHTML = `<div class='pagehead'><h1>Calendar</h1></div><div class='empty'>${esc(e.message)}</div>`; return }
   if (!calEl) return;
-  const first = `${view.y}-${pad2(view.m + 1)}-01`, gridStart = addDays(first, -dowOf(first)), all = evts(d), t = today();
-  const byDay = new Map();
-  for (const e of all) { const k = ymdOf(e.ms); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(e) }
+  const first = `${view.y}-${pad2(view.m + 1)}-01`, gridStart = addDays(first, -dowOf(first)), t = today(), byDay = new Map();
+  for (const e of evts(d)) { const k = ymdOf(e.ms); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(e) }
   let cells = '';
   for (let i = 0; i < 42; i++) {
-    const ymd = addDays(gridStart, i), list = byDay.get(ymd) || [], out = +ymd.slice(5, 7) - 1 !== view.m;
-    if (i === 35 && out) break;
-    const slots = ymd >= t ? openSlots(d, ymd) : [], free = slots.filter(x => !x.taken).length;
-    const tags = list.filter(e => e.k !== 'takensc').slice(0, 3).map(e => {
-      const cls = e.k === 'sc' ? 'sc' : e.k === 'taken' ? 'tk' : isLive(e) ? 'live' : 'show';
-      const label = e.k === 'sc' ? clock(e.ms) : e.k === 'taken' ? clock(e.ms) + ' booked' : clock(e.ms) + ' ' + e.s.name;
-      return `<span class='ev ${cls}'>${e.k === 'sc' ? ic('deck') : ''}${esc(label)}</span>`;
-    }).join('');
-    const shown = list.filter(e => e.k !== 'takensc').length;
-    const more = shown > 3 ? `<span class='ev more'>+${shown - 3} more</span>` : '';
-    const open = free ? `<span class='ev open'>${free} open</span>` : '';
-    cells += `<button type='button' class='cday${out ? ' out' : ''}${ymd < t ? ' past' : ''}${ymd === t ? ' today' : ''}${ymd === sel ? ' sel' : ''}${slots.length ? ' prime' : ''}' data-day='${ymd}' aria-label='${esc(dayLong(ymd))}'><span class='n'>${+ymd.slice(8)}</span>${tags}${more}${open}</button>`;
+    const ymd = addDays(gridStart, i), out = +ymd.slice(5, 7) - 1 !== view.m; if (i === 35 && out) break;
+    const list = (byDay.get(ymd) || []).filter(e => e.k !== 'takensc'), slots = ymd >= t ? openSlots(d, ymd) : [], free = slots.filter(x => !x.taken).length;
+    // a phone shows a mark for each thing on the day; a computer has room for its name
+    const tags = list.slice(0, 3).map(e => `<span class='ev ${e.k === 'sc' ? 'sc' : e.k === 'taken' ? 'tk' : e.s.status === 'live' ? 'live' : 'show'}'>${esc(e.k === 'sc' ? `${clock(e.ms)} soundcheck` : e.k === 'taken' ? `${clock(e.ms)} booked` : `${clock(e.ms)} ${e.s.name}`)}</span>`).join('') + (list.length > 3 ? `<span class='ev more'>and ${list.length - 3} more</span>` : '');
+    const says = [list.length ? `${list.length} booked` : '', free ? `${free} prime-time starts open` : ''].filter(Boolean).join(', ');
+    cells += `<button type='button' class='cday${out ? ' out' : ''}${ymd < t ? ' past' : ''}${ymd === t ? ' today' : ''}${ymd === sel ? ' sel' : ''}${free ? ' prime' : ''}' data-day='${ymd}'${ymd === sel ? " aria-current='date'" : ''} aria-label='${esc(dayLong(ymd))}${says ? ', ' + says : ''}'><b>${+ymd.slice(8)}</b>${tags}</button>`;
   }
-  const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<div class='dow'>${x}</div>`).join('');
-  calEl.innerHTML = `<div class='calbar'><h1>${esc(monthName(view.y, view.m))}</h1><div class='row'>
-      <button class='btn sm' data-mon='-1' aria-label='Previous month'>‹</button><button class='btn sm' data-mon='0'>Today</button><button class='btn sm' data-mon='1' aria-label='Next month'>›</button></div></div>
-    <div class='card' style='padding:10px'><div class='calgrid'>${dows}${cells}</div>
-      <div class='callegend'><span><i style='background:var(--live)'></i>Stream</span><span><i style='background:var(--panel3);border:1px solid var(--steel)'></i>Soundcheck</span>${DJ ? `<span><i style='background:var(--panel3)'></i>Booked by another artist</span>` : ''}<span><i style='background:rgba(217,185,120,.55)'></i>Open prime time (Thu to Sun, 7 to 9 PM Central)</span></div></div>
-    <div class='card calday' id='calday'></div>
-    <div class='card alerts' id='calalerts' style='margin-top:14px'>${alertsHtml || alertsCard()}</div>`;
-  renderDay(d);
-  if (!alertsHtml) loadAlerts();
+  calEl.innerHTML = `<div class='pagehead calbar'><h1>${esc(monthName(view.y, view.m).replace(/ \d+$/, ''))}${t.startsWith(view.y + '-') ? '' : `<small>${view.y}</small>`}</h1>${t.startsWith(first.slice(0, 7)) ? '' : `<button type='button' class='btn quiet now' data-mon='0'>Today</button>`}<button type='button' class='btn ic1 mback' data-mon='-1' aria-label='Previous month'>${ic('up')}</button><button type='button' class='btn ic1 mnext' data-mon='1' aria-label='Next month'>${ic('up')}</button></div>
+    <div class='calgrid'>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<span class='dow' aria-hidden='true'>${x}</span>`).join('')}${cells}</div>
+    <p class='callegend'><span><i class='ev show'></i>Show</span><span><i class='ev sc'></i>Soundcheck</span>${DJ ? `<span><i class='ev tk'></i>Another artist</span>` : ''}<span><i class='pr'></i>Prime time is open</span><span>Texas time</span></p>
+    <section class='sec' id='calday' aria-live='polite'></section>
+    <section class='sec'><h2>On your phone’s calendar</h2><p class='sub'>${DJ ? 'Add it once. Every show and soundcheck you book shows up on its own, with a reminder before each one.' : 'Add it once. Every show and soundcheck anyone books shows up on its own, with a reminder before each one and a way into its page.'}</p><div id='feedBtns' class='row' style='margin-top:16px'></div>
+      <details class='fold' style='margin-top:18px'><summary>How it works<small>iPhone and Google</small></summary><div class='in'><p class='sub' style='margin:0'><b>iPhone:</b> tap Add to iPhone calendar, then Subscribe. If you see Remove Alerts, switch it off so the reminders ring.</p><p class='sub'><b>Google Calendar:</b> copy the link, then on a computer open Google Calendar, tap the plus beside Other calendars, choose From URL and paste it. Google uses its own reminders.</p>${DJ ? '' : `<p class='sub'>Keep the link private: anyone who has it can see your bookings. Changing the control room password turns it off.</p>`}</div></details></section>`;
+  renderDay(d); drawFeed();
 }
 function renderDay(d) {
   const box = $('#calday', calEl); if (!box) return;
-  const list = evts(d).filter(e => ymdOf(e.ms) === sel), t = today(), future = sel >= t;
-  const slots = future ? openSlots(d, sel) : [];
-  const firstOpen = slots.find(x => !x.taken);
-  const book = future ? `<div class='sep'></div><p class='small steel' style='margin:0 0 6px'>${slots.length ? 'Open prime-time starts. Tap one to book it' + (DJ ? ' and pick your soundcheck.' : '.') : 'Not a prime-time night, but you can still book any time.'}</p>
-      ${slots.length ? `<div class='slots'>${slots.map(x => `<button type='button' data-book='${sel}T${x.hm}' ${x.taken ? 'disabled' : ''}>${esc(hm12(x.hm))}${x.taken ? ' · taken' : ''}</button>`).join('')}</div>` : ''}
-      <button class='btn sm' data-book='${sel}T${firstOpen ? firstOpen.hm : '20:00'}' style='margin-top:6px'>+ ${DJ ? 'Schedule a stream' : 'New show'} on this day</button>` : '';
-  box.innerHTML = `<h2>${esc(dayLong(sel))}</h2>${list.length ? list.map(e => rowHtml(e, false)).join('') : `<p class='muted' style='margin:6px 0 0'>Nothing booked${future ? ' yet' : ''}.</p>`}${book}`;
+  const list = evts(d).filter(e => ymdOf(e.ms) === sel), slots = sel >= today() ? openSlots(d, sel) : [], run = !document.body.hasAttribute('data-look');
+  box.innerHTML = `<h2>${esc(dayLong(sel))}</h2>${list.length ? `<div class='lns'>${list.map(rowHtml).join('')}</div>` : `<p class='sub' style='margin-top:0'>Nothing booked.</p>`}
+    ${sel >= today() && run ? `<p class='sub' style='margin-top:18px'>${slots.some(x => !x.taken) ? 'Tap a start time to put a show on this night.' : slots.length ? 'Every prime-time start is taken, but any other time works.' : 'Not a prime-time night (Thursday to Sunday), but any time works.'}</p>
+      <div class='chips'>${slots.map(x => `<button type='button' data-book='${sel}T${x.hm}'${x.taken ? ` disabled class='mute'` : ''}>${esc(hm12(x.hm).replace(':00', ''))}${x.taken ? ' taken' : ''}</button>`).join('')}<button type='button' data-book='${sel}T20:00'>${slots.length ? 'Another time' : 'New show'}</button></div>` : ''}`;
 }
-function alertsCard() {
-  return DJ
-    ? `<h2>Get alerts on your phone</h2><p class='small steel' style='margin:0'>Add your streams to your phone's calendar once. Every stream and soundcheck you book shows up on its own, with a reminder 15 minutes before and at the start of each soundcheck, and 1 hour and 10 minutes before you go live.</p><div id='feedBtns' class='row'><span class='small muted'>Getting your link…</span></div>
-      <p class='fine' style='margin:10px 0 0'>iPhone: tap Add to iPhone calendar, then Subscribe. If you see Remove Alerts, switch it off so the reminders ring. Google Calendar: copy the link, then in Google Calendar on a computer go to Other calendars, + , From URL. Google uses its own reminder settings.</p>`
-    : `<h2>Get every booking on your phone</h2><p class='small steel' style='margin:0'>Subscribe once and every stream and soundcheck any artist books shows up in your phone's calendar, with reminders 15 minutes before and at the start of each soundcheck, and 30 and 5 minutes before each show. Each event links straight to its control room.</p><div id='feedBtns' class='row'><span class='small muted'>Getting your link…</span></div>
-      <p class='fine' style='margin:10px 0 0'>iPhone: tap Add to iPhone calendar, then Subscribe. If you see Remove Alerts, switch it off so the reminders ring. Google Calendar: copy the link, then on a computer go to Other calendars, + , From URL. Keep this link private: anyone with it can see your bookings. Changing the control room password turns it off.</p>`;
-}
-async function loadAlerts() {
-  try {
-    const r = await api('/api/calendar', { a: 'feedurl' }, auth());
-    const box = $('#feedBtns', calEl); if (!box) return;
-    box.innerHTML = `<a class='btn sm primary' href='${esc(r.webcal)}'>${ic('calendar')}Add to iPhone calendar</a><button class='btn sm' data-copyfeed='${esc(r.url)}'>Copy link for Google Calendar</button>`;
-    alertsHtml = $('#calalerts', calEl).innerHTML;
-  } catch (e) { const box = $('#feedBtns', calEl); if (box) box.innerHTML = `<span class='small' style='color:var(--bad)'>${esc(e.message)}</span>` }
+// the private link a phone's calendar follows
+async function drawFeed() {
+  const put = () => { const box = $('#feedBtns', calEl); if (box) box.innerHTML = `<a class='btn' href='${esc(feed.webcal)}'>${ic('calendar')}Add to iPhone calendar</a><button type='button' class='btn' data-copyfeed='${esc(feed.url)}'>Copy the link for Google</button>` };
+  if (feed) return put();
+  try { feed = await api('/api/calendar', { a: 'feedurl' }, auth()); put() } catch (e) { const box = $('#feedBtns', calEl); if (box) box.innerHTML = `<p class='err'>${esc(e.message)}</p>` }
 }
 
-/* ---------- Up next, on the streams page ---------- */
-let upTimer = null;
-function mountUpNext() {
-  const list = $('#list', app);
-  if (!list || $('#upnext', app) || isCal()) return;
-  const h = location.hash.slice(1).split('/')[0];
-  if (h && h !== 'shows') return;
-  const card = document.createElement('div');
-  card.className = 'card upnext'; card.id = 'upnext';
-  card.innerHTML = `<div class='row' style='justify-content:space-between'><h2 style='margin:0'>Up next</h2><button class='btn sm' data-go='#cal'>${ic('calendar')}Open calendar</button></div><div id='upbody'><p class='muted small' style='margin:8px 0 0'>Checking the calendar…</p></div>`;
-  list.before(card);
-  paintUpNext();
-  clearInterval(upTimer);
-  upTimer = setInterval(() => { if (!card.isConnected) { clearInterval(upTimer); return } paintUpNext() }, 30000);
-}
-async function paintUpNext() {
-  let d; try { d = await load() } catch { const b = $('#upbody'); if (b) b.innerHTML = ''; return }
-  const body = $('#upbody'); if (!body) return;
-  const t = Date.now();
-  const list = evts(d).filter(e => (e.k === 'show' || e.k === 'sc') && e.s.status !== 'ended' && e.end > t - 5 * MIN && e.ms < t + 7 * DAY)
-    .sort((a, b) => (isLive(b) - isLive(a)) || a.ms - b.ms).slice(0, 4);
-  const soon = list.find(e => e.k === 'sc' && e.ms - t < 24 * HOUR);
-  const tip = !soon ? '' : DJ
-    ? `<div class='tip'>${ic('deck')}<b>Before your soundcheck:</b> start OBS or Larix about 5 minutes early (don't press Go live), then open your control room and wait for <b>Receiving video</b>. Manifest joins to check your sound and picture.</div>`
-    : `<div class='tip'>${ic('deck')}<b>At soundcheck time:</b> tap Join soundcheck. <b>Receiving video</b> should be green. Tap Preview stream and listen with headphones: level, picture, and sound lined up with the video.</div>`;
-  body.innerHTML = list.length ? list.map(e => rowHtml(e, true)).join('') + tip
-    : `<p class='muted small' style='margin:8px 0 0'>Nothing booked in the next 7 days. Open the calendar to ${DJ ? 'pick a night' : 'see open nights'}.</p>`;
-}
-
-/* ---------- set times in the Schedule a stream form ---------- */
+/* ---------- set times on the show form ---------- */
 const LENS = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 const lenLabel = n => n < 60 ? n + ' min' : n % 60 ? Math.floor(n / 60) + ' hr ' + (n % 60) : n / 60 + ' hr';
 function setTimes(f) {
@@ -315,8 +190,8 @@ function setTimes(f) {
   label.style.display = 'none';
   const box = document.createElement('div');
   box.className = 'field sets';
-  box.innerHTML = `<span>Lineup &amp; set times</span><small>One row per act, in Central time. Fans see the running order in their own time zone, with an On now marker during the show.</small>
-    <div class='setrows'></div><div class='row'><button type='button' class='btn sm' data-addset>+ Add an act</button></div><small class='setmsg'></small>`;
+  box.innerHTML = `<span>Lineup and set times</span><small>One row for each act, in Texas time. Fans see it in their own.</small>
+    <div class='setrows'></div><div class='row'><button type='button' class='btn sm' data-addset>${ic('plus')}Add an act</button></div><small class='setmsg'></small>`;
   label.after(box);
   const rowsEl = $('.setrows', box), msg = $('.setmsg', box), isNew = /^#edit[/]new/.test(location.hash);
   const startHM = () => (f.startsLocal.value || '').slice(11, 16);
@@ -326,9 +201,9 @@ function setTimes(f) {
   const rowHtml1 = (r, i) => {
     const lens = LENS.includes(r.mins) ? LENS : [...LENS, r.mins].sort((a, b) => a - b);
     return `<div class='setrow'><input type='text' class='sn' maxlength='50' placeholder='${i ? 'Next act' : 'First act or headliner'}' value='${esc(r.name)}' aria-label='Act name'>
-      <input type='time' class='st' step='300' value='${esc(r.start)}' aria-label='Set starts (Central time)'>
+      <input type='time' class='st' step='60' value='${esc(r.start)}' aria-label='Set starts, Texas time'>
       <select class='sl' aria-label='Set length'>${lens.map(n => `<option value='${n}' ${n === r.mins ? 'selected' : ''}>${lenLabel(n)}</option>`).join('')}</select>
-      <button type='button' class='btn sm ghost rm ic1' aria-label='Remove this act'>${ic('close')}</button></div>`;
+      <button type='button' class='btn ic1 rm' aria-label='Remove this act'>${ic('close')}</button></div>`;
   };
   const paint = () => { rowsEl.innerHTML = rows.map(rowHtml1).join('') };
   const read = () => $$('.setrow', rowsEl).map(el => ({ name: $('.sn', el).value.trim(), start: $('.st', el).value, mins: +$('.sl', el).value || 60 }));
@@ -356,7 +231,7 @@ function setTimes(f) {
     rows.push({ name: '', start: prev ? plusMin(prev.start, prev.mins) : startHM(), mins: 60 });
     paint(); write(); const ins = $$('.sn', rowsEl); ins[ins.length - 1].focus();
   });
-  // keep the first act on the stream's start time (and the artist name) until someone edits it by hand
+  // keep the first act on the show's start time (and the artist name) until someone edits it by hand
   const follow = () => {
     const v = f.startsLocal.value, a = (f.artist && f.artist.value.trim()) || '';
     if (v === lastStart && a === lastArtist) return;
@@ -373,13 +248,13 @@ function setTimes(f) {
   f.addEventListener('click', e => { if (!box.contains(e.target)) setTimeout(follow, 0) });
 }
 
-/* ---------- booking from the calendar opens a new stream at that time ---------- */
+/* ---------- booking from the calendar opens a new show at that time ---------- */
 function prefill(f) {
   if (!/^#edit[/]new/.test(location.hash)) return;
   let p = null; try { p = JSON.parse(sessionStorage.getItem('mtl:prefill') || 'null') } catch { }
   try { sessionStorage.removeItem('mtl:prefill') } catch { }
   if (!p || !LRE.test(p.v || '') || Date.now() - p.t > 10 * MIN) return;
-  f.startsLocal.value = p.v;
+  f.startsLocal.value = p.v; if (p.venue) f.venue.value = p.venue; if (p.city) f.city.value = p.city;   // a booking request fills in its venue too
   f.startsLocal.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function mountForm() {
@@ -390,32 +265,23 @@ function mountForm() {
   setTimes(f);
 }
 
-/* ---------- nav tab, clicks, keeping everything in place as admin.js re-renders ---------- */
-function addTab(nav) {
-  if (!nav) return;
-  let b = $('[data-cal]', nav);
-  if (!b) { b = document.createElement('button'); b.dataset.go = '#cal'; b.dataset.cal = '1'; b.textContent = 'Calendar'; (nav.firstElementChild ? nav.firstElementChild.after(b) : nav.appendChild(b)) }
-  const cal = isCal();
-  for (const x of nav.children) { const on = x === b ? cal : cal ? false : x.classList.contains('on'); if (x.classList.contains('on') !== on) x.classList.toggle('on', on) }
-}
+/* ---------- keeping everything in place as admin.js redraws ---------- */
 function sync() {
-  const nav = $('.navtabs', app);
-  addTab(nav);
-  const cal = isCal() && !!nav;
-  if (document.body.classList.contains('calmode') !== cal) document.body.classList.toggle('calmode', cal);
-  if (cal) mountCal(nav); else if (calEl && calEl.isConnected) calEl.remove();
-  if (!cal) mountUpNext();
+  const nav = $('.snav', app), cal = isCal() && !!nav;
+  if (cal) { if (nav.nextElementSibling && nav.nextElementSibling !== calEl && nav.nextElementSibling.classList.contains('ld')) nav.nextElementSibling.remove(); mountCal(nav) } else if (calEl && calEl.isConnected) calEl.remove();
   mountForm();
 }
 app.addEventListener('click', e => {
   const day = e.target.closest('[data-day]');
-  if (day && calEl && calEl.contains(day)) { sel = day.dataset.day; $$('.cday', calEl).forEach(x => x.classList.toggle('sel', x === day)); load().then(renderDay); return }
+  if (day && calEl && calEl.contains(day)) { sel = day.dataset.day; $$('.cday', calEl).forEach(x => { x.classList.toggle('sel', x === day); x === day ? x.setAttribute('aria-current', 'date') : x.removeAttribute('aria-current') }); load().then(renderDay); return }
   const mon = e.target.closest('[data-mon]');
   if (mon) { const n = +mon.dataset.mon; if (!n) startView(); else { const d = new Date(Date.UTC(view.y, view.m + n, 1)); view = { y: d.getUTCFullYear(), m: d.getUTCMonth() }; const t = today(); sel = t.slice(0, 7) === `${view.y}-${pad2(view.m + 1)}` ? t : `${view.y}-${pad2(view.m + 1)}-01` } renderCal(); return }
   const bk = e.target.closest('[data-book]');
   if (bk && !bk.disabled) { try { sessionStorage.setItem('mtl:prefill', JSON.stringify({ v: bk.dataset.book, t: Date.now() })) } catch { } location.hash = '#edit/new'; return }
   const cf = e.target.closest('[data-copyfeed]');
-  if (cf) copy(cf.dataset.copyfeed, 'Calendar link copied. Keep it private.');
+  if (cf) return copy(cf.dataset.copyfeed, 'Calendar link copied. Keep it private.');
+  const mo = e.target.closest('[data-calmore]'), s = mo && D && D.shows.find(x => x.id === mo.dataset.calmore);
+  if (s) showMenu(s.raw, mo, { DJ, token: store.get(TK), name: s.name, run: !document.body.hasAttribute('data-look'), gone: () => { D = null; renderCal(true) } });
 });
 let queued = false;
 new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync() }) }).observe(app, { childList: true, subtree: true });

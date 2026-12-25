@@ -3,28 +3,59 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
 <title>Venue screen · Manifest Live</title>
 <meta name='robots' content='noindex'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<link rel='stylesheet' href='/assets/show.css'>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
+<style>
+/* The big screen at the venue: read from the back of a dark room, so everything is sized to the screen's height. The Greek band is its frame. */
+html, body { height: 100%; overflow: hidden; background: #000; } body { --edge: 4.4vh; }
+.vs { display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 5vh; height: 100vh; cursor: none; }
+.vs > .key { grid-column: 1 / -1; width: auto; height: 3.4vh; margin: 0; border-width: 0; background: var(--key) 50% 50% / auto 1.9vh repeat-x; opacity: 1; } .vs > .key:first-child { border-bottom: 1px solid var(--gold3); } .vs > .key:last-child { border-top: 1px solid var(--gold3); }
+.vs header { grid-column: 1 / -1; display: flex; align-items: center; gap: 3.4vh; padding: 2.6vh var(--edge) 2.2vh; }
+.vs h1 { min-width: 0; font-size: 9.4vh; line-height: 1.04; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #fffaf0 4%, #f3dfae 46%, #dcb974 88%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; }
+#sl { flex: none; color: var(--steel); font-size: 3vh; } #sl.on { padding: .9vh 1.5vh .7vh; border-radius: 2px; background: var(--live); color: #fff; font-size: 2.8vh; font-weight: 700; line-height: 1.1; letter-spacing: .06em; }
+.vs header img { flex: none; height: 6.6vh; width: auto; margin-left: auto; }
+.vs-crowd { display: flex; flex-direction: column; min-height: 0; padding: 0 0 2vh var(--edge); }
+.vs-n { display: flex; align-items: baseline; gap: 2.4vh; margin: 0; } .vs-n b { color: var(--gold2); font: 400 17vh/.92 var(--display); font-variant-numeric: tabular-nums; } .vs-n span { color: var(--chrome); font-size: 3.6vh; line-height: 1.3; }
+#map { flex: 1; min-height: 0; margin-top: 2vh; } #map svg { display: block; width: 100%; height: 100%; overflow: visible; } #map text { font: 400 60px 'Manifest Serif', Didot, Georgia, serif; fill: var(--chrome); } #away { margin: 1.4vh 0 0; color: var(--steel); font-size: 2.6vh; } #away:empty { display: none; }
+#sx { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4vh 5vh; margin-top: 2vh; } #sx:empty { display: none; } #sx small { display: block; color: var(--steel); font-size: 2.4vh; line-height: 1.3; } #sx b { display: block; font: 400 4vh/1.15 var(--display); } #sx .g { flex: 1 1 40vh; } #sx .g i { display: block; height: .7vh; margin: 1.1vh 0 .9vh; background: linear-gradient(90deg, var(--gold) var(--p), var(--line2) var(--p)); } #sx img { height: 5vh; width: auto; max-width: 26vh; object-fit: contain; } #sx .sp { display: flex; flex-wrap: wrap; align-items: center; gap: 1vh 3vh; } #sx .sp small { width: 100%; }
+.vs-feed { display: flex; flex-direction: column; min-height: 0; padding: 0 var(--edge) 2vh 0; }
+#spot { position: relative; flex: 1; min-height: 0; overflow: hidden; animation: vsin .7s var(--ease); } @keyframes vsin { from { opacity: 0; } }
+#spot:not(.t):not(.idle) { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 4.4vh; align-items: center; } #spot .p { position: relative; height: 100%; min-height: 0; overflow: hidden; background: #0a0806; } #spot .p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+#spot.l:not(.t) { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 2.4vh; } #spot.t { display: grid; align-content: center; }
+#spot .w b { display: block; color: var(--gold2); font: 400 7vh/1.08 var(--display); overflow-wrap: anywhere; } #spot .w span { display: block; margin-top: .8vh; color: var(--chrome); font-size: 3.2vh; line-height: 1.35; } #spot .w q { display: block; margin-top: 2.4vh; font: 400 5vh/1.2 var(--display); quotes: none; overflow-wrap: anywhere; } #spot.l .w q { margin-top: 1.2vh; font-size: 4.2vh; } #spot.t .w q { font-size: 7vh; line-height: 1.12; } #spot.t .w q:first-child { margin: 0 0 2.2vh; }
+#spot.idle { display: flex; align-items: center; gap: 5vh; } #spot.idle .qr { flex: none; width: 33vh; } #spot.idle .qr svg { display: block; width: 100%; } #spot.idle b { display: block; color: var(--gold2); font: 400 6vh/1.1 var(--display); } #spot.idle p { margin: 1.6vh 0 0; color: var(--chrome); font-size: 3vh; line-height: 1.45; } #spot.idle p + p { color: var(--steel); }
+#evs { flex: none; margin: 2vh 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line2); } #evs:empty { display: none; } #evs li { display: flex; align-items: center; gap: 1.8vh; padding: 1.35vh 0; border-top: 1px solid var(--line2); font-size: 2.9vh; line-height: 1.3; animation: vsin .5s; } #evs li > .i { width: 3.4vh; height: 3.4vh; margin: 0; color: var(--gold); } #evs li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #evs b { font: 400 3.3vh/1.2 var(--display); color: var(--gold2); }
+#ticker { grid-column: 1 / -1; display: flex; gap: 6vh; min-height: 7.4vh; align-items: center; padding: 0 var(--edge); overflow: hidden; border-top: 1px solid var(--line2); color: var(--chrome); font-size: 3vh; white-space: nowrap; } #ticker b { margin-right: 1.2vh; color: var(--gold2); font-weight: 600; } #ticker .rx .i { width: 4vh; height: 4vh; }
+.fsbtn { position: fixed; right: 18px; bottom: 58px; z-index: 5; cursor: pointer; background: #000; }
+.vsno { display: grid; place-content: center; height: 100vh; padding: 6vh; text-align: center; } .vsno h1 { font-size: 6vh; } .vsno p { color: var(--steel); font-size: 2.6vh; }
+/* the see-through layer for a DJ's own stream (OBS, ?overlay=1): a count in the corner, and one line at a time at the bottom */
+html.over, html.over body { background: transparent; }
+#oc { position: fixed; top: 4vh; left: 4vh; display: flex; align-items: center; gap: 1.4vh; padding: 1.1vh 1.8vh; background: rgba(0,0,0,.72); color: #fff; font-size: 2.6vh; line-height: 1; } #oc i { padding: .55vh .9vh .4vh; border-radius: 2px; background: var(--live); font-size: 2vh; font-weight: 700; font-style: normal; letter-spacing: .06em; } #oc b { font: 400 3.8vh/1 var(--display); color: var(--gold2); }
+#oa { position: fixed; left: 4vh; bottom: 7vh; display: flex; align-items: center; gap: 2.6vh; max-width: 74vw; padding: 2vh 3vh 2vh 2vh; border-left: .4vh solid var(--gold); background: rgba(0,0,0,.84); color: #fff; opacity: 0; transform: translateY(3vh); transition: transform .5s var(--ease), opacity .5s; } #oa.show { opacity: 1; transform: none; }
+#oa img { flex: none; width: 15vh; height: 15vh; object-fit: cover; object-position: 50% 25%; } #oa .i { width: 6vh; height: 6vh; margin: 0; color: var(--gold); stroke-width: 1.2; } #oa .rx .i { width: 4.4vh; height: 4.4vh; } #oa b { display: block; font: 400 4.8vh/1.12 var(--display); color: var(--gold2); } #oa q { display: block; margin-top: .8vh; font-size: 3vh; line-height: 1.3; quotes: none; }
+@media (max-aspect-ratio: 1/1) { .vs { grid-template: auto auto minmax(0, .8fr) minmax(0, 1fr) auto auto / minmax(0, 1fr); } .vs-crowd, .vs-feed { padding: 0 var(--edge) 2vh; } .vs h1 { font-size: 5vh; } .vs-n b { font-size: 10vh; } .vs-n span { font-size: 2.6vh; } #ticker { font-size: 2.2vh; } #evs li { font-size: 2.1vh; } #evs b { font-size: 2.4vh; } #spot .w b { font-size: 4.4vh; } #spot.idle .qr { width: 20vh; } #spot.idle b { font-size: 3.6vh; } #spot.idle p { font-size: 2.1vh; } }
+@media (prefers-reduced-motion: reduce) { #spot, #evs li { animation: none; } }
+</style>
 </head>
 <body>
-<div class='screen' id='scr'>
-  <header><img src='/assets/manifest-gold.png' alt='Manifest'><div class='t' id='st'>Manifest Live</div><span class='pill' id='sl'>Starting soon</span><div class='grow' style='flex:1'></div><div class='join' id='join'></div></header>
-  <section class='crowdbox'>
-    <div class='num' id='num'>0</div>
-    <div class='lbl' id='lbl'>watching from home</div>
-    <div class='map' id='map'></div>
-  </section>
-  <section class='feed' id='feed'></section>
-  <div class='ticker' id='ticker'></div>
+<div class='vs' id='scr'>
+  <i class='key' aria-hidden='true'></i>
+  <header><h1 id='st'>Manifest</h1><span id='sl'></span><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></header>
+  <section class='vs-crowd'><p class='vs-n'><b id='num'>0</b><span id='lbl'>watching from home</span></p><div id='map'></div><p id='away'></p><div id='sx'></div></section>
+  <section class='vs-feed'><div id='spot' class='t'></div><ol id='evs'></ol></section>
+  <footer id='ticker'></footer>
+  <i class='key' aria-hidden='true'></i>
 </div>
-<button class='btn fsbtn' id='fs'>Full screen</button>
-<script type='module' src='/assets/screen.js?v=ccd8388571'></script>
-<script type='module' src='/assets/screen2.js?v=9e67baceda'></script>
+<button type='button' class='btn fsbtn' id='fs'>Full screen</button>
+<script type='module' src='/assets/screen.js'></script>
+<script type='module' src='/assets/screen2.js'></script>
 </body>
 </html>

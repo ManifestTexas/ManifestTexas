@@ -1,5 +1,5 @@
-// The Manifest Live app: what changes when the site runs from a phone's home screen, and the Get the app bar in a browser.
-// Loaded on the home page, the watch page and /app. Tickets stay on the phone (mtl:pass:SHOW), exactly as watch.js saves them.
+// The Manifest Live app: what changes when the site runs from a phone's home screen (the arrow, the screen that stays awake, tickets and logins coming along),
+// and the Get the app row on the home page in a browser. Tickets stay on the phone (mtl:pass:SHOW), exactly as watch.js saves them.
 import { $, store } from './common.js';
 
 export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -68,16 +68,15 @@ if (isApp()) {
   document.documentElement.classList.add('in-app');
   bringTickets();
   bringAuth();
-  // A home screen app has no browser back button, so every page but the app home gets one.
-  const host = /^[/](admin|studio)/.test(location.pathname);
-  if (location.pathname !== '/app' && location.pathname !== '/app/') {
-    const brand = $('.top .brand');
-    if (brand && !$('.appback')) {
-      if (!host) brand.href = '/app';
-      const back = document.createElement('a');
-      back.href = '/app'; back.className = 'appback'; back.setAttribute('aria-label', 'Back to the app'); back.textContent = '‹';
-      brand.before(back);
-    }
+  // A home screen app has no browser around it. The dock and the logo are the way around, and every page that isn't in the dock gets an arrow that goes back
+  // to wherever you were (the site's home, if there's nothing of ours behind). The control room and the Studio have no dock: their arrow leads out, to home.
+  const desk = /^\/(admin|studio|start)(\/|\.|$)/.test(location.pathname), brand = $('.top .brand');
+  if (brand && !$('.appback') && !/^\/(channels|vr|friends|app)?\/?$/.test(location.pathname)) {
+    const a = document.createElement('a'); a.href = '/'; a.className = 'appback'; a.setAttribute('aria-label', desk ? 'Leave, back to Manifest' : 'Back');
+    a.innerHTML = "<svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='m14.5 5-7 7 7 7'/></svg>"; brand.before(a);
+    // only a page of ours counts as "back": after a checkout, the page behind is Stripe's
+    const behind = () => window.navigation && 'canGoBack' in navigation ? navigation.canGoBack : history.length > 1 && document.referrer.startsWith(location.origin + '/');
+    if (!desk) a.addEventListener('click', e => { if (behind()) { e.preventDefault(); history.back() } });
   }
   // Keep the screen awake while a ticket holder watches.
   if (onWatch && 'wakeLock' in navigator) {
@@ -90,64 +89,11 @@ if (isApp()) {
   mirrorTickets(); mirrorAuth();
   setInterval(() => { mirrorTickets(); mirrorAuth() }, 15000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { mirrorTickets(); mirrorAuth() } });
-  const phone = matchMedia('(pointer: coarse)').matches;
-  const hidden = () => { const t = store.get('mtl:appbar:off'); return t && Date.now() - t < 14 * 864e5 };
-  const showBar = () => {
-    if ($('.appbar') || hidden() || !phone) return;
-    if (onWatch && !store.get('mtl:pass:' + slug)) return;
-    if (!onWatch && location.pathname !== '/') return;
-    const top = $('.top'); if (!top) return;
-    const bar = document.createElement('div');
-    bar.className = 'appbar';
-    bar.innerHTML = `<img src='https://manifesttexas.com/assets/img/manifest-app-192.png' alt='' width='40' height='40'><div class='grow'><b>Get the Manifest Live app</b><span>${onWatch ? 'Your ticket and the show, full screen' : 'Your tickets and live shows, full screen'}</span></div><a class='btn sm primary' href='/app#install'>Get it</a><button type='button' aria-label='Close'>×</button>`;
-    bar.querySelector('button').addEventListener('click', () => { store.set('mtl:appbar:off', Date.now()); bar.remove() });
-    top.after(bar);
-  };
-  showBar();
-  if (onWatch) { setTimeout(showBar, 4000); setTimeout(showBar, 15000) }
-}
-
-/* ---------- the app's tab bar: Home, Calendar, Social, and the Artist Studio or control room ---------- */
-// Calendar opens the booking calendar (open nights, soundchecks, set times) for a DJ or the host, and the show calendar for fans.
-const SVG = d => `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${d}</svg>`;
-const ICONS = {
-  home: SVG(`<path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-6h4v6'/>`),
-  cal: SVG(`<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18'/><path d='M8 3v4'/><path d='M16 3v4'/>`),
-  friends: SVG(`<circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0'/><path d='M15.6 5.2a3.3 3.3 0 0 1 0 6.2'/><path d='M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/>`),
-  dj: SVG(`<circle cx='9' cy='12' r='6'/><circle cx='9' cy='12' r='1.5'/><path d='M18 5v14'/><path d='M21 9h-3'/>`),
-  host: SVG(`<path d='M4 21v-7'/><path d='M4 10V3'/><path d='M12 21v-9'/><path d='M12 8V3'/><path d='M20 21v-5'/><path d='M20 12V3'/><path d='M1 14h6'/><path d='M9 8h6'/><path d='M17 16h6'/>`)
-};
-function tabBar() {
-  const p = location.pathname, onApp = p === '/app' || p === '/app/', onAdmin = /^[/]admin/.test(p), onStudio = /^[/]studio/.test(p);
-  if (!onApp && !(isApp() && (onAdmin || onStudio))) return;
-  const dj = !!store.get('mtl:dj'), host = !!store.get('mtl:admin');
-  const who = onAdmin ? 'host' : onStudio ? 'dj' : host ? 'host' : dj ? 'dj' : 'fan';
-  const h = location.hash;
-  const active = onApp ? (h === '#calendar' ? 1 : 0) : /^#cal/.test(h) ? 1 : 3;
-  const tabs = [
-    ['home', onApp ? '#home' : '/app', 'Home'],
-    ['cal', who === 'host' ? '/admin#cal' : who === 'dj' ? '/studio#cal' : onApp ? '#calendar' : '/app#calendar', 'Calendar'],
-    ['friends', '/friends', 'Social'],
-    who === 'host' ? ['host', '/admin#shows', 'Control room'] : who === 'dj' ? ['dj', '/studio#shows', 'Studio'] : ['dj', '/studio', 'For artists']
-  ];
-  let bar = $('.tabbar');
-  if (!bar) {
-    bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Manifest Live');
-    document.body.appendChild(bar); document.documentElement.classList.add('has-tabbar');
-    const st = document.createElement('style');
-    st.textContent = `.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px calc(6px + var(--safe-b)); background: rgba(5,6,7,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-.tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: var(--r); text-decoration: none; color: var(--muted); font: 700 11px/1.1 var(--body); letter-spacing: .03em; text-align: center; }
-.tabbar a svg { width: 24px; height: 24px; }
-.tabbar em { position: absolute; left: calc(50% + 6px); top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e62b4c; color: #fff; font: 700 11px/17px var(--body); }
-.tabbar a.on { color: var(--chrome); }
-.tabbar a.on svg { color: var(--vip); }
-html.has-tabbar body { padding-bottom: calc(70px + var(--safe-b)); }
-html.has-tabbar .toast { bottom: calc(84px + var(--safe-b)); }
-@media (min-width: 760px) { .tabbar { left: 50%; right: auto; width: 480px; transform: translateX(-50%); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r) var(--r) 0 0; } }`;
-    document.head.appendChild(st);
+  // Get the app: one quiet row at the end of the home page, on a phone's browser. The show page offers it itself, once you have a ticket (ticket.js); /app has its own row.
+  const off = store.get('mtl:appbar:off'), at = location.pathname === '/' && $('#follow .wrap');
+  if (at && !$('.appbar') && matchMedia('(pointer: coarse)').matches && typeof window.mtlNative !== 'function' && !(off && Date.now() - off < 14 * 864e5)) {
+    const bar = document.createElement('div'); bar.className = 'appbar';
+    bar.innerHTML = `<img src='https://manifesttexas.com/assets/img/manifest-app-192.png' alt='' width='40' height='40'><div class='grow'><b>Get the app</b><span>Your tickets and the show, full screen</span></div><a class='btn sm' href='/app#install'>Get it</a><button type='button' aria-label='Close'>×</button>`;
+    bar.querySelector('button').addEventListener('click', () => { store.set('mtl:appbar:off', Date.now()); bar.remove() }); at.append(bar);
   }
-  bar.innerHTML = tabs.map(([ic, href, label], i) => `<a href='${href}' class='${i === active ? 'on' : ''}' ${i === active ? `aria-current='page'` : ''}>${ICONS[ic]}<span>${label}</span></a>`).join('');
 }
-tabBar();
-window.addEventListener('hashchange', tabBar);
-window.addEventListener('pageshow', tabBar);

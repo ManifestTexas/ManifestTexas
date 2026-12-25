@@ -24,14 +24,12 @@ async function call(url, opts) {
 }
 
 function gauge(mbps, tone) {
-  const f = Math.min(1, Math.max(0, mbps) / 25);
-  $('#arc').setAttribute('stroke-dashoffset', String(75 - 75 * f));
-  $('#g').className = 'gauge' + (tone ? ' ' + tone : '');
+  $('#arc').style.width = Math.min(1, Math.max(0, mbps) / 20) * 100 + '%';   // the line runs from 0 to 20 Mbps, with marks at 5 and 10
+  $('#g').className = 'sp' + (tone ? ' ' + tone : '');
   $('#up').textContent = mbps >= 100 ? Math.round(mbps) : mbps.toFixed(1);
 }
-function verdict(tone, title, text) {
-  const v = $('#v'); v.className = 'verdict' + (tone ? ' ' + tone : '');
-  v.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+function verdict(title, text) {
+  $('#v').innerHTML = `<h2>${title}</h2><p>${text}</p>`;
 }
 const toneOf = up => up >= GOOD ? 'good' : up >= SAFE ? 'ok' : up >= 3 ? 'low' : 'bad';
 
@@ -61,14 +59,13 @@ async function upload(onRound) {
 }
 
 async function run(btn) {
-  busy(btn, true, 'Checking…'); $('#share').hidden = true; result = null;
-  gauge(0); $('#ping').textContent = '–'; $('#jit').textContent = '–';
-  verdict('', 'Checking the delay…', 'Hold on a few seconds. Keep this screen open.');
+  busy(btn, true, 'Checking…'); $('#share').hidden = $('#facts').hidden = $('#upBox').hidden = true; result = null;
+  gauge(0); verdict('Checking the delay…', 'Hold on a few seconds. Keep this screen open.');
   try {
     const p = await ping();
     $('#ping').textContent = Math.round(p.ping);
-    $('#jit').textContent = p.jitter < 15 ? 'Steady' : p.jitter < 40 ? 'Some wobble' : 'Shaky';
-    verdict('', 'Checking the upload…', 'Sending test data the way a live stream would.');
+    $('#jit').textContent = p.jitter < 15 ? 'Steady' : p.jitter < 40 ? 'Wobbly' : 'Shaky';
+    verdict('Checking the upload…', 'Sending test data the way a live stream would.'); $('#upBox').hidden = false;
     const up = await upload(v => gauge(v, toneOf(v)));
     const tone = toneOf(up), cams = Math.max(1, Math.floor(up / PER_CAM));
     gauge(up, tone);
@@ -79,12 +76,12 @@ async function run(btn) {
       low: ['Tight', `Streaming may stutter. Plug in with a cable or use a hotspot, or stream at a lower quality. It needs ${SAFE} Mbps to be safe.`],
       bad: ['Not enough to stream', `Switch to a cable or a phone hotspot and run this again. A show needs at least ${SAFE} Mbps of upload.`]
     }[tone];
-    verdict(tone, T[0], T[1]);
+    verdict(T[0], T[1]); $('#facts').hidden = false;
     result = { up, ping: Math.round(p.ping), title: T[0] };
     $('#share').hidden = false;
   } catch (e) {
-    gauge(0, 'bad'); verdict('bad', 'The check stopped', e.message || 'Try again in a minute.');
-  } finally { busy(btn, false); btn.textContent = result ? 'Run it again' : 'Run the check' }
+    gauge(0, 'bad'); $('#upBox').hidden = true; verdict('The check stopped', e.message || 'Try again in a minute.');
+  } finally { busy(btn, false); btn.textContent = result ? 'Run it again' : 'Run the check'; btn.classList.toggle('primary', !result); $('#share').classList.toggle('primary', !!result) }
 }
 
 $('#go').addEventListener('click', e => run(e.currentTarget));

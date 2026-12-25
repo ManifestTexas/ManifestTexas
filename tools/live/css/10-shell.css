@@ -1,0 +1,81 @@
+/* ---------- the shell: the same bar on top and the same dock at the bottom of every page (stamped into the pages by shell.py) ----------
+   The ring is a door: wherever it shows, there's something behind it to walk into. */
+html { -webkit-tap-highlight-color: rgba(217,185,120,.13); }   /* what a finger lands on flashes gold, not the phone's own blue */
+.top { gap: 4px; min-height: var(--top); padding: 5px var(--edge); background: rgba(0,0,0,.93); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); border-bottom: 1px solid rgba(243,227,184,.09); view-transition-name: top; }
+.top::after { content: none; }
+.top .brand { min-height: 44px; margin-right: auto; }
+.top .brand img { height: 27px; }
+.top .brand b { padding-left: 11px; font: 500 13px/1.4 var(--body); letter-spacing: .01em; text-transform: none; color: var(--steel); }
+.top nav { display: none; }
+.top .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--chrome); font: 550 14.5px/1 var(--body); text-decoration: none; white-space: nowrap; }
+.top .go:hover { color: var(--gold2); } .top button.go { border: 0; background: none; }
+/* while something is on, every page says so, and one tap opens it (shell.js) */
+.top .go.on { min-width: 0; gap: 9px; padding: 0 8px; } .top .go.on b { overflow: hidden; text-overflow: ellipsis; font-weight: 550; }
+.top .go.on i { flex: none; padding: 4px 7px 3px; border-radius: 2px; background: var(--live); color: #fff; font: 700 11px/1.1 var(--body); font-style: normal; letter-spacing: .06em; }
+.top .title { display: none; }
+.top .vrd i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; color: var(--gold2); font: 400 12.5px/1 var(--display); font-style: normal; } .top .vrd i::before { content: ''; position: absolute; inset: 0; background: var(--foil); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+.top .pill.count { border: 0; padding: 0 4px; font: 600 14px/1 var(--body); letter-spacing: 0; } .top .pill.count .i { width: 18px; height: 18px; }
+.top .ico { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--chrome); }
+.top .ico:last-child { margin-right: -10px; }
+.top .ico .i { width: 22px; height: 22px; margin: 0; }
+.frb { margin: 0; color: var(--chrome); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--dock) + var(--safe-b)); padding: 0 6px var(--safe-b); background: rgba(0,0,0,.95); -webkit-backdrop-filter: saturate(1.5) blur(22px); backdrop-filter: saturate(1.5) blur(22px); border-top: 1px solid rgba(243,227,184,.12); view-transition-name: dock; }
+.dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; height: var(--dock); color: var(--muted); font: 550 10.5px/1 var(--body); letter-spacing: .01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .18s; }
+.dock .i { width: 23px; height: 23px; margin: 0; stroke-width: 1.45; }
+.dock a[aria-current] { color: var(--gold2); }
+.dock a:active { color: var(--chrome); }
+.dock .vrd { color: var(--gold2); }
+.dock .vrd i { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: -2px 0; font: 400 15px/1 var(--display); letter-spacing: .02em; font-style: normal; }
+.dock .vrd i::before { content: ''; position: absolute; inset: 0; background: var(--foil); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+.dock .vrd span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dock em, .top .ico em { position: absolute; left: calc(50% + 5px); top: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: var(--vip-ink); font: 700 10.5px/16px var(--body); font-style: normal; text-align: center; }
+html:has(.dock) body { padding-bottom: calc(var(--dock) + var(--safe-b)); }
+html:has(.dock) .toast { bottom: calc(var(--dock) + 14px + var(--safe-b)); }
+/* moving with the Tab key: what you land on never hides behind the bar or the dock */
+:where(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block: calc(var(--top) + 12px) calc(var(--dock) + var(--safe-b) + 12px); }
+/* big words: a heading keeps its longest word whole, and the link beside it moves under it when there's no room */
+.sech { flex-wrap: wrap; } .sech h2 { flex: 1 1 auto; width: min-content; }
+/* zoomed in to 200% on a phone: the logo, LIVE and alerts fit; "Start a channel" is also in the footer */
+@media (max-width: 299px) {
+  :root { --edge: 14px; }
+  .top .go:not(.on) { display: none; }
+  .dock { padding-inline: 3px; }
+  .btn { padding-inline: 10px; }
+  .pill { white-space: normal; }
+}
+/* a phone on its side: a slimmer bar and dock, words beside the icons */
+@media (max-width: 899px) and (max-height: 480px) and (orientation: landscape) {
+  :root { --top: 48px; --dock: 46px; }
+  .top { padding-block: 1px; }
+  .dock a { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; font-size: 12px; } .dock .i { width: 20px; height: 20px; } .dock .vrd i { width: 40px; height: 40px; }
+  .dock em { left: 50%; top: 4px; }
+}
+@media (min-width: 900px) {
+  :root { --top: 68px; --edge: 32px; --dock: 0px; }
+  .dock { display: none; }
+  .top { gap: 8px; }
+  .top .brand { margin-right: 26px; } .top .brand img { height: 31px; }
+  .top nav { display: flex; margin-right: auto; }
+  .top nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--steel); font: 500 15px/1 var(--body); text-decoration: none; transition: color .18s; }
+  .top nav a:hover { color: var(--chrome); }
+  .top nav a[aria-current] { color: var(--gold2); }
+  .top nav a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: var(--gold); }
+}
+/* moving between pages: the bar and the dock stay where they are, and what's between them changes. A flyer you tap travels to its page */
+::view-transition-group(root) { animation-duration: .26s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: var(--ease); }
+::view-transition-group(art) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3,.8,.2,1); }
+::view-transition-old(art), ::view-transition-new(art) { height: 100%; object-fit: cover; overflow: clip; }
+
+/* ---------- the footer: four short lists ---------- */
+.foot { margin-top: 64px; padding: 34px 0 30px; border-top: 1px solid var(--line); color: var(--muted); }
+.foot nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(max(8.6em, 34%), 100%), 1fr)); gap: 22px 20px; }   /* two lists side by side; one when the words are big */
+.foot nav div { display: grid; align-content: start; justify-items: start; }
+.foot h2 { margin: 0 0 4px; color: var(--muted); font: 500 13.5px/1.4 var(--body); letter-spacing: 0; text-transform: none; -webkit-text-stroke: 0; }
+.foot a { min-height: 44px; padding: 0; color: var(--chrome); font-size: 15px; }
+.foot p { display: flex; align-items: center; gap: 14px; margin: 30px 0 0; font-size: 13.5px; } .foot p img { height: 24px; width: auto; }
+@media (min-width: 900px) { .foot { margin-top: 110px; padding: 56px 0 44px; } .foot nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) and (pointer: fine) { .foot a { min-height: 36px; } }
+/* get the app: one quiet row */
+.appbar { gap: 14px; margin-top: 26px; padding: 14px 0 0; background: none; border: 0; border-top: 1px solid var(--line); }
+.appbar span { white-space: normal; line-height: 1.4; }

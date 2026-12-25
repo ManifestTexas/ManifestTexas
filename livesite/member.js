@@ -2,27 +2,29 @@
 // The phone that joined keeps a token (mtl:mem:HANDLE); watch.js uses it to open that channel's shows. Server: lib/members.js, api/pay.js.
 import { $, api, esc, money, toast, modal, busy, store, inIos } from './common.js';
 import { ic } from './icons.js';
+import { fill, remember } from './whoami.js';
 
 const MK = h => 'mtl:mem:' + h, P = b => api('/api/pay', b), day = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
 let d = null, mine = null;
 // a new membership is a digital purchase, which Apple only allows through its own checkout, so the iPhone app shows the button to members only
-export const joinBtn = c => { const on = !!store.get(MK(c.handle)); return on || (c.join && !inIos()) ? `<button type="button" class="btn${on ? ' on' : ''}" data-join>${ic('crown')}${on ? 'Member' : `Join · ${money(c.join.price)}/mo`}</button>` : '' };
-const paint = () => document.querySelectorAll('[data-join]').forEach(b => { b.classList.add('on'); b.innerHTML = `${ic('crown')}Member` });
+const words = (c, on) => on ? ['You’re a member', 'Your perks, your next charge, and how to cancel.'] : [`Become a member, ${money(c.join.price)} a month`, 'Every regular show free, every replay, and a member tag in the chat.'];
+export const joinRow = c => { const on = !!store.get(MK(c.handle)); if (!on && !(c.join && !inIos())) return ''; const [t, s] = words(c, on); return `<div class="lrows"><button type="button" data-join><b>${t}</b><span>${s}</span></button></div>` };
+const paint = () => { const el = document.getElementById('joinSec'); if (el) el.innerHTML = joinRow(d) };
 const PERKS = [['ticket', 'Every regular show free', 'Your ticket opens by itself'], ['keep', 'Every replay', 'Watch shows back anytime while you’re a member'], ['chat', 'A member tag in the chat', 'So they know who shows up']];
 const perks = `<ul class="mperks">${PERKS.map(([i, t, s]) => `<li>${ic(i)}<span><b>${t}</b><small>${s}</small></span></li>`).join('')}</ul>`;
 
 function joinSheet() {
   modal(`<h3>Join ${esc(d.name)}</h3>${perks}<form id="jnf"><div class="grid2"><label class="field"><span>First name</span><input type="text" name="name" maxlength="30" autocomplete="given-name" required></label><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label></div>
     <p class="small" style="margin:2px 0 12px"><b>${money(d.join.price)} today, then ${money(d.join.price)} every month until you cancel.</b> Cancel anytime on this page. You keep your perks until the end of the month you paid for.</p>
-    <button class="btn vip block">Join for ${money(d.join.price)} a month</button><p class="err"></p><p class="fine" style="margin:6px 0 0">Secure checkout by Stripe. <a href="/terms#members">Terms</a></p></form><button type="button" class="linkish" data-else style="margin-top:6px">Already a member on another phone?</button>`, { onOpen: (sh, close) => {
-    sh.querySelector('#jnf').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true, 'Opening checkout…'); try { location.href = (await P({ a: 'join', handle: d.handle, email: f.email.value, name: f.name.value })).url } catch (x) { f.querySelector('.err').textContent = x.message; busy(b, false) } });
+    <button class="btn primary block">Join for ${money(d.join.price)} a month</button><p class="err" role="alert"></p><p class="fine" style="margin:6px 0 0">Secure checkout by Stripe. <a href="/terms#members">Terms</a></p></form><button type="button" class="linkish" data-else style="margin-top:6px">Already a member on another phone?</button>`, { onOpen: (sh, close) => {
+    fill(sh.querySelector('#jnf')); sh.querySelector('#jnf').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'); remember(f); busy(b, true, 'Opening checkout…'); try { location.href = (await P({ a: 'join', handle: d.handle, email: f.email.value, name: f.name.value })).url } catch (x) { f.querySelector('.err').textContent = x.message; busy(b, false) } });
     sh.querySelector('[data-else]').addEventListener('click', () => { close(); otherSheet() });
   } });
 }
 function otherSheet() {
-  modal(`<h3>Your membership on this phone</h3><p class="steel">Enter the email you joined with. We’ll send you a link that opens it here.</p><form id="olf"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label><button class="btn primary block">Send me the link</button><p class="err"></p></form>`, { onOpen: (sh, close) => sh.querySelector('#olf').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true); try { await P({ a: 'memlink', handle: d.handle, email: f.email.value }); close(); toast('If that email is a member, the link is on its way') } catch (x) { f.querySelector('.err').textContent = x.message; busy(b, false) }
-  }) });
+  modal(`<h3>Your membership on this phone</h3><p class="steel">Enter the email you joined with. We’ll send you a link that opens it here.</p><form id="olf"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label><button class="btn primary block">Send me the link</button><p class="err"></p></form>`, { onOpen: (sh, close) => { fill(sh.querySelector('#olf')); sh.querySelector('#olf').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true); try { await P({ a: 'memlink', handle: d.handle, email: f.email.value }); remember(f); close(); toast('If that email is a member, the link is on its way') } catch (x) { f.querySelector('.err').textContent = x.message; busy(b, false) }
+  }) } });
 }
 async function memberSheet() {
   try { mine = await P({ a: 'member', tok: store.get(MK(d.handle)) }) } catch (e) { if (e.status !== 401) return toast(e.message, true); store.del(MK(d.handle)); toast(e.message, true); setTimeout(() => location.reload(), 1600); return }

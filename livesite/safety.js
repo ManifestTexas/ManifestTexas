@@ -101,7 +101,7 @@ export function msgSheet({ name, text, w, report, after }) {
         try {
           await L('block', { w });
           store.set(NAMES, { ...names(), [w]: name || 'Someone' });
-          done(); toast(`Blocked. You won't see ${name || 'their'} messages anymore.`); after && after('block');
+          done(); toast(`Blocked. You won’t see ${name ? name + '’s' : 'their'} messages anymore.`); after && after('block');
         } catch (x) { toast(x.message, true); bb.disabled = false }
       });
     }

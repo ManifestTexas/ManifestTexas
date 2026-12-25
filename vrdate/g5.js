@@ -3,7 +3,7 @@ async function serveBottle(bid,id){
  const B=bottleOf(bid),s=server,spot=[9.85,-5.75],bp=[10.2,VIPT.top,-6.45];
  s.g.visible=true;place(s,[8.3,-1.4],0);s.state='present';
  const bt=makeBottle(hex(B.c));hold(s,1,bt);
- ledMsg={a:'BOTTLE SERVICE',b:isOwner?'THE HOST HAS ARRIVED':'VIP  ·  MANIFEST',until:gt+8};sfx('cheer');sparkler.visible=true;sparkFollow=()=>propPoint(s,1,bt,[0,.3,0]);
+ ledMsg={a:'BOTTLE SERVICE',b:isOwner?'THE HOST HAS ARRIVED':'MANIFEST',until:gt+8};sfx('cheer');sparkler.visible=true;sparkFollow=()=>propPoint(s,1,bt,[0,.3,0]);
  const fresh=[];
  try{
   await walk(s,[[9.9,-3.2],[9.9,-4.6],spot],'present',1.9);guard(id);

@@ -1,92 +1,82 @@
-// The board room (/judge/SLUG?k=…): a judge's private page for a mix competition. No login: the link is their key.
-//   - What's on now: an uploaded mix (it can play here too, in sync with everyone) or a DJ live on the stream.
-//   - A 1-10 score for it. Every entry that has played is listed with your score; tap it to change it (tap the same number to clear).
-// Your scores are private: the host sees the board's average and each judge's score. The server side is api/lesson.js (jinfo, score).
-//   - The judges' panel (judgepanel.js): after the mixes, join a live video call with the other judges that the host can put on air.
+// The judge's page (/judge/SLUG?k=…). No login: the link is their key.
+//   - Before the show: the Judges' Chamber, the date, and what happens on the night.
+//   - While a set is on: whose it is, ten numbers, and (for a mix) a button to hear it on this phone, in sync with everyone.
+//   - Every set that has played, with your score. Tap it to change it, tap the same number to clear it.
+// The host sees the board's average and each judge's score. Fans see one only when the host puts it on screen. The server side is api/lesson.js
+// (jinfo, score). The judges' panel (judgepanel.js), a live call with the other judges, waits below: it never competes with the numbers.
 import { $, api, esc, toast, every } from './common.js';
-import { ic } from './icons.js';
+import { showTime } from './time.js';
+import { put } from './bigscreen.js';
 import { deck, offsetFrom } from './lessonplay.js';
 import { initPanel } from './judgepanel.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
-const key = new URLSearchParams(location.search).get('k') || '';
-const root = $('#br'), D = deck();
-let data = null, off = 0, sound = false, open = '', note = {}, shell = false, lastF = null;
-const drawn = {};
-const part = (sel, html) => { const el = root.querySelector(sel); if (!el || drawn[sel] === html) return; drawn[sel] = html; el.innerHTML = html };
+const key = new URLSearchParams(location.search).get('k') || '', root = $('#br'), D = deck();
+let data = null, off = 0, sound = false, open = '', note = {}, lastF = null, begun = false;
+const drawn = {}, part = (id, html) => { const el = $(id); if (!el || drawn[id] === html) return; drawn[id] = html; el.innerHTML = html };
 const grid = (fid, mine) => `<div class='brgrid' role='group' aria-label='Score from 1 to 10'>${Array.from({ length: 10 }, (_, i) => i + 1).map(v => `<button type='button' data-fid='${esc(fid)}' data-v='${v}' class='${mine === v ? 'on' : ''}' aria-pressed='${mine === v}'>${v}</button>`).join('')}</div>`;
-const SPLIT = w => w >= 0.95 ? 'the judges decide' : w <= 0.05 ? 'the crowd decides' : `judges ${Math.round(w * 100)}%, crowd ${Math.round((1 - w) * 100)}%`;
+const split = w => w >= .95 ? 'The judges decide who wins.' : w <= .05 ? 'The crowd decides who wins, and your scores show how the board saw it.' : w === .5 ? 'The judges and the crowd each count for half.' : `The judges count for ${Math.round(w * 100)}%, the crowd for ${100 - Math.round(w * 100)}%.`;
+const apple = /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent), stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
 
 async function load(body) {
   try {
     const t0 = Date.now(), r = await api('/api/lesson', { a: 'jinfo', slug, k: key, ...body });
     off = offsetFrom(t0, r); data = r; lastF = r.st && r.st.m === 'flip' ? r.st.f : null; paint(); follow(); return r;
   } catch (e) {
-    if (body) throw e;
-    if (!data) { root.innerHTML = `<div class='brerr'><h1>Board room</h1><p>${esc(e.message)}</p></div>`; shell = false }
+    if (body) throw e; if (!data) stop(e.status === 401 || e.status === 404 ? 'This link doesn’t open the board' : 'We couldn’t load this', e.message, e.status !== 401 && e.status !== 404);
   }
 }
-// what's on changes on the host's tap: the shared state is cheap (cached a second at the edge), so check it often
+function stop(h, p, again) {
+  put('Judges'); part('#jWhen', esc(h)); part('#jSub', esc(p)); part('#jAct', again ? `<button type='button' class='btn primary' data-x='again'>Try again</button>` : '');
+}
+// what's on changes when the host taps: the shared state is cheap (cached a second at the edge), so it's checked often
 async function poll() {
-  if (!data) return;
-  const r = await fetch('/api/lesson?a=st&slug=' + encodeURIComponent(slug)).then(x => x.ok ? x.json() : null).catch(() => null);
-  if (!r) return;
-  const f = r.m === 'flip' ? r.f : null;
-  if (f !== lastF) return load();          // a new entry is on: fetch it with my score
+  if (!data) return; const r = await fetch('/api/lesson?a=st&slug=' + encodeURIComponent(slug)).then(x => x.ok ? x.json() : null).catch(() => null); if (!r) return;
+  if ((r.m === 'flip' ? r.f : null) !== lastF) return load();   // another set is on: fetched with my score for it
   data.st = r; follow();
 }
 function follow() {
-  const st = data && data.st;
-  if (!sound || !st || st.m !== 'flip' || !st.fu) return D.stop();
+  const st = data && data.st; if (!sound || !st || st.m !== 'flip' || !st.fu || (data.contest || {}).status === 'ended') return D.stop();
   D.tracks([{ id: st.f, u: st.fu, d: st.fd }]); D.follow(st, off);
 }
 
 function paint() {
-  if (!data) return;
-  if (!shell) {
-    root.innerHTML = `<div class='brhead'><div class='kick'>Judging</div><h1 data-p='title'></h1><p class='sub' data-p='sub'></p></div>
-      <section class='brnow' data-p='now'></section>
-      <section class='brpanel' data-p='panel' aria-label="The judges' panel"></section>
-      <section class='brlist'><h3><span>Entries you've judged</span><small data-p='count'></small></h3><div data-p='list'></div></section>
-      <p class='fine' data-p='how' style='margin-top:18px;text-align:center'></p>`;
-    root.addEventListener('click', onClick); shell = true; for (const k of Object.keys(drawn)) delete drawn[k];
-    initPanel(root.querySelector('[data-p=panel]'), { slug, key, offset: () => off });
+  if (!data) return; const c = data.contest || {}, es = data.entries || [], over = c.status === 'ended', now = over ? null : es.find(e => e.now), done = es.filter(e => e !== now), t = showTime(c.startsAt), idle = !now && !es.length;
+  document.title = `${now ? 'Score ' + now.n : 'Judging'}: ${c.title || 'the competition'} · Manifest Live`;
+  // nothing has played yet: the chamber. Once something has, the numbers come first and the room makes way
+  $('#jRoom').hidden = !idle; $('#jHead').hidden = $('#jMain').hidden = idle; document.documentElement.classList.toggle('stuck', !idle || scrollY > innerHeight * .4);
+  if (idle) {
+    put(c.title || 'The competition'); part('#jWhen', over ? 'The show is over' : t.ok ? esc(`${t.day}, ${t.at}`) : 'Date to come');
+    part('#jSub', esc(over ? `Thanks for judging, ${data.judge.n}.` : `${t.home ? `That’s ${t.home}. ` : ''}You’re judging, ${data.judge.n}. Open this link again on the night: when a set starts, it shows here with your scorecard.`));
+    const s = Date.parse(c.startsAt); part('#jAct', over || !t.ok ? '' : `<a class='btn primary' href='${esc(apple ? '/api/compete?a=ics&slug=' + encodeURIComponent(slug) : 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Judging ' + c.title, dates: `${stamp(s)}/${stamp(s + 72e5)}`, details: 'Open the judge’s link you were sent.' }))}' ${apple ? '' : `target='_blank' rel='noopener'`}>Add to calendar</a>`);
+  } else {
+    part('#jHead', `<h1>${esc(c.title || 'The competition')}</h1><p>You’re judging, ${esc(data.judge.n)}. ${over ? 'The show is over. Thank you.' : `${es.filter(e => e.mine).length} of ${data.total} scored.`}</p>`);
+    part('#jNow', now ? `<p class='brk'>${now.live ? 'Playing live now' : 'Playing now'}</p><h2>${esc(now.n)}</h2>${now.live ? `<p class='brt'>Watch and listen on the stream.</p>` : now.title ? `<p class='brt'>“${esc(now.title)}”</p>` : now.blind ? `<p class='brt'>A blind round: the name shows once the host reveals it.</p>` : ''}
+      ${grid(now.id, now.mine)}<p class='brsaved' role='status'>${note[now.id] || (now.mine ? `Your score is ${now.mine}. Tap another number to change it.` : 'Tap a number to score it.')}</p>
+      ${now.live ? '' : `<div class='brhear'><button type='button' class='btn' data-x='${sound ? 'mute' : 'sound'}'>${sound ? 'Stop the sound here' : 'Hear it here'}</button><p>${sound ? 'It’s playing here, in step with the crowd.' : 'Leave this off if you’re watching the stream.'}</p></div>`}`
+      : `<h2 class='brwait'>${over ? 'That was the last one' : 'Nothing on right now'}</h2><p class='brt'>${over ? 'You can still change a score below.' : 'The next set shows here by itself, with your scorecard.'}</p>`);
+    part('#jList', done.length ? `<div class='sech'><h2>Sets you’ve heard</h2></div><div class='brows'>${done.map(e => `<div class='brrow'><div><b>${esc(e.n)}</b><span>${e.live ? 'Played live' : e.blind ? 'A blind mix' : e.title ? `“${esc(e.title)}”` : 'A mix'}</span></div>
+      <button type='button' class='brbadge${e.mine ? '' : ' none'}' data-open='${esc(e.id)}' aria-expanded='${open === e.id}' aria-label='${esc(e.n)}: ${e.mine ? `your score is ${e.mine}, change it` : 'score it'}'>${e.mine || 'Score it'}</button>
+      ${open === e.id ? `<div class='bropen'>${grid(e.id, e.mine)}<p class='brsaved' role='status'>${note[e.id] || (e.mine ? 'Tap the same number again to clear it.' : 'Tap a number to score it.')}</p></div>` : ''}</div>`).join('')}</div>` : '');
   }
-  const c = data.contest || {}, st = data.st || {}, es = data.entries || [], now = es.find(e => e.now);
-  document.title = `Board room · ${c.title || 'Competition'}`;
-  part('[data-p=title]', esc(c.title || 'The competition'));
-  part('[data-p=sub]', `Hi ${esc(data.judge.n)}. Score each entry from 1 to 10 while it plays. Fans only see your score when the host shows it on screen.${c.blind ? ' ' + ic('hidden') + 'This is a blind round: mixes show as Mix #1, #2… until the host reveals who made them.' : ''}`);
-  part('[data-p=now]', now ? `<small>${now.live ? 'On now · live on the stream' : now.blind ? 'Now playing · blind' : 'Now playing'}</small><b>${esc(now.n)}</b>${now.live || !now.title ? '' : `<div class='t'>${esc(now.title)}</div>`}
-      ${grid(now.id, now.mine)}<p class='brsaved${note[now.id] ? ' ok' : ''}'>${note[now.id] || (now.mine ? `Your score: ${now.mine}` : 'Tap a number to score it.')}</p>
-      ${now.live ? `<p class='fine' style='margin:6px 0 0'>Watch and listen on the stream.</p>` : sound ? `<button type='button' class='btn sm ghost' data-x='mute' style='margin-top:6px'>${ic('mute')}Stop the sound here</button>`
-        : `<button type='button' class='btn sm' data-x='sound' style='margin-top:6px'>${ic('sound')}Hear it here</button><p class='fine' style='margin:6px 0 0'>Plays on this phone in sync with the crowd. Leave it off if you're watching the stream.</p>`}`
-    : `<small>Nothing on right now</small><p class='steel' style='margin:10px 0 0'>When the host puts an entry on, it shows here with your scorecard.</p>`);
-  const done = es.filter(e => !e.now);
-  part('[data-p=count]', `${es.filter(e => e.mine).length} of ${data.total} scored`);
-  part('[data-p=list]', done.length ? done.map(e => `<div class='lsli brrow'><div class='row' style='align-items:center;gap:10px'><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? 'Live set' : e.blind ? 'Blind mix' : esc(e.title)}</small></div>
-      <button type='button' class='brbadge${e.mine ? '' : ' none'}${open === e.id ? ' on' : ''}' data-open='${esc(e.id)}' aria-label='${e.mine ? `Your score ${e.mine}, change it` : 'Score it'}'>${e.mine || 'Score it'}</button></div>
-      ${open === e.id ? `${grid(e.id, e.mine)}<p class='brsaved${note[e.id] ? ' ok' : ''}'>${note[e.id] || 'Tap the same number again to clear it.'}</p>` : ''}</div>`).join('')
-    : `<p class='muted small'>Entries show here once they've played, so you can change a score later.</p>`);
-  part('[data-p=how]', `How the winner is picked: ${SPLIT(c.weight == null ? 0.5 : c.weight)}.`);
+  part('#jHow', `<div><b>Your scores</b><span>Score every set from 1 to 10. You can change one later. Fans see it only when the host puts it on screen.</span></div><div><b>Who wins</b><span>${split(c.weight == null ? .5 : c.weight)}</span></div>${c.blind ? `<div><b>A blind round</b><span>Mixes play as Mix #1, Mix #2 and so on, until the host reveals who made them.</span></div>` : ''}`);
+  if (!begun) { begun = true; $('#jRest').hidden = false; initPanel($('#jPanel'), { slug, key, offset: () => off }) }
 }
 
-async function onClick(ev) {
-  const b = ev.target.closest('button'); if (!b) return;
-  const d = b.dataset;
-  if (d.x === 'sound') { sound = true; D.unlock(); follow(); return paint() }
-  if (d.x === 'mute') { sound = false; follow(); return paint() }
+root.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b || b.closest('#jPanel')) return; const d = b.dataset;
+  if (d.x === 'again') { b.disabled = true; return start() }
+  if (d.x === 'sound') { sound = true; D.unlock(); follow(); return paint() } if (d.x === 'mute') { sound = false; follow(); return paint() }
   if (d.open) { open = open === d.open ? '' : d.open; return paint() }
   if (d.v) {
-    const e = (data.entries || []).find(x => x.id === d.fid); if (!e) return;
-    const v = +d.v, clear = e.mine === v;
-    for (const x of root.querySelectorAll(`[data-fid='${CSS.escape(d.fid)}']`)) x.disabled = true;
-    try {
-      await load({ a: 'score', fid: d.fid, v: clear ? null : v });
-      note[d.fid] = clear ? 'Score cleared.' : `Saved: ${v}`; paint();
-      setTimeout(() => { delete note[d.fid]; paint() }, 2500);
-    } catch (x) { toast(x.message, true); paint() }
+    const e = (data.entries || []).find(x => x.id === d.fid); if (!e) return; const v = +d.v, clear = e.mine === v, all = root.querySelectorAll(`[data-fid='${CSS.escape(d.fid)}']`);
+    for (const x of all) x.disabled = true;
+    try { await load({ a: 'score', fid: d.fid, v: clear ? null : v }); note[d.fid] = clear ? 'Score cleared.' : `Saved. Your score is ${v}.`; paint(); setTimeout(() => { delete note[d.fid]; paint() }, 2600) }
+    catch (x) { note[d.fid] = `<span class='err'>${esc(x.message)} That score wasn’t saved.</span>`; toast(x.message, true); paint(); setTimeout(() => { delete note[d.fid]; paint() }, 6000) }
+    for (const x of all) x.disabled = false;
   }
-}
-
-if (!slug || !key) root.innerHTML = `<div class='brerr'><h1>Board room</h1><p>This link is missing its key. Open the link the host sent you.</p></div>`;
-else load().then(r => { if (!r) return; every(2000, poll); every(15000, () => load(), 2) });
+});
+addEventListener('scroll', () => { if (!$('#jRoom').hidden) document.documentElement.classList.toggle('stuck', scrollY > innerHeight * .4) }, { passive: true });
+let beats = false;
+async function start() { const r = await load(); if (!r || beats) return; beats = true; every(2000, poll); every(15000, () => load(), 2) }
+if (!slug || !key) stop('This link is missing its key', 'Open the link the host sent you.'); else start();

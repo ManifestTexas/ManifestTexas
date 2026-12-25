@@ -4,6 +4,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/mix",
+      "destination": "https://manifesttexaslive.com/compete",
+      "permanent": false
+    },
+    {
+      "source": "/mix.html",
+      "destination": "https://manifesttexaslive.com/compete",
+      "permanent": false
+    },
+    {
       "source": "/assets/docs/manifest-texas-live-tech-rider-2026-12.pdf",
       "destination": "/assets/docs/manifest-live-tech-rider-2026-12.pdf",
       "permanent": false
@@ -15,17 +25,17 @@
     },
     {
       "source": "/assets/docs/manifest-texas-live-venue-packages-2026-12.pdf",
-      "destination": "/assets/docs/manifest-live-venue-packages-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-venue-packages-2026-12-v2.pdf",
       "permanent": false
     },
     {
       "source": "/assets/docs/manifest-texas-live-venue-packages-2026-12-v2.pdf",
-      "destination": "/assets/docs/manifest-live-venue-packages-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-venue-packages-2026-12-v2.pdf",
       "permanent": false
     },
     {
       "source": "/assets/docs/manifest-texas-live-creator-cam-guide-2026-12.pdf",
-      "destination": "/assets/docs/manifest-live-creator-cam-guide-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-creator-cam-guide-2026-12-v2.pdf",
       "permanent": false
     },
     {
@@ -51,6 +61,16 @@
     {
       "source": "/assets/docs/manifest-texas-live-streaming-guide-v4.pdf",
       "destination": "/livesite/guide.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-live-venue-packages-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-venue-packages-2026-12-v2.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/assets/docs/manifest-live-creator-cam-guide-2026-12.pdf",
+      "destination": "/assets/docs/manifest-live-creator-cam-guide-2026-12-v2.pdf",
       "permanent": false
     },
     {

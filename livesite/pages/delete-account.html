@@ -3,54 +3,52 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
 <title>Delete my data · Manifest Live</title>
 <meta name='description' content='Ask Manifest Live to delete your tickets, chat messages, account and the rest of your data.'>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <meta name='robots' content='noindex'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
 <style>
-.legal { max-width: 640px; margin: 0 auto; padding: 18px 18px 80px; color: var(--chrome); }
-.legal h1 { font-size: 40px; margin: 8px 0 8px; }
-.legal p, .legal li { font-size: 15.5px; line-height: 1.6; color: var(--steel); }
-.legal b { color: var(--chrome); }
-.legal a { color: var(--chrome); }
-.legal .card { margin: 16px 0; }
-.legal .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.legal .foot2 { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.legal ul.res li::marker { color: var(--ok); }
-.legal ul.todo li::marker { color: var(--vip); }
+#app { min-height: 46vh; } .i-dl { max-width: 460px; margin: 20px 0 0; } .i-dl .btn { width: 100%; min-height: 52px; font-size: 15.5px; } .i-dl p, #app .small { margin: 14px 0 0; color: var(--steel); font-size: 14.5px; line-height: 1.55; } #app .small a, #app .pt a { color: var(--gold2); } #app .pt b { color: var(--chrome); font-weight: 600; overflow-wrap: anywhere; }
+.i-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
-<header class='top'>
-  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/'>Shows</a>
-</header>
-<main class='legal' id='app'>
-<h1>Delete my data</h1>
-<p>Enter the email you used for tickets, Manifest Pass, an artist account, a manager or agent login, a creator cam or our email list. We delete what's tied to it:</p>
-<ul>
-  <li>Your virtual tickets and kept shows</li>
-  <li>Your page, friends, wall and messages</li>
-  <li>Your chat and squad messages, and your waves to the venue screen</li>
-  <li>Your artist account, team login or creator cam</li>
-  <li>Your email list sign-up and Manifest Pass record</li>
-  <li>Your name and email on purchase records. The amounts and dates stay, because tax rules require them.</li>
-</ul>
-<p>This can't be undone. Cancel an active Manifest Pass first.</p>
-<form class='card' id='f' novalidate>
+<!--shell at=delete dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='wrap' id='app'>
+<div class='pt'><h1>Delete my data</h1><p>Enter the email you used for tickets, your page, a channel, a team login, a creator cam or our email list. We email you first, to make sure it’s you.</p></div>
+<form class='i-dl' id='f' novalidate>
   <label class='field'><span>Your email</span><input type='email' name='email' autocomplete='email' inputmode='email' required placeholder='you@example.com'></label>
-  <label class='trap' aria-hidden='true'>Leave this empty<input type='text' name='website' tabindex='-1' autocomplete='off'></label>
-  <button class='btn live block' type='submit'>Delete my data</button>
+  <label class='i-trap' aria-hidden='true'>Leave this empty<input type='text' name='website' tabindex='-1' autocomplete='off'></label>
+  <button class='btn' type='submit'>Delete my data</button>
+  <p>This can’t be undone. Cancel an active Manifest Pass first.</p>
 </form>
 <p class='small'>Prefer email? Write to <a href='mailto:anthonyjones@manifesttexas.com?subject=Delete%20my%20data'>anthonyjones@manifesttexas.com</a> from the address you used.</p>
-<div class='foot2'><a href='/privacy'>Privacy policy</a><a href='/terms'>Terms of use</a><a href='/'>Shows</a></div>
+<section class='sx'><div class='sech'><h2>What we delete</h2></div>
+<div class='i-read'><ul>
+  <li>Your tickets and kept shows</li>
+  <li>Your page, friends, wall and messages</li>
+  <li>Your chat and squad messages, and your waves to the venue screen</li>
+  <li>Your channel, team login or creator cam</li>
+  <li>Your email list sign-up and Manifest Pass record</li>
+  <li>Your name and email on purchase records. The amounts and dates stay, because tax rules require them.</li>
+</ul></div></section>
 </main>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 <script type='module' src='/assets/delete.js?v=1d03beaea4'></script>
 </body>
 </html>

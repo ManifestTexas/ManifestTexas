@@ -4,9 +4,9 @@
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
 <title>Manifest Live: Date Night</title>
-<meta name='claude:search' content='A 3D date-night, party and production game for the Manifest Live VR venue. Go solo, pick a date, or run production day: crew members call for gear, you pull the right road case off the truck, place it on stage, sound check at the front-of-house booth, pass the fire marshal, open doors and pack the truck at load-out. The show has lasers, CO2, confetti, pyro, fire spinners, a bar, a smoking patio, VIP bottles and phone games; the sound booth has meters, EQ and your own music. Dark club look in black, silver and gold.'>
+<meta name='claude:search' content='A 3D date-night, party and production game for the Manifest Live VR venue. Go solo, pick a date, or run production day: crew members call for gear, you pull the right road case off the truck, place it on stage, sound check at the front-of-house booth, pass the fire marshal, open doors and pack the truck at load-out. The show has lasers, CO2, confetti, pyro, fire spinners, a bar, a smoking patio, bottle service and phone games; the sound booth has meters, EQ and your own music. Dark club look in black, silver and gold.'>
 <meta property='og:title' content='Date night · Manifest Live'>
-<meta property='og:description' content='Take a date, or go solo, to a virtual Manifest show: lasers, CO2, pyro, fire spinners, a bar, a smoking patio, VIP bottles and games.'>
+<meta property='og:description' content='Take a date, or go solo, to a virtual Manifest show: lasers, CO2, pyro, fire spinners, a bar, a smoking patio, bottle service and games.'>
 <meta name='theme-color' content='#07060a'>
 <link rel='preconnect' href='https://fonts.googleapis.com'>
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
@@ -15,7 +15,7 @@
 /* VOICE: late-night show, swagger, a little funny
    IDEA: a backstage laminate and wristband HUD clipped over a live club night
    PICTURE: the 3D venue itself: bar, LED wall, beams, crowd, patio, VIP, and your date front and centre
-   COLOUR and TYPE: club black, brushed silver, Manifest gold, warning red; Anton lettering, Barlow UI
+   COLOUR and TYPE: the live site's: black, champagne gold, the tall serif, Archivo (the last style block); Anton stays on the LED wall
    LAYOUT: full-bleed scene, laminate cards up top, thumb buttons at the bottom, sheets for picks and chat */
 :root{color-scheme:dark;--bg:#07060a;--ink:#f3f3f6;--sil:#c9ccd3;--mut:#a3a6b0;--gold:#d4af37;--gold2:#f4d97c;--red:#ff4d5e;--pan:rgba(13,12,18,.86);--ln:rgba(201,204,211,.2);--disp:Anton,Impact,'Arial Narrow',sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -143,7 +143,7 @@ claude-share:not(:defined),claude-people:not(:defined){display:none}
  <button data-a='dance'><em></em><b>Dance</b><small>On beat</small></button>
  <button data-a='watch'><b>Watch</b><small>Floor</small></button>
  <button data-a='patio'><b id='patioLbl'>Patio</b><small id='patioSub'>Smoke, chat</small></button>
- <button data-a='vip'><b>VIP</b><small>Bottles</small></button>
+ <button data-a='vip'><b>Table</b><small>Bottles</small></button>
  <button data-a='cup'><em></em><b>Cup</b><small>Toss, throw</small></button>
  <button data-a='games'><em></em><b>Games</b><small>Light show</small></button>
 </nav>
@@ -327,6 +327,32 @@ claude-share:not(:defined),claude-people:not(:defined){display:none}
 #bSrcBody a{color:var(--gold2)}
 .bnote{margin:10px 0 2px;font-size:13px;color:var(--mut)}
 </style>
+<style id='look'>
+/* The site's look (Dec 24, 2026): black, gold hairlines, the tall serif, small corners, one gold button on a screen. Paint only: sizes and places are
+   set above, except that everything you tap is at least 44 px */
+@font-face { font-family: 'Manifest Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/manifest-serif.woff2) format('woff2'); }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 100%; font-display: swap; src: url(/assets/fonts/archivo-latin.woff2) format('woff2'); unicode-range: U+00A1, U+00A3-00A8, U+00AA-00B6, U+00B8-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-2038, U+203B-206F, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 100%; font-display: swap; src: url(/assets/fonts/archivo-basic2.woff2) format('woff2'); unicode-range: U+0020-007E, U+00A0, U+00A2, U+00A9, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193; }
+:root{--bg:#000;--ink:#f6f1e7;--sil:#c3bbad;--mut:#a39a8b;--gold:#d9b978;--gold2:#f1e1b4;--red:#ff5a6e;--pan:rgba(5,4,3,.88);--ln:rgba(217,185,120,.26);--disp:'Manifest Serif',Didot,'Bodoni 72','Bodoni MT',Georgia,'Times New Roman',serif}
+html,body,button,input,select,textarea{font-family:'Archivo','Helvetica Neue',Arial,sans-serif!important}
+.lam,.chip,.ghost,.gold,#acts button,#pbar button,#mlist button,#psL button,#psL .ptip,#psL .sten,.tools button,.tools a,#soloRow button,.sel-foot button,.sel-foot .ghost,.sel-foot .gold,#bProd,#bSelectVR,#backVR,#skip,.namebox input,#chForm input,#chForm button,.ch-me input,.ch-me button,#chActs button,.ch-h .ghost,#chQuick button,#chLog em,#offerBox button,.g-top button,#pads button,.ebtn button,#toast,#pCalls li,.p-h button,.bh button,#host{border-radius:3px}
+#select{border-radius:0}
+.gold{background:linear-gradient(102deg,#d3ae69,#efdba9 44%,#dfc285 60%,#cda55f);color:#161005}
+.sel-foot .gold,.ebtn .gold{font:700 16px/1 'Archivo','Helvetica Neue',Arial,sans-serif}
+.ghost{background:rgba(0,0,0,.35)}
+.chip,.tools button,.tools a,#mlist button,#psL button{background:rgba(0,0,0,.35)}
+.chip[aria-pressed=true],.tools button[aria-pressed=true]{background:rgba(217,185,120,.1);color:var(--gold2);border-color:var(--gold)}
+.chip[aria-pressed=true] small,#chPeople .chip[aria-pressed=true] i{color:var(--sil)}
+.brand{font-size:17px;letter-spacing:.04em}
+#loading h1,#selTitle h1,.endc h2{text-transform:uppercase;letter-spacing:.03em}
+#loading h1{background:none;color:var(--gold2)}
+#acts b,#pbar b{font-size:20px;letter-spacing:.02em}
+.who b{font-size:22px}
+.meter i{background:linear-gradient(90deg,#a07a3c,var(--gold2))}
+.tools button,.tools a,#soloRow button,.ch-h .ghost,#chPeople .chip,#chActs button,#chQuick button,.ch-me button,.ch-me input,.p-h button{min-height:44px}
+#ring{box-shadow:0 0 24px rgba(217,185,120,.45)}
+#bubble b{color:#7d5f1c}
+</style>
 <section id='prod' class='lam' hidden aria-label='Production day'>
  <div class='p-h'><div><b id='pPhase'>Load-in</b><small id='pClock'>2:00 PM</small></div><button id='pTipsB' class='ghost'>Tips <span id='pTipsN'>0</span></button><button id='pQuit' class='ghost'>Leave</button></div>
  <ol id='pCalls' aria-live='polite'></ol>
@@ -359,7 +385,7 @@ claude-share:not(:defined),claude-people:not(:defined){display:none}
 
 <script src='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'></script>
 <script>
-(()=>{const N=['g1','g2','g3','g4','g5','g6','p1','p2'],P=N.map(n=>fetch('/vr/date/'+n+'.js?v=6').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}));
+(()=>{const N=['g1','g2','g3','g4','g5','g6','p1','p2'],P=N.map(n=>fetch('/vr/date/'+n+'.js?v=7').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}));
  Promise.all(P).then(a=>{const base=a.slice(0,6).join(''),cut=base.lastIndexOf('/*DBG*/'),s=document.createElement('script');s.text=base.slice(0,cut)+a.slice(6).join('')+base.slice(cut);document.body.append(s)}).catch(()=>{const m=document.getElementById('ldmsg');if(m)m.textContent=`Couldn't load the venue. Check your connection and reload.`})})();
 </script>
 </body>

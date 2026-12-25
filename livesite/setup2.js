@@ -1,69 +1,38 @@
-// More of the Setup checklist (/admin#setup): the creators' phone camera, emails, recordings, payment webhooks,
-// where safety reports go, and phone alerts. Waits for admin.js to draw its rows, then adds these under them,
-// in the same green / yellow / red style with the fix written out. admin.js does not change.
-import { $, api, esc, store } from './common.js';
+// The control room's Setup page (/admin#setup): every outside service the site leans on, in plain words. What needs you is first, with how to turn it
+// on folded inside; what already works is folded away under it. Opened by admin.js. It only looks: /api/admin check and /api/setup check.
+import { api, esc } from './common.js';
+import { ic } from './icons.js';
 
-const app = $('#app');
 const VERCEL = 'https://vercel.com/manifest-texas/manifest-texas-live/settings/environment-variables';
-const vercel = `<a href="${VERCEL}" target="_blank" rel="noopener">Vercel → manifest-texas-live → Settings → Environment Variables</a>`;
-const code = s => `<code>${esc(s)}</code>`;
-const row = (ok, title, detail, fix) => `<div class="statusrow" data-s2><span class="dot ${ok === true ? 'ok' : ok === 'warn' ? 'warn' : 'bad'}"></span><div class="grow"><b>${title}</b><div class="small steel">${detail}</div>${ok === true || !fix ? '' : `<div class="small" style="margin-top:6px">${fix}</div>`}</div></div>`;
-const steps = list => `<ol style="margin:6px 0 0;padding-left:18px">${list.map(s => `<li style="margin:3px 0">${s}</li>`).join('')}</ol>`;
+const code = s => `<code>${esc(s)}</code>`, out = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, keys = `${out(VERCEL, 'the site’s settings in Vercel')}`, redo = 'Then open Deployments and tap Redeploy.';
+const how = L => `<ol class="steps">${L.map((s, i) => `<li><b class="k">${i + 1}</b><div>${s}</div></li>`).join('')}</ol>`;
 
-function rows(c) {
-  const cf = c.cloudflare || {}, em = c.email || {}, mh = c.muxHook || {}, push = c.push || {};
-  return [
-    row(cf.ok === true, "Creators' phone camera, no app (Cloudflare Stream)",
-      cf.ok === true ? 'Connected. Creators can go live from the app on any phone with nothing to install.' : `${esc(cf.error || 'Not set up yet.')} Until then creators stream with Moblin (iPhone) or Larix (Android).`,
-      steps([
-        'Log in at <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">dash.cloudflare.com</a>, open <b>Images &amp; Stream → Stream</b> and subscribe.',
-        'Copy your <b>Account ID</b> (the long code after dash.cloudflare.com/ in the address bar).',
-        '<b>Manage account → Account API tokens → Create Token → Custom token</b>, permission <b>Account · Stream · Edit</b>. Copy the token.',
-        `In ${vercel}, add ${code('CLOUDFLARE_ACCOUNT_ID')} and ${code('CLOUDFLARE_STREAM_TOKEN')} (Sensitive), then redeploy.`
-      ]) + '<div class="fine" style="margin-top:6px">The in-app camera can\'t be recorded. Cams from Moblin or Larix still become replays.</div>'),
-    row(em.ok, 'Emails from the site (Resend)',
-      em.ok === true ? `On. Sending from ${esc(em.from || '')}.${em.note ? ' ' + esc(em.note) : ''}` : `${esc(em.error || 'Not set up yet.')} This sends ticket-count reports to agents and managers, creator invites, Manifest Pass sign-in links and "your recording is ready" emails. Until then, invites and reports open in your own Mail app.`,
-      steps([
-        'Sign up at <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> → <b>Domains → Add domain</b> → ' + code('manifesttexaslive.com') + '. Add the DNS records it shows, then tap <b>Verify</b>.',
-        '<b>API Keys → Create API key</b> with <b>Sending access</b>. Copy it.',
-        `In ${vercel}, add ${code('RESEND_API_KEY')} (Sensitive), and set both ${code('REPORT_FROM')} and ${code('MAIL_FROM')} to ${code('Manifest Live <shows@manifesttexaslive.com>')}. Then redeploy.`
-      ])),
-    row(mh.ok, 'Recordings and downloads (Mux webhook)',
-      mh.ok ? 'On. When a show ends, Mux tells the site, the full show gets a downloadable copy for Keep the show, and the recording email goes out.' : 'Off. Replays still play, but the downloadable copy for Keep the show and the "recording is ready" email need this.',
-      steps([
-        'In the <a href="https://dashboard.mux.com" target="_blank" rel="noopener">Mux dashboard</a> (Production environment): <b>Settings → Webhooks → Create new webhook</b>.',
-        `Paste this as the <b>URL to notify</b>, then save: ${code(mh.url || '')}`,
-        `Tap <b>Show signing secret</b>, copy it, and add it in ${vercel} as ${code('MUX_WEBHOOK_SECRET')} (Sensitive). Then redeploy.`
-      ])),
-    row(c.stripeHook && c.stripeHook.ok, 'Payment webhooks (Stripe)',
-      c.stripeHook && c.stripeHook.ok ? 'On. Every sale counts and partners get paid, even when a fan closes the tab after paying.' : "Off. A fan who closes the tab right after paying could miss their ticket until the next sync.",
-      'Open <a href="#venues">Venues &amp; payouts</a> and tap the button to turn payment webhooks on. One tap, no copying.'),
-    row(c.alerts && c.alerts.ok ? true : 'warn', 'Where chat reports and safety alerts go',
-      c.alerts && c.alerts.ok ? 'Set.' : 'No email set, so reports only show in the control room.',
-      `In ${vercel}, add ${code('ADMIN_EMAIL')} with your email, then redeploy.`),
-    row(push.ios && push.android ? true : 'warn', 'Go-live phone alerts (iPhone and Android apps)',
-      `iPhone: ${push.ios ? 'on' : 'not yet'} · Android: ${push.android ? 'on' : 'not yet'}. Web alerts work now; these are for the store apps.`,
-      'Turn these on when the apps are in the App Store and Google Play. The steps are in the app setup guide.')
-  ].join('');
+export async function setupPage({ app, nav, A, token }) {
+  app.innerHTML = `${nav}<div class="pagehead"><h1>Setup</h1></div><div id="sv"><div class="empty ld" style="min-height:260px"></div></div>`;
+  const sv = app.querySelector('#sv'); let c, x = {}, bad = '';
+  try { [c, x] = await Promise.all([A('check'), api('/api/setup', { a: 'check' }, { headers: { authorization: 'Bearer ' + token }, timeout: 30000 }).catch(e => { bad = e.message; return {} })]) } catch (e) { sv.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
+  const cf = x.cloudflare || {}, em = x.email || {}, mh = x.muxHook || {}, push = x.push || {}, S = [];
+  // [is it on, what it's for, what it says now, how to turn it on]
+  S.push([c.redis.ok, 'Shows, chat and the crowd', c.redis.ok ? 'Upstash Redis is connected.' : esc(c.redis.error), how([`In ${out('https://vercel.com/manifest-texas/manifest-texas-live/stores', 'Vercel, open Storage')}, tap Create Database and pick Upstash for Redis. The free plan is fine.`, 'Connect it to this project.', redo])]);
+  S.push([c.stripe.ok ? (c.stripe.mode === 'live' ? true : 'warn') : false, 'Card payments', c.stripe.ok ? (c.stripe.mode === 'live' ? 'Stripe is connected.' : 'Stripe is in test mode, so no real money moves.') : esc(c.stripe.error), how(['In Stripe, open Developers, then API keys, and copy the live Secret key.', `In ${keys}, add it as ${code('STRIPE_SECRET_KEY')}. ${redo}`, 'So artists can be paid: in Stripe, open Connect, tap Get started and pick Express accounts. Once is enough.'])]);
+  S.push([c.mux.ok ? (c.mux.signed ? true : 'warn') : false, 'Going live from a phone or a laptop', c.mux.ok ? (c.mux.signed ? 'Mux is connected.' : 'Mux is connected. Private links switch on with your first show.') : esc(c.mux.error), how([`Sign up free at ${out('https://dashboard.mux.com/signup', 'mux.com')}. Under Settings, Access Tokens, make a new token with Mux Video and System, both Read and Write.`, `In ${keys}, add ${code('MUX_TOKEN_ID')} and ${code('MUX_TOKEN_SECRET')}. ${redo}`]) + '<p class="fine">Without it you can still put a YouTube, Twitch or Kick link on a show.</p>']);
+  S.push([c.mailchimp.ok, 'Emails to your list', c.mailchimp.ok ? `Mailchimp is connected to ${esc(c.mailchimp.audience)}, ${Number(c.mailchimp.members).toLocaleString('en-US')} people. They come from ${esc(c.mailchimp.fromName)}, ${esc(c.mailchimp.fromEmail)}.` : esc(c.mailchimp.error), how(['In Mailchimp, open your profile, then Extras, API keys, and tap Create a key.', `In ${keys}, add it as ${code('MAILCHIMP_API_KEY')}. ${redo}`]) + '<p class="fine">Sign-ups are saved here until then.</p>']);
+  if (!bad) {
+    const hook = x.stripeHook && x.stripeHook.ok;
+    S.push([em.ok, 'Emails the site sends by itself', em.ok === true ? `On, from ${esc(em.from || '')}.${em.note ? ' ' + esc(em.note) : ''}` : 'Off. Invites and reports open in your own mail until this is on, and nobody gets a sign-in link or “your recording is ready”.', how([`Sign up at ${out('https://resend.com', 'resend.com')}. Under Domains, add ${code('manifesttexaslive.com')}, copy in the DNS records it shows, and tap Verify.`, 'Under API Keys, make one with Sending access and copy it.', `In ${keys}, add ${code('RESEND_API_KEY')}, and set ${code('REPORT_FROM')} and ${code('MAIL_FROM')} to ${code('Manifest Live <shows@manifesttexaslive.com>')}. ${redo}`])]);
+    S.push([!!hook, 'Every sale counts', hook ? 'Stripe tells the site about each payment, even when a fan closes the page.' : 'Off. A fan who closes the page right after paying could miss their ticket until the next check.', '<p class="sub" style="margin:0">Open <a class="linkish" href="#venues">Venues</a> and tap Turn on beside Payment alerts from Stripe. One tap.</p>']);
+    S.push([mh.ok, 'Recordings people can keep', mh.ok ? 'Mux tells the site when a recording is ready, so the download and the email go out.' : 'Off. Replays play, but the download and the “your recording is ready” email need this.', how([`In ${out('https://dashboard.mux.com', 'Mux')}, open Settings, then Webhooks, and make a new one.`, `Paste this as the address, and save: ${code(mh.url || '')}`, `Tap Show signing secret, copy it, and in ${keys} add it as ${code('MUX_WEBHOOK_SECRET')}. ${redo}`])]);
+    S.push([cf.ok === true, 'Crowd cams with no app', cf.ok === true ? 'Creators can go live right from the page on any phone.' : 'Off. Until then creators stream with Moblin on an iPhone, or Larix on Android.', how([`In ${out('https://dash.cloudflare.com', 'Cloudflare')}, open Images and Stream, then Stream, and subscribe.`, 'Copy your Account ID, the long code after dash.cloudflare.com/ in the address bar.', 'Under Manage account, Account API tokens, make a custom token that can edit Stream, and copy it.', `In ${keys}, add ${code('CLOUDFLARE_ACCOUNT_ID')} and ${code('CLOUDFLARE_STREAM_TOKEN')}. ${redo}`]) + '<p class="fine">These can’t be recorded. Cams from Moblin or Larix still become replays.</p>']);
+    S.push([x.alerts && x.alerts.ok ? true : 'warn', 'Reports in your inbox', x.alerts && x.alerts.ok ? 'Reports are emailed to you.' : 'Reports only show in the control room.', how([`In ${keys}, add ${code('ADMIN_EMAIL')} with your email. ${redo}`])]);
+    S.push([push.ios && push.android ? true : 'warn', 'Alerts from the phone apps', push.ios && push.android ? 'On for iPhone and Android.' : `${push.ios ? 'iPhone is on. ' : push.android ? 'Android is on. ' : ''}Alerts on the website work now. These are for the apps in the stores.`, '<p class="sub" style="margin:0">Turn them on once the apps are in the App Store and Google Play. The steps are in the app guide.</p>']);
+  }
+  if (!c.secret) S.push(['warn', 'Ticket links', 'They’re signed with a backup key.', how([`In ${keys}, add a long random ${code('SESSION_SECRET')}. ${redo}`])]);
+  for (const r of S) if (/ (is|are) not set$/.test(r[2])) r[2] = 'Not connected yet.';   // the server names the missing key; the steps under it do too
+  const on = S.filter(r => r[0] === true), off = S.filter(r => r[0] !== true).sort((a, b) => (a[0] === 'warn') - (b[0] === 'warn'));
+  const need = off.filter(r => !r[0]).length;
+  sv.innerHTML = `<p class="sub" style="margin:-4px 0 26px">${off.length ? `${on.length} of ${S.length} are working.${need ? ` ${need === 1 ? 'One needs' : `${need} need`} you.` : ''}` : `All ${S.length} are working.`}</p>
+    ${bad ? `<p class="err">Part of this couldn’t be checked: ${esc(bad)}</p>` : ''}
+    ${off.map(([ok, t, s, f]) => `<details class="fold bkc"><summary><span class="g"><span class="n">${t}</span><span class="s">${s}</span></span><small class="${ok ? '' : 'hot'}">${ok ? 'When you can' : 'Off'}</small></summary><div class="in">${f}</div></details>`).join('')}
+    ${on.length ? `<details class="fold"${off.length ? '' : ' open'}><summary>Working<small>${on.length}</small></summary><div class="in"><div class="lns">${on.map(([, t, s]) => `<div class="ln">${ic('done')}<div class="g"><b>${t}</b><small>${s}</small></div></div>`).join('')}</div></div></details>` : ''}
+    <p class="fine" style="margin-top:22px">This site is ${esc(c.site)}. ${out(VERCEL, 'Open its settings in Vercel')}</p>`;
 }
-
-let busy = false;
-async function add() {
-  const sv = $('#sv');
-  if (busy || !sv || $('[data-s2]', sv) || !$('.statusrow', sv)) return;
-  busy = true;
-  const at = $('.sep', sv);
-  const box = document.createElement('div');
-  box.setAttribute('data-s2', '');
-  box.innerHTML = `<div class="small steel" style="padding:12px 0">Checking creators' camera, emails, recordings and webhooks…</div>`;
-  sv.insertBefore(box, at);
-  try {
-    const c = await api('/api/setup', { a: 'check' }, { headers: { authorization: 'Bearer ' + store.get('mtl:admin') } });
-    box.innerHTML = rows(c);
-  } catch (e) { box.innerHTML = `<p class="err" style="margin:12px 0">${esc(e.message)}</p>` }
-  finally { busy = false }
-}
-const watch = () => { if (/^#setup\b/.test(location.hash) && !location.pathname.startsWith('/studio')) add() };
-if (app) new MutationObserver(watch).observe(app, { childList: true, subtree: true });
-addEventListener('hashchange', watch);
-watch();

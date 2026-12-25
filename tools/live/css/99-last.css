@@ -1,0 +1,16 @@
+/* ---------- last word: things that must win over every page's own rules ---------- */
+/* zoomed in to 200% on a phone (about 195 px across): one thing under the other, nothing on top of anything, no word cut in two */
+@media (max-width: 299px) {
+  body .pt h1, body .none h1, body .stu h1 { font-size: 27px; } body .sech h2 { font-size: 19px; }
+  body .dock a { gap: 0; font-size: 0; }   /* the five icons alone: their names ran into each other (they're still read out) */
+  body .f-go { flex-wrap: wrap; } body .f-go .btn.primary { flex: 1 1 100%; } body .f-hero h1 { font-size: 32px; } body .f-hero h1.long { font-size: 26px; }
+  body .f-next.showcard { grid-template-columns: minmax(0, 1fr); } body .f-next .art { width: 128px; }
+  body .tk2 { --cut: 58px; } body .tk2-seal { --s: 48px; } body .tk2-seal b { font-size: 18px; } body .tk2-seal span { margin: 0; font-size: 9.5px; } body .tk2-body { padding: 15px 11px 15px 13px; } body .tk2-body h3 { font-size: 20px; }
+  body .f-face.f-face h3 { font-size: 17px; } body .f-row, body #app #alertcard { flex-wrap: wrap; gap: 11px; } body .f-row .grow, body #app #alertcard .grow { flex: 1 1 100%; } body .f-row .btn, body #app #alertcard .btn { flex: 1; }
+  body .i-strip { grid-auto-flow: row; } body .i-strip > div { padding: 14px 0; border-left: 0; border-top: 1px solid var(--line); } body .i-strip > div:first-child { border-top: 0; }
+  body .py > div { grid-template-columns: minmax(0, 1fr); } body .py em { text-align: left; }
+  body .buybar .grow { display: none; } body .buybar .btn { flex: 1; }
+  body .nact { flex-wrap: wrap; } body .nact .btn { flex: 1 1 100%; }
+}
+/* while a sheet is open a message shows at the top, over nothing you can press, and is only as tall as its words */
+html body:has(.modal) .toast.toast { bottom: auto; }

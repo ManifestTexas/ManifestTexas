@@ -3,360 +3,139 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
-<title>Sample show · Manifest Live</title>
-<meta name='description' content='Walk through a live show on Manifest Live: the fan view, the crowd at home on the venue screen, VIP meet and greets, creator cams, replays, and how the money splits between the artist, their manager and their agent.'>
-<meta name='theme-color' content='#060607'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<title>A sample night · Manifest Live</title>
+<meta name='description' content='See a whole night on Manifest Live: what fans see, what the room sees, and how the money splits between the artist, their manager and their agent.'>
+<meta name='theme-color' content='#000000'>
 <meta name='robots' content='noindex'>
 <meta property='og:type' content='website'>
 <meta property='og:site_name' content='Manifest Live'>
-<meta property='og:title' content='Sample show · Manifest Live'>
-<meta property='og:description' content='See a live show on Manifest Live from every side, and how the money splits between the artist, their manager and their agent.'>
+<meta property='og:title' content='A sample night · Manifest Live'>
+<meta property='og:description' content='What fans see, what the room sees, and where the money goes.'>
 <meta property='og:image' content='https://manifesttexas.com/assets/img/share/studio-v3.jpg'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <style>
-.smp { max-width: 1120px; margin: 0 auto; padding: 0 14px 80px; }
-.smp .hero { text-align: center; padding: 26px 0 4px; background: none; border-bottom: 0; overflow: visible; }
-.hero h1 { font-size: clamp(46px, 13vw, 96px); margin: 12px 0 0; overflow-wrap: anywhere; }
-.hero .lead { margin: 12px auto 0; max-width: 620px; color: var(--steel); font-size: 16px; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 20px auto 0; max-width: 780px; }
-@media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 8px; text-align: center; min-width: 0; }
-.stat b { display: block; font: 400 clamp(28px, 8vw, 38px)/1 var(--display); white-space: nowrap; }
-.stat span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
-.stat.live b { color: var(--live); }
-.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
-.jump a { text-decoration: none; }
-.blk { margin-top: 54px; scroll-margin-top: 70px; }
-.bh { text-align: center; max-width: 700px; margin: 0 auto 18px; }
-.bh .k { font: 600 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--vip); }
-.bh h2 { font-size: clamp(32px, 9vw, 56px); margin: 10px 0; }
-.bh p { color: var(--steel); margin: 0; font-size: 15.5px; }
-.card h3 { font-size: 22px; margin: 0 0 10px; }
-
-/* the fan view */
-.fan { display: grid; gap: 12px; }
-.fan > *, .crowdg > *, .after > *, .cols > *, .teamg > *, .crs > *, .steps3 > * { min-width: 0; }
-@media (min-width: 900px) { .fan { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
-.stagebox { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; border: 1px solid var(--line); }
-.stagebox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stagebox .tag { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-.stagebox .camlbl { position: absolute; top: 10px; right: 10px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
-/* one row under the screen: the sound button first; once it's on, what's playing and a small sound switch; a tip or a wave takes the row for a moment */
-.stagebox .who { position: absolute; left: 10px; bottom: 10px; right: 64px; min-height: 40px; display: flex; align-items: center; gap: 8px; transition: opacity .2s; }
-.stagebox:has(.snd.big) .who, .stagebox:has(.pop.on) .who { opacity: 0; }
-.stagebox:has(.snd.big) .pop { display: none; }
-.stagebox .pop { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 8px); padding: 9px 16px; border-radius: var(--r); background: rgba(10,8,2,.85); border: 1px solid rgba(217,185,120,.6); color: var(--vip); font: 400 18px/1.2 var(--display); text-align: center; opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; max-width: 72%; }
-.stagebox .pop.on { opacity: 1; transform: translate(-50%, 0); }
-.stagebox .snd { position: absolute; z-index: 3; right: 10px; bottom: 10px; min-width: 44px; min-height: 44px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,.3); background: rgba(8,9,11,.7); color: #fff; font: 600 15px/1 var(--body); cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.stagebox .snd.big { right: auto; left: 50%; transform: translateX(-50%); padding: 8px 18px; font-size: 15px; white-space: nowrap; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
-.goal { margin-top: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
-.goal .row { justify-content: space-between; font-size: 13px; }
-.goal .row b { color: var(--vip); }
-.gbar { height: 8px; border-radius: 99px; background: var(--panel3); overflow: hidden; margin-top: 6px; }
-.gbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), #ff8f5a); transition: width .5s var(--ease); }
-.camrow { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
-.camrow::-webkit-scrollbar { display: none; }
-.cam { flex: 0 0 auto; width: 108px; aspect-ratio: 4/3; border-radius: var(--r); border: 1px solid var(--line); position: relative; overflow: hidden; background: #08070b; padding: 0; }
-.cam canvas, .cr .prev canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cam span { position: absolute; left: 5px; right: 5px; bottom: 5px; z-index: 1; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; background: rgba(0,0,0,.6); padding: 2px 5px; border-radius: 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cam.on { border-color: var(--chrome); box-shadow: 0 0 0 1px var(--chrome); }
-.chatbox { height: 250px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
-@media (min-width: 900px) { .chatbox { height: 318px; } }
-.chatbox .msgs { flex: 1; }
-.chatbox form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
-.chatbox input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 2px; border: 1px solid var(--line2); background: var(--panel2); }
-.try { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.try .btn { padding: 10px 6px; font-size: 14px; text-align: center; line-height: 1.15; }
-.fine.c { text-align: center; margin-top: 8px; }
-
-/* the venue screen */
-.venue { max-width: 900px; margin: 0 auto; }
-.proj { position: relative; container-type: inline-size; aspect-ratio: 16/9; border-radius: var(--r); border: 6px solid #1b1d21; background: radial-gradient(120% 90% at 50% 0%, #1c1030 0%, #07060a 60%); box-shadow: 0 0 70px rgba(150,90,255,.2), 0 24px 60px rgba(0,0,0,.6); overflow: hidden; display: flex; flex-direction: column; padding: 3.2% 4%; }
-.proj .ptop { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
-.proj .ptop b { font: 400 3.6cqw/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
-.proj .ptop span { font: 600 2.6cqw/1 var(--body); padding: .8cqw 1.6cqw; border-radius: 2px; background: rgba(230,43,76,.18); color: #ff8fa6; white-space: nowrap; }
-.wave { flex: 1; display: flex; align-items: center; justify-content: center; gap: 3cqw; transition: opacity .4s var(--ease), transform .4s var(--ease); }
-.wave.out { opacity: 0; transform: scale(.96); }
-.wave .ava { flex: none; width: 17cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 400 8cqw/1 var(--display); color: #000; box-shadow: 0 0 0 .6cqw rgba(255,255,255,.85), 0 0 5cqw rgba(217,185,120,.35); }
-.wave .wt { min-width: 0; }
-.wave .wt small { display: block; font: 600 2.4cqw/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--vip); }
-.wave .wt b { display: block; font: 400 6.4cqw/1 var(--display); text-transform: uppercase; margin-top: 1cqw; overflow-wrap: anywhere; }
-.wave .wt em { display: block; font-style: normal; font-size: 3.2cqw; color: var(--chrome); margin-top: 1.2cqw; }
-.wave.you .ava { box-shadow: 0 0 0 .6cqw var(--ok), 0 0 6cqw rgba(126,240,168,.45); }
-.pbot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3cqw; align-items: end; }
-.pbot .vg small { display: block; font: 600 2.2cqw/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }
-.pbot .vg .gbar { height: 1.6cqw; margin-top: 1cqw; }
-.pbot .tick { font: 700 2.8cqw/1.3 var(--body); color: var(--chrome); text-align: right; transition: opacity .3s; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pbot .tick.out { opacity: 0; }
-.heads { height: 46px; margin: -18px auto 0; max-width: 900px; position: relative; background: radial-gradient(circle at 12px 30px, #000 13px, transparent 14px) 0 0 / 26px 46px repeat-x, radial-gradient(circle at 13px 36px, #000 15px, transparent 16px) 9px 4px / 30px 46px repeat-x; filter: drop-shadow(0 -2px 6px rgba(150,90,255,.35)); }
-
-/* the virtual crowd */
-.crowdg { display: grid; gap: 12px; }
-@media (min-width: 900px) { .crowdg { grid-template-columns: 1.2fr 1fr; } }
-.crow { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 14px; padding: 5px 0; }
-.crow span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crow b { text-align: right; font: 400 16px/1 var(--display); }
-.cbar { height: 10px; border-radius: 99px; background: var(--panel3); overflow: hidden; }
-.cbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8ecbff, #c7a6ff); transition: width .8s var(--ease); }
-.more { margin: 8px 0 0; font-size: 13px; color: var(--steel); text-align: center; }
-.join { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); animation: up .35s var(--ease); }
-.join:last-child { border-bottom: 0; }
-.join .ava { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 400 16px/1 var(--display); color: #000; }
-.join .grow { flex: 1; min-width: 0; font-size: 14px; }
-.join .grow small { display: block; color: var(--steel); font-size: 12.5px; }
-@keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-/* VIP */
-.call { max-width: 760px; margin: 0 auto; background: #0b0c0f; border: 1px solid rgba(217,185,120,.45); border-radius: var(--r); padding: 10px; }
-.call .ctop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--steel); }
-.callg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.tile { position: relative; aspect-ratio: 4/3; border-radius: var(--r); background: var(--g); display: grid; place-items: center; overflow: hidden; transition: box-shadow .3s; }
-.tile.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-.tile .sil { position: absolute; left: 50%; bottom: 0; width: 46%; height: 80%; transform: translateX(-50%); transform-origin: 50% 100%; }
-.tile .sil::before { content: ''; position: absolute; left: 50%; top: 6%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.5); }
-.tile .sil::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44%; border-radius: 50% 50% 0 0 / 80% 80% 0 0; background: rgba(0,0,0,.5); }
-.tile.talk .sil { animation: nod 1.1s ease-in-out infinite; }
-.tile.big { box-shadow: inset 0 0 0 1px rgba(217,185,120,.6); }
-.tile.big.talk { box-shadow: inset 0 0 0 3px var(--ok); }
-@keyframes nod { 50% { transform: translateX(-50%) rotate(-3deg) translateY(-2%); } }
-@media (prefers-reduced-motion: reduce) { .tile.talk .sil { animation: none; } }
-.tile .nm { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); font-size: 11px; font-weight: 600; background: rgba(0,0,0,.6); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile.talk { box-shadow: inset 0 0 0 3px var(--ok); }
-
-/* creators */
-.crs { display: grid; gap: 10px; }
-@media (min-width: 760px) { .crs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.cr .prev { position: relative; aspect-ratio: 16/10; border-radius: var(--r); overflow: hidden; background: #08070b; margin-bottom: 10px; }
-.cr .prev .pill { position: absolute; top: 8px; left: 8px; z-index: 1; }
-.cr h3 { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
-.cr .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-.cr .nums div { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; }
-.cr .nums b { display: block; font: 400 24px/1 var(--display); }
-.cr .nums span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
-
-/* after the show */
-.after { display: grid; gap: 12px; }
-@media (min-width: 900px) { .after { grid-template-columns: 1.3fr 1fr; align-items: start; } }
-.rp { position: relative; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: linear-gradient(160deg, #2a0f2a, #0b0c10 60%), #000; display: grid; place-items: center; margin-bottom: 10px; }
-.rp .play { width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; display: grid; place-items: center; font-size: 22px; padding-left: 4px; }
-.rp .prog { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
-.rp .prog i { display: block; height: 100%; width: 35%; background: var(--live); animation: prog 26s linear infinite; }
-@keyframes prog { from { width: 0; } to { width: 100%; } }
-.ch { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.ch:last-child { border-bottom: 0; }
-.ch b { flex: none; width: 46px; font: 400 15px/1.2 var(--display); color: var(--steel); }
-.keepc { border-color: rgba(217,185,120,.5); background: linear-gradient(160deg, rgba(217,185,120,.12), rgba(217,185,120,0) 55%), var(--panel); }
-.keepc .price { font: 400 54px/1 var(--display); color: var(--vip); }
-.keepc ul { margin: 10px 0; padding-left: 18px; color: var(--steel); }
-.keepc ul li { margin: 4px 0; }
-
+#h { overflow-wrap: anywhere; }
+/* the stage: one picture of The Club, seen from four cameras */
+.sm-stage { position: relative; aspect-ratio: 16/9; margin: 22px calc(-1 * var(--edge)) 0; overflow: hidden; background: #000; } .sm-stage .i-room { left: 0; top: 0; transform: scale(1.24); transform-origin: 50% 46%; } .sm-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.5), transparent 26%, transparent 70%, rgba(0,0,0,.55)); pointer-events: none; } .sm-stage > :not(.i-room, .sm-cam4) { z-index: 1; }
+.sm-stage[data-cam='crowd'] .i-room { transform-origin: 34% 100%; transform: scale(1.95); } .sm-stage[data-cam='front'] .i-room { transform-origin: 50% 43%; transform: scale(1.95); } .sm-stage .sm-cam4 { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; } .sm-stage[data-cam='creator'] .sm-cam4 { display: block; }
+.sm-stage .i-room img { transition: filter 1.6s var(--ease); } .sm-stage.hit .i-room :is(img, video, .i-scr) { filter: brightness(1.5); transition-duration: .25s; }
+.sm-on .pill.live { font-size: 11.5px; } .sm-on { position: absolute; left: 14px; top: 12px; display: flex; align-items: center; gap: 10px; color: #fff; font-size: 13.5px; font-weight: 600; text-shadow: 0 1px 6px #000; }
+.sm-np { position: absolute; left: 14px; bottom: 12px; color: rgba(255,255,255,.86); font-size: 13.5px; text-shadow: 0 1px 6px #000; } .sm-stage:has(.sm-snd.sm-big) .sm-np, .sm-stage:has(.sm-pop.on) .sm-np { opacity: 0; }
+.sm-snd { position: absolute; right: 8px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; font: 600 14.5px/1 var(--body); } .sm-snd .i { width: 22px; height: 22px; margin: 0; filter: drop-shadow(0 1px 4px #000); } .sm-snd.sm-big { right: auto; left: 50%; bottom: 12px; padding: 0 18px 0 14px; border: 1px solid rgba(243,227,184,.45); border-radius: var(--r); background: rgba(0,0,0,.7); transform: translateX(-50%); white-space: nowrap; } .sm-snd.sm-big .i { width: 19px; height: 19px; filter: none; }
+.sm-pop { position: absolute; left: 14px; bottom: 11px; max-width: 74%; color: var(--gold2); font: 400 20px/1.2 var(--display); text-shadow: 0 1px 8px #000; opacity: 0; transition: opacity .3s; } .sm-pop.on { opacity: 1; } .sm-stage:has(.sm-snd.sm-big) .sm-pop { display: none; }
+.sm-cams { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; border-bottom: 1px solid var(--line); } .sm-cams button { position: relative; min-height: 48px; padding: 0; border: 0; background: none; color: var(--steel); font: 500 14px/1 var(--body); } .sm-cams button.on { color: var(--gold2); } .sm-cams button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); }
+.sm-goal { padding: 13px 0 0; color: var(--steel); font-size: 14px; } .sm-goal > div { display: flex; justify-content: space-between; } .sm-goal b { color: var(--gold2); font-weight: 600; } .sm-bar { height: 2px; margin-top: 9px; background: var(--line2); } .sm-bar i { display: block; width: 0; height: 100%; background: var(--gold); transition: width .5s var(--ease); }
+.sm-msgs { display: flex; flex-direction: column; justify-content: flex-end; height: 158px; margin: 6px 0 10px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 34px); mask-image: linear-gradient(transparent, #000 34px); } .sm-msgs p { flex: none; margin: 0; padding: 3px 0; color: var(--steel); font-size: 14.5px; line-height: 1.4; } .sm-msgs b { margin-right: 6px; color: var(--chrome); font-weight: 600; } .sm-msgs .sm-sys { color: var(--muted); } .sm-msgs .sm-tip { color: var(--gold2); } .sm-msgs .sm-tip b { color: var(--gold2); } .sm-msgs em { margin-right: 6px; padding: 1px 5px; border: 1px solid var(--gold3); border-radius: 2px; color: var(--gold2); font: 600 12px/1.25 var(--body); font-style: normal; }
+.sm-say { display: flex; gap: 8px; } .sm-say .btn { min-height: 48px; } .sm-do { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; } .sm-do .btn { min-height: 48px; padding: 0 6px; }
+/* the venue's screen, with the Greek key it really has */
+.sm-proj { container-type: inline-size; display: grid; grid-template-rows: auto 1fr auto auto; aspect-ratio: 16/9; margin: 0 calc(-1 * var(--edge)); overflow: hidden; background: radial-gradient(70% 90% at 50% 45%, #1d150a, #050403 70%); } .sm-proj .key { width: calc(100% - 24px); margin: 12px auto; } .sm-proj .key:last-child { margin-top: 8px; }
+.sm-wave { display: flex; align-items: center; gap: 4.5cqw; min-width: 0; padding: 0 6cqw; transition: opacity .35s; } .sm-wave.out { opacity: 0; } .sm-wave > span { position: relative; flex: none; display: grid; place-items: center; width: 25cqw; height: 25cqw; color: var(--gold2); font: 400 7cqw/1 var(--display); } .sm-wave > span::before { content: ''; position: absolute; inset: 0; background: var(--foil); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; } .sm-wave img { position: absolute; inset: 11.6%; width: 76.8%; height: 76.8%; border-radius: 50%; object-fit: cover; }
+.sm-wave div { min-width: 0; } .sm-wave b { display: block; font: 400 9.4cqw/1.05 var(--display); } .sm-wave q { display: block; margin-top: 1cqw; color: var(--chrome); font-size: 4.3cqw; line-height: 1.25; } .sm-wave small { display: block; margin-top: .7cqw; color: var(--steel); font-size: max(12.5px, 2.4cqw); }
+.sm-tick { display: flex; justify-content: space-between; gap: 14px; padding: 0 18px; color: var(--steel); font-size: max(12.5px, 2.2cqw); white-space: nowrap; } .sm-tick span:last-child { overflow: hidden; text-overflow: ellipsis; color: var(--gold2); }
+/* who's watching */
+.lrows b span { color: inherit; font: inherit; } .sm-two { display: grid; gap: 22px; } .sm-city { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 31px; color: var(--steel); font-size: 14.5px; } .sm-city i { height: 2px; background: var(--gold); transition: width .8s var(--ease); } .sm-city b { color: var(--chrome); font: 400 18px/1 var(--display); text-align: right; }
+.sm-join { border-top: 1px solid var(--line); } .sm-join > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 14.5px; } .sm-join b { color: var(--chrome); font-weight: 600; } .sm-join .btn { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
 /* the money */
-.cols { display: grid; gap: 14px; }
-@media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.money .line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.money .line:last-of-type { border-bottom: 0; }
-.money .line b { font: 400 21px/1 var(--display); white-space: nowrap; }
-.money .line.you b { color: var(--ok); }
-.money .line.team b { color: var(--vip); }
-.money .bar3 { display: flex; height: 12px; border-radius: 2px; overflow: hidden; margin: 10px 0 4px; background: var(--panel3); }
-.money .bar3 i { display: block; height: 100%; transition: width .4s var(--ease); }
-.money .brk { font-size: 12.5px; color: var(--steel); margin: -2px 0 4px; }
-
-/* the team */
-.teamg { display: grid; gap: 12px; }
-@media (min-width: 900px) { .teamg { grid-template-columns: 1.2fr 1fr; align-items: start; } }
-.dash .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; }
-.dash .kpi b { font-size: 30px; }
-.dash .kpi.cut b { color: var(--vip); }
-.sale { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; animation: up .35s var(--ease); }
-.sale:last-child { border-bottom: 0; }
-.perks { margin: 0; padding-left: 18px; }
-.perks li { margin: 8px 0; color: var(--steel); }
-.perks li b { color: var(--chrome); }
-
-/* going live */
-.steps3 { display: grid; gap: 10px; }
-@media (min-width: 760px) { .steps3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.st { text-align: center; }
-.st .n { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center; background: var(--vip); color: var(--vip-ink); font: 400 22px/1 var(--display); }
-.st p { color: var(--steel); margin: 6px 0 0; font-size: 14.5px; }
-.endcard { display: block; text-align: center; border-color: rgba(217,185,120,.55); background: linear-gradient(160deg, rgba(217,185,120,.14), rgba(217,185,120,0) 60%), var(--panel); padding: 24px 16px; }
-.endcard h2 { font-size: clamp(30px, 8vw, 50px); overflow-wrap: anywhere; }
-.endcard p { color: var(--steel); margin: 10px auto 16px; max-width: 520px; }
-/* headings break into even lines (no lone word on the last line), paragraphs avoid one-word orphans */
-.smp h1, .smp h2, .smp h3 { text-wrap: balance; }
-.smp p { text-wrap: pretty; }
-/* phones: every button and link at least 44px tall, Apple's minimum for a thumb */
-@media (max-width: 600px) { .smp .btn.sm { min-height: 44px; } }
-.endcard .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.endcard .acts .btn { flex: 1 1 200px; max-width: 260px; }
-@media (max-width: 600px) { .endcard .acts .btn { flex-basis: 100%; max-width: none; } }
+.sm-calc .sm-fr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; } .sm-calc .wide { grid-column: 1 / -1; } .sm-calc .i-folds { border-bottom: 0; margin: 2px 0 0; } .sm-calc .i-in { max-width: none; padding-bottom: 6px; }
+.sm-money { margin: 24px 0 0; } .sm-money .sm-b { display: flex; height: 6px; } .sm-money .sm-b i { transition: width .4s var(--ease); } .sm-money .sm-l { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 15px; } .sm-money .sm-l b { color: var(--chrome); font: 400 23px/1 var(--display); white-space: nowrap; } .sm-money .sm-l.sm-first { padding-top: 16px; } .sm-money .sm-l.sm-you { color: var(--chrome); } .sm-money .sm-l.sm-you b { color: var(--gold2); font-size: 32px; }
+.sm-team b { font-size: 25px; } .sm-sale { display: flex; justify-content: space-between; min-height: 40px; align-items: center; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 14.5px; } .sm-sale b { color: var(--chrome); font: 400 18px/1 var(--display); }
+@media (min-width: 900px) {
+  .sm-stage, .sm-proj, .sm-vip { margin-inline: 0; } .sm-stage { margin-top: 36px; } .sm-fan { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 40px; align-items: end; } .sm-msgs { height: 340px; } .sm-cams { justify-content: start; gap: 34px; } .sm-cams button { font-size: 15.5px; }
+  .sm-proj { max-width: 900px; } .sm-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 60px; align-items: start; } .sm-city { min-height: 38px; font-size: 16px; grid-template-columns: 130px minmax(0, 1fr) 54px; } .sm-vip { max-width: 900px; } .sm-team b { font-size: 44px; } .sm-money { margin: 0; }
+}
 </style>
 </head>
 <body>
-<header class='top'>
-  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/'>Shows</a>
-</header>
-<main class='smp' id='app'>
+<!--shell at=sample dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='wrap' id='app'>
+  <div class='pt'><h1 id='h'>Your artist, live</h1><p>One night from every side: what fans see, what the room sees, and where the money goes. The fans are made up. Everything answers to a tap.</p></div>
 
-  <section class='hero'>
-    <span class='pill vip'>Sample show · made-up fans</span>
-    <h1 id='h'>Your artist, live</h1>
-    <p class='lead'>Play the room, and sell the rest of the world a ticket. This is a night on Manifest Live for <b class='aname'>Your artist</b>, the fans at home, the crowd in the room, and the team behind it. Tap around: everything moves.</p>
-    <div class='stats' aria-live='off'>
-      <div class='stat live'><b id='sWatch'>0</b><span>Watching from home</span></div>
-      <div class='stat'><b id='sCities'>0</b><span>Cities tuned in</span></div>
-      <div class='stat'><b id='sTix'>0</b><span>Virtual tickets</span></div>
-      <div class='stat'><b id='sMoney'>$0</b><span>Sales so far</span></div>
-    </div>
-    <nav class='jump' aria-label='Jump to'>
-      <a class='btn sm' href='#fan'>Fan view</a><a class='btn sm' href='#room'>The room</a><a class='btn sm' href='#vip'>VIP</a><a class='btn sm' href='#numbers'>The money</a><a class='btn sm' href='#team'>The team</a>
-    </nav>
-  </section>
-
-  <section class='blk' id='fan'>
-    <div class='bh'><div class='k'>01 · The fan view</div><h2>A front-row seat on every phone</h2>
-      <p>Fans buy a virtual ticket and watch in the app. They chat, tip, switch camera angles and send a wave to the screen in the room. Try it: tap a camera, send a tip or a wave.</p></div>
-    <div class='fan'>
-      <div>
-        <div class='stagebox' id='stage' aria-label='Sample stream'>
-          <canvas id='cv' width='960' height='540'></canvas>
-          <div class='tag'><span class='pill live'>Live</span><span class='pill count' id='watching'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/></svg>0 watching</span></div>
-          <span class='pill camlbl' id='camlbl'>Main stage</span>
-          <div class='pop' id='pop'></div>
-          <button class='snd big' id='snd' type='button' aria-label='Turn the sound on' aria-pressed='false'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 9.5h3.5l4.5-4v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>Sound on · the drop hits in 16s</button>
-          <div class='who'><span class='pill vip' id='np'>Opening set</span></div>
-        </div>
-        <div class='camrow' role='group' aria-label='Camera angles'>
-          <button class='cam on' type='button' data-cam='stage'><span>Main stage</span></button>
-          <button class='cam' type='button' data-cam='crowd'><span>Crowd cam</span></button>
-          <button class='cam' type='button' data-cam='front'><span>Front row</span></button>
-          <button class='cam' type='button' data-cam='back'><span>Backstage</span></button>
-          <button class='cam' type='button' data-cam='creator'><span>@kayla.films</span></button>
-        </div>
-        <div class='goal'><div class='row'><span id='goalName'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Encore goal</span><span><b id='goalHave'>$0</b> of <span id='goalNeed'>$300</span></span></div><div class='gbar'><i id='goalBar'></i></div></div>
+  <section class='sm-fan' id='fan' aria-label='What fans see'>
+    <div>
+      <div class='sm-stage' id='stage' data-cam='stage' role='group' aria-label='A sample show in The Club, with the artist’s name on the big screen'>
+        <div class='i-room i-wide'><img src='/assets/img/room/club-w1.webp' alt='' decoding='async' fetchpriority='high'><div class='i-scr'><b id='scr'></b></div></div>
+        <img class='sm-cam4' src='/assets/img/room/club.webp' alt='' loading='lazy' decoding='async'>
+        <div class='sm-on'><span class='pill live'>Live</span><span id='watching'>0 watching</span></div>
+        <span class='sm-np' id='np'>Opening set</span><div class='sm-pop' id='pop'></div>
+        <button class='sm-snd sm-big' id='snd' type='button' aria-label='Turn the sound on' aria-pressed='false'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 9.5h3.5l4.5-4v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>Sound on. The drop is in 16 seconds</button>
       </div>
-      <div>
-        <div class='chatbox'><div class='msgs' id='msgs' aria-live='polite'></div>
-          <form id='say'><input name='t' maxlength='80' placeholder='Say something to the crowd' autocomplete='off' aria-label='Chat message'><button class='btn sm primary'>Send</button></form></div>
-        <div class='try'><button class='btn' type='button' id='aWave'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V11M10.8 11V4.4a1.4 1.4 0 0 1 2.8 0V11M13.6 11V5.8a1.4 1.4 0 0 1 2.8 0V12M16.4 12V8.4a1.4 1.4 0 0 1 2.8 0V14a7 7 0 0 1-7 7c-3 0-4.6-1.3-6.1-3.8l-2-3.3a1.45 1.45 0 0 1 2.4-1.6L8 14.4"/></svg>Send a wave</button><button class='btn vip' type='button' id='aTip'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 2.9 5.7 1.4 5.7 4.3 0 1.4-1.3 2.2-2.9 2.2-1.5 0-2.6-.6-3-1.7M12 6v1.7M12 16.3V18"/></svg>Tip $5</button><button class='btn' type='button' id='aVip'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M6.5 4.5h11l4 5L12 20.5 2.5 9.5zM2.5 9.5h19M9 9.5l3 11 3-11M9 9.5l1.5-5M15 9.5l-1.5-5"/></svg>Go VIP</button></div>
-        <p class='fine c'>Nothing here charges a card. It's a demo.</p>
-      </div>
+      <div class='sm-cams' id='cams' role='group' aria-label='Cameras'><button class='on' type='button' data-cam='stage'>Main stage</button><button type='button' data-cam='crowd'>The crowd</button><button type='button' data-cam='front'>Front row</button><button type='button' data-cam='creator'>@kayla.films</button></div>
+      <div class='sm-goal'><div><span id='goalName'>Encore goal</span><span><b id='goalHave'>$0</b> of <span id='goalNeed'>$300</span></span></div><div class='sm-bar'><i id='goalBar'></i></div></div>
+    </div>
+    <div>
+      <div class='sm-msgs' id='msgs'></div>
+      <form class='sm-say' id='say'><input type='text' name='t' maxlength='80' placeholder='Say something' autocomplete='off' aria-label='Chat message'><button class='btn'>Send</button></form>
+      <div class='sm-do'><button class='btn' type='button' id='aWave'>Wave</button><button class='btn' type='button' id='aTip'>Tip $5</button></div>
     </div>
   </section>
 
-  <section class='blk' id='room'>
-    <div class='bh'><div class='k'>02 · The room</div><h2>The crowd at home shows up in the room</h2>
-      <p>The venue screen runs on the projector. Waves, tips and shoutouts from fans at home pop up live, so the people in the room feel the online crowd too.</p></div>
-    <div class='venue'>
-      <div class='proj' aria-label='Venue screen'>
-        <div class='ptop'><b>Manifest Live</b><span id='vcount'>0 watching from home</span></div>
-        <div class='wave' id='vwave'><div class='ava' id='vwAva'>B</div><div class='wt'><small id='vwCity'>Waving from El Paso</small><b id='vwName'>Bri</b><em id='vwMsg'>LET'S GO!</em></div></div>
-        <div class='pbot'><div class='vg'><small id='vgName'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Encore goal</small><div class='gbar'><i id='vgBar'></i></div></div><div class='tick' id='vtick'>Tips and shoutouts show up here</div></div>
-      </div>
-      <div class='heads' aria-hidden='true'></div>
-    </div>
-  </section>
+  <section class='sx' id='room'><div class='sech'><h2>What the room sees</h2></div>
+    <p class='i-say i-up'>Waves, tips and shoutouts from home pop up on the venue’s projector. Send a wave and look here.</p>
+    <div class='sm-proj' role='img' aria-label='The venue screen'><div class='key'></div>
+      <div class='sm-wave' id='vwave'><span id='vwAva'></span><div><b id='vwName'>Ava</b><q id='vwMsg'>Let’s go!</q><small id='vwCity'>Waving from Houston</small></div></div>
+      <div class='sm-tick'><span id='vcount'>0 watching from home</span><span id='vtick'></span></div><div class='key'></div></div></section>
 
-  <section class='blk' id='crowd'>
-    <div class='bh'><div class='k'>03 · The virtual crowd</div><h2>See exactly who is out there</h2>
-      <p>The artist sees everyone watching and where they are watching from, and can send any fan a shoutout that pops up full-screen on their phone. Tap <svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M4 10v4l3 .6L18 19V5L7 9.4zM7 14.6 8.3 20h3l-1.2-4.2M20.5 10.5v3"/></svg>to try it.</p></div>
-    <div class='crowdg'>
-      <div class='card'><h3>Watching from</h3><div id='cities'></div><p class='more' id='moreCities'></p></div>
-      <div class='card'><h3>Just joined</h3><div id='joins'></div></div>
-    </div>
-  </section>
+  <section class='sx' id='crowd'><div class='sech'><h2>Who’s watching</h2></div>
+    <p class='i-say i-up'>The artist sees every city. Send a fan a shoutout and it fills their phone.</p>
+    <div class='sm-two'><div id='cities'></div><div class='sm-join' id='joins'></div></div></section>
 
-  <section class='blk' id='vip'>
-    <div class='bh'><div class='k'>04 · VIP</div><h2>VIPs meet the artist face to face</h2>
-      <p>VIP tickets come with a gold badge in chat and a video meet &amp; greet with <b class='aname'>Your artist</b>. Only VIPs get the button, and the call can go up on the venue screen.</p></div>
-    <div class='call'>
-      <div class='ctop'><span class='pill vip'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M6.5 4.5h11l4 5L12 20.5 2.5 9.5zM2.5 9.5h19M9 9.5l3 11 3-11M9 9.5l1.5-5M15 9.5l-1.5-5"/></svg>VIP room</span><span id='callT'>Live · 0:00</span></div>
-      <div class='callg' id='callg'></div>
-    </div>
-  </section>
+  <section class='sx' id='after'><div class='sech'><h2>After the show</h2></div>
+    <div class='lrows'>
+      <div><b>The replay</b><span>Every ticket gets it free for 48 hours, with the setlist as chapters.</span></div>
+      <div><b>Keep the show, <span id='kPrice'>$8</span></b><span>The replay for good, every camera, and the full show to download. Tonight <span id='kCount'>50 fans</span> kept it, and that’s <span id='kTotal'>$400</span> after the lights went off.</span></div>
+      <div><b>Creator cams</b><span>Creators film from the crowd on their phones, and each gets a link that counts the tickets it sells. @kayla.films has <span id='cw'>0</span> watching and <span id='cs'>0 tickets</span> sold.</span></div>
+    </div></section>
 
-  <section class='blk' id='cams'>
-    <div class='bh'><div class='k'>05 · Creator cams</div><h2>Creators film it, and sell it</h2>
-      <p>Hire content creators to film from the crowd on their phones. Fans switch to their angle, and each creator gets their own link that tracks the tickets they sell.</p></div>
-    <div class='crs' id='crs'></div>
-  </section>
+  <section class='sx' id='numbers'><div class='sech'><h2>Where the money goes</h2></div>
+    <p class='i-say i-up'>Put in your own numbers. The split happens on every sale, by itself.</p>
+    <div class='sm-two'>
+    <form class='sm-calc' id='calc' autocomplete='off'>
+      <div class='sm-fr'><label class='field wide'><span>Artist</span><input type='text' name='artist' maxlength='40' placeholder='Artist name'></label>
+        <label class='field'><span>Ticket ($)</span><input type='number' name='ga' min='0' step='1' value='10' inputmode='decimal'></label><label class='field'><span>Tickets sold</span><input type='number' name='gan' min='0' step='1' value='600' inputmode='numeric'></label></div>
+      <div class='i-folds'><details><summary><span>Tips and the team<small>And fans who keep the show</small></span></summary><div class='i-in'><div class='sm-fr'>
+        <label class='field'><span>Keep the show ($)</span><input type='number' name='keep' min='0' step='1' value='8' inputmode='decimal'></label><label class='field'><span>Fans who keep it</span><input type='number' name='keepn' min='0' step='1' value='50' inputmode='numeric'></label>
+        <label class='field wide'><span>Tips from fans ($)</span><input type='number' name='tips' min='0' step='10' value='750' inputmode='decimal'></label>
+        <label class='field'><span>Manager’s cut (%)</span><input type='number' name='mgr' min='0' max='50' step='0.5' value='15' inputmode='decimal'></label><label class='field'><span>Agent’s cut (%)</span><input type='number' name='agt' min='0' max='50' step='0.5' value='10' inputmode='decimal'></label></div></div></details></div>
+    </form>
+    <div class='sm-money' id='money'></div></div></section>
 
-  <section class='blk' id='after'>
-    <div class='bh'><div class='k'>06 · After the show</div><h2>The show keeps selling</h2>
-      <p>Every ticket gets the replay free for 48 hours, with the setlist as chapters. After that, fans pay to keep the show for good. VIPs keep it free.</p></div>
-    <div class='after'>
-      <div class='card'><div class='rp'><div class='play' aria-hidden='true'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M7.5 4.5v15l12-7.5z"/></svg></div><div class='prog'><i></i></div></div><h3>Replay chapters</h3><div id='chapters'></div></div>
-      <div class='card keepc'><span class='pill vip'>Keep the show</span><div class='price' id='kPrice' style='margin-top:10px'>$8</div>
-        <ul><li>The replay in the app, for good</li><li>Every crowd cam angle</li><li>The full show to download</li></ul>
-        <p class='small' style='margin:0'><b id='kCount'>50</b> fans kept it · <b id='kTotal' style='color:var(--vip)'>$400</b> after the lights went off</p></div>
-    </div>
-  </section>
+  <section class='sx' id='team'><div class='sech'><h2>What the team sees</h2></div>
+    <p class='i-say i-up'>Managers and agents get their own login and watch the sales come in.</p>
+    <div class='i-strip sm-team'><div><b id='dTix'>0</b><span>Tickets</span></div><div><b id='dGross'>$0</b><span>Fans paid</span></div><div><b id='dCut'>$0</b><span>Manager’s cut</span></div></div>
+    <div id='sales'></div>
+    <div class='i-folds'><details><summary>What managers and agents get</summary><div class='i-in'><ul>
+      <li><b>Their own login</b> to the Studio, with their own email and password.</li>
+      <li><b>Every show free:</b> a ticket to each of the artist’s shows, in one tap.</li>
+      <li><b>Live sales:</b> tickets and tips as they come in, show by show.</li>
+      <li><b>Their own sales link.</b> Fans who buy through it are counted for them. Tonight that’s <span id='dLink'>0 tickets</span>.</li>
+      <li><b>Their cut, paid by itself.</b> A set part of the artist’s share of each ticket goes to their own bank through Stripe when the sale clears. Tips stay with the artist.</li>
+      <li><b>Running the shows,</b> if the artist allows it: go live, look after the chat and the crowd, send shoutouts.</li></ul></div></details></div></section>
 
-  <section class='blk' id='numbers'>
-    <div class='bh'><div class='k'>07 · The money</div><h2>Where every dollar goes</h2>
-      <p>Change the numbers to fit <b class='aname'>Your artist</b>. The split happens on every sale, automatically.</p></div>
-    <div class='cols'>
-      <form class='card' id='calc' autocomplete='off'>
-        <h3>The numbers</h3>
-        <label class='field'><span>Artist</span><input type='text' name='artist' maxlength='40' placeholder='Artist name'></label>
-        <div class='grid2'><label class='field'><span>Ticket ($)</span><input type='number' name='ga' min='0' step='1' value='10' inputmode='decimal'></label>
-        <label class='field'><span>Tickets sold</span><input type='number' name='gan' min='0' step='1' value='600' inputmode='numeric'></label></div>
-        <div class='grid2'><label class='field'><span>VIP ($)</span><input type='number' name='vip' min='0' step='1' value='35' inputmode='decimal'></label>
-        <label class='field'><span>VIP sold</span><input type='number' name='vipn' min='0' step='1' value='40' inputmode='numeric'></label></div>
-        <div class='grid2'><label class='field'><span>Keep the show ($)</span><input type='number' name='keep' min='0' step='1' value='8' inputmode='decimal'></label>
-        <label class='field'><span>Fans who keep it</span><input type='number' name='keepn' min='0' step='1' value='50' inputmode='numeric'></label></div>
-        <label class='field'><span>Tips from fans ($)</span><input type='number' name='tips' min='0' step='10' value='750' inputmode='decimal'></label>
-        <div class='grid2'><label class='field'><span>Manager cut (%)</span><input type='number' name='mgr' min='0' max='50' step='0.5' value='15' inputmode='decimal'></label>
-        <label class='field'><span>Agent cut (%)</span><input type='number' name='agt' min='0' max='50' step='0.5' value='10' inputmode='decimal'></label></div>
-        <p class='fine' style='margin:0'>Cuts are a % of the artist's share of tickets, VIP and Keep the show (up to 50% together), the same way the real split works. Tips go straight to the artist.</p>
-      </form>
-      <div class='card money' id='money'></div>
-    </div>
-  </section>
-
-  <section class='blk' id='team'>
-    <div class='bh'><div class='k'>08 · The team</div><h2>Managers and agents watch it all live</h2>
-      <p>Everyone on <b class='aname'>Your artist</b>'s team gets their own login and sees the sales as they happen.</p></div>
-    <div class='teamg'>
-      <div class='card dash'><div class='row' style='justify-content:space-between'><h3 style='margin:0'>Live sales</h3><span class='pill live'>Live</span></div>
-        <div class='kpis'><div class='kpi'><b id='dTix'>0</b><span>Tickets</span></div><div class='kpi'><b id='dVip'>0</b><span>VIP</span></div><div class='kpi'><b id='dGross'>$0</b><span>Fans paid</span></div><div class='kpi cut'><b id='dCut'>$0</b><span>Manager's cut</span></div></div>
-        <div class='goal' style='margin:0 0 8px'><div class='row'><span><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="m9.7 14.3 4.6-4.6M8.2 11.2l-2.5 2.5a3.25 3.25 0 0 0 4.6 4.6l2.5-2.5M15.8 12.8l2.5-2.5a3.25 3.25 0 0 0-4.6-4.6l-2.5 2.5"/></svg>Manager's sales link</span><span><b id='dLink'>0</b> tickets</span></div></div>
-        <div id='sales'></div></div>
-      <div class='card'><h3>What the team gets</h3>
-        <ul class='perks'>
-          <li><b>Their own login.</b> Managers and agents sign in to the Artist Studio with their own email and password.</li>
-          <li><b>Every stream free.</b> A VIP ticket to each of the artist's shows, one tap.</li>
-          <li><b>Live sales.</b> Tickets, VIP and tips as they come in, show by show.</li>
-          <li><b>Their own sales link.</b> Fans who buy through it are counted for them.</li>
-          <li><b>Their cut, paid automatically.</b> A set % of the artist's share of each ticket goes to their own bank through Stripe when the sale clears. Tips always go straight to the artist.</li>
-          <li><b>Run the shows</b> if the artist allows it: go live, run chat and the crowd, send shoutouts.</li>
-        </ul></div>
-    </div>
-  </section>
-
-  <section class='blk' id='how'>
-    <div class='bh'><div class='k'>09 · Going live</div><h2>Three steps to the first show</h2></div>
-    <div class='steps3'>
-      <div class='card st'><div class='n'>1</div><h3>Apply</h3><p>Two minutes in the Artist Studio. Manifest approves, then the artist adds their team.</p></div>
-      <div class='card st'><div class='n'>2</div><h3>Pick a date</h3><p>Book an open night and a soundcheck on the calendar, and set the ticket and VIP prices.</p></div>
-      <div class='card st'><div class='n'>3</div><h3>Go live</h3><p>Stream from OBS, a phone, or the Manifest crew. Everyone's share goes to their bank through Stripe.</p></div>
-    </div>
-  </section>
-
-  <section class='blk'>
-    <div class='card endcard'><h2><span class='aname'>Your artist</span> on Manifest Live</h2>
-      <p>Sell the show to everyone who couldn't be in the room, and keep selling it after.</p>
-      <div class='acts'><a class='btn primary' href='/studio?apply=1'>Apply as an artist</a><a class='btn' href='/book#book'>Book a stream</a><button class='btn ghost' type='button' id='sendPitch'>Send this pitch ↗</button></div></div>
-  </section>
+  <section class='sx' id='how'><div class='sech'><h2>Make it real</h2></div>
+    <ol class='i-steps'>
+      <li><b>Start a channel</b><p>Two minutes in the Studio. Manifest says yes, then the artist adds their team.</p></li>
+      <li><b>Pick a date</b><p>Book an open night and a soundcheck on the calendar, and set the ticket price.</p></li>
+      <li><b>Go live</b><p>From a phone, from OBS, or with the Manifest crew. Everyone’s part goes to their bank through Stripe.</p></li>
+    </ol>
+    <div class='i-go'><a class='btn primary' href='/start'>Start a channel</a><a class='btn' href='/book#book'>Book a stream</a></div>
+    <div class='i-links'><button type='button' id='sendPitch'>Send this page to someone</button></div></section>
 </main>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 <script type='module' src='/assets/sample.js?v=66ce06d582'></script>
 </body>
 </html>

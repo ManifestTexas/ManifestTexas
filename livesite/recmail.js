@@ -1,118 +1,51 @@
-// Recording email, on each show's page (/admin#show/ID and /studio#show/ID): tick who gets the recording when the show
-// ends (the artist, their managers and agents, VIP ticket holders, fans who kept the show) and add any other emails.
-// The artist and team get the MP4; fans get a link to their own ticket, where they can watch and download it.
-// If Resend's daily limit cuts a send short, the status line says when the rest go out (lib/recmail.js sends them).
-// Sits under the other show cards (after host2.js's card), so admin.js does not change.
-import { $, api, esc, toast, store, busy, every } from './common.js';
+// The recording email, on a show's page (/admin#show/ID and /studio#show/ID, Post-show): pick who gets the recording when the show ends (the artist,
+// their managers and agents, VIP, fans who kept the show) and add any other emails. The artist and team get the MP4; fans get a link to their own
+// ticket, where they can watch and download it. If the mail service's daily limit cuts a send short, it says when the rest go out. Server: api/recmail.js.
+import { $, api, esc, toast, store, busy, every, VIP } from './common.js';
+import { ask, plural } from './sheets.js';
 
-const app = $('#app');
-const STUDIO = location.pathname.startsWith('/studio');
+const app = $('#app'), STUDIO = location.pathname.startsWith('/studio'), people = n => plural(n, 'person', 'people');
 const R = body => api('/api/recmail', body, { headers: { authorization: 'Bearer ' + store.get(STUDIO ? 'mtl:dj' : 'mtl:admin') } });
 const showIdNow = () => { const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash); return m ? m[1] : null };
-const day = at => new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT';
-const people = n => n === 1 ? '1 person' : `${n} people`;
+const day = at => new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 let el = null, cur = null, data = null, err = '', timer = null;
-
-const css = document.createElement('style');
-css.textContent = `
-#recmail { margin-top: 14px; }
-#recmail .rmgroups { display: grid; gap: 8px; margin: 14px 0 0; }
-#recmail .rmg { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); cursor: pointer; }
-#recmail .rmg input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--gold, var(--gold)); }
-#recmail .rmg span { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.3; }
-#recmail .rmg small { display: block; color: var(--steel); font-size: 12.5px; }
-#recmail .rmg b { flex: none; min-width: 34px; padding: 4px 9px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line); text-align: center; font-size: 13px; }
-#recmail .rmg.off { opacity: .6; }
-#recmail .rmextra { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-#recmail .rmextra textarea { width: 100%; min-height: 76px; resize: vertical; box-sizing: border-box; }
-#recmail .rmrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
-#recmail .rmrow .fine { flex: 1 1 180px; margin: 0; }
-#recmail .rmrow .btn { flex: none; min-height: 44px; }
-#recmail .rmsend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; padding: 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel2); }
-#recmail .rmsend p { flex: 1 1 200px; margin: 0; font-size: 14px; line-height: 1.4; min-width: 0; }
-#recmail .rmsend p .fine { display: block; margin-top: 4px; }
-#recmail .rmsend .btn { flex: none; min-height: 44px; }
-#recmail .rmtotal { margin: 10px 0 0; font-size: 13px; color: var(--steel); }
-`;
-document.head.appendChild(css);
+const total = () => { const c = data.conf, n = data.counts; return (c.artist ? n.artist : 0) + (c.team ? n.team : 0) + (c.vip ? n.vip : 0) + (c.keep ? n.keep : 0) + n.extra + n.copy };
 
 function render() {
   if (!el) return;
-  if (!data) { el.innerHTML = `<h2 style='margin:0'>Recording email</h2>${err ? `<p class='err'>${esc(err)}</p>` : `<div class='empty ld'>Loading…</div>`}`; return }
-  const d = data, c = d.conf, n = d.counts, lock = d.edit ? '' : 'disabled';
-  const row = (k, title, sub, count) => `<label class='rmg${c[k] ? '' : ' off'}'><input type='checkbox' data-k='${k}' ${c[k] ? 'checked' : ''} ${lock}><span>${title}<small>${sub}</small></span><b>${count}</b></label>`;
-  const groups = [
-    d.owner ? row('artist', 'The artist', 'Gets the full-quality MP4 to post or keep', n.artist) : '',
-    d.owner ? row('team', 'Managers & agents', n.team ? 'Everyone on the artist’s team who has joined' : 'Nobody on the artist’s team has joined yet', n.team) : '',
-    row('vip', 'VIP ticket holders', 'Get a link to their ticket to watch and download', n.vip),
-    row('keep', 'Fans who kept the show', 'Bought Keep the show: same link to their ticket', n.keep)
-  ].join('');
-  const total = (c.artist ? n.artist : 0) + (c.team ? n.team : 0) + (c.vip ? n.vip : 0) + (c.keep ? n.keep : 0) + n.extra + n.copy;
-  const noMail = !d.mail ? `<p class='err' style='margin:10px 0 0'>${STUDIO ? 'Email isn’t switched on yet, so nothing sends. Manifest is setting it up.' : 'Email isn’t connected yet, so nothing sends. Connect Resend on the Setup tab.'}</p>` : '';
-  const q = d.sent && d.sent.queued, later = q ? (d.sent.why === 'monthly' ? 'once Resend’s monthly limit resets' : `around ${esc(day(d.sent.next))}, when Resend’s daily limit resets`) : '';
-  const status = q ? `Sent to ${people(d.sent.n)} so far. ${q === 1 ? 'The last one goes' : `The other ${q} go`} out by themselves ${later}.${STUDIO ? '' : ' <span class=\'fine\'>Resend’s free plan sends 100 emails a day; its $20 plan has no daily limit.</span>'}`
-    : d.sent ? `Sent to ${people(d.sent.n)} on ${esc(day(d.sent.at))}.`
-    : d.recording ? 'The recording is ready.'
-    : d.ended ? 'Waiting for the recording. It’s usually ready a few minutes after the show ends, then it sends by itself.'
-    : 'Sends by itself a few minutes after the show ends.';
+  if (!data) { el.innerHTML = `<h2>Email the recording</h2>${err ? `<p class='err'>${esc(err)}</p>` : `<div class='empty ld'></div>`}`; return }
+  const d = data, c = d.conf, n = d.counts, lock = d.edit ? '' : 'disabled', open = $('details', el) && $('details', el).open;
+  const row = (k, title, sub, count) => `<label class='check'><input type='checkbox' data-k='${k}' ${c[k] ? 'checked' : ''} ${lock}> <span>${title}${count ? `, ${count}` : ''}<small>${sub}</small></span></label>`;
+  const q = d.sent && d.sent.queued, later = q ? (d.sent.why === 'monthly' ? 'when the month’s mail limit resets' : `around ${esc(day(d.sent.next))}`) : '';
+  const status = q ? `Sent to ${people(d.sent.n)} so far. ${q === 1 ? 'The last one goes' : `The other ${q} go`} out by themselves ${later}.` : d.sent ? `Sent to ${people(d.sent.n)} on ${esc(day(d.sent.at))}.` : d.recording ? 'The recording is ready.' : d.ended ? 'The recording is usually ready a few minutes after the show ends. Then this goes out by itself.' : 'It goes out by itself a few minutes after the show ends.';
   const canSend = d.mail && d.recording && d.edit && !q;   // while fans are waiting on the limit, sending again would only repeat the first ones
-  el.innerHTML = `<h2 style='margin:0'>Recording email</h2>
-    <p class='steel small' style='margin:6px 0 0'>When the show ends, the recording goes out to everyone ticked here, one email each, so nobody sees anyone else’s address. The artist, team and extra emails get the MP4 download (the link works for 30 days). Fans get their own ticket link, never the raw file.</p>
-    ${noMail}
-    <div class='rmgroups'>${groups}</div>
-    <form class='rmextra' data-extra>
-      <label class='field' style='margin:0'><span>Also send the MP4 to</span>
-        <textarea name='extra' rows='3' maxlength='2000' placeholder='venue@example.com, videographer@example.com' autocapitalize='off' autocorrect='off' spellcheck='false' ${lock}>${esc(c.extra.join(', '))}</textarea></label>
-      <div class='rmrow'><p class='fine'>The venue, a videographer, anyone. Up to ${d.max}, separated by commas.</p>${d.edit ? `<button class='btn' type='submit'>Save emails</button>` : ''}</div>
-    </form>
-    <p class='rmtotal'>Right now that’s ${people(total)}.${!d.edit ? ' Only the artist can change who gets it.' : ''}</p>
-    <div class='rmsend'><p>${status}</p>${canSend ? `<button class='btn primary' type='button' data-send>${d.sent ? 'Send it again' : 'Send it now'}</button>` : ''}</div>`;
+  el.innerHTML = `<h2>Email the recording</h2><p class='sub'>${status} Right now that’s ${people(total())}, one email each.${d.edit ? '' : ' Only the artist can change who gets it.'}</p>
+    ${d.mail ? '' : `<p class='sub hot'>${STUDIO ? 'Email isn’t switched on yet, so nothing sends. Manifest is setting it up.' : 'The site can’t send email yet, so nothing goes out. Turn it on under <a href="#setup">Setup</a>.'}</p>`}
+    <div style='margin-top:12px'>${d.owner ? row('artist', 'The artist', 'Gets the full-quality video to post or keep', n.artist) + row('team', 'Their managers and agents', n.team ? 'Everyone on the team who has joined' : 'Nobody on the team has joined yet', n.team) : ''}${VIP || n.vip ? row('vip', 'VIP ticket holders', 'Get a link to their ticket, to watch and download', n.vip) : ''}${row('keep', 'Fans who kept the show', 'The same link to their ticket', n.keep)}</div>
+    <details class='fold' style='margin-top:18px'${open ? ' open' : ''}><summary>Someone else too<small>${c.extra.length ? people(c.extra.length) : 'The venue, a videographer'}</small></summary><div class='in'><form data-extra><label class='field'><span>Their emails</span><textarea name='extra' rows='3' maxlength='2000' placeholder='venue@example.com, videographer@example.com' autocapitalize='off' autocorrect='off' spellcheck='false' ${lock}>${esc(c.extra.join(', '))}</textarea><small>Up to ${d.max}, separated by commas. They get the full video, with a link that works for 30 days.</small></label>${d.edit ? `<button class='btn sm primary'>Save the emails</button>` : ''}</form></div></details>
+    ${canSend ? `<button class='btn' type='button' data-send style='margin-top:18px'>${d.sent ? 'Send it again' : 'Send it now'}</button>` : ''}`;
 }
-
 async function load() {
-  const id = cur;
-  try { const r = await R({ a: 'get', id }); if (id === cur) { data = r; err = '' } }
-  catch (e) { if (id === cur && !data) err = e.message }
+  const id = cur; try { const r = await R({ a: 'get', id }); if (id === cur) { data = r; err = '' } } catch (e) { if (id === cur && !data) err = e.message }
   if (id === cur && !el.contains(document.activeElement)) render();
 }
-
 async function save(patch, btn) {
-  const c = { ...data.conf, ...patch };
-  busy(btn, true, 'Saving…');
-  try { data = await R({ a: 'set', id: cur, ...c, extra: Array.isArray(c.extra) ? c.extra.join(',') : c.extra }); render(); toast('Saved') }
-  catch (e) { toast(e.message, true); if (!('extra' in patch)) render() }
-  finally { busy(btn, false) }
+  const c = { ...data.conf, ...patch }; busy(btn, true, 'Saving…');
+  try { data = await R({ a: 'set', id: cur, ...c, extra: Array.isArray(c.extra) ? c.extra.join(',') : c.extra }); render(); toast('Saved') } catch (e) { toast(e.message, true); if (!('extra' in patch)) render() } finally { busy(btn, false) }
 }
-
-function onChange(e) {
-  const box = e.target.closest('input[data-k]');
-  if (box && data) save({ [box.dataset.k]: box.checked });
-}
-function onSubmit(e) {
-  if (!e.target.matches('[data-extra]')) return;
-  e.preventDefault();
-  save({ extra: e.target.extra.value }, e.target.querySelector('button'));
-}
+const onChange = e => { const box = e.target.closest('input[data-k]'); if (box && data) save({ [box.dataset.k]: box.checked }) };
+const onSubmit = e => { if (!e.target.matches('[data-extra]')) return; e.preventDefault(); save({ extra: e.target.extra.value }, e.target.querySelector('button')) };
 async function onClick(e) {
-  const b = e.target.closest('[data-send]');
-  if (!b || !data) return;
-  const c = data.conf, n = data.counts;
-  const total = (c.artist ? n.artist : 0) + (c.team ? n.team : 0) + (c.vip ? n.vip : 0) + (c.keep ? n.keep : 0) + n.extra + n.copy;
-  if (!total) return toast('Tick someone to send it to first.', true);
-  if (!confirm(`Email the recording to ${people(total)} now?`)) return;
-  busy(b, true, 'Sending…');
-  try { const r = await R({ a: 'send', id: cur }); data = r; render(); toast(r.sent && r.sent.queued ? `Sent to ${people(r.sent.n)}. ${r.sent.queued === 1 ? 'The last one goes' : `The other ${r.sent.queued} go`} out when Resend’s limit resets.` : `Sent to ${people(r.sent ? r.sent.n : total)}`) }
-  catch (e2) { toast(e2.message, true); busy(b, false) }
+  const b = e.target.closest('[data-send]'); if (!b || !data) return; const n = total(); if (!n) return toast('Pick someone to send it to first.', true);
+  if (!(await ask({ title: `Email it to ${people(n)}?`, text: 'It goes out right away.', yes: 'Send it', no: 'Not yet' }))) return; busy(b, true, 'Sending…');
+  try { const r = await R({ a: 'send', id: cur }); data = r; render(); toast(r.sent && r.sent.queued ? `Sent to ${people(r.sent.n)}. The rest go out when the mail limit resets.` : `Sent to ${people(r.sent ? r.sent.n : n)}`) } catch (x) { toast(x.message, true); busy(b, false) }
 }
-
-/* ---------- keep it under the other show cards as admin.js redraws ---------- */
+// under the show's page as admin.js redraws; css/35-studio.css puts it in its place
 function sync() {
-  const id = showIdNow(), cr = $('#cr', app);
-  if (!id || !cr) { if (el && el.isConnected) el.remove(); clearInterval(timer); timer = null; return }
+  const id = showIdNow(), cr = $('#cr', app); if (!id || !cr) { if (el && el.isConnected) el.remove(); clearInterval(timer); timer = null; return }
   if (!el) { el = document.createElement('section'); el.id = 'recmail'; el.className = 'card'; el.addEventListener('change', onChange); el.addEventListener('submit', onSubmit); el.addEventListener('click', onClick) }
   if (cur !== id) { cur = id; data = null; err = ''; render(); load() }
-  const after = $('#xhost', app) || $('#vpshow', app) || $('#keepcard2', app) || $('#camcard', app) || $('#repcard', app) || cr;
-  if (el.previousElementSibling !== after || el.parentNode !== after.parentNode) after.after(el);
+  const after = $('#xhost', app) || $('#vpshow', app) || $('#keepcard2', app) || $('#camcard', app) || $('#repcard', app) || cr; if (el.previousElementSibling !== after || el.parentNode !== after.parentNode) after.after(el);
   if (!timer) timer = every(60000, () => { if (el.isConnected && el.offsetParent) return load() });   // only while its tab is open
 }
 let queued = false;

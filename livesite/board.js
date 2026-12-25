@@ -3,6 +3,7 @@
 import { $, api, esc, money, when, toast, busy, modal } from './common.js';
 import { ic } from './icons.js';
 import { short } from './follow.js';
+import { ask } from './sheets.js';
 
 const css = document.createElement('style');
 css.textContent = `
@@ -26,7 +27,7 @@ export async function boardView(box, token) {
   box.id = 'board'; box.innerHTML = '<div class="empty ld" style="min-height:220px"></div>';
   try { d = await C({ a: 'board' }) } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return }
   const avatar = r => `<span class="avatar" style="${r.avatar ? `background-image:url('${esc(r.avatar)}')` : ''}">${r.avatar ? '' : esc((r.name || '?')[0])}</span>`;
-  const row = (r, i) => { const [n, s] = NM[by](r), on = pick && pick.has(r.id); return `<button type="button" class="brow" data-ch="${esc(r.id)}" ${pick ? `aria-pressed="${on}"` : ''}><span class="rk">${pick ? ic('check') : i + 1}</span>${avatar(r)}<span style="min-width:0"><b>${esc(r.name)}</b>${r.live ? ' <span class="pill live">Live</span>' : ''}<small>${esc([r.level > 1 ? ['', '', 'Support', 'Headliner'][r.level] : '', r.kind, `${r.streams} stream${r.streams === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</small></span><span class="nm"><b>${n}</b>${s}</span></button>` };
+  const row = (r, i) => { const [n, s] = NM[by](r), on = pick && pick.has(r.id); return `<button type="button" class="brow" data-ch="${esc(r.id)}" ${pick ? `aria-pressed="${on}"` : ''}><span class="rk">${pick ? ic('check') : i + 1}</span>${avatar(r)}<span style="min-width:0"><b>${esc(r.name)}</b>${r.live ? ' <span class="pill live">Live</span>' : ''}<small>${esc([r.level > 1 ? ['', '', 'Support', 'Headliner'][r.level] : '', r.kind, `${r.streams} show${r.streams === 1 ? '' : 's'}`].filter(Boolean).join(', '))}</small></span><span class="nm"><b>${n}</b>${s}</span></button>` };
   const ST = { sent: 'waiting', yes: 'in', no: 'can’t' };
   function draw() {
     const L = d.rows.slice().sort((a, b) => SORT[by][1](b) - SORT[by][1](a) || b.followers - a.followers || a.name.localeCompare(b.name)), few = all || pick ? L : L.slice(0, 10), inv = d.events.filter(e => e.invites.length), S = d.settings;
@@ -35,7 +36,7 @@ export async function boardView(box, token) {
         ${pick ? '<p class="small steel" style="margin:0 0 6px">Tap the channels you want on a show. They get an invite to say yes or no.</p>' : ''}
         ${few.map(row).join('') || '<p class="muted small" style="margin:12px 0 0">No channels yet. Send people the link below to start theirs.</p>'}${L.length > few.length ? `<button type="button" class="btn block" data-b="all" style="margin-top:10px">Show all ${L.length}</button>` : ''}</section>
       ${pick ? `<div class="pickbar"><b>${pick.size ? `${pick.size} picked` : 'Nobody picked yet'}</b><button type="button" class="btn sm" data-b="top5">Top 5</button><button type="button" class="btn sm primary" data-b="invite" ${pick.size ? '' : 'disabled'}>Invite</button></div>` : ''}
-      ${inv.length ? `<section class="card"><h2>Event invites</h2>${inv.map(e => `<div class="evrow" data-ev="${esc(e.id)}"><b>${esc(e.title)}</b><small>${esc([e.when, e.venue].filter(Boolean).join(' · '))} · ${e.invites.filter(v => v.st === 'yes').length} of ${e.invites.length} in</small><div class="who">${e.invites.map(v => `<button type="button" class="${v.st}" data-un="${esc(v.id)}" data-n="${esc(v.name)}">${esc(v.name)}<em>${ST[v.st] || ''}</em></button>`).join('')}</div></div>`).join('')}</section>` : ''}
+      ${inv.length ? `<section class="card"><h2>Event invites</h2>${inv.map(e => `<div class="evrow" data-ev="${esc(e.id)}"><b>${esc(e.title)}</b><small>${esc([e.when, e.venue].filter(Boolean).join(', '))}, ${e.invites.filter(v => v.st === 'yes').length} of ${e.invites.length} in</small><div class="who">${e.invites.map(v => `<button type="button" class="${v.st}" data-un="${esc(v.id)}" data-n="${esc(v.name)}">${esc(v.name)}<em>${ST[v.st] || ''}</em></button>`).join('')}</div></div>`).join('')}</section>` : ''}
       <section class="card"><h2>Who can start a channel</h2><p class="small steel" style="margin:8px 0 12px">${S.open ? 'Right now anyone who signs up can go live straight away.' : 'Right now you say yes to each new channel first.'} Every live stream costs you money at Mux (about $1.50 to $1.90 an hour), whoever is streaming. The Money page shows what it adds up to.</p>
         <div class="seg"><button type="button" data-open="0" class="${S.open ? '' : 'on'}" aria-pressed="${!S.open}">I approve each one</button><button type="button" data-open="1" class="${S.open ? 'on' : ''}" aria-pressed="${S.open}">Open to anyone</button></div>
         <form id="mailF" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px">Email followers when a channel goes live</h3><p class="small steel" style="margin:0 0 12px">${S.wantMail ? 'On. One email per show, to people who follow that channel.' : 'Off. Followers who turned on phone alerts still get those.'}${S.mailReady ? '' : ' Email sending isn’t connected yet.'}</p>
@@ -44,13 +45,13 @@ export async function boardView(box, token) {
   }
   const put = r => { if (r && r.rows) { d = r; draw() } };
   function open(r) {
-    modal(`<div style="text-align:center">${avatar(r).replace('class="avatar"', 'class="avatar" ').replace('style="', 'style="margin:0 auto 12px;')}<h2>${esc(r.name)}</h2><p class="steel small" style="margin:4px 0 0">${esc([r.kind, r.city].filter(Boolean).join(' · '))}</p></div>
-      <div class="kpis bnums">${[[r.followers, 'followers'], [(r.wk > 0 ? '+' : '') + r.wk, 'this week'], [(r.mo > 0 ? '+' : '') + r.mo, '30 days'], [r.streams, 'streams'], [r.crowd, 'tickets'], [money(r.gross), 'fans paid']].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}</div>${r.last ? `<p class="small steel" style="text-align:center">Last stream ${esc(when(r.last, { noTime: true }))}</p>` : ''}
+    modal(`<div class="chtop" style="margin-top:0">${avatar(r)}<div><h2>${esc(r.name)}</h2><p>${esc([r.kind, r.city].filter(Boolean).join(', '))}</p></div></div>
+      <div class="kpis bnums">${[[r.followers, 'followers'], [(r.wk > 0 ? '+' : '') + r.wk, 'this week'], [(r.mo > 0 ? '+' : '') + r.mo, '30 days'], [r.streams, 'shows'], [r.crowd, 'tickets'], [money(r.gross), 'fans paid']].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}</div>${r.last ? `<p class="small steel">Last show ${esc(when(r.last, { noTime: true }))}</p>` : ''}
       <div style="display:grid;gap:10px"><button type="button" class="btn primary block" data-iv>Invite to an event</button><a class="btn block" href="/artist/${encodeURIComponent(r.handle)}" target="_blank" rel="noopener">Open their channel</a></div>`, { onOpen: (sh, close) => sh.querySelector('[data-iv]').addEventListener('click', () => { close(); invite([r.id]) }) });
   }
   function invite(ids) {
     const names = ids.map(id => (d.rows.find(r => r.id === id) || {}).name).filter(Boolean), E = d.events;
-    modal(`<h2>Invite ${names.length === 1 ? esc(names[0]) : `${names.length} channels`}</h2><p class="steel small" style="margin:6px 0 14px">${esc(names.join(', '))}</p>${E.length ? `<form id="evf"><label class="field"><span>Which show</span><select name="show">${E.map(s => `<option value="${esc(s.id)}">${esc(s.title)} · ${esc(when(s.startsAt, { noTime: true }))}</option>`).join('')}</select></label>
+    modal(`<h2>Invite ${names.length === 1 ? esc(names[0]) : `${names.length} channels`}</h2><p class="steel small" style="margin:6px 0 14px">${esc(names.join(', '))}</p>${E.length ? `<form id="evf"><label class="field"><span>Which show</span><select name="show">${E.map(s => `<option value="${esc(s.id)}">${esc(s.title)}, ${esc(when(s.startsAt, { noTime: true }))}</option>`).join('')}</select></label>
       <label class="field"><span>A note (optional)</span><textarea name="note" maxlength="400" rows="3" placeholder="What the night is, their set time, what they get"></textarea></label><button class="btn primary block">Send invite${names.length === 1 ? '' : 's'}</button><p class="err" role="alert"></p>
       <p class="fine" style="margin:8px 0 0">They see it in their Studio${d.settings.mailReady ? ' and get an email' : ''}. A yes puts them on the lineup and opens their booth in the green room.</p></form>` : '<p>You don’t have a show coming up yet. Make one first, then invite them to it.</p>'}<button type="button" class="btn block" data-new style="margin-top:10px">${ic('plus')}Make a new show</button>`, {
       onOpen: (sh, close) => {
@@ -64,10 +65,10 @@ export async function boardView(box, token) {
     if (b.dataset.by) { by = b.dataset.by; return draw() }
     if (b.dataset.ch) { if (!pick) return open(d.rows.find(r => r.id === b.dataset.ch)); pick.has(b.dataset.ch) ? pick.delete(b.dataset.ch) : pick.add(b.dataset.ch); return draw() }
     if (b.dataset.open !== undefined) {
-      const on = b.dataset.open === '1'; if (on === d.settings.open) return; if (on && !confirm('Open channels to anyone? New sign-ups can go live right away without you seeing them first. You can still pause any channel, and switch this back anytime.')) return;
+      const on = b.dataset.open === '1'; if (on === d.settings.open) return; if (on && !(await ask({ title: 'Open channels to anyone?', text: 'New sign-ups can go live right away, without you seeing them first. You can still pause any channel, and switch this back any time.', yes: 'Open it up', no: 'Keep approving' }))) return;
       busy(b, true); try { put(await C({ a: 'settings', open: on })); toast(on ? 'Anyone can start a channel now.' : 'You approve each new channel again.') } catch (x) { toast(x.message, true); draw() } return;
     }
-    if (b.dataset.un) { if (!confirm(`Take back ${b.dataset.n}'s invite? If they said yes, they come off the lineup and their booth closes.`)) return; busy(b, true); try { put(await C({ a: 'uninvite', show: b.closest('[data-ev]').dataset.ev, id: b.dataset.un })); toast('Invite taken back') } catch (x) { toast(x.message, true); draw() } return }
+    if (b.dataset.un) { if (!(await ask({ title: `Take back ${b.dataset.n}’s invite?`, text: 'If they said yes, they come off the lineup and their booth closes.', yes: 'Take it back', no: 'Leave it', kind: 'quiet' }))) return; busy(b, true); try { put(await C({ a: 'uninvite', show: b.closest('[data-ev]').dataset.ev, id: b.dataset.un })); toast('Invite taken back') } catch (x) { toast(x.message, true); draw() } return }
     const x = b.dataset.b; if (x === 'all') { all = true; return draw() } if (x === 'pick') { pick = new Set(); return draw() } if (x === 'stop') { pick = null; return draw() }
     if (x === 'top5') { d.rows.slice().sort((p, q) => SORT[by][1](q) - SORT[by][1](p) || q.followers - p.followers).slice(0, 5).forEach(r => pick.add(r.id)); return draw() } if (x === 'invite') return invite([...pick]);
   });

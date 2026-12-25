@@ -1,118 +1,97 @@
-// A DJ's own upload page (/upload/SLUG?k=…): the host made a mix competition entry for them ("They'll upload it") and sent this
-// link or its QR code. No ticket or login: the link is their key. The mix goes straight from this page to Mux, then into the entry;
-// uploading again replaces it, until it plays. The server side is api/lesson.js (upinfo, upmix).
-import { $, api, esc, toast, copy, when } from './common.js';
-import { ic } from './icons.js';
+// A DJ's own upload page (/upload/SLUG?k=…). The link is their key: no ticket, no login. The mix goes straight from this page to Mux, and it's the
+// entry's mix once all of it is here and ready, not before: until then the one they sent earlier stays. This page always says which of those is
+// true. The server side is api/lesson.js (upinfo, upmix) and lib/lineup.js.
+import { $, api, esc, toast, copy } from './common.js';
+import { showTime } from './time.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
-const key = new URLSearchParams(location.search).get('k') || '';
-const root = $('#up');
-const AUDIO = 'audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac';
-let info = null, sending = false, pct = 0, file = null, timer = null;
-const mmss = s => { s = Math.max(0, Math.floor(+s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };   // as the control room shows it
-const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
-const U = body => api('/api/lesson', { slug, k: key, ...body });
-const maxMB = () => (info && info.max) || 500;
+const key = new URLSearchParams(location.search).get('k') || '', root = $('#up');
+const AUDIO = 'audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac', SOUND = /\.(wav|mp3|m4a|aac|aif|aiff|flac|ogg|opus|wma)$/i;
+let info = null, sending = false, pct = 0, file = null, long = 0, dropped = 0, timer = null, sent = 0;
+const mmss = s => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` };
+const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(.1, n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
+const U = body => api('/api/lesson', { slug, k: key, ...body }), maxMB = () => (info && info.max) || 500;
+const have = e => e.ok || e.next === 'here', name = e => e.title && e.title !== 'Mix' ? `“${e.title}”` : 'Your mix', at = ms => showTime(ms).at;
+const oops = (h, p, again) => { root.innerHTML = `<div class='pt'><h1>${esc(h)}</h1><p>${esc(p)}</p>${again ? `<div class='cpgo'><button type='button' class='btn primary' id='upagain'>Try again</button></div>` : ''}</div>`; const b = $('#upagain'); if (b) b.addEventListener('click', load) };
 
 async function load() {
-  try { info = await U({ a: 'upinfo' }); paint() }
-  catch (e) { root.innerHTML = `<div class='uperr'><h1>Upload your mix</h1><p>${esc(e.message)}</p></div>` }
+  try { info = await U({ a: 'upinfo' }); paint(); if (moving()) watch() }
+  catch (e) { oops('Send your mix', e.message, e.status !== 401) }
 }
-// after an upload: check every 5 seconds until the mix is ready (or failed), for up to 15 minutes. Only the status line
-// redraws, so nothing they're typing or picking is touched.
+const moving = () => { const e = info && info.entry; return !!e && (e.next === 'sending' || e.next === 'here' || (!e.ok && !e.err && !e.wait)) };
+// while something is on its way: asked every 5 seconds, for up to 15 minutes. Only the lines on top change, so nothing being typed is touched
 function watch() {
-  clearInterval(timer); const t0 = Date.now();
+  clearInterval(timer); const t0 = Date.now(); let was = JSON.stringify(info.entry);
   timer = setInterval(async () => {
-    if (Date.now() - t0 > 15 * 60 * 1000) return clearInterval(timer);
-    let r; try { r = await U({ a: 'upinfo' }) } catch { return }
-    info = { ...r, entry: r.entry }; const st = $('#upst'); if (st) st.innerHTML = stateHtml();
-    if (r.entry.ok || r.entry.err) {
-      clearInterval(timer);
-      if (r.entry.ok) toast('Your mix is ready');
-      const f = $('#upf'); if (!f || !f.contains(document.activeElement)) paint();
-    }
+    if (sending) return; if (Date.now() - t0 > 9e5) return clearInterval(timer);
+    let r; try { r = await U({ a: 'upinfo' }) } catch { return } if (sending) return; info = r; const now = JSON.stringify(r.entry); if (now === was) return; was = now;
+    if (!moving()) { clearInterval(timer); if (sent && r.entry.ok && !r.entry.next) toast('Your mix is in'); sent = 0 } paint();
   }, 5000);
 }
 
-function stateHtml() {
-  const e = info.entry;
-  if (sending) return `<div class='upstate' role='status'><span class='ic'><span class='spin'></span></span><div><b>Uploading… <span data-pct>${pct}</span>%</b><span>Keep this page open until it says it's in.</span></div></div>`;
-  if (e.ok) return `<div class='upstate ok' role='status'><span class='ic'>${ic('check')}</span><div><b>Your mix is in: ${esc(e.title)}${e.d ? ` · ${mmss(e.d)}` : ''}</b><span>It plays on the night. Upload again only to replace it.</span></div></div>`;
-  if (e.err) return `<div class='upstate bad' role='status'><span class='ic'>!</span><div><b>That upload didn't work</b><span>Try again below. An MP3 is the safest pick.</span></div></div>`;
-  if (!e.wait) return `<div class='upstate' role='status'><span class='ic'><span class='spin'></span></span><div><b>Your mix is in. It's processing</b><span>That takes a minute or two. You can close this page.</span></div></div>`;
-  return '';
+// where the mix is, in words. One of these is always true
+function state() {
+  const e = info.entry, had = e.ok ? ` Until then, ${name(e)} stays in.` : '';
+  if (info.closed && !sending) return e.ok ? ['Your mix is in', `${name(e)}${e.d ? `, ${mmss(e.d)} long` : ''}.`, 'ok'] : ['No mix came in', '', ''];   // too late to send one: the line under it says why
+  if (sending) return ['Sending your mix', `Keep this page open until it says it’s here.${had}`, 'bar'];
+  if (e.next === 'here' || (!e.next && !e.ok && !e.err && !e.wait)) return ['It’s here', `We’re getting it ready to play. That takes a minute or two, and you can close this page.${e.e ? ` We’ll email ${e.e} when it’s in.` : ''}${had}`, 'busy'];
+  if (dropped) return [e.ok ? `The new one didn’t make it` : 'Your mix isn’t here yet', `The signal dropped at ${dropped}%. ${file ? 'Send it again below.' : 'Pick the file again and send it.'}${e.ok ? ` ${name(e)} is still in.` : ''}`, 'bad'];
+  if (e.next === 'sending') return ['Not here yet', `An upload started at ${at(e.nextAt)} and hasn’t finished. If it’s running on another screen, leave it there. If not, send it again.${had}`, ''];
+  if (e.next === 'failed' && e.ok) return ['The new one didn’t work', `${name(e)} is still in. To replace it, send the new one again. An MP3 is the safest pick.`, 'bad'];
+  if (e.err || e.next === 'failed') return ['That upload didn’t work', 'Your spot is safe. Send it again below. An MP3 is the safest pick.', 'bad'];
+  if (e.ok) return ['Your mix is in', `${name(e)}${e.d ? `, ${mmss(e.d)} long` : ''}. It plays on the night. Play it here to check it’s the right one.`, 'ok'];
+  return ['Your spot is waiting for a mix', 'Send it any time before the show. You can replace it until it plays.', ''];
 }
-function fileBits() {
-  const l = root.querySelector('.upfile'), n = $('#upname'); if (!l || !n) return;
-  l.classList.toggle('has', !!file); l.querySelector('span').innerHTML = ic('music') + (file ? 'Pick a different file' : 'Choose the mix');
-  n.textContent = file ? `${file.name} · ${mb(file.size)}` : `MP3 is best. WAV, M4A, AIFF or FLAC work too, up to ${maxMB()} MB.`;
+const top = () => { const [h, p, k] = state(), e = info.entry; return `<div class='cpst' role='status'><h2>${esc(h)}</h2><p>${esc(p)}</p>${k === 'bar' ? `<div class='upbar' role='progressbar' aria-label='Sent' aria-valuemin='0' aria-valuemax='100' aria-valuenow='${pct}'><i style='width:${pct}%'></i></div><p class='uppct'><b data-pct>${pct}</b>% sent${file ? ` of ${mb(file.size)}` : ''}</p>` : k === 'busy' ? `<div class='upbar go'><i></i></div>` : ''}${e.ok && e.u && !sending && !info.closed ? `<audio controls preload='none' src='${esc(e.u)}'></audio>` : ''}</div>` };
+function pick() {
+  const l = $('.upfile'), n = $('#upname'); if (!l) return; l.classList.toggle('has', !!file); l.querySelector('b').textContent = file ? file.name : 'Choose the file'; l.querySelector('small').textContent = file ? `${long ? mmss(long) + ' long, ' : ''}${mb(file.size)}. Tap to pick a different one.` : `MP3 is best. WAV, M4A, AIFF and FLAC work too, up to ${maxMB()} MB.`; if (n) n.textContent = '';
 }
+// how long it is, before it's sent: the quickest way to notice it's the wrong file
+function measure(f) { long = 0; const a = new Audio(), u = URL.createObjectURL(f), end = () => URL.revokeObjectURL(u); a.preload = 'metadata'; a.onloadedmetadata = () => { if (f === file && Number.isFinite(a.duration)) { long = a.duration; pick() } end() }; a.onerror = end; a.src = u }
+
 function paint() {
-  const c = info.contest, e = info.entry, keep = $('#upf'), title = keep ? keep.title.value : null, rights = keep ? keep.rights.checked : false;
-  const sub = [e.n, c.artist && c.artist !== c.title ? c.artist : '', c.startsAt ? when(c.startsAt) : ''].filter(Boolean).map(esc).join(' · ');
-  const form = info.closed ? `<div class='upcard'><p style='margin:0'>${esc(info.closed)}</p></div>` : `
-    <form class='upcard' id='upf'>
-      <h2>${e.ok ? 'Replace your mix' : 'Your mix'}</h2>
-      <label class='field'><span>Mix title</span><input name='title' type='text' maxlength='60' value='${esc(e.title && e.title !== 'Mix' ? e.title : '')}' placeholder='Winter mix' autocomplete='off'></label>
-      <label class='upfile'><input type='file' name='file' accept='${AUDIO}'><span></span></label>
-      <p class='upname' id='upname'></p>
-      <label class='check'><input type='checkbox' name='rights'><span>It's my mix, and it's OK to play it live</span></label>
-      <div data-p='go'></div>
-    </form>`;
-  root.innerHTML = `<div class='uphead'><div class='kick'>${esc(c.title || 'Mix competition')}</div><h1>Upload your mix</h1><p class='sub'>${sub}</p></div>
-    <div id='upst'>${stateHtml()}</div>${form}
-    ${info.closed ? '' : `<div class='upmore'>Mix on a computer? Open this same link there.<br><button type='button' class='btn sm' id='uplink'>Copy the link</button></div>`}
-    <p class='fine' style='text-align:center;margin-top:18px'>This link is your key to this entry. Keep it to yourself.</p>`;
-  const f = $('#upf');
-  if (f) {
-    if (title !== null) f.title.value = title;
-    f.rights.checked = rights;
-    f.file.addEventListener('change', () => { file = (f.file.files && f.file.files[0]) || null; fileBits() });
-    f.addEventListener('submit', send);
-    fileBits(); goBits();
+  const c = info.contest, e = info.entry, old = $('#upf'), title = old ? old.title.value : [e.next && e.next !== 'failed' && e.nextTitle, e.title, e.nextTitle].find(x => x && x !== 'Mix') || '', ok = old ? old.rights.checked : false, t = showTime(c.startsAt);
+  document.title = `Send your mix: ${c.title || 'the competition'} · Manifest Live`;
+  root.innerHTML = `<div class='pt'><h1>Send your mix</h1><p>${esc([e.n, c.title || 'the competition'].filter(Boolean).join(', '))}${t.ok ? `<br>${esc(t.line)}` : ''}</p></div><div class='upcols'><div>${top()}
+    ${info.closed ? `<p class='upshut'>${esc(info.closed)}</p>` : `<form class='cf upform' id='upf' novalidate>
+      <label class='field'><span>Its name</span><input name='title' type='text' maxlength='60' value='${esc(title)}' placeholder='Winter mix' autocomplete='off' enterkeyhint='done'></label>
+      <label class='upfile'><input type='file' name='file' accept='${AUDIO}'><b></b><small></small></label>
+      <label class='check'><input type='checkbox' name='rights'><span>I have the rights to play this mix, and it’s OK to play it live here.</span></label>
+      <p class='err' role='alert'></p><button class='btn ${have(e) ? '' : 'primary'} block' type='submit'></button></form>`}</div>
+    <aside><div class='lrows'>${info.note ? `<div><b>The rules</b><span>${esc(info.note)}</span></div>` : ''}<div><b>On a computer?</b><span>Open this same link there. <button type='button' class='linkish' id='uplink'>Copy the link</button></span></div><div><b>Keep it to yourself</b><span>This link is your key. Anyone who has it can replace your mix.</span></div><div><b>The competition</b><span><a href='/compete/${encodeURIComponent(slug)}'>Dates, rules and how it’s judged</a></span></div></div></aside></div>`;
+  const f = $('#upf'); if (f) {
+    f.rights.checked = ok; f.file.addEventListener('change', () => { const x = f.file.files && f.file.files[0]; if (!x) return; clear(f); file = x; dropped = 0; pick(); measure(x) });
+    f.addEventListener('submit', send); f.addEventListener('change', () => clear(f)); pick(); go();
   }
-  const cl = $('#uplink'); if (cl) cl.addEventListener('click', () => copy(location.href, 'Link copied. Open it on the computer with your mix.'));
+  $('#uplink').addEventListener('click', () => copy(location.href, 'Copied. Open it on the computer that has your mix.'));
 }
-// the form's last row: the button, or the progress bar while it sends
-function goBits() {
-  const f = $('#upf'); if (!f) return;
-  for (const el of f.querySelectorAll('input')) el.disabled = sending;
-  f.querySelector('[data-p=go]').innerHTML = sending ? `<p class='uppct'><span data-pct>${pct}</span>% sent</p><div class='upbar'><i style='width:${pct}%'></i></div>`
-    : `<button class='btn primary block' type='submit'>${info.entry.ok ? 'Upload and replace' : 'Upload the mix'}</button>`;
-}
+function go() { const f = $('#upf'); if (!f) return; for (const x of f.querySelectorAll('input')) x.disabled = sending; const b = f.querySelector('[type=submit]'); b.disabled = sending; b.textContent = sending ? 'Sending…' : have(info.entry) ? 'Replace my mix' : 'Send my mix' }
+const clear = f => { $('.err', f).textContent = ''; for (const m of f.querySelectorAll('.fx-msg')) m.remove(); for (const m of f.querySelectorAll('.fx-bad')) m.classList.remove('fx-bad') };
+const mark = (el, msg) => { const m = document.createElement('small'); m.className = 'fx-msg'; m.setAttribute('role', 'alert'); m.textContent = msg; el.after(m); (el.matches('.check') ? el.firstElementChild : el).classList.add('fx-bad') };
+const show = () => { const s = $('.cpst'); if (s) s.outerHTML = top(); go() };
 
 async function send(ev) {
-  ev.preventDefault(); if (sending) return;
-  const f = ev.target, title = f.title.value.trim();
-  if (!file) return toast('Choose the mix file first.', true);
-  if (file.size > maxMB() * 1024 * 1024) return toast(`That file is too big (${maxMB()} MB most). Try an MP3.`, true);
-  if (!f.rights.checked) return toast('Tick the box to confirm it\u2019s OK to play this mix live.', true);
-  clearInterval(timer); sending = true; pct = 0; goBits(); $('#upst').innerHTML = stateHtml();
+  if (ev) ev.preventDefault(); if (sending) return; const f = $('#upf'); clear(f);
+  const bad = !file ? 'Choose the file first.' : !/^audio\//.test(file.type) && !SOUND.test(file.name) ? 'That isn’t a sound file. Pick an MP3, WAV, M4A, AIFF or FLAC.' : file.size > maxMB() * 1048576 ? `That file is ${mb(file.size)}, and the most is ${maxMB()} MB. Save it as an MP3 and it will fit.` : '';
+  if (bad) mark($('.upfile'), bad); if (!f.rights.checked) mark(f.rights.closest('.check'), 'Tick this box to send it.');
+  if (bad || !f.rights.checked) return $('.fx-msg').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  clearInterval(timer); sending = true; pct = 0; dropped = 0; show(); $('.cpst').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  let wake = null; try { wake = await navigator.wakeLock.request('screen') } catch { }   // a phone that falls asleep stops sending
   try {
-    const r = await U({ a: 'upmix', title, rights: true });
-    await put(r.url, file, p => {
-      const n = Math.floor(p * 100); if (n === pct) return; pct = n;
-      const bar = root.querySelector('.upbar i'); if (bar) bar.style.width = n + '%';
-      for (const s of root.querySelectorAll('[data-pct]')) s.textContent = n;
-    });
-    sending = false; file = null;
-    info.entry = { ...info.entry, title: title || info.entry.title, wait: false, ok: false, err: false };
-    toast('Uploaded. It finishes processing in a minute or two.');
-    paint(); const ff = $('#upf'); if (ff) { ff.rights.checked = false; ff.title.value = title }
-    watch();
-  } catch (e) { sending = false; goBits(); $('#upst').innerHTML = stateHtml(); toast(e.message, true) }
+    const title = f.title.value.trim(), r = await U({ a: 'upmix', title, rights: true });
+    await put(r.url, file, p => { const n = Math.floor(p * 100); if (n === pct) return; pct = n; const b = $('.upbar'); if (b) { b.setAttribute('aria-valuenow', n); b.firstElementChild.style.width = n + '%' } const s = $('[data-pct]'); if (s) s.textContent = n });
+    sending = false; sent = 1; file = null; f.rights.checked = false; const e = info.entry; info.entry = { ...e, next: 'here', nextTitle: title || e.title, nextAt: Date.now(), wait: false, err: false }; paint(); toast('All of it arrived'); watch();
+  } catch (e) {
+    sending = false; if (e.cut) { dropped = Math.max(1, pct); show(); if (navigator.onLine === false) { $('.err', f).textContent = 'It starts again by itself when you’re back online.'; addEventListener('online', () => { if (!sending && dropped && file) send() }, { once: true }) } $('.cpst').scrollIntoView({ block: 'center', behavior: 'smooth' }) } else { show(); $('.err', f).textContent = e.message }
+  }
+  try { if (wake) wake.release() } catch { }
 }
 function put(url, f, prog) {
   return new Promise((res, rej) => {
-    const x = new XMLHttpRequest(); x.open('PUT', url);
-    x.upload.onprogress = e => { if (e.lengthComputable) prog(e.loaded / e.total) };
-    x.onload = () => x.status < 300 ? res() : rej(new Error('The upload stopped. Try again.'));
-    x.onerror = () => rej(new Error('The upload stopped. Check your connection and try again.'));
-    x.send(f);
+    const x = new XMLHttpRequest(), cut = () => rej(Object.assign(new Error('The signal dropped.'), { cut: 1 })); x.open('PUT', url);
+    x.upload.onprogress = e => { if (e.lengthComputable) prog(e.loaded / e.total) }; x.onload = () => x.status < 300 ? res() : cut(); x.onerror = x.onabort = cut; x.send(f);
   });
 }
-// leaving mid-upload loses it, so the browser asks first
-addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = '' } });
+addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = '' } });   // leaving now would lose it, so the browser asks first
 
-if (!slug || !key) root.innerHTML = `<div class='uperr'><h1>Upload your mix</h1><p>This link is missing its key. Ask the host to send it again.</p></div>`;
-else load();
+if (!slug || !key) oops('Send your mix', 'This link is missing its key. Open the link in the email we sent you, or ask the host to send it again.'); else load();

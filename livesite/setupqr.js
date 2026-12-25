@@ -15,15 +15,16 @@ const APPS = {
 };
 const slugOf = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
+const say = t => esc(String(t).replace(/'/g, '\u2019'));   // words on the page get a real apostrophe
 // The sheet both use: steps, the code, a note, and two buttons (send, then save the picture)
 function sheet({ title, steps, link, label, note, file, send }) {
   let svg = '';
   try { svg = qrSvg(link, { label }) } catch { toast('The QR code could not be drawn. Send the link instead.', true); return }
-  modal(`<h3>${esc(title)}</h3>
-    <ol class='small qrsteps'>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  modal(`<h2>${esc(title)}</h2>
+    <ol class='qrsteps'>${steps.map(s => `<li>${say(s)}</li>`).join('')}</ol>
     <div class='qrbox'>${svg}</div>
-    <p class='fine' style='margin:10px 0 0'>${esc(note)}</p>
-    <div class='row' style='gap:8px;flex-wrap:wrap;margin-top:12px'><button type='button' class='btn primary' data-qr='${send.kind}'>${esc(send.label)}</button><button type='button' class='btn' data-qr='save'>Save the picture</button></div>`, {
+    <p class='fine'>${say(note)}</p>
+    <div class='acts'><button type='button' class='btn primary' data-qr='${send.kind}'>${esc(send.label)}</button><button type='button' class='btn' data-qr='save'>Save the picture</button></div>`, {
     onOpen: sh => {
       const blob = () => new Promise(res => qrCanvas(link, 1024).toBlob(res, 'image/png'));
       sh.querySelector('[data-qr=save]').addEventListener('click', async () => {
@@ -60,10 +61,10 @@ export function setupQR(kind, link, name = '') {
 // what: 'judge' | 'booth' | 'upload' | 'cam' | 'signup' | 'backstage'; link: their https link; name: who it's for; event: the competition or show name
 const WHAT = {
   judge: {
-    title: 'Scan for the board room', label: 'Board room code', file: 'board-room', share: 'your board room',
-    steps: () => ["Point your phone's camera at this code and tap the link.", 'Your board room opens: score each entry from 1 to 10 while it plays, then join the judges\u2019 panel after the mixes.', 'No login and no app: nothing to copy or type.'],
-    note: n => `This code is ${n}'s key to the board room. Only give it to them.`,
-    text: e => `Your board room for ${e} on Manifest Live: score each entry on the night and join the judges' panel. Keep it private: the link is your key.`
+    title: 'Scan to judge', label: 'Judge’s code', file: 'judge', share: 'your judge’s page',
+    steps: () => ["Point your phone's camera at this code and tap the link.", 'Your judge\u2019s page opens: score each entry from 1 to 10 while it plays, then join the judges\u2019 panel after the mixes.', 'No login and no app: nothing to copy or type.'],
+    note: n => `This code is ${n}'s key to their judge's page. Only give it to them.`,
+    text: e => `Your judge's page for ${e} on Manifest Live: score each entry on the night and join the judges' panel. Keep it private: the link is your key.`
   },
   booth: {
     title: 'Scan to open your booth', label: 'Booth code', file: 'booth', share: 'your booth',
@@ -73,13 +74,13 @@ const WHAT = {
   },
   upload: {
     title: 'Scan to upload your mix', label: 'Mix upload code', file: 'upload-mix', share: 'upload your mix',
-    steps: () => ["Point your phone's camera at this code and tap the link. Mix on a computer? Send the link and open it there.", 'Pick the mix file (MP3 is best, 500 MB at most) and tap Upload. Wi-Fi is fastest.', 'It goes straight into the competition: no ticket, login or app.'],
+    steps: () => ["Point your phone's camera at this code and tap the link. Mix on a computer? Send the link and open it there.", 'Pick the mix file (MP3 is best, 500 MB at most) and tap Send my mix. Wi-Fi is fastest.', 'It goes straight into the competition: no ticket, login or app.'],
     note: n => `This code is ${n}'s upload key. Only give it to them.`,
     text: e => `Upload your mix for ${e} on Manifest Live here: no ticket or login. Keep it private: the link is your key.`
   },
   signup: {   // public: the competition's sign-up page, for flyers, stories and the venue screen
     title: 'Scan to sign up', label: 'DJ sign-up code', file: 'sign-up', share: 'DJ sign-ups', byEvent: true,
-    steps: () => ["Point your phone's camera at this code and tap the link.", 'Pick live or a mix and claim a spot. Your link comes by email.', 'Put it on flyers, in stories and on the venue screen: anyone can sign up from it.'],
+    steps: () => ["Point your phone's camera at this code and tap the link.", 'Pick live or a mix and apply for a spot. If you\u2019re in, your link comes by email.', 'Put it on flyers, in stories and on the venue screen: anyone can sign up from it.'],
     note: () => 'This code is public, so share it anywhere.',
     text: e => `DJs: sign up for ${e} on Manifest Live. Play live from your own booth or send a mix, and the crowd votes.`
   },

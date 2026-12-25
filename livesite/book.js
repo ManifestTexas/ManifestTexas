@@ -1,4 +1,4 @@
-// The booking form at /book: package cards, a live price estimate, and sending the request to /api/booking.
+// The booking form at /book: the list of packages, a live price estimate, and sending the request to /api/booking.
 // Prices match lib/bookings.js on the server, which has the final say. Change both together.
 import { $, $$, api, esc, toast } from '/assets/common.js';
 
@@ -30,7 +30,7 @@ function estimate(pkg, nights, addons) {
     const amt = a.price * (a.perNight ? n : 1);
     lines.push({ label: a.name + (a.perNight && n > 1 ? ' x ' + n : ''), amt }); total += amt;
   }
-  const plus = p.share ? `${p.share}% of virtual ticket and VIP sales, ${money(p.min)} minimum` : `a ${p.fee}% platform fee on virtual sales`;
+  const plus = p.share ? `${p.share}% of online ticket sales, ${money(p.min)} minimum` : `${p.fee}% of online ticket sales`;
   return { total, from: !!p.from, lines, plus };
 }
 
@@ -40,17 +40,16 @@ const addonsNow = () => $$('input[name=addons]:checked', f).map(x => x.value);
 function linesHtml(e, pkg) {
   const p = P[pkg];
   const rows = e.lines.length ? e.lines : [{ label: p.name, amt: 0 }];
-  return rows.map(l => `<div class='ln'><span>${esc(l.label)}</span><span>${l.amt ? money(l.amt) + (e.from && l === rows[0] ? '+' : '') : 'No upfront fee'}</span></div>`).join('');
+  return rows.map(l => `<div class='bk-ln'><span>${esc(l.label)}</span><span>${l.amt ? money(l.amt) + (e.from && l === rows[0] ? '+' : '') : 'Nothing up front'}</span></div>`).join('');
 }
 
 function render() {
   const pkg = pkgNow(), p = P[pkg], rig = p.gear === 'ours' && pkg !== 'share';
-  $$('.pkc', f).forEach(c => c.classList.toggle('on', c.dataset.pkg === pkg));
+  $$('.bk-pkc', f).forEach(c => c.classList.toggle('on', c.dataset.pkg === pkg));
   const camBox = $('[data-rig]', f), cam = $('input', camBox);
   cam.disabled = !rig; if (!rig) cam.checked = false;
-  camBox.classList.toggle('off', !rig);
+  camBox.classList.toggle('bk-off', !rig);
   const e = estimate(pkg, +f.nights.value, addonsNow());
-  $('#estName').textContent = p.name;
   $('#estLines').innerHTML = linesHtml(e, pkg);
   $('#estTotal').textContent = money(e.total) + (e.from ? '+' : '');
   $('#estPlus').textContent = (e.total ? 'plus ' : '') + e.plus;
@@ -86,12 +85,11 @@ f.addEventListener('submit', async ev => {
   send.disabled = true; send.textContent = 'Sending…';
   try {
     const r = await api('/api/booking', body);
-    const pkg = pkgNow(), e = r.est || estimate(pkg, +f.nights.value, body.addons);
+    const pkg = pkgNow(), e = { ...estimate(pkg, +f.nights.value, body.addons) }; if (r.est) for (const k of ['total', 'from', 'lines']) e[k] = r.est[k];   // the server's numbers, this page's words
     const when = new Date(f.date.value + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
     $('#doneMsg').textContent = `Thanks, ${d.name.split(' ')[0]}. Anthony has your request for ${f.venue.value} on ${when} and will get back to you at ${f.email.value} with your quote.`;
-    $('#doneEst').innerHTML = `<span class='kick'>Your estimate</span><div class='pn'>${esc(P[pkg].name)}</div>${linesHtml(e, pkg)}<div class='tot'><span>Upfront</span><b>${money(e.total)}${e.from ? '+' : ''}</b></div><div class='plus'>${esc((e.total ? 'plus ' : '') + e.plus)}</div>${f.far.checked ? `<p class='fine'>Plus travel, quoted.</p>` : ''}`;
-    f.hidden = true; $('#done').hidden = false;
-    $('#done').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    $('#doneEst').innerHTML = `<div class='bk-pn'>Your estimate</div>${linesHtml(e, pkg)}<div class='bk-tot'><span>Up front</span><b>${money(e.total)}${e.from ? '+' : ''}</b></div><p class='bk-plus'>${esc((e.total ? 'plus ' : '') + e.plus)}</p>${f.far.checked ? `<p class='fine'>Plus travel, quoted.</p>` : ''}`;
+    document.body.classList.add('bk-sent'); f.hidden = true; $('#done').hidden = false; scrollTo(0, 0);
   } catch (x) {
     err.textContent = x.message || 'That did not send. Try again, or email anthonyjones@manifesttexas.com.';
     toast(err.textContent, true);

@@ -1,5 +1,5 @@
-// Go-live phone alerts in the browser. Used by the watch page (bell and Remind me) and the Manifest Live app home.
-// On iPhone, alerts work only in the app added to the home screen (iOS 16.4 and later), so Safari gets a hint instead.
+// Go-live phone alerts in the browser: a reminder for one show (ticket.js, showroom.js), a channel (follow.js), or every show (the Tickets page, below).
+// On iPhone, alerts work only once the site is on the home screen (iOS 16.4 and later), so Safari gets the calendar or a hint instead: ask needsApp() first.
 import { api, store, toast } from './common.js';
 import { ic } from './icons.js';
 
@@ -28,15 +28,15 @@ export async function alertState(slug, ch) {   // ch: a channel's handle, for ev
 export async function alertsOn({ all, slug, remind, ch } = {}) {
   if (native()) {
     const t = await appToken(true);
-    if (!t) { toast(kind() === 'fcm' ? 'Alerts are off for Manifest Live. Turn them on in your phone Settings under Apps, Manifest Live, Notifications.' : 'Alerts are off for Manifest Live. Turn them on in Settings → Notifications → Manifest Live.', true); return null }
+    if (!t) { toast(kind() === 'fcm' ? 'Alerts are off for Manifest Live. Turn them on in your phone’s Settings, under Apps, Manifest Live, Notifications.' : 'Alerts are off for Manifest Live. Turn them on in Settings, under Notifications, Manifest Live.', true); return null }
     const st = ch ? await api('/api/channels', { a: 'alert', handle: ch, do: 'on', kind: kind(), token: t }) : await api('/api/ios', { a: kind(), token: t, all, slug: remind ? slug : undefined });
     store.set('mtl:alerts', 1);
     return st;
   }
-  if (needsApp()) { toast('On iPhone, add Manifest Live to your home screen first (Share → Add to Home Screen), then turn on alerts in the app.', true); return null }
-  if (!pushReady()) { toast('This browser cannot do alerts. Try Chrome, or the Manifest Live app.', true); return null }
+  if (needsApp()) { toast('On an iPhone, put Manifest on your home screen first: tap Share, then Add to Home Screen. Open it from there and turn on alerts.', true); return null }
+  if (!pushReady()) { toast('This browser can’t do alerts. Try Chrome, or the Manifest Live app.', true); return null }
   const perm = await Notification.requestPermission();
-  if (perm !== 'granted') { toast('Alerts are blocked. Allow notifications for this site in your settings.', true); return null }
+  if (perm !== 'granted') { toast('Your browser is blocking alerts. Allow notifications for this site in its settings, then try again.', true); return null }
   const r = await reg(); await navigator.serviceWorker.ready;
   let sub = await r.pushManager.getSubscription();
   if (!sub) { const { key } = await api('/api/fan?a=vapid'); sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) }) }
@@ -56,24 +56,17 @@ export async function alertsOff() {
   store.del('mtl:alerts');
 }
 
-/* ---------- the app home: one card to turn on go-live alerts ---------- */
-if (location.pathname === '/app' || location.pathname === '/app/') {
-  const css = document.createElement('style');
-  css.textContent = `#alertcard { margin: 12px 16px; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); display: flex; gap: 12px; align-items: center; }
-#alertcard b { display: block; } #alertcard small { color: var(--steel); } #alertcard .grow { flex: 1; min-width: 0; } #alertcard .btn { flex: none; }`;
-  document.head.appendChild(css);
+/* ---------- the Tickets page (/app): one row to turn alerts on for every show. It places itself at the top of #app and app.css styles it (31-fans.css) ---------- */
+if (/^\/app\/?$/.test(location.pathname)) {
   const paint = async () => {
-    const host = document.querySelector('#app') || document.querySelector('main.amain');
-    if (!host || !pushReady() || needsApp()) return;
-    let el = document.getElementById('alertcard');
-    const st = await alertState();
-    if (!el) { el = document.createElement('div'); el.id = 'alertcard'; host.prepend(el) }
-    el.innerHTML = st.all ? `<span style='font-size:22px'>${ic('bell')}</span><div class='grow'><b>Go-live alerts are on</b><small>We'll buzz you when a show starts.</small></div><button class='btn sm ghost' data-aoff>Turn off</button>`
-      : `<span style='font-size:22px'>${ic('bell')}</span><div class='grow'><b>Know the second a show goes live</b><small>One alert per show. Turn off anytime.</small></div><button class='btn sm primary' data-aon>Turn on</button>`;
+    const host = document.querySelector('#app') || document.querySelector('main.amain'); if (!host || !pushReady() || needsApp()) return; const st = await alertState();
+    let el = document.getElementById('alertcard'); if (!el) { el = document.createElement('div'); el.id = 'alertcard'; host.prepend(el) }
+    el.innerHTML = st.all ? `<span>${ic('bell')}</span><div class="grow"><b>Alerts are on</b><small>This phone buzzes when a show goes live.</small></div><button type="button" class="btn sm" data-aoff>Turn off</button>`
+      : `<span>${ic('bell')}</span><div class="grow"><b>Know when a show goes live</b><small>One alert for each show. Turn it off anytime.</small></div><button type="button" class="btn sm" data-aon>Get alerts</button>`;
   };
   document.addEventListener('click', async e => {
-    if (e.target.closest('[data-aon]')) { const st = await alertsOn({ all: true }).catch(x => toast(x.message, true)); if (st) toast('Alerts on. We will let you know when a show goes live.'); paint() }
-    else if (e.target.closest('[data-aoff]')) { await alertsOff(); toast('Alerts off.'); paint() }
+    const on = e.target.closest('[data-aon]'), off = e.target.closest('[data-aoff]'); if (!on && !off) return; (on || off).disabled = true;
+    if (on) { const st = await alertsOn({ all: true }).catch(x => toast(x.message, true)); if (st) toast('Alerts are on. This phone buzzes when a show goes live.') } else { await alertsOff(); toast('Alerts are off.') } paint();
   });
   setTimeout(paint, 600);
 }

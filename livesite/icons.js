@@ -14,6 +14,7 @@ const P = {
   // people
   user: '<circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/>',
   users: '<circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/>',
+  invite: '<circle cx="9.5" cy="8.3" r="3.4"/><path d="M3 20a6.5 6.5 0 0 1 13 0M19 7.5v6M16 10.5h6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M9 21h6"/>',
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="4" y="14.5" width="3.6" height="6" rx="1.2"/><rect x="16.4" y="14.5" width="3.6" height="6" rx="1.2"/>',
   scale: '<path d="M12 4v16M8 20h8M5.5 6.5h13M5.5 6.5 2.8 13a2.9 2.9 0 0 0 5.4 0zM18.5 6.5 15.8 13a2.9 2.9 0 0 0 5.4 0z"/>',
@@ -74,6 +75,7 @@ const P = {
   upload: '<path d="M12 16V4M7 8.5 12 4l5 4.5M4 15.5V20h16v-4.5"/>',
   keep: '<path d="M12 4v12M7 11.5l5 4.5 5-4.5M4 15.5V20h16v-4.5"/>',
   plus: '<path d="M12 4.5v15M4.5 12h15"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   close: '<path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/>',
   edit: '<path d="M4 20h4L19.5 8.5l-4-4L4 16zM13 7l4 4"/>',
   trash: '<path d="M4.5 6.5h15M9 6.5V4h6v2.5M6.5 6.5l1 14h9l1-14M10.3 10.5v6M13.7 10.5v6"/>',

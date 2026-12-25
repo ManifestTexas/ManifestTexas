@@ -3,7 +3,7 @@ import { $, $$, api, money, store } from './common.js';
 
 let keep = [80, 85, 90];
 const pct = v => +(+v).toFixed(1) + '%', f = $('#calc');
-function calc() { const n = +f.n.value, p = +f.p.value; $('#cN').textContent = n.toLocaleString('en-US'); $('#cP').textContent = '$' + p; keep.forEach((k, i) => { $('#c' + i).textContent = '$' + Math.round(n * p * k / 100).toLocaleString('en-US') }) }
+function calc() { const n = +f.n.value, p = +f.p.value; $('#cN').textContent = n.toLocaleString('en-US'); $('#cP').textContent = '$' + p; keep.forEach((k, i) => { $('#c' + i).textContent = '$' + Math.round(n * p * k / 100).toLocaleString('en-US') }); for (const r of [f.n, f.p]) r.style.setProperty('--at', (r.value - r.min) / (r.max - r.min) * 100 + '%') }
 f.addEventListener('input', calc);
 function paint(r) {
   keep = r.keep; keep.forEach((k, i) => { $(`[data-l='${i}']`).textContent = pct(k) }); for (const i of [1, 2]) $(`[data-n='${i}']`).textContent = `${r.need[i][0].toLocaleString('en-US')} followers and ${r.need[i][1]} show${r.need[i][1] === 1 ? '' : 's'}`;
@@ -14,4 +14,4 @@ function paint(r) {
 }
 paint({ keep, need: [[0, 0], [100, 3], [500, 10]], mem: 80, pool: 55, ff: { pct: 10, flat: 50 } });
 api('/api/pay?a=plan').then(paint).catch(() => { });
-if (store.get('mtl:dj')) for (const a of $$('[data-start]')) { a.href = '/studio#me'; a.textContent = 'Open my Studio' }
+if (store.get('mtl:dj')) for (const a of $$('main [data-start]')) { a.href = '/studio#me'; a.textContent = 'My studio' }

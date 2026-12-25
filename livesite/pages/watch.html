@@ -3,64 +3,86 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'>
+<script>(p=>{const l=document.createElement('link');l.rel='canonical';l.href='https://manifesttexaslive.com'+p.replace(/\/+$/,'');document.head.append(l)})(location.pathname)</script><!--/head-->
 <title>Watch live · Manifest Live</title>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <link rel='manifest' href='/manifest.webmanifest'>
 <meta name='mobile-web-app-capable' content='yes'>
 <meta name='apple-mobile-web-app-capable' content='yes'>
 <meta name='apple-mobile-web-app-status-bar-style' content='black'>
 <meta name='apple-mobile-web-app-title' content='Manifest Live'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
-<meta name='description' content='Grab a virtual ticket and watch Manifest shows live from anywhere: chat, VIP meet and greets and shoutouts from the stage.'>
+<meta name='description' content='Get a ticket and watch Manifest shows live from anywhere, on your phone or in a VR room.'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <meta property='og:type' content='website'>
 <meta property='og:site_name' content='Manifest Live'>
 <meta property='og:title' content='Watch live · Manifest Live'>
-<meta property='og:description' content='Grab a virtual ticket and watch the show live from anywhere.'>
-<meta property='og:image' content='https://manifesttexas.com/assets/img/share/live-v3.jpg'>
-<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/live-v3.jpg'>
+<meta property='og:description' content='Get a ticket and watch the show live from anywhere.'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
 <meta property='og:image:type' content='image/jpeg'>
 <meta property='og:image:width' content='1200'>
 <meta property='og:image:height' content='630'>
 <meta property='og:image:alt' content='Manifest Live logo'>
 <meta name='twitter:card' content='summary_large_image'>
 <meta name='twitter:title' content='Watch live · Manifest Live'>
-<meta name='twitter:description' content='Grab a virtual ticket and watch the show live from anywhere.'>
-<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/live-v3.jpg'>
+<meta name='twitter:description' content='Get a ticket and watch the show live from anywhere.'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
+<script>
+// Ask for the show before anything else loads, and start on its flyer the moment the answer lands. watch.js picks the answer up
+{ let host = ''; try { host = localStorage.getItem('mtl:admin') ? '&preview=1&t=' + Date.now() : '' } catch { }
+  window.mtlSlug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
+  if (mtlSlug) window.mtlShow = fetch('/api/public?a=show&slug=' + encodeURIComponent(mtlSlug) + host).then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) })).catch(() => null) }
+</script>
+<link rel='expect' href='#first' blocking='render'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
-<link rel='modulepreload' href='/assets/alerts.js'>
+<link rel='stylesheet' href='/assets/show.css'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/follow.js'>
+<link rel='modulepreload' href='/assets/time.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
-<link rel='modulepreload' href='/assets/lessonplay.js'>
-<link rel='modulepreload' href='/assets/player.js'>
-<link rel='modulepreload' href='/assets/safety.js'>
 <link rel='modulepreload' href='/assets/upnext.js'>
-<link rel='modulepreload' href='/assets/whep.js'>
+<link rel='modulepreload' href='/assets/lineup.js'>
+<link rel='modulepreload' href='/assets/follow.js'>
+<link rel='modulepreload' href='/assets/alerts.js'>
+<link rel='modulepreload' href='/assets/whoami.js'>
 </head>
 <body>
-<header class='top'>
-  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
-  <div class='grow'><div class='title' id='topTitle'></div></div>
-  <span class='pill count hidden' id='topCount'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx="9" cy="8.3" r="3.3"/><path d="M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7"/></svg>0</span>
-  <a class='frb' href='/friends' aria-label='Manifest Social'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg></a>
-  <a class='btn sm ghost' id='vrBtn' href='/vr' title='Watch this show in the VR venue'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d="M3 9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 9v7a1.5 1.5 0 0 1-1.5 1.5H16L13.7 15h-3.4L8 17.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="11.9" r="1.3"/><circle cx="16" cy="11.9" r="1.3"/></svg>VR</a>
-</header>
-<main id='app'><div class='empty ld' style='margin:40px 16px'>Loading…</div></main>
-<script>(function(){var s=location.pathname.split('/')[2]||new URLSearchParams(location.search).get('show');if(s)document.getElementById('vrBtn').href='/vr/'+encodeURIComponent(decodeURIComponent(s))})()</script>
-<script type='module' src='/assets/watch.js?v=a9d8d58036'></script>
-<script type='module' src='/assets/lineup.js?v=ee915bd7cf'></script>
-<script type='module' src='/assets/around.js?v=24fcec8c15'></script>
-<script type='module' src='/assets/app-mode.js?v=94475dc422'></script>
-<script type='module' src='/assets/cams.js?v=0fad95cbc1'></script>
-<script type='module' src='/assets/stage.js?v=0915a39ca6'></script>
-<script type='module' src='/assets/keep.js?v=e283244a13'></script>
-<script type='module' src='/assets/live2.js?v=184d14cd63'></script>
-<script type='module' src='/assets/textme.js?v=ca4776baaf'></script>
-<script type='module' src='/assets/lesson.js?v=eeb79cc95b'></script>
+<!--shell top=show at=shows-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows' aria-current='page'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <b class='title' id='topTitle'></b>
+  <span class='pill count hidden' id='topCount'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>0</span>
+  <a class='ico frb' href='/friends' aria-label='Manifest Social'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg></a>
+  <a class='ico vrd' id='vrBtn' href='/vr' aria-label='Watch from a VR room'><i aria-hidden='true'>VR</i></a>
+</header><!--/top-->
+<main id='app'></main>
+<script>
+// The first picture: the flyer somebody just tapped (shell.js leaves it in mtlart), or this show from the last list this phone saw, or the show itself the moment
+// it's here. watch.js and showroom.js keep these same elements and fill in the rest around them, so nothing goes blank and nothing pops in twice
+{ const d = document, app = d.getElementById('app'), root = d.documentElement, read = (s, k) => { try { return JSON.parse(window[s].getItem(k)) } catch { return null } }, e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const name = s => { const a = s.artist || '', t = s.title || ''; return !a || !t || a === t ? a || t : /\bpresents?\b/i.test(a) ? t : a }, inside = !!(read('localStorage', 'mtl:pass:' + mtlSlug) || read('localStorage', 'mtl:admin'));
+  const draw = a => { const u = a.i ? new URL(a.i, location.origin).href : '', im = u ? ` style="--im:url(${e(JSON.stringify(u))})"` : '', pic = u ? `<img src="${e(a.i)}" alt="" fetchpriority="high" decoding="async">` : '';
+    app.innerHTML = inside ? `<div class="watch on"><section class="stage"><div class="player" id="player"><div class="waitcard"${im}>${pic}<div></div></div></div><div class="infobar"><div><h1 id="stTitle">${e(a.n)}</h1><p class="sub">&nbsp;</p></div></div></section></div>`
+      : `<div class="gate"><div class="poster" id="art"${im}>${pic || (a.n ? `<div class="ph">${e(a.n)}</div>` : '')}</div><div class="gt"><header class="ghead"><h1>${e(a.n)}</h1><p class="gwhen">${e(a.w)}</p></header></div></div>` };
+  root.classList.add(inside ? 'inroom' : 'ongate'); if (mtlSlug) d.getElementById('vrBtn').href = '/vr/' + encodeURIComponent(mtlSlug);
+  const art = read('sessionStorage', 'mtlart'), old = (read('localStorage', 'mtl:shows') || []).find(s => s.slug === mtlSlug), known = art && decodeURIComponent(art.h || '') === '/watch/' + mtlSlug ? art : old ? { i: old.poster, n: name(old), w: '' } : null;
+  draw(known || { i: '', n: '', w: '' });
+  if (!known && window.mtlShow) mtlShow.then(r => { const s = r && r.ok && r.data.show; if (s && !app.querySelector('img,.ph,form')) draw({ i: s.poster, n: name(s), w: '' }) }) }
+</script>
+<i id='first' hidden></i>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock-->
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script type='module' src='/assets/watch.js'></script>
+<script type='module' src='/assets/around.js'></script>
+<script type='module' src='/assets/app-mode.js'></script>
+<script type='module' src='/assets/lesson.js'></script>
 <script type='module' src='/assets/session.js'></script>
-<script type='module' src='/assets/flag.js?v=9561f339e9'></script>
+<script type='module' src='/assets/flag.js'></script>
 </body>
 </html>

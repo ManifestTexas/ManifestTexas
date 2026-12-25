@@ -1,87 +1,30 @@
-// Set times on the watch page. Lineup lines that carry a time, like 8:00 PM – 9:00 PM · TRYPT (the set-times builder
-// in DJ Studio and the control room writes them in Central time), become a running order in the fan's own time zone,
-// with On now and Up next during the show. Runs next to watch.js and only changes the Lineup list it draws.
-import { $, $$, api, esc, store } from './common.js';
+// Set times on a show's page. Lineup lines that carry a time ("8:00 PM – 9:00 PM · TRYPT", Texas time, from the set-times builder) become a running order in
+// the fan's own time (time.js, like every other time on the site), with who's on now. Lines without a time are simply who's playing. watch.js and showroom.js
+// put it where it belongs: mountSets(el, show). Also the countdown both of them show.
+import { esc, billing, untilParts } from './common.js';
+import { setTimes, clock, day, showTime } from './time.js';
 
-const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
-const app = $('#app');
-const TXZ = 'America/Chicago', MIN = 6e4, HOUR = 36e5, DAY = 864e5;
-const pad2 = n => String(n).padStart(2, '0');
-const txFmt = new Intl.DateTimeFormat('en-US', { timeZone: TXZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-const txParts = ms => Object.fromEntries(txFmt.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
-function txToMs(ymd, hm) {
-  const [y, mo, d] = ymd.split('-').map(Number), [h, mi] = hm.split(':').map(Number);
-  const wall = Date.UTC(y, mo - 1, d, h, mi);
-  const off = t => { const p = txParts(t); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(t / MIN) * MIN };
-  const t = wall - off(wall); return wall - off(t);
-}
-const SET_RE = /^([0-9]{1,2}):([0-9]{2}) ?([ap])[.]?m[.]? ?[–—-] ?([0-9]{1,2}):([0-9]{2}) ?([ap])[.]?m[.]? ?(?:·|[|]) ?(.*)$/i;
-const ONE_RE = /^([0-9]{1,2}):([0-9]{2}) ?([ap])[.]?m[.]? ?(?:·|[|]|[–—-]) ?(.*)$/i;
-const to24 = (h, m, ap) => `${pad2((+h % 12) + (ap.toLowerCase() === 'p' ? 12 : 0))}:${m}`;
-const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m };
+// a line that only repeats "… Presents" shows the show's own name instead
+const called = (n, s) => { const [main] = billing(s), a = s.artist || ''; return a && main !== a && n.endsWith(a) ? n.slice(0, -a.length) + main : n };
+// one line that says the show's own name again is no running order: the page has said it already
+const sets = s => { const L = setTimes(s.startsAt, s.lineup || []).map(x => ({ ...x, name: called(x.name, s) })), same = n => [s.artist, s.title, billing(s)[0]].some(x => x && x.trim().toLowerCase() === n.trim().toLowerCase()); return L.length === 1 && same(L[0].name) ? [] : L };
 
-let show = null;
-const local = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const zone = ms => { try { return (new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date(ms)).find(p => p.type === 'timeZoneName') || {}).value || '' } catch { return '' } };
-
-function plan(lines) {
-  const start = Date.parse(show && show.startsAt || '');
-  if (!start) return null;
-  const p = txParts(start), day = `${p.year}-${p.month}-${p.day}`, out = [];
-  let timed = 0;
-  for (const raw of lines) {
-    const t = raw.trim(); let m = SET_RE.exec(t), a = 0, b = 0, name = t;
-    if (m) { a = txToMs(day, to24(m[1], m[2], m[3])); b = txToMs(day, to24(m[4], m[5], m[6])); name = m[7].trim() }
-    else if ((m = ONE_RE.exec(t))) { a = txToMs(day, to24(m[1], m[2], m[3])); b = a + HOUR; name = m[4].trim() }
-    if (a) { if (a < start - 6 * HOUR) { a += DAY; b += DAY } while (b <= a) b += DAY; timed++ }
-    out.push({ name: name || t, a, b });
-  }
-  return timed ? out : null;
+function html(s) {
+  const L = sets(s), timed = L.filter(x => x.a), now = Date.now(), live = s.status === 'live', next = live && timed.find(x => x.a > now), home = day(s.startsAt);
+  // a set on another day than the show starts (after midnight, for whoever is looking) says which one
+  const at = x => x.a ? `${day(x.a) !== home ? day(x.a).split(/[ ,]/)[0] + ' ' : ''}${clock(x.a)}` : '';
+  const rows = L.map(x => { const on = live && x.a && now >= x.a && now < x.b; return `<li class="${on ? 'now' : live && x.b && now >= x.b ? 'done' : ''}">${timed.length ? `<span class="t">${esc(at(x))}</span>` : ''}<b>${esc(x.name)}</b>${on ? '<em>On now</em>' : x === next && x.a - now < 108e5 ? '<em>Next</em>' : ''}</li>` }).join('');
+  const last = timed[timed.length - 1];
+  return `<div class="sech"><h2>${timed.length ? 'Set times' : 'Lineup'}</h2></div><ol class="setl">${rows}</ol>${last ? `<p class="fine">${showTime(s.startsAt).same ? '' : 'In your time. '}Ends around ${esc(at({ a: last.b }))}.</p>` : ''}`;
 }
-function paint(ol) {
-  const items = ol._plan, t = Date.now(), live = !show || show.status !== 'ended';
-  const next = items.filter(x => x.a > t).sort((x, y) => x.a - y.a)[0];
-  ol.innerHTML = items.map(x => {
-    const now = live && x.a && t >= x.a && t < x.b, done = x.b && t >= x.b, up = live && x === next;
-    return `<li class='${now ? 'now' : done ? 'done' : ''}'><span class='t'>${x.a ? esc(local.format(new Date(x.a))) : ''}</span><b>${esc(x.name)}</b>${now ? `<span class='pill live'>On now</span>` : up && x.a - t < 3 * HOUR ? `<span class='pill'>Up next</span>` : ''}</li>`;
-  }).join('');
-}
-function enhance() {
-  if (!show) return;
-  for (const h of $$('.about h3', app)) {
-    const ul = h.nextElementSibling;
-    if (h.textContent.trim() !== 'Lineup' || !ul || ul.tagName !== 'UL' || ul.dataset.sets) continue;
-    ul.dataset.sets = '1';
-    const items = plan($$('li', ul).map(li => li.textContent));
-    if (!items) continue;
-    const ol = document.createElement('ol');
-    ol.className = 'sets'; ol._plan = items;
-    paint(ol);
-    const first = items.find(x => x.a);
-    const note = document.createElement('p');
-    note.className = 'fine'; note.style.margin = '8px 0 0';
-    note.textContent = `Set times in your time zone${first && zone(first.a) ? ' (' + zone(first.a) + ')' : ''}.`;
-    h.textContent = 'Set times';
-    ul.replaceWith(ol); ol.after(note);
-  }
-}
-{
-  const st = document.createElement('style');
-  st.textContent = `
-.about ol.sets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.about ol.sets li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
-.about ol.sets .t { font: 600 13px/1 var(--body); color: var(--steel); min-width: 64px; white-space: nowrap; }
-.about ol.sets b { color: var(--chrome); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.about ol.sets li.now { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); background: linear-gradient(90deg, rgba(230,43,76,.14), transparent 70%), var(--panel); }
-.about ol.sets li.done { opacity: .5; }`;
-  document.head.appendChild(st);
+export function mountSets(el, show) {
+  if (!el) return; if (!sets(show).length) { el.innerHTML = ''; return }
+  let was = ''; const draw = () => { const h = html(show); if (h !== was) { el.innerHTML = h; was = h } };
+  draw(); clearInterval(el.mtlT); el.mtlT = setInterval(() => { if (!el.isConnected) return clearInterval(el.mtlT); if (!document.hidden) draw() }, 30000);
 }
 
-async function init() {
-  if (!slug || !app) return;
-  try { show = (await api(`/api/public?a=show&slug=${encodeURIComponent(slug)}${store.get('mtl:admin') ? '&preview=1' : ''}`)).show } catch { return }
-  enhance();
-  new MutationObserver(enhance).observe(app, { childList: true, subtree: true });
-  setInterval(() => { for (const ol of $$('ol.sets', app)) if (ol._plan) paint(ol) }, 30000);
+// the last two days get a countdown, and only the last one gets seconds
+export function countdown(iso) {
+  const p = untilParts(iso); if (!p || p.d >= 2) return ''; const h = p.d * 24 + p.h, two = n => String(n).padStart(2, '0');
+  return `<div class="cdn">${h ? `<b>${h}</b><span>h</span>` : ''}<b>${h ? two(p.m) : p.m}</b><span>min</span>${p.d ? '' : `<b>${two(p.s)}</b><span>s</span>`}</div>`;
 }
-init();

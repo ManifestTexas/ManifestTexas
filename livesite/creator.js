@@ -3,10 +3,11 @@
 // sight until the host puts them on stage. It shows where they stand (green room, on deck, a countdown, live on stage), the
 // host's cues, and a competition's baton track.
 // Two ways to go live: right from this page with no app (This phone), or with a camera app (Moblin, Larix, or any RTMP app).
+// Where they stand stays pinned on top, one step is open at a time, and the bar at the bottom holds the one thing to do next.
 // It saves them on this phone (and in the Manifest Live app), shows when they are live and how many are watching,
 // and gives them a fan link that credits ticket sales to them.
-import { $, $$, api, esc, toast, copy, share, store, busy, every, billing } from '/assets/common.js';
-import { ic } from './icons.js';
+import { $, $$, api, esc, toast, copy, share, store, busy, every, billing, ask, VIP } from '/assets/common.js';
+import { showTime } from '/assets/time.js';
 import { mount, publishWhip, setBitrates } from '/assets/whep.js';
 
 const box = $('#cr');
@@ -14,10 +15,13 @@ const qs = new URLSearchParams(location.search);
 const COOKIE = 'mtl_cam';
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /android/i.test(navigator.userAgent);
+const own = isIOS || isAndroid ? 'This phone' : 'This computer';
+// guest: what a DJ in the green room reads about it. note: what someone filming from the crowd reads
 const APPS = {
-  web: { name: 'This phone', note: 'Nothing to install: your camera goes live right from this page. Live only: it is not recorded, so it will not become a replay. Use Moblin or Larix to have your cam saved.' },
-  ios: { name: 'Moblin', get: 'https://apps.apple.com/app/moblin/id6466745933', note: 'Free iPhone app, no time limit, no logo on your video.' },
-  android: { name: 'Larix Broadcaster', get: 'https://play.google.com/store/apps/details?id=com.wmspanel.larix_broadcaster', note: 'Free Larix adds its logo after 30 minutes and stops at an hour. Tap the button again to keep going, or use Larix Premium for no limits. IRL Pro (free) also works with the copy and paste setup below.' }
+  web: { name: own, guest: 'Nothing to install. Your camera and sound go live from this page. It isn’t recorded.', note: 'Nothing to install: your camera goes live from this page. It isn’t recorded, so it won’t become a replay.' },
+  ios: { name: 'Moblin', get: 'https://apps.apple.com/app/moblin/id6466745933', guest: 'A free iPhone app with more controls. What you play is recorded.', note: 'A free iPhone app. No time limit, no logo on your video, and your cam can become a replay.' },
+  android: { name: 'Larix Broadcaster', get: 'https://play.google.com/store/apps/details?id=com.wmspanel.larix_broadcaster', guest: 'For Android. The free one adds its logo after 30 minutes and stops at an hour. What you play is recorded.', note: 'For Android. The free one adds its logo after 30 minutes and stops at an hour, then you tap the button again. Your cam can become a replay.' },
+  other: { name: 'Another app', guest: 'OBS on a computer, or anything that streams to a custom server.', note: 'OBS, Streamlabs, PRISM, IRL Pro, or a camera that goes live on its own (DJI Osmo, GoPro, Insta360).' }
 };
 let k = qs.get('k') || '';
 let os = store.get('mtl:creator:os') || '';
@@ -46,35 +50,7 @@ function micKind(label) {
   if (/usb|interface|mixer|scarlett|focusrite|irig|rode|shure|zoom|tascam|behringer|motu|audient|presonus|line|external|wired|lightning|headphone|codec|audio device|uac/.test(l)) return 'ext';
   return 'phone';
 }
-const KIND_TXT = { bt: 'Bluetooth', ext: 'Plugged in', phone: 'Built-in' };
-const css = document.createElement('style');
-css.textContent = `
-.camprev .lvl { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
-.camprev .lvl i { display: block; height: 100%; width: 0; background: var(--ok, #2fd27e); transition: width .06s linear; }
-.camprev .lvl.hot i { background: var(--live, var(--live)); }
-.camprev .sig { position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px/1.2 var(--body); }
-.camprev .sig.weak { background: var(--live, var(--live)); } .camprev .sig.ok { background: #a87b12; }
-.stat.soon, .stat.deck { border-color: var(--vip, var(--gold)); box-shadow: 0 0 0 1px var(--vip, var(--gold)); background: linear-gradient(180deg, rgba(217,185,120,.14), rgba(217,185,120,0) 70%), var(--panel); }
-.stat.soon .big { font-size: 34px; } .stat.deck .dot { background: var(--vip, var(--gold)); animation: blink 1.4s ease-in-out infinite; }
-.stat .gcd { display: inline-grid; place-items: center; min-width: 1.4em; font-variant-numeric: tabular-nums; color: var(--vip, var(--gold)); }
-.stat .gcue { margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border-radius: var(--r); background: var(--panel2, #15171b); border: 1px solid var(--line2); font-weight: 600; font-size: 16px; }
-.stat .gbaton { margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border-radius: var(--r); background: rgba(217,185,120,.1); border: 1px solid rgba(217,185,120,.45); font-size: 15px; }
-.camprev .gtag { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 7px 14px; border-radius: 2px; background: rgba(8,9,11,.78); color: #fff; font: 400 15px/1 var(--display, system-ui); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.camprev .gtag.live { background: var(--live, var(--live)); } .camprev .gtag.soon, .camprev .gtag.deck { background: #a87b12; }
-.camprev .muted { position: absolute; top: 40px; left: 10px; padding: 4px 8px; border-radius: 6px; background: var(--live, var(--live)); color: #fff; font: 600 11px/1 var(--body); letter-spacing: .08em; }
-.gear { margin-top: 12px; display: grid; gap: 10px; }
-.gear label { display: grid; gap: 4px; font-size: 13px; color: var(--steel); font-weight: 700; }
-.gear select { width: 100%; min-height: 44px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); padding: 0 10px; font: inherit; font-weight: 600; }
-.gear input[type=range] { width: 100%; }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.seg button { min-height: 48px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); color: var(--steel); font-weight: 600; font-size: 13.5px; line-height: 1.15; padding: 6px 4px; }
-.seg button small { display: block; font-weight: 600; font-size: 11px; opacity: .8; }
-.seg button.on { background: rgba(217,185,120,.13); color: var(--gold2); border-color: var(--gold); }
-.micnote { font-size: 13px; color: var(--steel); margin: 2px 0 0; }
-.micnote.warn { color: var(--gold); }
-`;
-document.head.appendChild(css);
-
+const KIND_TXT = { bt: 'Bluetooth', ext: 'plugged in', phone: 'built in' };
 /* ---------- saved on this phone, and copied to the Manifest Live app ---------- */
 const enc = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
@@ -95,13 +71,13 @@ function forget(id) {
 }
 
 /* ---------- drawing ---------- */
-const day = iso => iso ? new Date(iso).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
 const appFor = () => APPS[os === 'android' ? 'android' : os === 'web' ? 'web' : 'ios'];
 const dur = sec => { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)} min` };
 // a green room guest: not connected, in the green room, on deck, counting down, live on stage
 let boff = 0;
 const isGuestPage = () => !!(me && me.cam && me.cam.role === 'guest');
 const bnow = () => Date.now() + boff;
+const onStage = () => isGuestPage() && !!(me.booth || {}).on && me.show.status === 'live';   // the stage is theirs, camera or no camera
 const secsTo = at => Math.max(0, Math.ceil((at - bnow()) / 1000));
 function boothState(d) {
   const b = d.booth || {}, t = bnow();
@@ -113,25 +89,34 @@ function boothState(d) {
 function batonHtml(d, st) {
   const bt = d.baton;
   if (!bt || !((bt.role === 'land' && st === 'live') || (bt.role === 'open' && st !== 'off'))) return '';
-  if (!bt.done) return `<div class='gbaton'>${ic('music')}The crowd is picking the baton track: ${bt.opts.map(esc).join(' · ')}</div>`;
-  return bt.track ? `<div class='gbaton'>${ic('music')}${bt.role === 'land' ? 'Land your set on' : 'Open your set with'}: <b>${esc(bt.track)}</b></div>` : '';
+  if (!bt.done) return `<p class='gbaton'>The crowd is picking the baton track: ${bt.opts.map(esc).join(', ')}</p>`;
+  return bt.track ? `<p class='gbaton'>${bt.role === 'land' ? 'Land your set on' : 'Open your set with'} <b>${esc(bt.track)}</b></p>` : '';
 }
+// on stage during the show, and off it again: that was their set. Kept on this phone, so a reload knows it too
+const setKey = () => 'mtl:booth:' + me.cam.id, played = () => isGuestPage() && !!store.get(setKey()) && boothState(me) === 'room';
+function noteSet() { if (isGuestPage() && me.show.status === 'live' && boothState(me) === 'live' && !store.get(setKey())) store.set(setKey(), Date.now()) }
+const stat = (cls, h, p, more = '') => `<div class='bstat ${cls}' id='stat'><div class='wrap'><h2>${h}</h2><p>${p}</p>${more}</div></div>`;
+const preview = (on, label) => on ? `<div class='pv'><button class='btn sm' type='button' id='pvBtn'>${pvOpen ? 'Hide the preview' : label}</button><div class='player' id='pv' ${pvOpen ? '' : 'hidden'}></div></div>` : '';
 function guestStatus(d) {
-  const b = d.booth || {}, st = boothState(d), bt = batonHtml(d, st);
-  const cue = b.cue ? `<div class='gcue'>${ic('chat')}${esc(b.cue.t)}</div>` : '';
-  const pv = d.live && d.via === 'mux' ? `<div class='pv'><button class='btn sm block' type='button' id='pvBtn'>${pvOpen ? 'Hide preview' : 'Preview your stream'}</button><div class='player' id='pv' ${pvOpen ? '' : 'hidden'}></div></div>` : '';
-  if (st === 'off') return `<div class='stat' id='stat'><div class='big'><span class='dot'></span>Not connected yet</div><p>Set up your camera below. Once it's on, you wait in the green room, where fans can't see you, until you're put on stage.</p>${cue}</div>`;
-  if (st === 'soon') return `<div class='stat soon' id='stat'><div class='big'>You're on in&nbsp;<span class='gcd' data-to='${b.goingOn}'>${secsTo(b.goingOn)}</span></div><p>Start when it hits zero. Fans see you a few seconds after that.</p>${bt}${cue}</div>`;
-  if (st === 'live') return `<div class='stat live' id='stat'><div class='big'><span class='dot'></span>Live on stage</div>
-    <p>${b.goingOff ? `Handing off to ${esc(b.next)} in <span class='gcd' data-to='${b.goingOff}'>${secsTo(b.goingOff)}</span>. Keep going until it hits zero.` : b.until ? `Back to the main stage in <span class='gcd' data-to='${b.until}'>${secsTo(b.until)}</span>` : 'Everyone watching sees and hears you now.'}</p>${bt}${cue}${pv}</div>`;
-  if (st === 'deck') return `<div class='stat deck' id='stat'><div class='big'><span class='dot'></span>On deck</div><p>You're up next. Keep your camera on: you'll get a countdown before you go on.</p>${bt}${cue}${pv}</div>`;
-  return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>In the green room</div><p>Your camera is on and fans can't see you yet. You'll get a countdown before you go on stage.</p>${bt}${cue}${pv}</div>`;
+  const b = d.booth || {}, st = boothState(d), bt = batonHtml(d, st), over = d.show.status === 'ended', secs = at => `<span class='gcd' data-to='${at}'>${secsTo(at)}</span>`;
+  const cue = b.cue ? `<p class='gcue'><span>From the host</span>${esc(b.cue.t)}</p>` : '', more = bt + cue + preview(d.live && d.via === 'mux', 'See your stream');
+  if (cam.live && cam.note) return stat('wait', esc(cam.note), 'Your signal dropped. Stay on this page: it comes back by itself.', cue);
+  if (over) return stat('', 'The show is over', st === 'off' ? 'Thanks for playing.' : 'Thanks for playing. Fans can’t see you, so end your stream when you’re ready.', cue);
+  if (st === 'off' && onStage()) return stat('wait', cam.connecting ? 'Connecting…' : 'You’re on stage, with no picture', `${cam.stream ? 'Tap Go back on stage' : 'Turn your camera on'}: everyone watching sees and hears you ${cam.stream ? 'straight away' : 'as soon as you’re back'}.`, cue);
+  if (st === 'off' && os !== 'web' && links) return stat('wait', 'Waiting for your camera', `Go live in ${os === 'other' ? 'your app' : esc(appFor().name)}, and this changes within about 15 seconds. You wait in the green room until you’re put on.`, cue);
+  if (st === 'off' && cam.stream && !cam.connecting) return stat('', 'Your camera is on', 'Only you can see it. Next, go to the green room: fans can’t see you there, and you wait until you’re put on stage.', cue);
+  if (st === 'off') return stat('', cam.connecting ? 'Connecting…' : 'Your camera is off', 'Set it up below. Once it’s on you wait in the green room, where fans can’t see you, until you’re put on stage.', cue);
+  if (st === 'soon') return stat('soon', `You’re on in ${secs(b.goingOn)}`, 'Start when it hits zero. Fans see you a few seconds after that.', bt + cue);
+  if (st === 'live') return stat('live', `<span class='pill live'>Live</span>You’re on stage`, b.goingOff ? `Handing over to ${esc(b.next)} in ${secs(b.goingOff)}. Keep going until it hits zero.` : b.until ? `Back to the main stage in ${secs(b.until)}.` : 'Everyone watching sees and hears you.', more);
+  if (st === 'deck') return stat('deck', 'You’re next', 'Keep your camera on. You get a countdown before you go on.', more);
+  if (played()) return stat('', 'That’s your set', 'You’re off stage and fans can’t see you. End your stream when you’re ready.', more);
+  return stat('room', 'In the green room', 'Your camera is on, and fans can’t see you. You get a countdown before you go on.', more);
 }
-const TAGS = { room: 'Green room', deck: 'On deck', live: 'On stage', soon: '' };
-function paintTag() {   // the big tag on the camera preview, for a guest going live from this page
+const TAGS = { room: 'Green room', deck: 'You’re next', live: 'On stage', soon: '' };
+function paintTag() {   // the tag on the camera picture, for a guest going live from this page
   const el = document.getElementById('gtag'); if (!el || !me) return;
-  const st = boothState(me), txt = st === 'soon' ? 'On in ' + secsTo(me.booth.goingOn) : TAGS[st] || '';
-  el.textContent = txt; el.className = 'gtag ' + st; el.hidden = !txt;
+  const st = boothState(me), over = me.show.status === 'ended', txt = over ? st === 'off' ? '' : 'Off stage' : st === 'soon' ? 'On in ' + secsTo(me.booth.goingOn) : played() ? 'Off stage' : TAGS[st] || '';
+  el.textContent = txt; el.className = 'gtag ' + (over ? '' : st); el.hidden = !txt;
 }
 setInterval(() => {   // the countdowns tick here; when one lands, the page moves on without waiting for the next check
   if (!isGuestPage()) return;
@@ -141,127 +126,101 @@ setInterval(() => {   // the countdowns tick here; when one lands, the page move
   $$('.gcd[data-to]').forEach(n => { n.textContent = secsTo(+n.dataset.to) });
   paintTag();
 }, 250);
+const seen = d => `${d.watching} watching your cam now${d.peak ? `, ${d.peak} at most` : ''}`;
 function statusHtml(d) {
-  if (d.cam && d.cam.role === 'guest' && !(d.show.status === 'ended' && d.rec && !d.live && !cam.live)) return guestStatus(d);
+  if (d.cam && d.cam.role === 'guest' && !(d.show.status === 'ended' && d.rec && (d.rec.parts || d.rec.busy) && !d.live && !cam.live)) return guestStatus(d);
   if (d.show.status === 'ended' && d.rec && !d.live && !cam.live && !cam.connecting) {
-    if (d.rec.parts) return `<div class='stat' id='stat' style='border-color:var(--ok)'><div class='big'>${ic('check')}Saved as a replay</div><p>${dur(d.rec.dur)} of your cam${d.rec.parts > 1 ? ' in ' + d.rec.parts + ' parts' : ''}. Fans with Keep the show or VIP can rewatch the night from your angle.</p></div>`;
-    if (d.rec.busy) return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>Saving your replay</div><p>Your recording is processing. Check back in a few minutes.</p></div>`;
+    if (d.rec.parts) return stat('', 'Saved as a replay', `${dur(d.rec.dur)} of your cam${d.rec.parts > 1 ? ' in ' + d.rec.parts + ' parts' : ''}. Fans who keep the show can rewatch the night from your angle.`);
+    if (d.rec.busy) return stat('wait', 'Saving your replay', 'Your recording is being made ready. Check back in a few minutes.');
   }
-  const off = d.setting === 'off', vip = d.setting === 'vip', hidden = !d.cam.on;
+  const off = d.setting === 'off', vip = VIP && d.setting === 'vip', hidden = !d.cam.on;
   const note = hidden ? 'Manifest has your cam hidden from fans right now.' : off ? 'Crowd cams are turned off for this show right now.' : vip ? 'Only VIP ticket holders can switch to crowd cams for this show.' : '';
-  const N = note ? `<div class='note'>${esc(note)}</div>` : '';
-  if (cam.live || cam.connecting) return `<div class='stat ${cam.live && !cam.note ? 'live' : 'wait'}' id='stat'><div class='big'><span class='dot'></span>${cam.connecting ? 'Connecting…' : cam.note ? esc(cam.note) : `You're live in the app`}</div>
-    <p>${cam.live ? `${cam.watching} watching your cam now` : 'Starting your camera…'}</p>${N}</div>`;
-  if (d.live) return `<div class='stat live' id='stat'><div class='big'><span class='dot'></span>You're live in the app</div>
-    <p>${d.watching} watching your cam now${d.peak ? ' · peak ' + d.peak : ''}</p>${N}
-    ${d.via === 'mux' ? `<div class='pv'><button class='btn sm block' type='button' id='pvBtn'>${pvOpen ? 'Hide preview' : 'Preview what fans see'}</button><div class='player' id='pv' ${pvOpen ? '' : 'hidden'}></div></div>` : ''}</div>`;
-  if (os === 'web') return `<div class='stat' id='stat'><div class='big'><span class='dot'></span>Not live yet</div><p>Turn on your camera below, then tap Go live.</p>${N}</div>`;
-  if (d.setup) return `<div class='stat wait' id='stat'><div class='big'><span class='dot'></span>Waiting for your camera</div>
-    <p>Open ${esc(appFor().name)} and tap the red button to go live. This changes to You're live within about 15 seconds.</p>${N}</div>`;
-  return `<div class='stat' id='stat'><div class='big'><span class='dot'></span>Not connected yet</div><p>Follow the 3 steps below. It takes about two minutes.</p>${N}</div>`;
+  const N = note ? `<p class='bognote'>${esc(note)}</p>` : '', L = `<span class='pill live'>Live</span>`;
+  if (cam.live || cam.connecting) return stat(cam.live && !cam.note ? 'live' : 'wait', cam.connecting ? 'Connecting…' : cam.note ? esc(cam.note) : L + 'Fans can see you', cam.live ? `${cam.watching} watching your cam now` : 'Starting your camera.', N);
+  if (d.live) return stat('live', L + 'Fans can see you', seen(d), N + preview(d.via === 'mux', 'See what fans see'));
+  if (os === 'web') return stat('', 'Not live yet', 'Turn on your camera, then tap Go live.', N);
+  if (d.setup) return stat('wait', 'Waiting for your camera', `Open ${esc(appFor().name)} and tap the red button to go live. This changes within about 15 seconds.`, N);
+  return stat('', 'Not connected yet', 'It takes about two minutes. Start below.', N);
+}
+
+/* ---------- the steps: one open at a time, the others folded to a line ---------- */
+let peek = 0, more = false;   // a folded step they opened, and the extra camera settings
+const picked = () => !!store.get('mtl:creator:os') && (os !== 'web' || me.web), isOn = () => cam.live || cam.connecting || !!me.live;
+const stepNow = () => !picked() ? 1 : isOn() || (os === 'web' ? !!cam.stream : !!links) ? 3 : 2;
+function fold(n, title, line, html) {
+  const at = stepNow(), open = peek ? peek === n : n === at || (n === 2 && at === 3 && os === 'web'), body = open && html;
+  return `<section class='bs${open ? ' open' : ''}'><button type='button' class='bsh' data-step='${n}' aria-expanded='${open}'><i>${'I'.repeat(n)}</i><b>${title}</b>${line ? `<span>${line}</span>` : ''}</button>${body ? `<div class='bsb'>${html}</div>` : ''}</section>`;
 }
 function appStep() {
-  const chips = (me.web ? [['ios', 'Moblin'], ['android', 'Larix'], ['other', 'Other app'], ['web', 'This phone']] : [['ios', 'iPhone'], ['android', 'Android'], ['other', 'Other app']])
-    .map(([v, l]) => `<button type='button' data-os='${v}' class='${os === v ? 'on' : ''}' ${cam.live || cam.connecting ? 'disabled' : ''}>${l}</button>`).join('');
-  const a = os === 'other' ? null : appFor();
-  return `<section class='step'><h2><span class='n'>1</span>${os === 'web' ? 'How you go live' : 'Get the camera app'}</h2>
-    <div class='os' role='tablist'>${chips}</div>
-    ${a ? `<p><b>${esc(a.name)}</b>. ${esc(a.note)}</p>${a.get ? `<div class='acts'><a class='btn' href='${esc(a.get)}' target='_blank' rel='noopener'>Get ${esc(a.name)}</a></div>` : ''}`
-      : `<p>Any app or camera that streams to a custom RTMP or SRT server works: Streamlabs, PRISM Live Studio, IRL Pro, OBS on a laptop with a camera and capture card, or cameras that go live on their own (DJI Osmo, GoPro, Insta360: pick RTMP in their app). Use the copy and paste setup in step 2. On cell signal, use the SRT link if your app has it.</p>`}</section>`;
+  const g = isGuestPage(), list = [...(me.web ? ['web'] : []), ...(isAndroid ? ['android', 'other', 'ios'] : isIOS ? ['ios', 'other', 'android'] : ['other', 'ios', 'android'])].filter(x => x === os || !(isIOS && x === 'android') && !(isAndroid && x === 'ios'));
+  return fold(1, 'How you’ll go live', picked() && !peek ? esc(APPS[os].name) + (isOn() ? '' : ', change') : '', `<div class='cphow' role='radiogroup' aria-label='How you’ll go live'>${list.map(v => `<button type='button' class='cpopt${os === v && picked() ? ' on' : ''}' role='radio' aria-checked='${os === v && picked()}' data-os='${v}' ${isOn() ? 'disabled' : ''}><i></i><span><b>${esc(APPS[v].name)}</b><small>${esc(g ? APPS[v].guest : APPS[v].note)}</small></span></button>`).join('')}</div>`);
 }
 function keyRows() {
   if (!links) return '';
-  const masked = links.key.slice(0, 4) + '•'.repeat(12);
-  return `<div class='kv'>
-      <div><div style='min-width:0'><span>Server</span><code>${esc(links.server)}</code></div><div class='btns'><button class='btn' type='button' data-copy='server'>Copy</button></div></div>
-      <div><div style='min-width:0'><span>Stream key</span><code>${esc(showKey ? links.key : masked)}</code></div><div class='btns'><button class='btn ghost' type='button' id='showKey'>${showKey ? 'Hide' : 'Show'}</button><button class='btn' type='button' data-copy='key'>Copy</button></div></div>
-      <div><div style='min-width:0'><span>Full link (server and key together)</span><code>${esc(showKey ? links.url : links.server + '/' + masked)}</code></div><div class='btns'><button class='btn' type='button' data-copy='url'>Copy</button></div></div>
-      ${links.srt ? `<div><div style='min-width:0'><span>SRT link (steadier on cell signal: Moblin, Larix, OBS, pro encoders)</span><code>${esc(showKey ? links.srt : links.srtHost + '?••••')}</code></div><div class='btns'><button class='btn' type='button' data-copy='srt'>Copy</button></div></div>` : ''}
-    </div><div class='warnbox'>Your stream key works like a password. Don't post it or screenshot it.</div>`;
+  const masked = links.key.slice(0, 4) + '•'.repeat(12), row = (n, v, btns) => `<div><b>${n}</b><code>${esc(v)}</code><span>${btns}</span></div>`, cp = x => `<button class='btn sm' type='button' data-copy='${x}'>Copy</button>`;
+  return `<div class='bokv'>${row('Server', links.server, cp('server'))}${row('Stream key', showKey ? links.key : masked, `<button class='btn sm' type='button' id='showKey'>${showKey ? 'Hide' : 'Show'}</button>${cp('key')}`)}${row('Server and key in one link', showKey ? links.url : links.server + '/' + masked, cp('url'))}${links.srt ? row('SRT link, steadier on cell signal', showKey ? links.srt : links.srtHost + '?••••', cp('srt')) : ''}</div><p class='bofine'>Your stream key works like a password. Don’t post it or show it in a screenshot.</p>`;
 }
 // The camera and sound controls for going live from this page (or the app).
 function gearHtml() {
   const opt = (list, cur, none) => list.length ? list.map(d => `<option value='${esc(d.id)}' ${d.id === cur ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : `<option value=''>${esc(none)}</option>`;
-  const mic = cam.mics.find(m => m.id === cam.micId) || cam.mics[0];
-  const kind = mic ? mic.kind : '';
-  const note = kind === 'bt' ? 'Bluetooth mics sound like a phone call. Fine for talking, but plug in a wired mic or USB interface for music.'
-    : kind === 'ext' ? 'Using your plugged-in mic or audio interface. Watch the green bar: keep it out of the red.'
-    : 'Using the phone’s own mic. For a mixer or pro mic, plug in a USB or Lightning audio interface, then pick it here.';
-  return `<div class='gear'>
-      ${cam.zoom ? `<label>Zoom<input type='range' id='zoomR' min='${cam.zoom.min}' max='${cam.zoom.max}' step='${cam.zoom.step || 0.1}' value='${cam.zoom.value}'></label>` : ''}
-      <label>Camera<select id='camSel'>${opt(cam.cams, cam.camId, 'Turn on your camera to pick one')}</select></label>
-      <label>Microphone<select id='micSel'>${opt(cam.mics.map(m => ({ id: m.id, name: m.name + ' · ' + KIND_TXT[m.kind] })), mic ? mic.id : '', 'Turn on your camera to pick one')}</select></label>
-      ${cam.stream ? `<p class='micnote${kind === 'bt' ? ' warn' : ''}'>${esc(note)}</p>` : ''}
-      <label>Sound<div class='seg' role='radiogroup'>${Object.entries(SOUND).map(([k, v]) => `<button type='button' data-mode='${k}' class='${cam.mode === k ? 'on' : ''}'>${esc(v.label)}<small>${esc(v.sub)}</small></button>`).join('')}</div></label>
-      <label>Picture<div class='seg' role='radiogroup'>${Object.entries(QUALITY).map(([k, v]) => `<button type='button' data-q='${k}' class='${cam.q === k ? 'on' : ''}'>${esc(v.label)}<small>${esc(v.sub)}</small></button>`).join('')}</div></label>
-    </div>`;
+  const mic = cam.mics.find(m => m.id === cam.micId) || cam.mics[0], kind = mic ? mic.kind : '';
+  const note = kind === 'bt' ? 'Bluetooth sounds like a phone call. Fine for talking, but plug in a wired mic or a USB interface for music.'
+    : kind === 'ext' ? 'That’s your plugged-in mic or interface. Watch the bar on the picture: keep it out of the red.'
+    : 'That’s the built-in mic. For the sound of your mixer, plug its booth or record out into a USB audio interface, then pick it here.';
+  const seg = (list, cur, k) => `<div class='boseg'>${Object.entries(list).map(([x, v]) => `<button type='button' data-${k}='${x}' class='${cur === x ? 'on' : ''}' aria-pressed='${cur === x}'>${esc(v.label)}<small>${esc(v.sub)}</small></button>`).join('')}</div>`;
+  return `<div class='bogear'><label class='field'><span>Microphone</span><select id='micSel'>${opt(cam.mics.map(m => ({ id: m.id, name: `${m.name}, ${KIND_TXT[m.kind]}` })), mic ? mic.id : '', 'No microphone found')}</select><small class='${kind === 'bt' ? 'warn' : ''}'>${esc(note)}</small></label>
+      <div class='field'><span>Sound</span>${seg(SOUND, cam.mode, 'mode')}</div>
+      <details id='boMore' ${more ? 'open' : ''}><summary>Camera and picture</summary><label class='field'><span>Camera</span><select id='camSel'>${opt(cam.cams, cam.camId, 'No camera found')}</select></label>
+      ${cam.zoom ? `<label class='field'><span>Zoom</span><input type='range' id='zoomR' min='${cam.zoom.min}' max='${cam.zoom.max}' step='${cam.zoom.step || 0.1}' value='${cam.zoom.value}'></label>` : ''}
+      <div class='field'><span>Picture</span>${seg(QUALITY, cam.q, 'q')}</div></details></div>`;
 }
 function connectStep() {
-  if (os === 'web') return `<section class='step'><h2><span class='n'>2</span>Camera and sound</h2>
-    <div class='camprev${cam.facing === 'user' && !cam.camId ? ' mirror' : ''}'><video id='camv' playsinline muted autoplay></video>${cam.stream ? `<div class='lvl' id='lvl'><i></i></div>` : `<div class='camoff'>Camera is off</div>`}${cam.live ? `<span class='camlive'>Live</span>` : ''}${cam.live ? `<span class='sig' id='sig'>Checking signal…</span>` : ''}${cam.muted ? `<span class='muted'>MIC OFF</span>` : ''}${isGuestPage() ? `<span class='gtag' id='gtag' hidden></span>` : ''}</div>
-    <div class='acts'>${cam.stream ? `<button class='btn' type='button' id='flipBtn'>↺ Flip</button><button class='btn${cam.muted ? ' live' : ''}' type='button' id='muteBtn'>${cam.muted ? ic('mic') + 'Turn mic on' : ic('mic') + 'Mute'}</button>${cam.torch ? `<button class='btn' type='button' id='torchBtn'>${cam.torchOn ? ic('torch') + 'Light off' : ic('torch') + 'Light'}</button>` : ''}` : `<button class='btn primary' type='button' id='camOnBtn'>Turn on camera</button>`}</div>
-    ${gearHtml()}
-    <p class='fine' style='margin-top:10px'>${cam.stream ? 'Changes apply right away, even while you are live.' : 'Plug in any mic or audio interface first, then turn on your camera. Allow the camera and microphone when your phone asks.'}</p></section>`;
-  const deep = links && os !== 'other' ? (os === 'android' ? links.larix : links.moblin) : '';
-  return `<section class='step'><h2><span class='n'>2</span>Connect your camera</h2>
-    ${links ? (os === 'other' ? `<p>Paste these into your streaming app as a custom RTMP server.</p>`
-        : `<p>Tap below. ${esc(appFor().name)} opens with your Manifest Live Cam filled in. If it asks, tap OK or Import.</p><div class='acts'><a class='btn primary' href='${esc(deep)}'>Open in ${esc(appFor().name)}</a><button class='btn' type='button' data-setupqr='${os === 'android' ? 'larix' : 'moblin'}'>QR code</button></div><p class='fine' style='margin-top:10px'>Nothing happened? Install the app from step 1 first, or use the copy and paste setup. Page open on a laptop? Tap <b>QR code</b> and scan it with your phone's camera.</p>`)
-        + (os === 'other' ? keyRows() : `<details style='margin-top:10px'><summary class='small steel' style='cursor:pointer;font-weight:700'>Copy and paste setup</summary>${keyRows()}</details>`)
-      : `<p>This makes your own private camera link for this show.</p><div class='acts'><button class='btn primary' type='button' id='setupBtn'>Set up my camera</button></div>`}
-  </section>`;
+  const g = isGuestPage();
+  if (os === 'web') return fold(2, 'Camera and sound', cam.stream ? 'On' : '', !cam.stream && !cam.connecting ? `<p>Plug in your ${g ? 'mixer’s USB interface or your mic' : 'mic'} first if you have one. Then turn on your camera, and allow both the camera and the microphone when you’re asked.</p>`
+    : `<div class='camprev${cam.facing === 'user' && !cam.camId ? ' mirror' : ''}'><video id='camv' playsinline muted autoplay></video>${cam.stream ? `<div class='lvl' id='lvl'><i></i></div>` : ''}${cam.live && !g ? `<span class='camlive'>Live</span>` : ''}${cam.live ? `<span class='sig' id='sig'>Checking signal…</span>` : ''}${cam.muted ? `<span class='muted'>Your mic is off</span>` : ''}${g ? `<span class='gtag' id='gtag' hidden></span>` : ''}</div>
+    <div class='boacts'><button class='btn' type='button' id='flipBtn'>Flip</button><button class='btn' type='button' id='muteBtn' aria-pressed='${cam.muted}'>${cam.muted ? 'Turn the mic on' : 'Mute'}</button>${cam.torch ? `<button class='btn' type='button' id='torchBtn'>${cam.torchOn ? 'Light off' : 'Light'}</button>` : ''}</div>${gearHtml()}`);
+  const a = appFor(), deep = links && os !== 'other';
+  return fold(2, 'Connect your camera', links ? 'Ready' : '', os === 'other' ? `<p>${links ? 'Put these into your app as a custom RTMP server. If it has SRT, use that on cell signal.' : 'This makes your own private camera link for this show.'}</p>${keyRows()}`
+    : `<ol class='boapp'><li><a class='btn sm' href='${esc(a.get)}' target='_blank' rel='noopener'>Get ${esc(a.name)}</a><span>if it isn’t on your phone yet.</span></li><li><span>${links ? `Then tap <b>Open in ${esc(a.name)}</b> below. It opens with Manifest Live Cam filled in. If it asks, tap OK or Import.` : 'Then tap <b>Set up my camera</b> below. It makes your own private camera link for this show.'}</span></li></ol>
+      ${deep ? `<div class='cplinks'><button type='button' data-setupqr='${os === 'android' ? 'larix' : 'moblin'}'>On a computer? Show the QR code</button></div><details class='bocp'><summary>Set it up by hand</summary>${keyRows()}</details>` : ''}`);
 }
-const TIPS = `<li><b>Charge up.</b> Streaming drains a phone fast. Bring a power bank.</li>
-      <li><b>Use 5G or LTE.</b> Venue Wi-Fi is usually slower than it looks.</li>
-      <li><b>Hold it steady</b> at chest height or higher, and move slowly. Sideways or tall both work.</li>
-      <li><b>Fans hear the main stage sound</b> unless they switch to your mic, so your mic is the crowd noise.</li>
-      <li><b>Ask before filming anyone up close.</b> Skip anyone who says no.</li>`;
-const GUEST_TIPS = `<li><b>Stay connected the whole time.</b> You wait in the green room, out of sight, and get a countdown before you go on.</li>
-      <li><b>Real sound:</b> your mixer's booth or record out into a USB audio interface, plugged into the phone, gives fans the same mix as your speakers.</li>
-      <li><b>Using Moblin?</b> Keep this page open on another phone, tablet or laptop so you can see your countdown and cues.</li>
-      <li><b>Charge up</b> and use 5G or a strong Wi-Fi.</li>`;
+const TIPS = [['Charge up', 'Streaming drains a phone fast. Bring a power bank.'], ['Use 5G or LTE', 'Venue Wi-Fi is usually slower than it looks.'], ['Hold it steady', 'Chest height or higher, and move slowly. Sideways or tall both work.'], ['Fans hear the main stage', 'Unless they switch to your mic, so your mic is the crowd noise.'], ['Ask before you film anyone up close', 'Skip anyone who says no.']];
+const GUEST_TIPS = [['Stay on the whole time', 'You wait out of sight, and get a countdown before you go on.'], ['Real sound', 'Your mixer’s booth or record out, into a USB audio interface, gives fans the same mix as your speakers.'], ['Power and signal', 'Plug in, and use 5G or strong Wi-Fi.']];
+const tipRows = L => `<div class='lrows botips'>${L.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>`;
 function goStep() {
-  if (isGuestPage()) return `<section class='step'><h2><span class='n'>3</span>Go live, then wait</h2>
-    ${os === 'web' ? `<div class='acts'>${cam.live || cam.connecting ? `<button class='btn block' type='button' id='endBtn'>End my stream</button>` : `<button class='btn live block golive' type='button' id='goBtn'>Go live to the green room</button>`}</div>`
-      : `<p>${esc(os === 'android' ? 'In Larix, tap the big round button.' : os === 'ios' ? 'In Moblin, check Manifest Live Cam is the stream picked, then tap Go live.' : 'Start streaming in your app.')} The box at the top says In the green room once you're connected.</p>`}
-    <ul class='tips'>${GUEST_TIPS}</ul></section>`;
-  if (os === 'web') return `<section class='step'><h2><span class='n'>3</span>Go live</h2>
-    <div class='acts'>${cam.live || cam.connecting ? `<button class='btn block' type='button' id='endBtn'>End my cam</button>` : `<button class='btn live block golive' type='button' id='goBtn'>Go live</button>`}</div>
-    <ul class='tips'>
-      <li><b>Keep ${inApp() ? 'the app' : 'this page'} open.</b> The screen stays on while you are live. If you switch apps or lock your phone, your cam pauses and comes back when you return.</li>
-      <li><b>Pro sound:</b> a mixer's record or booth out into a USB audio interface, plugged into the phone, gives fans the same mix as the speakers. Pick it under Microphone and choose Music.</li>
-      <li><b>Watch the signal tag</b> on your preview while live. If it says Weak, switch Picture to Data saver.</li>
-      ${TIPS}
-    </ul></section>`;
-  const how = os === 'android' ? 'In Larix, tap the big round button.' : os === 'ios' ? 'In Moblin, check Manifest Live Cam is the stream picked, then tap Go live.' : 'Start streaming in your app.';
-  return `<section class='step'><h2><span class='n'>3</span>Go live</h2><p>${esc(how)} The box at the top of this page turns red when fans can see you.</p>
-    <ul class='tips'>${TIPS}
-      <li><b>Lost signal?</b> Just start again. Fans stay on your cam for a minute while you reconnect.</li>
-      <li><b>Your cam is recorded.</b> After the show it becomes a replay fans can rewatch with Keep the show or VIP.</li>
-    </ul></section>`;
+  const g = isGuestPage(), how = os === 'android' ? 'In Larix, tap the big round button.' : os === 'ios' ? 'In Moblin, check that Manifest Live Cam is the stream picked, then tap Go live.' : 'Start streaming in your app.';
+  if (g) return fold(3, 'Wait in the green room', '', `<p>${os === 'web' ? onStage() ? 'You’re on stage. Tap <b>Go back on stage</b> below, and everyone watching sees you again.' : 'Tap <b>Go to the green room</b> below. The line on top says where you stand, and it counts you in.' : `${esc(how)} The line on top says you’re in the green room once you’re connected. Keep this page open on another phone or computer, so you see your countdown.`}</p>`);
+  return fold(3, 'Go live', '', `<p>${os === 'web' ? `Tap <b>Go live</b> below. Keep ${inApp() ? 'the app' : 'this page'} open: if you switch apps or lock your phone, your cam pauses and comes back when you return.` : `${esc(how)} The line on top turns red when fans can see you. Lost signal? Just start again: fans stay on your cam for a minute.`}</p>`);
+}
+// the one thing to do next
+function barHtml() {
+  const g = isGuestPage(), b = (id, t, cls) => `<button class='btn block ${cls}' type='button' id='${id}'>${t}</button>`; if (!picked() || (g && me.show.status === 'ended' && !isOn())) return '';
+  if (os === 'web') return cam.live || cam.connecting ? b('endBtn', cam.connecting ? 'Stop' : g ? 'End my stream' : 'End my cam', '') : cam.stream ? b('goBtn', g ? onStage() ? 'Go back on stage' : 'Go to the green room' : 'Go live', g && !onStage() ? 'primary' : 'live') : b('camOnBtn', 'Turn on my camera', 'primary');
+  if (me.live) return ''; if (!links) return b('setupBtn', 'Set up my camera', 'primary');
+  return os === 'other' ? '' : `<a class='btn primary block' href='${esc(os === 'android' ? links.larix : links.moblin)}'>Open in ${esc(appFor().name)}</a>`;
 }
 function refStep(d) {
-  return `<section class='step'><h2>${d.cam.role === 'guest' ? 'Your ticket link' : 'Your fan link'}</h2><p>Share it on your socials. Tickets bought through it are credited to you.</p>
-    <div class='reflink'>${esc(d.refLink)}</div>
-    <div class='acts'><button class='btn primary' type='button' id='shareRef'>Share</button><button class='btn' type='button' id='copyRef'>Copy</button></div>
-    <div class='nums'><div><b>${d.clicks}</b><span>Link taps</span></div><div><b>${d.tickets}</b><span>Tickets</span></div><div><b>${d.peak}</b><span>Peak watching</span></div></div></section>`;
+  return `<section class='boref'><div class='sech'><h2>Bring your fans</h2></div><p>Your own link to the show. Everyone who comes through it counts for you.</p>
+    <p class='reflink'>${esc(d.refLink.replace(/^https?:\/\//, ''))}</p>
+    <div class='cpgo'><button class='btn' type='button' id='shareRef'>Share it</button><button class='btn' type='button' id='copyRef'>Copy</button></div>
+    <div class='i-strip bonums'><div><b>${d.clicks}</b><i>Link taps</i></div><div><b>${d.tickets}</b><i>Tickets</i></div><div><b>${d.peak}</b><i>Most watching</i></div></div></section>`;
 }
 function render() {
-  const d = me, s = d.show, name = billing(s)[0];
-  document.title = `${d.cam.role === 'guest' ? 'Green room' : 'Creator cam'} · ${name}`;
+  const d = me, s = d.show, g = isGuestPage(), [name, by] = billing(s), t = showTime(s.startsAt), where = [s.venue, s.city].filter(Boolean).join(', '), y = scrollY;
+  document.title = `${g ? 'Your booth' : 'Your camera'}: ${name} · Manifest Live`;
+  const w = $('.top .brand b'); if (w) w.textContent = g ? 'Booth' : 'Camera';
   if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
-  box.innerHTML = `<p class='kick'>${d.cam.role === 'guest' ? 'Green room' : 'Creator cam'} · ${esc(d.cam.name)}${d.cam.angle && d.cam.role !== 'guest' ? ' · ' + esc(d.cam.angle) : ''}</p>
-    <div class='show${s.poster ? '' : ' noposter'}'><div class='poster' id='poster'></div><div style='min-width:0'><h1>${esc(name)}</h1>
-      <div class='sub'>${esc([billing(s)[1], [s.venue, s.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}${s.startsAt ? '<br>' + esc(day(s.startsAt)) : ''}</div></div></div>
-    <div id='statWrap'>${statusHtml(d)}</div>${appStep()}${connectStep()}${goStep()}${refStep(d)}
-    <p class='fine cfoot'>Keep this page private: it logs you in as ${esc(d.cam.name)}. To open it fast next time, add it to your home screen, then tap Creator cam in the Manifest Live app.</p>`;
-  if (s.poster) $('#poster').style.backgroundImage = 'url(' + JSON.stringify(s.poster) + ')';
-  wire();
+  box.innerHTML = `<div class='wrap bohd'><h1>${esc(name)}</h1><p>${esc(`${d.cam.name}, this is your ${g ? 'booth' : `camera${d.cam.angle ? ' (' + d.cam.angle + ')' : ''}`}.`)}${t.ok ? `<br>${esc(t.line)}${where ? ', ' + esc(where) : ''}` : ''}</p></div>
+    <div id='statWrap' role='status'>${statusHtml(d)}</div>
+    <div class='wrap bocols'><div>${appStep()}${connectStep()}${goStep()}</div><aside>${refStep(d)}<div class='sech bogood'><h2>Good to know</h2></div>${tipRows(g ? GUEST_TIPS : TIPS)}<p class='bofine'>Keep this page to yourself: it’s your key, and it lets anyone in as ${esc(d.cam.name)}. Add it to your home screen to open it fast.</p></aside></div>
+    <div class='bobar' id='boBar'>${barHtml()}</div>`;
+  $('#boBar').hidden = !barHtml(); wire(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
 }
 let gSig = '';
 function paintStatus() {
   const w = $('#statWrap'); if (!w) return;
   if (isGuestPage()) {   // a guest: redraw only when where they stand changes (an open preview stays put)
-    const b = me.booth || {}, sig = JSON.stringify([boothState(me), b.cue, b.goingOn, b.goingOff, b.until, b.next, me.baton, me.live, me.via, cam.live, cam.connecting]);
+    noteSet(); const b = me.booth || {}, sig = JSON.stringify([boothState(me), b.cue, b.goingOn, b.goingOff, b.until, b.next, me.baton, me.live, me.via, cam.live, cam.connecting, cam.note, me.show.status, played(), os, !!links]);
     if (sig === gSig && w.firstElementChild) return;
     gSig = sig;
     if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
@@ -270,7 +229,7 @@ function paintStatus() {
   const pv = $('#pv');
   const keep = pvOpen && pv && pvTear && me.live && me.src && me.src.playbackId === pvId && !cam.live;
   if (keep) {
-    const p = $('#stat p'); if (p) p.textContent = `${me.watching} watching your cam now${me.peak ? ' · peak ' + me.peak : ''}`;
+    const p = $('#stat p'); if (p) p.textContent = seen(me);
     return;
   }
   if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
@@ -288,10 +247,12 @@ function wirePreview() {
 function wire() {
   wirePreview();
   showPreview();
-  $$('[data-os]').forEach(b => b.addEventListener('click', () => { if (cam.live || cam.connecting) return; os = b.dataset.os; store.set('mtl:creator:os', os); if (os !== 'web') camOff(); render() }));
+  $$('[data-os]').forEach(b => b.addEventListener('click', () => { if (cam.live || cam.connecting) return; os = b.dataset.os; peek = 0; store.set('mtl:creator:os', os); if (os !== 'web') camOff(); render() }));
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.step; peek = peek === n || b.getAttribute('aria-expanded') === 'true' ? 0 : n; render(); const x = $(`[data-step='${n}']`); if (x) x.focus({ preventScroll: true }) }));
+  const mo = $('#boMore'); if (mo) mo.addEventListener('toggle', () => { more = mo.open });
   const sb = $('#setupBtn');
   if (sb) sb.addEventListener('click', async () => {
-    busy(sb, true, 'Making your camera link…');
+    busy(sb, true, 'Making your link…');
     try { links = await api('/api/creator', { a: 'setup', k }); me.setup = true; render(); toast('Your camera link is ready') }
     catch (e) { toast(e.message, true); busy(sb, false) }
   });
@@ -300,7 +261,7 @@ function wire() {
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(links[b.dataset.copy], b.dataset.copy === 'server' ? 'Server copied' : b.dataset.copy === 'key' ? 'Stream key copied' : b.dataset.copy === 'srt' ? 'SRT link copied' : 'Link copied')));
   $('#shareRef').addEventListener('click', () => share(`${billing(me.show)[0]} live on Manifest`, me.refLink));
   $('#copyRef').addEventListener('click', () => copy(me.refLink, 'Fan link copied'));
-  const on = $('#camOnBtn'); if (on) on.addEventListener('click', async () => { busy(on, true, 'Starting camera…'); try { await camOn(); render() } catch (e) { toast(e.message, true); busy(on, false) } });
+  const on = $('#camOnBtn'); if (on) on.addEventListener('click', async () => { busy(on, true, 'Starting camera…'); try { await camOn(); peek = 0; render() } catch (e) { toast(e.message, true); busy(on, false) } });
   const fl = $('#flipBtn'); if (fl) fl.addEventListener('click', flip);
   const cs = $('#camSel'); if (cs) cs.addEventListener('change', () => { if (!cs.value) return; cam.camId = cs.value; store.set('mtl:cam:vid', cam.camId); switchVideo() });
   const ms = $('#micSel'); if (ms) ms.addEventListener('change', () => { if (!ms.value) return; cam.micId = ms.value; store.set('mtl:cam:mic', cam.micId); switchAudio() });
@@ -318,7 +279,7 @@ function wire() {
   });
   paintSig();
   const go = $('#goBtn'); if (go) go.addEventListener('click', goLive);
-  const end = $('#endBtn'); if (end) end.addEventListener('click', endLive);
+  const end = $('#endBtn'); if (end) end.addEventListener('click', async () => { if (isGuestPage() && cam.live && boothState(me) === 'live' && me.show.status === 'live' && !(await ask('End your stream?', 'You’re on stage. Everyone watching loses your picture and your sound.', 'End it', 'Keep playing'))) return; endLive() });
 }
 
 /* ---------- the in-app camera ---------- */
@@ -496,7 +457,7 @@ function paintSig() {
   const el = document.getElementById('sig'); if (!el || !cam.sig) return;
   const { kbps, level } = cam.sig;
   el.className = 'sig ' + level;
-  el.textContent = (level === 'weak' ? 'Weak signal' : level === 'ok' ? 'OK signal' : 'Strong signal') + (kbps ? ' · ' + (kbps >= 1000 ? (kbps / 1000).toFixed(1) + ' Mbps' : kbps + ' kbps') : '');
+  el.textContent = (level === 'weak' ? 'Weak signal' : level === 'ok' ? 'OK signal' : 'Strong signal') + (kbps ? ', ' + (kbps >= 1000 ? (kbps / 1000).toFixed(1) + ' Mbps' : kbps + ' kbps') : '');
 }
 let statsAt = 0;
 function statsOn() { clearInterval(statsT); lastOut = null; weakN = 0; statsAt = Date.now(); statsT = setInterval(readStats, 2500) }
@@ -542,9 +503,10 @@ async function beat() {
   try {
     const r = await api('/api/creator', body);
     cam.watching = r.watching;
-    const p = $('#stat.live p'); if (p) p.textContent = `${cam.watching} watching your cam now`;
+    const p = !isGuestPage() && $('#stat.live p'); if (p) p.textContent = `${cam.watching} watching your cam now`;
   } catch (e) { if (e.status === 404 || e.status === 409) { await endLive(true); toast(e.message, true) } }
 }
+const inNow = () => !isGuestPage() ? 'You’re live' : onStage() ? 'You’re on stage. Everyone can see you' : 'You’re in the green room. Fans can’t see you yet';
 async function goLive() {
   cam.ending = false; cam.connecting = true; cam.note = ''; render();
   try {
@@ -554,7 +516,7 @@ async function goLive() {
     cam.live = true; cam.connecting = false; cam.retry = 0; cam.n = 0;
     clearInterval(cam.beatT); cam.beatT = setInterval(beat, 8000); beat();
     awake(true);
-    toast(`You're live`);
+    toast(inNow()); peek = 0; scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) {
     cam.connecting = false; cam.whip = '';
     if (cam.pub) { cam.pub.stop(); cam.pub = null }
@@ -570,9 +532,10 @@ async function endLive(quiet) {
   camOff();
   if (me && me.via === 'web') { me.live = false; me.via = ''; me.src = null; me.watching = 0 }
   api('/api/creator', { a: 'beat', k, on: false }).catch(() => { });
-  if (quiet !== true) toast('Your cam is off');
+  if (quiet !== true) toast('Your camera is off');
   render();
 }
+addEventListener('beforeunload', e => { if (cam.live) { e.preventDefault(); e.returnValue = '' } });   // leaving takes them off the air, so the browser asks first
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !cam.live) return;
   awake(true);
@@ -593,34 +556,35 @@ async function load(first) {
     const was = me;
     me = d;
     if (d.booth && d.booth.now) boff = d.booth.now - Date.now();
-    // In the Manifest Live app, the app itself is the camera: no extra app needed.
-    if (!os || (os === 'web' && !d.web)) os = inApp() && d.web ? 'web' : isAndroid ? 'android' : 'ios';
+    if (!os || (os === 'web' && !d.web)) os = d.web && (inApp() || d.cam.role === 'guest') ? 'web' : isAndroid ? 'android' : 'ios';   // the likeliest one leads; step I asks
     if (first) { saveCam(d); render(); if (d.setup) api('/api/creator', { a: 'setup', k }).then(r => { links = r; render() }).catch(() => { }) }
-    else if (was && (was.setup !== d.setup || was.setting !== d.setting || was.cam.on !== d.cam.on || was.web !== d.web)) render();
+    else if (was && (was.setup !== d.setup || was.setting !== d.setting || was.cam.on !== d.cam.on || was.web !== d.web || (!cam.live && (was.live !== d.live || was.show.status !== d.show.status || !!(was.booth || {}).on !== !!(d.booth || {}).on)))) { render(); paintTag() }
     else {
       paintStatus(); paintTag();
-      const n = $$('.nums b'); if (n.length === 3) { n[0].textContent = d.clicks; n[1].textContent = d.tickets; n[2].textContent = d.peak }
+      const n = $$('.bonums b'); if (n.length === 3) { n[0].textContent = d.clicks; n[1].textContent = d.tickets; n[2].textContent = d.peak }
     }
-    if (d.live && was && !was.live && !cam.live) toast(`You're live in the app`);
+    if (d.live && was && !was.live && !cam.live) toast(inNow());
   } catch (e) {
     if (e.status === 404) {
       if (cam.live) await endLive(true);
       const id = Object.entries(savedCams()).find(([, v]) => v.k === k);
       if (id) forget(id[0]);
-      box.innerHTML = `<div class='empty'>${esc(e.message)}</div>`;
+      box.innerHTML = plain('This link doesn’t work', esc(e.message));
     } else if (first) {
-      box.innerHTML = `<div class='empty'>${esc(e.message)} <button class='btn sm' id='again' type='button'>Try again</button></div>`;
+      box.innerHTML = plain('We couldn’t open it', esc(e.message), `<div class='cpgo'><button class='btn primary' id='again' type='button'>Try again</button></div>`);
       $('#again').addEventListener('click', () => load(true));
     }
   }
 }
+const plain = (h, p, more = '') => `<div class='wrap'><div class='pt'><h1>${h}</h1><p>${p}</p>${more}</div></div>`;
 function pickSaved() {
   const all = Object.entries(savedCams()).sort((a, b) => String(b[1].startsAt || '').localeCompare(String(a[1].startsAt || '')));
   if (all.length === 1) { k = all[0][1].k; return true }
-  if (!all.length) { box.innerHTML = `<div class='empty'>Open the link from your creator cam invite to get started. Lost it? Ask Manifest to send it again.</div>`; return false }
-  box.innerHTML = `<p class='kick'>Your creator cams</p><div class='saved'>${all.map(([id, v]) => `<a class='btn block' href='/creator?k=${encodeURIComponent(v.k)}'>${esc(v.artist || 'Show')}${v.startsAt ? ' · ' + esc(new Date(v.startsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : ''}</a>`).join('')}</div>`;
+  if (!all.length) { box.innerHTML = plain('Your booth', 'Open the link in the email we sent you. Lost it? Reply to any email from us and ask for it again.'); return false }
+  box.innerHTML = plain('Your booths', 'Pick the show.', `<div class='lrows' style='margin-top:24px'>${all.map(([id, v]) => `<a href='/creator?k=${encodeURIComponent(v.k)}'><b>${esc(v.artist || 'A show')}</b><span>${esc(showTime(v.startsAt).short)}</span></a>`).join('')}</div>`);
   return false;
 }
+for (const a of $$('.top a')) { a.target = '_blank'; a.rel = 'noopener' }   // a tap up there never takes a DJ off the air
 if (k || pickSaved()) {
   load(true);
   every(8000, () => me && !isGuestPage() && load());   // never two at once, and slower on a weak signal so the video upload gets the bandwidth

@@ -3,17 +3,19 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'>
+<link rel='canonical' href='https://manifesttexaslive.com/start'><!--/head-->
 <script>if(/^\/start\/?$/.test(location.pathname))location.replace('/studio?apply=1')</script>
-<title>Artist Studio · Manifest Live</title>
+<title>Studio · Manifest Live</title>
 <meta name='description' content='Start your own channel on Manifest Live: artists, DJs, crews, venues, promoters and creators. Go live, sell tickets, take tips and build a following.'>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <meta property='og:type' content='website'>
 <meta property='og:site_name' content='Manifest Live'>
-<meta property='og:title' content='Artist Studio · Manifest Live'>
-<meta property='og:description' content='Stream your shows live. Sell virtual tickets, get tips, keep most of it.'>
-<meta property='og:url' content='https://manifesttexaslive.com/studio'>
+<meta property='og:title' content='Studio · Manifest Live'>
+<meta property='og:description' content='Go live from your phone, sell tickets, take tips and keep most of it.'>
+<meta property='og:url' content='https://manifesttexaslive.com/start'>
 <meta property='og:image' content='https://manifesttexas.com/assets/img/share/studio-v3.jpg'>
 <meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/studio-v3.jpg'>
 <meta property='og:image:type' content='image/jpeg'>
@@ -21,37 +23,36 @@
 <meta property='og:image:height' content='630'>
 <meta property='og:image:alt' content='Manifest Live logo: Artist Studio'>
 <meta name='twitter:card' content='summary_large_image'>
-<meta name='twitter:title' content='Artist Studio · Manifest Live'>
-<meta name='twitter:description' content='Stream your shows live. Sell virtual tickets, get tips, keep most of it.'>
+<meta name='twitter:title' content='Studio · Manifest Live'>
+<meta name='twitter:description' content='Go live from your phone, sell tickets, take tips and keep most of it.'>
 <meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/studio-v3.jpg'>
 <link rel='manifest' href='/manifest.webmanifest'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<link rel='stylesheet' href='/assets/desk.css'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
 <link rel='modulepreload' href='/assets/icons.js'>
 <link rel='modulepreload' href='/assets/lessonplay.js'>
 <link rel='modulepreload' href='/assets/player.js'>
 <link rel='modulepreload' href='/assets/team.js'>
 </head>
-<body>
-<header class='top'>
+<body class='stu'>
+<!--shell top=desk title='Studio' home=/studio-->
+<!--top--><header class='top'>
   <a class='brand' href='/studio'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Studio</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/guide'>Guide</a>
-  <button class='btn sm ghost hidden' id='logout'>Log out</button>
-</header>
+  <a class='go' href='/guide'>Guide</a>
+  <button type='button' class='go hidden' id='logout'>Log out</button>
+</header><!--/top-->
 <main id='app' class='adm'><div class='empty ld'>Loading…</div></main>
 <script type='module' src='/assets/admin.js?v=18b212895d'></script>
 <script type='module-later' src='/assets/schedule.js?v=0fa4f45187'></script>
 <script type='module-later' src='/assets/calendar.js?v=332acc0e5d'></script>
 <script type='module' src='/assets/app-mode.js?v=94475dc422'></script>
 <script type='module-later' src='/assets/djjoin.js?v=b3170ba68c'></script>
-<script type='module-later' src='/assets/cashout.js?v=0bd8b2efbc'></script>
 <script type='module' src='/assets/host2.js'></script>
-<script type='module-later' src='/assets/tipfee.js?v=45f5587d7e'></script>
 <script type='module-later' src='/assets/recmail.js?v=9192d13810'></script>
-<script type='module-later' src='/assets/links.js?v=27f87313b8'></script>
 <script type='module-later' src='/assets/lessonhost.js?v=78029b2e64'></script>
 <script type='module-later' src='/assets/room.js?v=d03c1ae4a7'></script>
 <script type='module'>
@@ -64,5 +65,7 @@ const go = () => { if (started) return; started = true; obs.disconnect(); clearT
 const obs = new MutationObserver(go); obs.observe(app, { childList: true }); const t = setTimeout(go, 2500);
 if (!/Loading/.test(app.textContent)) setTimeout(go, 0);   // the main screen is already up
 </script>
+<!--dock-->
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 </body>
 </html>

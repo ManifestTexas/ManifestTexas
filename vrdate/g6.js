@@ -154,7 +154,7 @@ function drawVR(){const x=vrX,W=1024,H=560;x.clearRect(0,0,W,H);rr(x,8,8,W-16,H-
   if(where==='patio'){chatLines.slice(-5).forEach((c,i)=>txt((c.who?c.who+': ':'')+c.text,'26px Barlow, sans-serif',c.kind==='live'?'#f4d97c':'#e6e6ea',44,120+i*34));
    btn('Say hey',40,300,220,70,()=>sendChat(QUICK[0]));btn('Show is crazy',276,300,220,70,()=>sendChat(QUICK[2]));btn('Offer cigar',512,300,220,70,()=>offerTo('npc:'+npcs.indexOf(pick(npcs)),'cigar'));btn(withDate()?`Offer ${cfg.name} one`:'Offer cigarette',748,300,236,70,()=>offerTo(withDate()?'date':'npc:0',withDate()&&cfg.smoke!=='none'?cfg.smoke:'cig'))}
   else if(mode==='play'){bar('Mood',mood,110);bar('Drink',N.thirst,160);bar('Comfort',N.bladder,205);bar('Fun',N.fun,250)}
-  const acts=[['Drinks','drink'],['Restroom','rest'],['Dance','dance'],['Watch','watch'],['Patio','patio'],['VIP','vip'],['Cup','cup'],['Games','games']].filter(a=>!(mode==='solo'&&a[1]==='rest')),bw=(W-80-(acts.length-1)*10)/acts.length;
+  const acts=[['Drinks','drink'],['Restroom','rest'],['Dance','dance'],['Watch','watch'],['Patio','patio'],['Table','vip'],['Cup','cup'],['Games','games']].filter(a=>!(mode==='solo'&&a[1]==='rest')),bw=(W-80-(acts.length-1)*10)/acts.length;
   acts.forEach((a,i)=>btn(a[0],40+i*(bw+10),H-140,bw,100,()=>act(a[1]),busy))}
  vrTex.needsUpdate=true}
 function drawVRBubble(){const c=vrBubble.userData.c,x=c.getContext('2d');x.clearRect(0,0,512,128);rr(x,4,4,504,120,30);x.fillStyle='rgba(251,251,253,.95)';x.fill();x.font='600 34px Barlow, sans-serif';x.fillStyle='#121116';x.textAlign='center';x.textBaseline='middle';x.fillText(bub.text,256,64,480);vrBubble.material.map.needsUpdate=true}

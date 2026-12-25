@@ -10,8 +10,10 @@
 // a blind first round (Mix #1, #2… until you reveal who made each), live finalists who play from their own booth (a green room
 // link: putting them on hands the stage to their booth after a countdown), a baton vote, the judges' score reveal and the
 // crowd's energy meter.
-// Sits beside admin.js like the other control room cards; the server side is api/lesson.js.
-import { $, $$, api, esc, toast, store, busy, every, share } from './common.js';
+// Nothing here closes a competition, declines a DJ or takes one off without asking first, and the question says what happens to them.
+// Sits beside admin.js like the other control room cards; the server side is api/lesson.js (with lib/entries.js) and api/compete.js.
+import { $, $$, api, esc, toast, store, busy, every, share, ask, modal, copy, VIP } from './common.js';
+import { showTime } from './time.js';
 import { ic } from './icons.js';
 import { deck, offsetFrom, mmss } from './lessonplay.js';
 
@@ -40,14 +42,26 @@ const stemLen = () => Math.max(0, ...((data && data.stems) || []).map(t => t.d |
 const lessonOn = () => !!(data && data.lesson && data.lesson.on);
 const contest = () => lessonOn() && data.lesson.kind === 'contest';
 const night = () => lessonOn() && !!data.lesson.from && !contest();
-const SPLITS = [[0.5, 'Judges 50% · crowd 50%'], [0.7, 'Judges 70% · crowd 30%'], [0.3, 'Judges 30% · crowd 70%'], [1, 'Judges only'], [0, 'Crowd only']];
-const splitText = w => (SPLITS.find(([v]) => Math.abs(v - w) < 0.05) || [0, `Judges ${Math.round(w * 100)}% · crowd ${Math.round((1 - w) * 100)}%`])[1];
+const SPLITS = [[0.5, 'Judges and crowd, half each'], [0.7, 'Judges 70%, crowd 30%'], [0.3, 'Judges 30%, crowd 70%'], [1, 'Judges only'], [0, 'Crowd only']];
+const splitText = w => (SPLITS.find(([v]) => Math.abs(v - w) < 0.05) || [0, `Judges ${Math.round(w * 100)}%, crowd ${Math.round((1 - w) * 100)}%`])[1];
 const ctitle = () => (data && data.lesson && data.lesson.title) || 'Mix competition';
 const AUDIO = "accept='audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac'";
 // the countdown before a booth gets the stage (shared with the stage card, stagehost.js)
 const CDS = [[0, 'Cut'], [5, '5s'], [10, '10s'], [15, '15s']];
 const cdNow = () => { const v = store.get('mtl:stage:cd'); return v != null && CDS.some(([x]) => x === +v) ? +v : 10 };
 let bdoneFor = '';
+const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
+const ago = ms => { const m = Math.round((Date.now() + off - ms) / 6e4); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : showTime(ms).day };
+// an address you can write to. A channel running its own competition sees them masked, and those aren't links
+const mailTo = e => !e ? '' : /•/.test(e) ? esc(e) : `<a href='mailto:${encodeURIComponent(e).replace(/%40/g, '@')}?subject=${encodeURIComponent(ctitle())}'>${esc(e)}</a>`;
+// a question with more than one yes: what they picked, or '' if they left it
+const choose = (title, text, opts) => new Promise(res => {
+  let v = '';
+  modal(`<h3>${esc(title)}</h3><p class='steel'>${esc(text)}</p><div class='yn'>${opts.map(([k, l, c]) => `<button type='button' class='btn block ${c || ''}' data-pick='${k}'>${esc(l)}</button>`).join('')}<button type='button' class='btn block ghost' data-close>Cancel</button></div>`,
+    { onOpen: (sh, close) => sh.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) { v = b.dataset.pick; close() } }), onClose: () => res(v) });
+});
+// where a mix is (lib/entries.js): it's in only when all of it is here and ready
+const mixSays = e => e.ok ? `Mix in, ${mmss(e.d)}${e.next === 'failed' ? '. A new one failed, so this one stays' : e.next ? '. A new one is on its way' : ''}` : e.next === 'here' ? 'It’s here, getting ready' : e.next === 'sending' ? `Upload started ${ago(e.nextAt)}, not here yet` : e.err ? 'Their upload didn’t work. They can send it again' : e.wait ? 'Waiting for their mix' : 'Getting ready';
 
 /* ---------- talking to the server ---------- */
 async function load() {
@@ -72,7 +86,7 @@ async function act(body, b) {
 const SU = body => api('/api/compete', body, auth());
 let su = null, suFor = '', suN = -1;
 const SET_MIN = 11;   // a 10-minute set and the handoff
-const suTime = (live, mix) => { const n = (+live || 0) + (+mix || 0), m = n * SET_MIN; return n ? `${n} sets at about 10 minutes each: a ${m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60 ? (m % 60) + ' min ' : ''}` : m + ' min '}show.` : 'Set the spots to open sign-ups.' };
+const suTime = (live, mix) => { const n = (+live || 0) + (+mix || 0), m = n * SET_MIN; return n ? `${n} sets at about 10 minutes each make a ${m >= 60 ? `${Math.floor(m / 60)} hour ${m % 60 ? (m % 60) + ' minute ' : ''}` : m + ' minute '}show.` : 'Set the spots to open sign-ups.' };
 async function loadSu() {
   const id = cur; if (!id || !contest()) return;
   try { const r = await SU({ a: 'get', id }); if (id === cur) { su = r; paintSu() } } catch (e) { if (e.status !== 401) { const el = set && set.querySelector('[data-p=sulink]'); if (el) el.innerHTML = `<p class='err'>${esc(e.message)}</p>` } }
@@ -82,22 +96,29 @@ const tell = () => { window.mtlLesson = { id: cur, data, su }; window.dispatchEv
 function paintSu() {
   if (!set || !su) return;
   paintSub(); tell();
-  const u = su.su, f = set.querySelector('[data-f=su]'), seen = JSON.stringify([u.on, u.ok, u.live, u.mix, u.note]);
-  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) { f.on.checked = u.on; f.ok.checked = u.ok !== false; f.live.value = u.live; f.mix.value = u.mix; f.note.value = u.note; f.dataset.seen = seen }
-  suTimeLine();
-  const all = su.wl || [], apps = all.filter(w => w.ap), wl = all.filter(w => !w.ap);
-  const who = w => `<div class='grow'><b>${esc(w.n)}</b><small>${w.how === 'live' ? ic('live') + 'Plays live' : ic('mix') + 'Sends a mix'}${w.city ? ' · ' + esc(w.city) : ''}${w.ig ? ` · <a href='https://instagram.com/${encodeURIComponent(w.ig)}' target='_blank' rel='noopener'>@${esc(w.ig)}</a>` : ''}<br>${esc(w.e)}</small></div>`;
+  const u = su.su, f = set.querySelector('[data-f=su]'), seen = JSON.stringify([u.on, u.ok, u.live, u.mix, u.note, u.prize]);
+  if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) { f.on.checked = u.on; f.ok.checked = u.ok !== false; f.live.value = u.live; f.mix.value = u.mix; f.note.value = u.note; f.prize.value = u.prize || ''; f.dataset.seen = seen }
+  suTimeLine(); lockFans();
+  const all = su.wl || [], apps = all.filter(w => w.ap), wl = all.filter(w => !w.ap), old = u.moved || [], olds = old.filter(x => x.e);
+  const who = w => `<div class='grow'><b>${esc(w.n)}</b><small>${w.how === 'live' ? 'Plays live' : 'Sends a mix'}${w.was ? `, first said ${w.was === 'live' ? 'live' : 'a mix'}` : ''}${w.city ? ', ' + esc(w.city) : ''}. Applied ${esc(ago(w.at))}</small><small class='lslinks'>${[w.ln ? `<a href='${esc(w.ln)}' target='_blank' rel='noopener'>Hear them</a>` : '', w.ig ? `<a href='https://instagram.com/${encodeURIComponent(w.ig)}' target='_blank' rel='noopener'>@${esc(w.ig)}</a>` : '', mailTo(w.e)].filter(Boolean).join('')}</small>${w.hp ? `<small class='warn'>Check this one: it filled in a box people can’t see, so it may be a bot. They got no email.</small>` : ''}</div>`;
   const spot = (n, of, label) => `<div><b>${n}<small> of ${of}</small></b><span>${label}</span></div>`;
-  part(set, '[data-p=sulink]', `${u.on ? `<div class='lsli wrapacts'><div class='grow'><b>Sign-up page</b><small>${esc(u.link.replace(/^https:\/\//, ''))}</small></div><div class='acts'><button type='button' class='btn sm' data-x='sushare'>${ic('share')}Send link</button><button type='button' class='btn sm' data-x='suqr' aria-label='QR code for the sign-up page'>${ic('qr')}QR code</button></div></div>` : `<p class='fine' style='margin:0'>Sign-ups are closed. Turn on Open sign-ups and save to get the page's link and QR code.</p>`}
+  part(set, '[data-p=sulink]', `${old.length ? `<div class='lsnote'><b>The date moved, and ${many(old.length, 'DJ')} heard the old one</b><p>${old.slice(0, 12).map(x => esc(x.n)).join(', ')}${old.length > 12 ? ` and ${old.length - 12} more` : ''} ${old.length === 1 ? 'was' : 'were'} told ${esc(showTime(old[0].sa).main || 'another date')}. Nobody has been told about the change.</p><div class='row'>${olds.length ? `<a class='btn sm' href='mailto:?bcc=${olds.map(x => encodeURIComponent(x.e).replace(/%40/g, '@')).join(',')}&subject=${encodeURIComponent(ctitle() + ': the date moved')}'>Write to them</a>` : ''}<button type='button' class='btn sm ghost' data-x='sutold'>They know</button></div></div>` : ''}
+    ${u.on ? `<div class='lsli wrapacts'><div class='grow'><b>Sign-up page</b><small>${esc(u.link.replace(/^https?:\/\//, ''))}</small></div><div class='acts'><button type='button' class='btn sm' data-x='sushare'>${ic('share')}Send link</button><button type='button' class='btn sm' data-x='suqr' aria-label='QR code for the sign-up page'>${ic('qr')}QR code</button></div></div>` : `<p class='fine' style='margin:0'>Sign-ups are closed. Turn on Open sign-ups and save to get the page’s link and QR code.</p>`}
     <div class='crstats lsspots'>${spot(u.taken.live, u.live, 'live spots taken')}${spot(u.taken.mix, u.mix, 'mix spots taken')}${spot(u.room, u.roomMax, 'booths in use')}</div>
-    ${u.mail ? '' : `<p class='fine' style='margin:10px 0 0'>Emails aren't switched on, so each DJ sees their link on screen when they sign up and saves it. You can always show their QR code from Entries.</p>`}
-    ${u.ok !== false ? `<h4 style='margin:20px 0 2px'>Applications${apps.length ? ` (${apps.length})` : ''}</h4>${apps.length ? apps.map(w => `<div class='lsli wrapacts'>${who(w)}<div class='acts'><button type='button' class='btn sm primary' data-wadd='${esc(w.id)}'>${ic('check')}Approve</button><button type='button' class='btn sm' data-wdrop='${esc(w.id)}'>Decline</button></div></div>`).join('') : `<p class='fine' style='margin:4px 0 0'>Nobody's waiting. DJs who apply on the page show up here for your yes.</p>`}` : ''}
+    ${u.mail ? '' : `<p class='fine' style='margin:10px 0 0'>Emails aren’t switched on, so DJs see their link on screen when they sign up. You can always send it from Entries.</p>`}
+    ${u.ok !== false ? `<h4 style='margin:20px 0 2px'>Applications${apps.length ? ` (${apps.length})` : ''}</h4>${apps.length ? apps.map(w => `<div class='lsli wrapacts'>${who(w)}<div class='acts'><button type='button' class='btn sm primary' data-wadd='${esc(w.id)}'>${ic('check')}Approve</button><button type='button' class='btn sm' data-wdrop='${esc(w.id)}'>Decline</button></div></div>`).join('') : `<p class='fine' style='margin:4px 0 0'>Nobody’s waiting. DJs who apply on the page show up here for your yes.</p>`}` : ''}
     ${wl.length ? `<h4 style='margin:20px 0 2px'>Waitlist (${wl.length})</h4>${wl.map(w => `<div class='lsli wrapacts'>${who(w)}<div class='acts'><button type='button' class='btn sm' data-wadd='${esc(w.id)}'>${ic('plus')}Add</button><button type='button' class='btn sm ghost' data-wdrop='${esc(w.id)}' aria-label='Remove ${esc(w.n)} from the waitlist'>Remove</button></div></div>`).join('')}` : ''}`);
+}
+// while you approve each DJ, nobody enters from the show page: the switch says why (the server refuses it too)
+function lockFans() {
+  const f = set && set.querySelector('[data-f=contest]'), no = !!(su && su.su.ok !== false && (su.su.on || su.su.signedUp || (su.wl || []).length)); if (!f) return;
+  f.fanEntry.disabled = no; if (no) f.fanEntry.checked = false; else if (data && data.lesson && !f.contains(document.activeElement)) f.fanEntry.checked = data.lesson.fanEntry !== false;
+  const t = f.querySelector('[data-p=fans]'); if (t) t.textContent = no ? 'Off while you approve each DJ: everyone applies on the sign-up page.' : 'They go straight in, without your yes.';
 }
 // how long the night runs with these spots (it updates as the numbers are typed)
 function suTimeLine() {
   const f = set && set.querySelector('[data-f=su]'), tm = set && set.querySelector('[data-p=sutime]');
-  if (f && tm) tm.textContent = suTime(f.live.value, f.mix.value) + ' Viewers\u2019 data doesn\u2019t grow with the number of DJs: everyone watches one stage at a time.';
+  if (f && tm) tm.textContent = suTime(f.live.value, f.mix.value);
 }
 async function suAct(body, b) {
   busy(b, true);
@@ -134,37 +155,39 @@ function setHtml() {
       <div class='subtabs' role='tablist' aria-label='The competition'>${[['setup', 'Setup'], ['signups', 'Sign-ups'], ['judges', 'Judges'], ['entries', 'Entries']].map(([k, l]) => `<button type='button' role='tab' data-sub='${k}' aria-selected='false'>${l}<i data-n='${k}'></i></button>`).join('')}</div>
       <div data-s='setup'>
       <form data-f='contest'>
-        <label class='field'><span>Competition name</span><input name='title' type='text' maxlength='60' placeholder='Holiday Mix-Off'></label>
+        <label class='field'><span>Its name</span><input name='title' type='text' maxlength='60' placeholder='Holiday Mix-Off'></label>
         <label class='field'><span>Who picks the winner</span><select name='weight'>${SPLITS.map(([v, l]) => `<option value='${v}'>${l}</option>`).join('')}</select></label>
-        <label class='field'><span>Entries due by</span><input name='deadline' type='date'></label>
+        <label class='field'><span>Last day to apply</span><input name='deadline' type='date'><small>Applications close at the end of that day, Central time.</small></label>
         <label class='field'><span>Contest pack link (optional)</span><input name='pack' type='url' placeholder='https://' inputmode='url'></label>
         <p class='fine' style='margin:-4px 0 10px'>Stems, a sample pack or the rules. Ticket holders get a Download button.</p>
-        <label class='check'><input type='checkbox' name='fanEntry'><span>Ticket holders can enter from the watch page</span></label>
-        <label class='check'><input type='checkbox' name='blind'><span>${ic('hidden')}Blind round: uploaded mixes play as Mix #1, #2… until you reveal who made them (judges score blind too)</span></label>
-        <label class='field' style='margin-top:6px'><span>${ic('music')}Baton tracks (one per line, from your contest pack)</span><textarea name='baton' rows='4' maxlength='2000' placeholder='Track names from the pack'></textarea></label>
+        <label class='check'><input type='checkbox' name='fanEntry'><span>Ticket holders can put a mix in from the show page<br><small class='steel' data-p='fans'></small></span></label>
+        <label class='check'><input type='checkbox' name='blind'><span>Blind round: mixes play as Mix #1, Mix #2 until you reveal who made them. Judges score blind too</span></label>
+        <label class='field' style='margin-top:6px'><span>Baton tracks, one on each line</span><textarea name='baton' rows='4' maxlength='2000' placeholder='Track names from the pack'></textarea></label>
         <p class='fine' style='margin:-4px 0 10px'>During a live set, fans vote on one of three: the DJ on stage has to land on it, and the next DJ opens with it.</p>
         <button class='btn sm primary'>Save</button>
       </form>
+      <details class='lsadd'><summary>Turn it off, or make it something else</summary><div data-p='kind'></div></details>
       </div>
       <div data-s='signups' hidden>
       <div data-p='sulink'></div>
       <div class='sep'></div>
       <h3 style='margin:0 0 2px'>Sign-up settings</h3>
-      <p class='fine' style='margin:0 0 6px'>DJs sign up on the competition's own page, live (from their booth) or with a mix to upload. With approval on, they apply and you pick who's in. Without it, they're in right away, and join the waitlist when the spots are full.</p>
+      <p class='fine' style='margin:0 0 6px'>DJs sign up on the competition’s own page, to play live or to send a mix. With approval on, they apply and you pick who’s in. Without it they’re in right away, until the spots are full.</p>
       <form data-f='su'>
         <label class='check'><input type='checkbox' name='on'><span>Open sign-ups</span></label>
-        <label class='check'><input type='checkbox' name='ok'><span>I approve each DJ (they apply, I choose who's in)</span></label>
+        <label class='check'><input type='checkbox' name='ok'><span>I approve each DJ</span></label>
         <div class='row' style='gap:10px;flex-wrap:wrap;align-items:flex-start'>
-          <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Live spots (16 most)</span><input name='live' type='number' min='0' max='16' step='1' inputmode='numeric'></label>
+          <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Live spots, up to 16</span><input name='live' type='number' min='0' max='16' step='1' inputmode='numeric'></label>
           <label class='field' style='flex:1;min-width:130px;margin:0 0 6px'><span>Mix spots</span><input name='mix' type='number' min='0' max='60' step='1' inputmode='numeric'></label>
         </div>
         <p class='fine' style='margin:0 0 10px' data-p='sutime'></p>
-        <label class='field'><span>Rules and prize (shown on the sign-up page)</span><textarea name='note' rows='3' maxlength='600' placeholder='10-minute sets. Original mixes only. The winner plays a live show at a partner venue.'></textarea></label>
+        <label class='field'><span>What the winner gets</span><input name='prize' type='text' maxlength='160' placeholder='The winner plays a live show at a Manifest partner venue.'><small>The first thing DJs read under “What DJs get”.</small></label>
+        <label class='field'><span>The rules, as DJs will read them</span><textarea name='note' rows='3' maxlength='600' placeholder='10-minute sets. Original mixes only.'></textarea></label>
         <button class='btn sm primary'>Save sign-ups</button>
       </form>
       </div>
       <div data-s='judges' hidden>
-      <p class='fine' style='margin:0 0 6px'>Each judge gets a private link to the board room. They score each entry from 1 to 10 on their phone while it plays.</p>
+      <p class='fine' style='margin:0 0 6px'>Each judge gets a private link. They score every set from 1 to 10 on their phone while it plays.</p>
       <div data-p='judges'></div>
       <form data-f='judge' class='row' style='margin-top:6px'><input class='grow' type='text' name='name' maxlength='30' placeholder='Judge name' autocomplete='off'><button class='btn sm'>${ic('plus')}Add judge</button></form>
       </div>
@@ -177,7 +200,7 @@ function setHtml() {
         <label class='field'><span>The mix (MP3, WAV or M4A)</span><input name='file' type='file' ${AUDIO}></label>
         <label class='check'><input type='checkbox' name='rights'><span>It's OK to play this mix live</span></label>
         <div class='row' style='gap:6px;flex-wrap:wrap'><button class='btn sm primary'>Upload the mix</button><button type='button' class='btn sm' data-x='laterentry'>They'll upload it</button><button type='button' class='btn sm' data-x='liveentry'>Add as a live DJ</button></div>
-        <p class='fine'><b>They'll upload it:</b> the DJ gets their own upload link and QR code, with no ticket or login, and their mix lands in this entry. A live DJ plays from their own booth (tap ${ic('live')}Booth or QR code: they wait in the green room until you put them on) or on your stream. The crowd and the board vote while they're on.</p>
+        <p class='fine'><b>They’ll upload it:</b> the DJ gets their own upload link, with no login. A live DJ plays from their own booth, or on your stream.</p>
       </form></details>
       </div>
     </div>`;
@@ -187,11 +210,11 @@ const SUBKEY = () => 'mtl:crsub:' + cur;
 const subNow = () => { let v = null; try { v = sessionStorage.getItem(SUBKEY()) } catch { } return ['setup', 'signups', 'judges', 'entries'].includes(v) ? v : su && su.su.on ? 'signups' : 'setup' };
 function paintSub() {
   if (!set) return;
-  const k = subNow(), chips = set.querySelector('.chips[role=radiogroup]'), on = contest() || mode === 'contest', home = set.querySelector('[data-s=setup]');
+  const k = subNow(), chips = set.querySelector('.chips[role=radiogroup]'), on = contest() || mode === 'contest';
   for (const b of $$('.subtabs [data-sub]', set)) { b.classList.toggle('on', b.dataset.sub === k); b.setAttribute('aria-selected', String(b.dataset.sub === k)) }
   for (const el of $$('[data-s]', set)) el.hidden = el.dataset.s !== k;
-  // the Off / Lesson / Flip night / Competition switch lives under Setup once it's a competition: you rarely touch it again
-  if (chips) { if (on && chips.parentNode !== home) home.prepend(chips); else if (!on && chips.parentNode === home) set.querySelector('[data-p=err]').before(chips) }
+  // once it's a competition, the Off / Lesson / Flip night / Competition switch is folded away at the end of Setup: one tap on it used to close sign-ups
+  const box = set.querySelector('[data-p=kind]'); if (chips) { if (on && chips.parentNode !== box) box.append(chips); else if (!on && chips.parentNode === box) set.querySelector('[data-p=err]').before(chips) }
   const n = { signups: (su && su.wl || []).filter(w => w.ap).length, judges: ((data && data.judges) || []).length, entries: ((data && data.flips) || []).length };
   for (const el of $$('.subtabs i', set)) { const v = n[el.dataset.n] || 0, t = v ? String(v) : ''; if (el.textContent !== t) el.textContent = t; el.classList.toggle('hot', el.dataset.n === 'signups' && v > 0) }
 }
@@ -209,7 +232,7 @@ function paintSet() {
   if (m === 'contest') paintContestSet();
   paintSub(); tell();
   const stems = data.stems || [];
-  part(set, '[data-p=stems]', stems.length ? stems.map((t, i) => `<div class='lsli'><div class='grow'><b>${esc(t.t)}</b><small>${t.err ? ic('alert') + 'Upload failed. Remove it and try again.' : t.ok ? `Ready · ${mmss(t.d)}` : 'Processing…'}</small></div>
+  part(set, '[data-p=stems]', stems.length ? stems.map((t, i) => `<div class='lsli'><div class='grow'><b>${esc(t.t)}</b><small>${t.err ? ic('alert') + 'Upload failed. Remove it and try again.' : t.ok ? `Ready, ${mmss(t.d)}` : 'Processing…'}</small></div>
       <button type='button' class='btn sm ghost ic1' data-stem='${esc(t.id)}' data-dir='-1' ${i ? '' : 'disabled'} aria-label='Move up'>↑</button><button type='button' class='btn sm ghost' data-stem='${esc(t.id)}' data-dir='1' ${i < stems.length - 1 ? '' : 'disabled'} aria-label='Move down'>↓</button><button type='button' class='btn sm ghost ic1' data-delstem='${esc(t.id)}' aria-label='Remove'>${ic('close')}</button></div>`).join('')
     : `<p class='muted small'>No stems yet.</p>`);
   const f = set.querySelector('[data-f=pack]'), L = data.lesson || {};
@@ -220,7 +243,7 @@ function paintSet() {
 function paintContestSet() {
   const L = data.lesson || {}, f = set.querySelector('[data-f=contest]'), seen = JSON.stringify([L.title, L.weight, L.deadline, L.pack, L.fanEntry, L.blind, L.baton]);
   if (f && !f.contains(document.activeElement) && f.dataset.seen !== seen) {
-    f.title.value = L.title || ''; f.deadline.value = L.deadline || ''; f.pack.value = L.pack || ''; f.fanEntry.checked = L.fanEntry !== false;
+    f.title.value = L.title || ''; f.deadline.value = L.deadline || ''; f.pack.value = L.pack || ''; lockFans();
     f.blind.checked = !!L.blind; f.baton.value = (L.baton || []).join('\n');
     const w = SPLITS.find(([v]) => Math.abs(v - (L.weight ?? 0.5)) < 0.05); f.weight.value = String(w ? w[0] : 0.5); f.dataset.seen = seen;
   }
@@ -230,10 +253,10 @@ function paintContestSet() {
   part(set, '[data-p=judges]', js.length ? js.map(j => `<div class='lsli wrapacts'><div class='grow'><b>${esc(j.n)}</b><small>${pnl && (pnl.judges || []).some(x => x.id === j.id && x.live) ? ic('mic') + 'In the panel now' : 'Scores from their own private link'}</small></div>
       <div class='acts'><button type='button' class='btn sm' data-jshare='${esc(j.id)}'>${ic('share')}Send link</button><button type='button' class='btn sm' data-jqr='${esc(j.id)}' aria-label='QR code for ${esc(j.n)}'>${ic('qr')}QR code</button><button type='button' class='btn sm ghost ic1' data-deljudge='${esc(j.id)}' aria-label='Remove ${esc(j.n)}'>${ic('close')}</button></div></div>`).join('')
     : `<p class='muted small'>No judges yet. Add each one by name, then send them their link.</p>`);
-  const es = data.flips || [];
-  part(set, '[data-p=entries]', es.length ? es.map(e => `<div class='lsli wrapacts'><div class='grow'><b>#${e.num} ${esc(e.n)}</b>${e.blind ? ` <span class='pill'>${ic('hidden')}Mix #${e.num}</span>` : ''}<small>${e.live ? '' : e.title && e.title !== e.n ? esc(e.title) + ' · ' : ''}${e.live ? (e.booth ? (e.booth.ready ? ic('live') + 'Booth ready' : ic('live') + 'Live: booth not connected yet') : ic('live') + 'Live on your stream') : e.ok ? ic('check') + `Mix in · ${mmss(e.d)}` : e.wait ? ic('wait') + 'Waiting for their mix' : e.err ? ic('alert') + 'Upload failed' : ic('wait') + 'Processing…'}${e.by === 'fan' ? ' · entered from the watch page' : ''}</small></div>
-      <div class='acts'>${DJ ? '' : `<button type='button' class='btn sm' data-booth='${esc(e.id)}'>${ic('share')}Booth</button>`}${(e.live && !DJ) || (!e.live && e.up) ? `<button type='button' class='btn sm' data-eqr='${esc(e.id)}' aria-label='QR code for ${esc(e.n)}: ${e.live ? 'their booth' : 'their upload link'}'>${ic('qr')}QR code</button>` : ''}<button type='button' class='btn sm ghost ic1' data-delflip='${esc(e.id)}' aria-label='Remove ${esc(e.n)}'>${ic('close')}</button></div></div>`).join('')
-    : `<p class='muted small'>No entries yet. DJs you approve land here${(data.lesson || {}).fanEntry !== false ? ', and so does anyone who enters from the watch page' : ''}.</p>`);
+  const es = data.flips || [], L2 = data.lesson || {};
+  part(set, '[data-p=entries]', es.length ? es.map(e => { const send = e.live ? !DJ : !!e.up; return `<div class='lsli wrapacts'><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? e.booth ? (e.booth.ready ? 'Live, their booth is on' : 'Live, their booth isn’t on yet') : 'Live on your stream' : esc(mixSays(e))}${!e.live && e.title && !['Mix', e.n].includes(e.title) ? `. “${esc(e.title)}”` : ''}${e.blind ? `. Plays as Mix #${e.num}` : ''}</small>${e.by === 'fan' ? `<small class='${su && su.su.ok !== false ? 'warn' : ''}'>Came in from the show page${su && su.su.ok !== false ? ', without your yes' : ''}</small>` : ''}<small class='lslinks'>${[e.ln ? `<a href='${esc(e.ln)}' target='_blank' rel='noopener'>Hear them</a>` : '', e.ig ? `<a href='https://instagram.com/${encodeURIComponent(e.ig)}' target='_blank' rel='noopener'>@${esc(e.ig)}</a>` : '', mailTo(e.e)].filter(Boolean).join('')}</small></div>
+      <div class='acts'>${send ? `<button type='button' class='btn sm' data-${e.live ? 'booth' : 'upl'}='${esc(e.id)}'>${e.live ? 'Send booth link' : 'Send upload link'}</button><button type='button' class='btn sm ic1' data-eqr='${esc(e.id)}' aria-label='QR code for ${esc(e.n)}: ${e.live ? 'their booth' : 'their upload link'}'>${ic('qr')}</button>` : ''}${e.u ? `<button type='button' class='btn sm' data-listen='${esc(e.id)}'>${previewId === e.id ? 'Stop' : 'Listen'}</button>` : ''}${!e.live && L2.blind && !DJ ? `<button type='button' class='btn sm' data-booth='${esc(e.id)}'>Booth, for the reveal</button>` : ''}<button type='button' class='btn sm ghost ic1' data-delflip='${esc(e.id)}' aria-label='Take ${esc(e.n)} off'>${ic('close')}</button></div></div>` }).join('')
+    : `<p class='muted small'>No entries yet. DJs you approve land here.</p>`);
 }
 async function addEntry(f, b) {
   const name = f.name.value.trim(), title = f.title.value.trim(), file = f.file.files && f.file.files[0];
@@ -246,7 +269,7 @@ async function addEntry(f, b) {
   try {
     const r = await LS({ a: 'entry', id: cur, name, title, rights: true });
     await put(r.url, file, p => { b.textContent = `Uploading ${Math.round(p * 100)}%` });
-    f.reset(); toast(`${name}'s mix is in. It finishes processing in a minute or two.`); await load();
+    f.reset(); toast(`All of ${name}’s mix arrived. It’s ready in a minute or two`); await load();
   } catch (e) { toast(e.message, true) }
   finally { uploading = false; if (b.isConnected) { busy(b, false); b.textContent = 'Upload the mix' } }
 }
@@ -260,7 +283,7 @@ async function loadMine() {
 function paintMine() {
   const sel = set && set.querySelector('[data-p=from]'); if (!sel) return;
   const want = (data && data.lesson && data.lesson.from) || sel.value;
-  sel.innerHTML = `<option value=''>${lessons.length ? 'Pick one of your lessons' : 'No lessons yet: make one first'}</option>` + lessons.map(x => `<option value='${esc(x.id)}'>${esc(x.t)}${x.at ? ' · ' + esc(new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' })) : ''}</option>`).join('');
+  sel.innerHTML = `<option value=''>${lessons.length ? 'Pick one of your lessons' : 'No lessons yet: make one first'}</option>` + lessons.map(x => `<option value='${esc(x.id)}'>${esc(x.t)}${x.at ? ', ' + esc(showTime(x.at).day) : ''}</option>`).join('');
   sel.value = want || '';
 }
 async function addStems(files) {
@@ -295,13 +318,13 @@ function liveHtml() {
   if (contest()) return `<h2 style='margin:0 0 6px' data-p='ctitle'></h2>
       <div data-p='stage'></div>
       <div data-p='now'></div><div data-p='baton'></div><div data-p='sr'></div><div data-p='win'></div>
-      <div class='lsrow' style='margin:4px 0 8px'><div data-p='nextup'></div><div class='row' style='gap:6px;align-items:center'><small class='steel'>Handoff countdown</small><div class='chips' data-p='cds'></div></div></div>
+      <div class='lsrow' style='margin:4px 0 8px'><div data-p='nextup'></div><div class='row' style='gap:6px;align-items:center'><small class='steel'>Countdown</small><div class='chips' data-p='cds'></div></div></div>
       <div class='lsrow' style='margin-top:6px'><h3 style='margin:0'>Standings</h3><small class='steel' data-p='split'></small></div>
       <div data-p='rank' style='margin-top:6px'></div>
       <div data-p='crown'></div>
       <div data-p='jpanel'></div>
-      <label class='check' style='margin-top:10px'><input type='checkbox' data-p='hear'><span>Hear the mixes here too (leave off if your stream already picks up this computer's sound)</span></label>
-      <p class='fine'>The score mixes the board's average with the crowd, as set in Pre-show. The crowd's part: the most-voted entry gets 10, the rest by their share of its votes. A mix plays on every fan's phone; a live DJ plays on your stream.</p>`;
+      <label class='check' style='margin-top:10px'><input type='checkbox' data-p='hear'><span>Hear the mixes here too. Leave it off if your stream already picks up this computer’s sound</span></label>
+      <p class='fine'>The most-voted DJ gets a 10 from the crowd, and the rest get their share of that. A mix plays on every fan’s phone. A live DJ plays on your stream.</p>`;
   return night() ? `<h2 style='margin:0 0 6px'>${ic('flame')}Flip night</h2>
       <div data-p='now'></div><div data-p='win'></div>
       <div data-p='flips'></div>
@@ -322,8 +345,8 @@ function liveHtml() {
       <div class='chips'>${STEPS.map(s => `<button type='button' data-step='${s}'>${s}</button>`).join('')}</div>
       <form data-f='step' class='row'><input class='grow' type='text' name='step' maxlength='60' placeholder='Another step (e.g. Chopping the sample)'><button class='btn sm'>Mark</button></form>`;
 }
-const scored = e => e.pl || e.v || e.bn;
-const rankRows = () => (data.flips || []).slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
+// a place on the board comes with the first vote or score, not with walking on: a DJ who just started isn't "third with 0.0"
+const scored = e => e.v || e.bn, rankRows = () => (data.flips || []).slice().sort((a, b) => !!scored(b) - !!scored(a) || (a.rank || 999) - (b.rank || 999)), place = e => scored(e) ? rankRows().filter(scored).findIndex(x => x.id === e.id) + 1 : 0;
 function paintLive() {
   if (!live || !data) return;
   const s = st();
@@ -338,10 +361,10 @@ function paintLive() {
     // the judges' panel: who's in their booth, and the button that puts them on air (or back to the show)
     const jb = (pnl && pnl.judges) || data.judges || [], jin = jb.filter(j => j.live), jair = sg.on === 'panel' || (sgn && sgn.id === 'panel');
     part(live, '[data-p=jpanel]', jb.length ? `<div class='sep'></div><div class='lsrow'><h3 style='margin:0'>${ic('mic')}The judges' panel</h3><small class='steel'>${jin.length} of ${jb.length} in their booths</small></div>
-      <p class='fine' style='margin:4px 0 8px'>After the mixes, the judges talk it over live from their board room links, like a video call. On air, fans see and hear them (four at most) on the show, the VR big screen and in the Judges' Chamber.${jin.length ? ' In now: ' + jin.map(j => esc(j.n)).join(', ') + '.' : ' Nobody has joined yet.'}</p>
+      <p class='fine' style='margin:4px 0 8px'>After the sets, the judges talk it over live from their own links, like a video call. On air, fans see and hear up to four of them on the show and in the Judges’ Chamber in VR.${jin.length ? ' In now: ' + jin.map(j => esc(j.n)).join(', ') + '.' : ' Nobody has joined yet.'}</p>
       ${jair ? `<button type='button' class='btn sm' data-x='panel-off'>${ic('stop')}Back to the show</button>` : `<button type='button' class='btn sm primary' data-x='panel-on' ${jin.length ? '' : 'disabled'}>${ic('mic')}Put the judges on air</button>`}` : '');
     const tags = e => `${e.blind ? `Mix #${e.num} ${ic('hidden')}` : ''}`;
-    part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${now.live ? (now.booth ? 'ON NOW · FROM THEIR BOOTH' : 'ON NOW · LIVE ON YOUR STREAM') : `NOW PLAYING${s.p ? '' : ' (stopped)'}`}</small><b>${esc(tags(now))}${esc(now.n)}</b><span class='steel'>${now.blind ? 'Fans and judges see Mix #' + now.num + ' · ' : ''}${now.live ? '' : esc(now.title) + ' · '}${ic('flame')}${nv} vote${nv === 1 ? '' : 's'} · ${ic('scale')}${now.bn || 0} of ${nj} judge${nj === 1 ? '' : 's'} scored</span>
+    part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>${now.live ? (now.booth ? 'On now, from their booth' : 'On now, live on your stream') : `Playing now${s.p ? '' : ' (stopped)'}`}</small><b>${esc(now.n)}</b><span class='steel'>${now.blind ? `Fans and judges see Mix #${now.num}. ` : ''}${now.live || !now.title ? '' : `“${esc(now.title)}”. `}${many(nv, 'vote')}, ${now.bn || 0} of ${many(nj, 'judge')} scored</span>
         <div class='lsen'><span>${ic('energy')}Crowd energy</span><i><em style='width:${Math.round((s.en || 0) * 100)}%'></em></i><b>${Math.round((s.en || 0) * 100)}%</b></div>
         <div class='row' style='margin-top:8px;gap:6px;flex-wrap:wrap'><button type='button' class='btn sm' data-x='stop'>${ic('stop')}${now.live ? 'Their set is over' : 'Stop'}</button>
         ${now.blind ? `<button type='button' class='btn sm' data-reveal='${esc(now.id)}'>${ic('hidden')}Reveal</button>` : ''}
@@ -350,29 +373,29 @@ function paintLive() {
         <button type='button' class='btn sm vip' data-win='${esc(now.id)}'>${ic('trophy')}Make it the winner</button></div></div>` : '');
     // the baton vote and its result
     const bv = s.bv, bname = id => { const e = es.find(x => x.id === id); return e ? (e.blind ? 'Mix #' + e.num : e.n) : '' };
-    part(live, '[data-p=baton]', bv ? (bv.done ? `<div class='lswin'>${ic('music')}Baton: <b>${esc(bv.win || '–')}</b>${bv.f ? ` · ${esc(bname(bv.f))} lands on it` : ''}${bv.nf ? ` · ${esc(bname(bv.nf))} opens with it` : ''}</div>`
-      : `<div class='lswin'>${ic('music')}Baton vote open · <span data-p='bvleft'>${Math.max(0, Math.ceil((bv.end - t) / 1000))}</span>s left<br>${bv.opts.map((o, i) => `${esc(o)} <b>${bv.counts[i]}</b>`).join(' · ')}</div>`) : '');
-    part(live, '[data-p=sr]', s.sr ? `<div class='lswin'>${ic('chart')}On screens: ${esc(s.sr.n)} · ${s.sr.js.map(j => `${esc(j.n)} ${j.v == null ? '–' : j.v}`).join(' · ')} · crowd ${s.sr.crowd} → <b>${s.sr.total}</b> (#${s.sr.rank} of ${s.sr.of})</div>` : '');
+    part(live, '[data-p=baton]', bv ? (bv.done ? `<div class='lswin'>${ic('music')}The baton is <b>${esc(bv.win || '–')}</b>${bv.f ? `. ${esc(bname(bv.f))} lands on it` : ''}${bv.nf ? `, ${esc(bname(bv.nf))} opens with it` : ''}</div>`
+      : `<div class='lswin'>${ic('music')}Baton vote open, <span data-p='bvleft'>${Math.max(0, Math.ceil((bv.end - t) / 1000))}</span> seconds left<br>${bv.opts.map((o, i) => `${esc(o)} <b>${bv.counts[i]}</b>`).join(', ')}</div>`) : '');
+    part(live, '[data-p=sr]', s.sr ? `<div class='lswin'>${ic('chart')}On screens for ${esc(s.sr.n)}: ${s.sr.js.map(j => `${esc(j.n)} ${j.v == null ? '–' : j.v}`).join(', ')}, crowd ${s.sr.crowd}. Total <b>${s.sr.total}</b>, number ${s.sr.rank} of ${s.sr.of}</div>` : '');
     if (bv && bv.done && !bv.sent && bdoneFor !== bv.id && !DJ) { bdoneFor = bv.id; LS({ a: 'bdone', id: cur }).catch(() => { }) }   // tell the room the result, once
     part(live, '[data-p=cds]', CDS.map(([x, l]) => `<button type='button' data-cd='${x}' class='${cdNow() === x ? 'on' : ''}'>${l}</button>`).join(''));
-    const nx = es.filter(e => e.ok && !e.pl && !(now && now.id === e.id)).sort((a, b) => (a.num || 0) - (b.num || 0))[0];
-    part(live, '[data-p=nextup]', nx ? `<button type='button' class='btn sm primary' data-flip='${esc(nx.id)}'>${ic('next')}Next up: ${esc(tags(nx))}${esc(nx.n)}</button>` : '');
+    // next up: the first one who can go on. Anyone before them whose booth is off is named, not offered
+    const left = es.filter(e => e.ok && !e.pl && !(now && now.id === e.id)).sort((a, b) => (a.num || 0) - (b.num || 0)), can = e => !e.live || !e.booth || e.booth.ready, nx = left.find(can), out = left.slice(0, nx ? left.indexOf(nx) : left.length);
+    part(live, '[data-p=nextup]', `${nx ? `<button type='button' class='btn sm primary' data-flip='${esc(nx.id)}'>${ic('next')}Next up: ${esc(tags(nx))}${esc(nx.n)}</button>` : ''}${out.length ? `<p class='fine' style='margin:${nx ? 8 : 0}px 0 0'>${esc(out.map(e => e.n).join(', '))} ${out.length === 1 ? 'is first, but their booth isn’t on yet.' : `${nx ? 'come first, but' : 'are waiting to play, and'} their booths aren’t on yet.`}</p>` : ''}`);
     part(live, '[data-p=win]', s.w ? `<div class='lswin'>${ic('trophy')}<b>${esc(s.w.n)}</b>${s.w.live ? '' : ` with ${esc(s.w.t)}`} won ${esc(s.w.c || ctitle())}</div>` : '');
     part(live, '[data-p=split]', esc(splitText(L.weight == null ? 0.5 : L.weight)));
-    const rows = rankRows();
+    const rows = rankRows(), first = rows.find(e => place(e) === 1);
     part(live, '[data-p=rank]', rows.length ? rows.map(e => { const on = now && now.id === e.id;
-      return `<div class='lsli lsrank${on ? ' on' : ''}${scored(e) && e.rank === 1 ? ' top' : ''}'><span class='lsno'>${scored(e) ? e.rank : '–'}</span><div class='grow'><b>${esc(tags(e))}${esc(e.n)}</b><small>${e.live ? (e.booth ? (e.booth.ready ? 'Booth ready' : 'Booth offline') : 'Live') : esc(e.title)} · ${ic('flame')}${e.v} · ${ic('scale')}${e.ba == null ? '–' : e.ba.toFixed(1)}${nj ? ` (${e.bn}/${nj})` : ''}${e.pk ? ` · ${ic('energy')}${e.pk}%` : ''}</small></div>
-        <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${on ? `<button type='button' class='btn sm' disabled>${e.live ? '● On now' : ic('play') + 'Playing'}</button>`
-        : `<button type='button' class='btn sm primary' data-flip='${esc(e.id)}' ${e.ok && !(e.live && e.booth && !e.booth.ready) ? '' : 'disabled'}>${e.live ? '● Put on' : e.ok ? ic('play') + 'Play' : e.wait ? 'No mix yet' : e.err ? 'Upload failed' : 'Processing'}</button>`}</div>` }).join('')
-      : `<p class='muted'>No entries yet. Add them in Pre-show${L.fanEntry !== false ? ', or ticket holders enter from the watch page' : ''}.</p>`);
-    const top = rows.find(e => e.rank === 1 && scored(e));
-    part(live, '[data-p=crown]', top && !(s.w && s.w.id === top.id) ? `<button type='button' class='btn sm vip' style='margin-top:8px' data-win='${esc(top.id)}'>${ic('trophy')}Crown the leader: ${esc(top.n)}</button>` : '');
+      return `<div class='lsli lsrank${on ? ' on' : ''}${place(e) === 1 ? ' lsfirst' : ''}'><span class='lsno'>${place(e) || '–'}</span><div class='grow'><b>${esc(tags(e))}${esc(e.n)}</b><small>${e.live ? (e.booth ? (e.booth.ready ? 'Booth on' : 'Booth off') : 'Live on your stream') : esc(mixSays(e))}${e.pl || scored(e) ? `. ${many(e.v, 'vote')}${nj ? `, judges ${e.ba == null ? '–' : e.ba.toFixed(1)} (${e.bn} of ${nj})` : ''}${e.pk ? `, energy ${e.pk}%` : ''}` : ''}</small></div>
+        <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${on ? `<button type='button' class='btn sm' disabled>${e.live ? 'On now' : 'Playing'}</button>`
+        : `<button type='button' class='btn sm primary' data-flip='${esc(e.id)}' ${e.ok && !(e.live && e.booth && !e.booth.ready) ? '' : 'disabled'}>${e.live ? e.booth && !e.booth.ready ? 'Booth off' : 'Put on' : e.ok ? 'Play' : e.err ? 'Failed' : e.wait ? 'No mix yet' : 'Getting ready'}</button>`}</div>` }).join('')
+      : `<p class='muted'>No entries yet. DJs you approve in Pre-show land here.</p>`);
+    part(live, '[data-p=crown]', first && !(s.w && s.w.id === first.id) ? `<button type='button' class='btn sm vip' style='margin-top:8px' data-win='${esc(first.id)}'>${ic('trophy')}Crown the leader: ${esc(first.n)}</button>` : '');
   } else if (night()) {
     const flips = data.flips || [], now = flips.find(f => s.m === 'flip' && f.id === s.f);
-    part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>NOW PLAYING${s.p ? '' : ' (stopped)'}</small><b>${esc(now.title)}</b><span class='steel'>by ${esc(now.n)} · ${ic('flame')}${s.fv || now.v || 0} vote${(s.fv || now.v) === 1 ? '' : 's'}</span>
+    part(live, '[data-p=now]', now ? `<div class='lsnow'><small class='steel'>Playing now${s.p ? '' : ' (stopped)'}</small><b>${esc(now.title)}</b><span class='steel'>By ${esc(now.n)}, ${many(s.fv || now.v || 0, 'vote')}</span>
         <div class='row' style='margin-top:8px;gap:6px'><button type='button' class='btn sm' data-x='stop'>${ic('stop')}Stop</button><button type='button' class='btn sm vip' data-win='${esc(now.id)}'>${ic('trophy')}Make it the winner</button></div></div>` : '');
     part(live, '[data-p=win]', s.w ? `<div class='lswin'>${ic('trophy')}<b>${esc(s.w.t)}</b> by ${esc(s.w.n)} won flip night</div>` : '');
-    part(live, '[data-p=flips]', flips.length ? flips.map(f => `<div class='lsli${now && now.id === f.id ? ' on' : ''}'><div class='grow'><b>${esc(f.title)}</b><small>${esc(f.n)} · ${ic('flame')}${f.v}${f.ok ? '' : f.err ? ' · ' + ic('alert') + 'failed' : ' · processing'}</small></div>
+    part(live, '[data-p=flips]', flips.length ? flips.map(f => `<div class='lsli${now && now.id === f.id ? ' on' : ''}'><div class='grow'><b>${esc(f.title)}</b><small>${esc(f.n)}, ${many(f.v, 'vote')}${f.ok ? '' : f.err ? '. The upload failed' : '. Getting ready'}</small></div>
         <button type='button' class='btn sm primary' data-flip='${esc(f.id)}' ${f.ok ? '' : 'disabled'}>${ic('play')}Play</button><button type='button' class='btn sm ghost ic1' data-delflip='${esc(f.id)}' aria-label='Remove'>${ic('close')}</button></div>`).join('')
       : `<p class='muted'>No flips yet. Fans send them in from the lesson's watch page before its deadline.</p>`);
   } else {
@@ -381,7 +404,7 @@ function paintLive() {
     const sk = live.querySelector('[data-p=seek]'), len = Math.ceil(stemLen()) || 1;
     if (sk && document.activeElement !== sk) { sk.max = len; sk.value = Math.min(len, s.m === 'stems' && s.p ? pos() : seekTo) }
     const hands = data.hands || [];
-    part(live, '[data-p=hands]', hands.length ? hands.map(h => `<div class='lsli${h.chair ? ' on' : ''}'><div class='grow'><b>${esc(h.n)}</b>${h.vip ? ` <span class='pill vip'>VIP</span>` : ''}<small>${esc(h.city || '')}${h.chair ? ' · in the chair' : ''}</small>${h.q ? `<q>${esc(h.q)}</q>` : ''}</div>
+    part(live, '[data-p=hands]', hands.length ? hands.map(h => `<div class='lsli${h.chair ? ' on' : ''}'><div class='grow'><b>${esc(h.n)}</b>${VIP && h.vip ? ` <span class='pill vip'>VIP</span>` : ''}<small>${esc([h.city, h.chair ? 'in the chair' : ''].filter(Boolean).join(', '))}</small>${h.q ? `<q>${esc(h.q)}</q>` : ''}</div>
         ${h.chair ? '' : `<button type='button' class='btn sm primary' data-chair='${esc(h.uk)}'>Take the chair</button>`}<button type='button' class='btn sm ghost' data-done='${esc(h.uk)}'>Done</button></div>`).join('')
       : `<p class='muted small'>No hands up. Fans tap ${ic('hand')}Ask on the watch page.</p>`);
   }
@@ -407,15 +430,15 @@ function paintAfter() {
   if (!after || !data) return;
   if (contest()) {
     const js = data.judges || [], rows = rankRows();
-    part(after, '[data-p=list]', rows.length ? rows.map(e => `<div class='lsli lsrank${scored(e) && e.rank === 1 ? ' top' : ''}'><span class='lsno'>${scored(e) ? e.rank : '–'}</span><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? 'Live' : esc(e.title)} · ${ic('flame')}${e.v} vote${e.v === 1 ? '' : 's'}${e.e ? ' · ' + esc(e.e) : ''}</small>
-        <small>${ic('scale')}${js.filter(j => e.js && e.js[j.id]).map(j => `${esc(j.n)} ${e.js[j.id]}`).join(' · ') || 'No board scores'}</small></div>
+    part(after, '[data-p=list]', rows.length ? rows.map(e => `<div class='lsli lsrank${place(e) === 1 ? ' lsfirst' : ''}'><span class='lsno'>${place(e) || '–'}</span><div class='grow'><b>${esc(e.n)}</b><small>${e.live ? '' : `“${esc(e.title)}”. `}${e.pl ? `${e.live ? 'Played live, ' : ''}${many(e.v, 'vote')}` : 'Didn’t play'}</small>
+        <small>${js.filter(j => e.js && e.js[j.id]).map(j => `${esc(j.n)} ${e.js[j.id]}`).join(', ') || 'No scores from the judges'}</small>${e.e ? `<small class='lslinks'>${mailTo(e.e)}</small>` : ''}</div>
         <span class='lsscore'>${scored(e) ? e.sc.toFixed(1) : '–'}</span>${e.u ? `<button type='button' class='btn sm' data-listen='${esc(e.id)}'>${previewId === e.id ? ic('stop') + 'Stop' : ic('play') + 'Listen'}</button>` : ''}</div>`).join('')
       : `<p class='muted'>No entries.</p>`);
     return;
   }
   const flips = data.flips || [], L = data.lesson || {};
-  part(after, '[data-p=list]', `<p class='small steel' style='margin:0 0 8px'>${flips.length} flip${flips.length === 1 ? '' : 's'} in${L.deadline ? ` · due by ${esc(new Date(L.deadline + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}${L.open ? '' : ' (closed)'}` : ''}</p>
-    ${flips.map(f => `<div class='lsli'><div class='grow'><b>${esc(f.title)}</b><small>${esc(f.n)}${f.e ? ' · ' + esc(f.e) : ''} · ${f.ok ? mmss(f.d) : f.err ? ic('alert') + 'upload failed' : 'processing'}</small></div>
+  part(after, '[data-p=list]', `<p class='small steel' style='margin:0 0 8px'>${many(flips.length, 'flip')} in${L.deadline ? `, due by ${esc(showTime(L.deadline + 'T18:00:00Z').day)}${L.open ? '' : ' (closed)'}` : ''}</p>
+    ${flips.map(f => `<div class='lsli'><div class='grow'><b>${esc(f.title)}</b><small>${esc(f.n)}, ${f.ok ? mmss(f.d) : f.err ? 'the upload failed' : 'getting ready'}</small>${f.e ? `<small>${mailTo(f.e)}</small>` : ''}</div>
       ${f.ok ? `<button type='button' class='btn sm' data-listen='${esc(f.id)}'>${previewId === f.id ? ic('stop') + 'Stop' : ic('play') + 'Listen'}</button>` : ''}<button type='button' class='btn sm ghost ic1' data-delflip='${esc(f.id)}' aria-label='Remove'>${ic('close')}</button></div>`).join('')}`);
 }
 
@@ -425,24 +448,34 @@ async function onClick(e) {
   const d = b.dataset;
   if (d.sub) { try { sessionStorage.setItem(SUBKEY(), d.sub) } catch { } paintSub(); return }
   if (d.mode) {
+    // closing a competition reaches real people, so it's asked, with how many
+    const inn = contest() ? (data.flips || []).length : 0, wait = contest() && su ? (su.wl || []).length : 0, open = contest() && su && su.su.on, off1 = d.mode === 'off';
+    if (contest() && d.mode === 'contest') return;
+    if (inn + wait || open) {
+      const who = [inn ? `${many(inn, 'DJ is', 'DJs are')} in` : '', wait ? `${many(wait, 'is', 'are')} waiting` : ''].filter(Boolean).join(' and ');
+      if (!(await ask(off1 ? 'Turn the competition off?' : `Make it a ${d.mode === 'night' ? 'flip night' : 'lesson'} instead?`, `${who ? who + '. ' : ''}Sign-ups close, the page leaves the site, and their links to send a mix stop working until you turn the competition back on. Nobody is told, and nothing is deleted.`, off1 ? 'Turn it off' : 'Change it', 'Leave it on'))) return;
+    }
     if (d.mode === 'night') { mode = 'night'; paintSet(); return }
     mode = null;
-    if (d.mode === 'off') return act({ a: 'setup', on: false, from: '' }, b);
-    if (d.mode === 'contest') return act({ a: 'setup', on: true, from: '', kind: 'contest', ...((data && data.lesson && data.lesson.title) ? {} : { title: 'Mix competition' }) }, b).then(r => r && toast('Competition on. Name it, add your judges and entries here, then run it from the Live tab.'));
-    return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session: clips off, the VR opens in the Control Room.'));
+    if (off1) return act({ a: 'setup', on: false, from: '' }, b);
+    if (d.mode === 'contest') return act({ a: 'setup', on: true, from: '', kind: 'contest', ...((data && data.lesson && data.lesson.title) ? {} : { title: 'Mix competition' }) }, b).then(r => r && toast('Competition on. Name it, then open sign-ups'));
+    return act({ a: 'setup', on: true, from: '', kind: 'lesson' }, b).then(r => r && toast('Lesson on. It plays like a recording session, with clips off'));
   }
   if (d.jshare) { const j = (data.judges || []).find(x => x.id === d.jshare); if (j) share(`Judge ${ctitle()}`, j.link); return }
-  if (d.x === 'sushare' && su) return share(`DJs: sign up for ${ctitle()}`, su.su.link);
+  if (d.x === 'sushare' && su) return share(`DJs: apply for ${ctitle()}`, su.su.link);
+  if (d.x === 'sutold') return suAct({ a: 'told' }, b);
   if (d.x === 'suqr' && su) return qr('signup', su.su.link, '');
   if (d.wadd) {
-    const w = ((su && su.wl) || []).find(x => x.id === d.wadd), u = su && su.su;
-    if (w && u && (w.how === 'live' ? u.taken.live >= u.live : u.taken.mix >= u.mix) && !confirm(`The ${w.how === 'live' ? 'live' : 'mix'} spots are full (${w.how === 'live' ? u.live : u.mix}). Add ${w.n} anyway?`)) return;
+    const w = ((su && su.wl) || []).find(x => x.id === d.wadd), u = su && su.su, live = w && w.how === 'live';
+    if (w && u && (live ? u.taken.live >= u.live : u.taken.mix >= u.mix) && !(await ask(`Add ${w.n} anyway?`, `The ${live ? 'live' : 'mix'} spots are full: ${live ? u.live : u.mix} of ${live ? u.live : u.mix}.`, `Add ${w.n}`))) return;
+    const r = await suAct({ a: 'add', wid: d.wadd }, b); if (!r || !r.added) return; load();
+    if (r.added.emailed) return toast(`${r.added.n} is in. Their link is on its way${w && w.e && !/•/.test(w.e) ? ' to ' + w.e : ' by email'}`);
+    toast(`${r.added.n} is in, but the email didn’t go. Send them this link yourself`, true); return qr(r.added.how === 'live' ? 'booth' : 'upload', r.added.link, r.added.n);
   }
-  if (d.wadd) return suAct({ a: 'add', wid: d.wadd }, b).then(r => { if (r && r.added) { load(); toast(`${r.added.n} is in${r.added.emailed ? ': their link is on its way by email' : ''}`); qr(r.added.how === 'live' ? 'booth' : 'upload', r.added.link, r.added.n) } });
   if (d.wdrop) {
-    const w = ((su && su.wl) || []).find(x => x.id === d.wdrop);
-    if (!confirm(w && w.ap ? `Decline ${w.n}? They get a short, kind email saying they're not on this one.` : `Take ${w ? w.n : 'this DJ'} off the waitlist?`)) return;
-    return suAct({ a: 'drop', wid: d.wdrop }, b).then(r => { if (r && r.declined) toast(`${r.declined.n} declined${r.declined.emailed ? ': they got a kind email' : ''}`) });
+    const w = ((su && su.wl) || []).find(x => x.id === d.wdrop); if (!w) return;
+    const pick = !w.ap || w.hp ? (await ask(`Take ${w.n} off the list?`, 'They aren’t told.', 'Take them off')) ? 'quiet' : '' : await choose(`Decline ${w.n}?`, 'The email is short and kind: thanks for applying, you’re not on the lineup for this one.', [['mail', 'Decline and email them', 'primary'], ['quiet', 'Decline without an email']]);
+    if (!pick) return; const r = await suAct({ a: 'drop', wid: d.wdrop, tell: pick === 'mail' }, b); if (r) toast(r.declined ? `${w.n} declined${r.declined.emailed ? ', and told by email' : pick === 'mail' ? ', but the email didn’t go' : ''}` : `${w.n} is off the list`); return;
   }
   if (d.jqr) { const j = (data.judges || []).find(x => x.id === d.jqr); if (j) qr('judge', j.link, j.n); return }
   if (d.eqr) {   // a live DJ: their booth (made now if it isn't yet); a mix: their own upload page
@@ -457,18 +490,18 @@ async function onClick(e) {
     catch (x) { toast(x.message, true) } finally { if (b.isConnected) busy(b, false) }
     return;
   }
-  if (d.deljudge) { if (!confirm('Remove this judge? Their link stops working and their scores stop counting.')) return; return act({ a: 'deljudge', jid: d.deljudge }, b) }
+  if (d.deljudge) { if (!(await ask('Remove this judge?', 'Their link stops working and their scores stop counting.', 'Remove them'))) return; return act({ a: 'deljudge', jid: d.deljudge }, b) }
   if (d.x === 'laterentry') {
     const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
     return act({ a: 'entry', name, title: f.title.value.trim(), later: true }, b).then(r => { if (r && r.added) { f.reset(); qr('upload', r.added.up, name) } });   // the QR sheet says what to do next
   }
   if (d.x === 'liveentry') {
     const f = b.closest('form'), name = f.name.value.trim(); if (!name) return toast('Add the DJ name.', true);
-    return act({ a: 'entry', name, title: f.title.value.trim(), live: true }, b).then(r => { if (r) { f.reset(); toast(`${name} is in, live on your stream when it's their turn.`) } });
+    return act({ a: 'entry', name, title: f.title.value.trim(), live: true }, b).then(r => { if (r) { f.reset(); toast(`${name} is in`) } });
   }
   if (d.x === 'night') { const f = set.querySelector('[data-p=from]').value; if (!f) return toast('Pick the lesson to play flips from.', true); mode = null; return act({ a: 'setup', on: true, from: f }, b).then(r => r && toast('Flip night is set. Find it in the Live tab.')) }
   if (d.stem) return act({ a: 'movestem', sid: d.stem, dir: +d.dir }, b);
-  if (d.delstem) { if (!confirm('Remove this stem?')) return; return act({ a: 'delstem', sid: d.delstem }, b) }
+  if (d.delstem) { if (!(await ask('Remove this stem?', '', 'Remove it'))) return; return act({ a: 'delstem', sid: d.delstem }, b) }
   if (d.mix) {
     const s = st(), m = { ...(s.m === 'stems' && s.mix ? s.mix : mix) }; m[d.mix] = m[d.mix] === 0 ? 1 : 0; mix = m;
     if (s.m === 'stems') return act({ a: 'mix', mix: m }); paintLive(); return;
@@ -476,15 +509,20 @@ async function onClick(e) {
   if (d.x === 'play') { const sk = live.querySelector('[data-p=seek]'); seekTo = +sk.value || 0; return act({ a: 'play', pos: seekTo, mix }, b) }
   if (d.x === 'pause') return act({ a: 'pause' }, b).then(() => { seekTo = st().pos || 0 });
   if (d.x === 'stop') return act({ a: 'stop' }, b).then(() => { seekTo = 0 });
-  if (d.x === 'clearhands') { if (!confirm('Put every hand down?')) return; return act({ a: 'clearhands' }, b) }
-  if (d.chair) return act({ a: 'chair', uk: d.chair }, b).then(r => r && toast("They're in the chair: their question is on screen and in chat."));
+  if (d.x === 'clearhands') { if (!(await ask('Put every hand down?', '', 'Put them down'))) return; return act({ a: 'clearhands' }, b) }
+  if (d.chair) return act({ a: 'chair', uk: d.chair }, b).then(r => r && toast('They’re in the chair. Their question is on screen'));
   if (d.done) return act({ a: 'done', uk: d.done }, b);
   if (d.step) return mark(d.step, b);
   if (d.flip) { const e = (data.flips || []).find(x => x.id === d.flip); return act({ a: 'play', flip: d.flip, cd: cdNow() }, b).then(r => { if (r && e && e.live && e.booth) { toast(cdNow() ? `The stage goes to ${e.n}'s booth in ${cdNow()} seconds` : `${e.n} is on`); load() } }) }
   if (d.cd !== undefined) { store.set('mtl:stage:cd', +d.cd); delete drawn['[data-p=cds]']; paintLive(); return }
+  if (d.upl) {   // a DJ who sends a mix gets the page to send it on
+    const x = (data.flips || []).find(y => y.id === d.upl); if (!x) return;
+    try { if (navigator.share) return await navigator.share({ title: `${ctitle()}: send your mix`, text: `Send your mix for ${ctitle()} here. This link is yours alone, so keep it to yourself.`, url: x.up }) } catch (er) { if (er && er.name === 'AbortError') return }
+    return copy(x.up, `Copied. Send it to ${x.n}`);
+  }
   if (d.booth) {
     const r = await act({ a: 'booth', fid: d.booth }, b);
-    if (r && r.booth) { try { if (navigator.share) { await navigator.share({ title: `${ctitle()}: your booth`, text: `Your booth for ${ctitle()} on Manifest Live. Open this on the phone you'll stream from. You wait in the green room until you're put on stage. Keep it private.`, url: r.booth.link }); return } } catch (er) { if (er && er.name === 'AbortError') return } navigator.clipboard && navigator.clipboard.writeText(r.booth.link).then(() => toast(`Booth link copied. Send it to ${r.booth.n}.`), () => prompt('Copy their booth link:', r.booth.link)) }
+    if (r && r.booth) { try { if (navigator.share) { await navigator.share({ title: `${ctitle()}: your booth`, text: `Your booth for ${ctitle()}. Open it on the phone or computer you’ll stream from. This link is yours alone, so keep it to yourself.`, url: r.booth.link }); return } } catch (er) { if (er && er.name === 'AbortError') return } copy(r.booth.link, `Copied. Send it to ${r.booth.n}`) }
     return;
   }
   if (d.reveal) return act({ a: 'reveal', fid: d.reveal }, b).then(r => r && toast(r.cam === 'on' ? 'Revealed: their booth is on stage for 20 seconds' : 'Revealed'));
@@ -492,15 +530,21 @@ async function onClick(e) {
   if (d.x === 'bstart') return act({ a: 'bstart' }, b).then(r => r && toast('Baton vote open for 45 seconds'));
   if (d.win) {
     const e = (data.flips || []).find(x => x.id === d.win);
-    if (!confirm(contest() ? `Crown ${e ? e.n : 'this entry'} the winner of ${ctitle()}? Everyone watching gets told.` : 'Make this flip the winner? Everyone watching gets told.')) return;
-    return act({ a: 'winner', fid: d.win }, b).then(r => r && toast('Winner announced '));
+    if (!(await ask(contest() ? `Crown ${e ? e.n : 'this DJ'}?` : 'Make this flip the winner?', `Everyone watching is told${contest() ? ` who won ${ctitle()}` : ''}.`, 'Announce it'))) return;
+    return act({ a: 'winner', fid: d.win }, b).then(r => r && toast('Winner announced'));
   }
-  if (d.delflip) { if (!confirm(contest() ? 'Remove this entry? Its votes and scores go with it.' : 'Remove this flip? It cannot be undone.')) return; return act({ a: 'delflip', fid: d.delflip }, b) }
+  if (d.delflip) {
+    const e = (data.flips || []).find(x => x.id === d.delflip); if (!e) return;
+    if (!contest()) return (await ask('Remove this flip?', 'It can’t be undone.', 'Remove it')) && act({ a: 'delflip', fid: d.delflip }, b);
+    const what = `${e.live ? 'Their booth closes' : 'Their mix is deleted'}, their link stops working, and any votes and scores go too.`, mailed = e.e && su && su.su.mail;
+    const pick = mailed ? await choose(`Take ${e.n} off the lineup?`, what, [['mail', 'Take them off and email them'], ['quiet', 'Take them off without an email']]) : (await ask(`Take ${e.n} off the lineup?`, `${what} There’s no address on file, so tell them yourself.`, 'Take them off')) ? 'quiet' : '';
+    if (!pick) return; const r = await act({ a: 'delflip', fid: d.delflip, tell: pick === 'mail' }, b); if (r) { toast(`${e.n} is off the lineup${r.removed && r.removed.emailed ? ', and told by email' : pick === 'mail' ? ', but the email didn’t go' : ''}`); loadSu() } return;
+  }
   if (d.listen) {
     if (preview) { preview.pause(); preview = null }
-    if (previewId === d.listen) { previewId = ''; return paintAfter() }
+    if (previewId === d.listen) { previewId = ''; paintSet(); return paintAfter() }
     const f = (data.flips || []).find(x => x.id === d.listen); if (!f || !f.u) return;
-    previewId = f.id; preview = new Audio(f.u); preview.play().catch(() => { }); preview.onended = () => { previewId = ''; preview = null; paintAfter() }; paintAfter();
+    previewId = f.id; preview = new Audio(f.u); preview.play().catch(() => { }); preview.onended = () => { previewId = ''; preview = null; paintAfter(); paintSet() }; paintAfter(); paintSet();
   }
 }
 async function mark(text, b) {
@@ -512,13 +556,13 @@ function onSubmit(e) {
   const f = e.target; if (!f.dataset.f) return; e.preventDefault();
   const b = f.querySelector('button');
   if (f.dataset.f === 'pack') return act({ a: 'setup', pack: f.pack.value.trim(), deadline: f.deadline.value }, b).then(r => r && toast('Saved'));
-  if (f.dataset.f === 'contest') return act({ a: 'setup', title: f.title.value.trim(), weight: +f.weight.value, deadline: f.deadline.value, pack: f.pack.value.trim(), fanEntry: f.fanEntry.checked, blind: f.blind.checked, baton: f.baton.value }, b).then(r => r && toast('Saved'));
+  if (f.dataset.f === 'contest') return act({ a: 'setup', title: f.title.value.trim(), weight: +f.weight.value, deadline: f.deadline.value, pack: f.pack.value.trim(), ...(f.fanEntry.disabled ? {} : { fanEntry: f.fanEntry.checked }), blind: f.blind.checked, baton: f.baton.value }, b).then(r => r && toast('Saved'));
   if (f.dataset.f === 'su') {
     const was = su && su.su.on;
-    return suAct({ a: 'set', on: f.on.checked, ok: f.ok.checked, live: +f.live.value || 0, mix: +f.mix.value || 0, note: f.note.value.trim() }, b)
-      .then(r => { if (r) { delete f.dataset.seen; paintSu(); toast(r.su.on ? (was ? 'Sign-ups saved' : 'Sign-ups are open. Send the link or show the QR code.') : 'Sign-ups are closed') } });
+    return suAct({ a: 'set', on: f.on.checked, ok: f.ok.checked, live: +f.live.value || 0, mix: +f.mix.value || 0, note: f.note.value.trim(), prize: f.prize.value.trim() }, b)
+      .then(r => { if (r) { delete f.dataset.seen; paintSu(); load(); toast(r.su.on ? (was ? 'Sign-ups saved' : 'Sign-ups are open. Send the link or show the QR code') : 'Sign-ups are closed') } });
   }
-  if (f.dataset.f === 'judge') { const n = f.name.value.trim(); if (!n) return; return act({ a: 'judge', name: n }, b).then(r => { if (r) { f.reset(); toast(`${n} is on the board. Tap Send link to give them their board room.`) } }) }
+  if (f.dataset.f === 'judge') { const n = f.name.value.trim(); if (!n) return; return act({ a: 'judge', name: n }, b).then(r => { if (r) { f.reset(); toast(`${n} is on the board. Send them their link next`) } }) }
   if (f.dataset.f === 'entry') return addEntry(f, b);
   if (f.dataset.f === 'step') { const t = f.step.value.trim(); if (!t) return; mark(t, b).then(() => { f.step.value = '' }) }
 }
@@ -543,7 +587,7 @@ function paint() {
   if (on && !night() && ma) {
     if (!after || after.dataset.kind !== kind) {
       if (after) after.remove(); after = document.createElement('section'); after.id = 'lsafter'; after.className = 'card'; after.dataset.kind = kind; delete drawn['[data-p=list]'];
-      after.innerHTML = kind === 'contest' ? `<h2 style='margin:0 0 6px'>${ic('trophy')}Results</h2><div data-p='list'></div><p class='fine'>The standings, with each judge's score. They update as votes and scores come in.</p>`
+      after.innerHTML = kind === 'contest' ? `<h2 style='margin:0 0 6px'>${ic('trophy')}Results</h2><div data-p='list'></div><p class='fine'>Each judge’s score, and the crowd’s votes. It all updates as they come in.</p>`
         : `<h2 style='margin:0 0 6px'>${ic('repeat')}Flips</h2><div data-p='list'></div><p class='fine'>To play them for a crowd: schedule a new stream, then in its Pre-show tab pick Flip night and this lesson.</p>`;
       wire(after);
     }
@@ -582,9 +626,9 @@ function listButton() {
   b.addEventListener('click', async () => {
     busy(b, true);
     try {
-      const r = await ADM({ a: 'save', show: { title: 'Production lesson', startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: true, published: false } });
+      const r = await ADM({ a: 'save', show: { title: 'Production lesson', slug: `Production lesson ${tomorrowAt8().slice(5, 10)}`, startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: true, published: false } });
       await LS({ a: 'setup', id: r.show.id, on: true });
-      toast('Lesson made. Set the date, price and flyer, tick Published, then add your stems in its control room (Pre-show).');
+      toast('Lesson made. Set its date, price and flyer, and turn on Show it on the site');
       location.hash = '#edit/' + r.show.id;
     } catch (e) { toast(e.message, true); busy(b, false) }
   });
@@ -594,9 +638,9 @@ function listButton() {
   c.addEventListener('click', async () => {
     busy(c, true);
     try {
-      const r = await ADM({ a: 'save', show: { title: 'Mix competition', startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: true, published: false } });
+      const r = await ADM({ a: 'save', show: { title: 'Mix competition', slug: `Mix competition ${tomorrowAt8().slice(5, 10)}`, startsLocal: tomorrowAt8(), gaPrice: '0', sourceType: 'mux', tips: true, waves: true, replay: true, published: false } });
       await LS({ a: 'setup', id: r.show.id, on: true, kind: 'contest', title: 'Mix competition' });
-      toast('Competition made. Set the date, price and flyer, tick Published, then add judges and entries in its control room (Pre-show).');
+      toast('Competition made. Set its date and flyer, and turn on Show it on the site');
       location.hash = '#edit/' + r.show.id;
     } catch (e) { toast(e.message, true); busy(c, false) }
   });

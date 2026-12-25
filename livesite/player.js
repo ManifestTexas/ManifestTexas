@@ -1,5 +1,6 @@
 // Turns any stream source into a player: Mux (built in), YouTube, Twitch, Kick, Vimeo, Facebook, or a raw HLS/MP4 link.
-// Every player gets the Manifest logo in the corner like a TV network bug, and can be sent to a TV: AirPlay from Safari, Chromecast from Chrome.
+// On this site the picture stays clear. A page that shows it somewhere else can ask for the Manifest logo in the corner, like a TV network's (bug: true).
+// It can be sent to a TV: AirPlay from Safari, Chromecast from Chrome.
 export function embedFor(url, host = (typeof location !== 'undefined' ? location.hostname : 'localhost')) {
   let u;
   try { u = new URL(url) } catch { return null }
@@ -48,21 +49,22 @@ function castLater() {
   try {
     const c = navigator.connection || {};
     if (!window.chrome || /iPhone|iPad|iPod/.test(navigator.userAgent) || c.saveData || c.type === 'cellular' || /2g|3g/.test(c.effectiveType || '')) return;
-    setTimeout(() => loadScript(CAST).catch(() => {}), 1500);
+    setTimeout(() => { if (!document.querySelector('script[src*="cast_sender"]')) loadScript(CAST).catch(() => {}) }, 1500);   // Mux Player asks for it too: a second copy only throws an error
   } catch { }
 }
 // Mux Player, pinned to one version so phones keep it cached instead of fetching it again
 const MUXP = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3.14.1/dist/mux-player.js';
+// get the player on the phone before it's needed (while someone waits for a show to start), but never on a weak or paid-by-the-megabyte signal
+export const warm = () => { if (!weak()) loadScript(MUXP).catch(() => { }) };
 const weak = () => { try { const c = navigator.connection || {}; return !!(c.saveData || /2g|3g/.test(c.effectiveType || '') || document.documentElement.classList.contains('lite')) } catch { return false } };
 
-// The Manifest Live bug: the logo sits in the bottom-right corner like a TV network's, with a LIVE or REPLAY tag
-// under it and a light sweep across the chrome every few seconds. It fades in when the stream starts.
+// The bug: the logo in the bottom-right corner, with a LIVE or REPLAY tag under it. It fades in when the stream starts. Only where a page asks for it.
 const LOGO = '/assets/manifest-gold-bug.png';
 const BUG_CSS = `.mtl-bug{position:absolute;right:max(3%,12px);bottom:max(10%,50px);z-index:4;width:clamp(78px,17%,230px);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;opacity:0;transform:scale(.92);animation:mtlIn .9s .4s cubic-bezier(.2,.8,.2,1) forwards}
 .mtl-bug .lg{position:relative;width:100%;aspect-ratio:400/164;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 .mtl-bug .lg img{width:100%;height:100%;display:block}
 .mtl-bug .sh{position:absolute;inset:0;-webkit-mask:url(${LOGO}) center/100% 100% no-repeat;mask:url(${LOGO}) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:mtlShine 10s 2s ease-in-out infinite}
-.mtl-bug .tg{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:#e62b4c;color:#fff;font:600 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mtl-bug .tg{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:#df2949;color:#fff;font:600 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 .mtl-bug .tg i{width:5px;height:5px;border-radius:50%;background:#fff;animation:mtlDot 1.6s ease-in-out infinite}
 .mtl-bug.replay .tg{background:rgba(12,12,14,.8);color:#f3efe7}
 .mtl-bug.replay .tg i{display:none}
@@ -87,7 +89,8 @@ function addBug(box, live) {
 }
 
 /* Put the right player into `box`. Returns a function that tears it down. */
-export async function mountPlayer(box, src, { title = '', poster = '', accent = '#d9b978' } = {}) {
+// sound: try to start with it on (someone just tapped their way in); where the browser says no, it starts muted
+export async function mountPlayer(box, src, { title = '', poster = '', accent = '#d9b978', bug = false, sound = false } = {}) {
   box.querySelectorAll('iframe,video,mux-player,.waitcard,.blocker,.mtl-bug').forEach(n => n.remove());
   if (src.kind === 'mux') {
     await loadScript(MUXP); castLater();
@@ -100,13 +103,16 @@ export async function mountPlayer(box, src, { title = '', poster = '', accent = 
     if (src.token) p.setAttribute('playback-token', src.token);
     if (src.thumb) p.setAttribute('thumbnail-token', src.thumb);
     if (src.story) p.setAttribute('storyboard-token', src.story);
-    p.setAttribute('autoplay', 'muted');
+    p.setAttribute('autoplay', sound ? 'any' : 'muted');
+    // the still before the film starts. A show that went live this second has none yet, and that must never open the night on a broken-picture mark: it goes in once it's here
+    p.setAttribute('poster', ''); const still = `https://image.mux.com/${src.playbackId}/thumbnail.webp${src.thumb ? '?token=' + encodeURIComponent(src.thumb) : ''}`, im = new Image();
+    im.onload = () => p.setAttribute('poster', still); im.src = still;
     p.setAttribute('accent-color', accent);
     p.setAttribute('metadata-video-title', title);
     p.setAttribute('playsinline', '');
     box.appendChild(p);
-    const bug = addBug(box, src.live);
-    return () => { p.remove(); bug.remove() };
+    const b = bug ? addBug(box, src.live) : null;
+    return () => { p.remove(); if (b) b.remove() };
   }
   if (src.kind === 'link') {
     const e = embedFor(src.url);
@@ -116,22 +122,22 @@ export async function mountPlayer(box, src, { title = '', poster = '', accent = 
       f.src = e.src; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.title = title || 'Live stream';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       box.appendChild(f);
-      const bug = addBug(box, src.live !== false);
-      return () => { f.remove(); bug.remove() };
+      const b = bug ? addBug(box, src.live !== false) : null;
+      return () => { f.remove(); if (b) b.remove() };
     }
     const v = document.createElement('video');
     v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true; if (poster) v.poster = poster;
     v.setAttribute('x-webkit-airplay', 'allow');  // AirPlay button in Safari's own controls
     box.appendChild(v);
-    const bug = addBug(box, src.live !== false);
+    const b = bug ? addBug(box, src.live !== false) : null, off = () => { v.remove(); if (b) b.remove() };
     if (e.type === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) {
       await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js');
       const hls = new window.Hls({ lowLatencyMode: true });
       hls.loadSource(e.src); hls.attachMedia(v);
-      return () => { hls.destroy(); v.remove(); bug.remove() };
+      return () => { hls.destroy(); off() };
     }
     v.src = e.src;
-    return () => { v.pause(); v.remove(); bug.remove() };
+    return () => { v.pause(); off() };
   }
   throw new Error(src.reason || 'The stream is not connected yet.');
 }

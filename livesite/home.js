@@ -1,99 +1,85 @@
-// The home page: what's live or next (with its DJ competition), every other stream, shows in person, replays, artists, and alerts.
-import { $, api, esc, when, toast, busy, every, billing, soon, priceOf } from './common.js';
-import { crowd } from './crowd.js';
+// The home page: the next show (or the one that's live) on the venue's big screen, then what's coming up, the rooms, channels, and alerts.
+import { $, api, esc, toast, busy, every, billing, soon, toCome, priceOf, store, net } from './common.js';
 import { ic } from './icons.js';
 import { fans, isFollowing } from './follow.js';
+import { day, clock, both } from './time.js';
+import { light, put } from './bigscreen.js';
 
-const lights = crowd($('#crowd'), { touch: $('#hero') });
-const watchUrl = s => '/watch/' + encodeURIComponent(s.slug);
-function card(s) {
-  const [name, sub] = billing(s);
-  const tags = [
-    s.status === 'live' ? '<span class="pill live">Live</span>' : '',
-    s.status === 'live' && s.watching ? `<span class="pill count">${ic('users')}${s.watching}</span>` : '',
-    s.status === 'ended' && s.replay ? '<span class="pill">Replay</span>' : '',
-    s.vip ? '<span class="pill vip">VIP</span>' : ''
-  ].join('');
-  return `<a class="showcard ${s.status === 'live' ? 'is-live' : ''}" href="${watchUrl(s)}">
-    <div class="art" ${s.poster ? `style="background-image:url('${esc(s.poster)}')"` : ''}>${s.poster ? '' : `<div class="ph">${esc(name)}</div>`}<div class="tags">${tags}</div></div>
-    <div class="meta"><h3>${esc(name)}</h3>${s.dj ? '<p class="djtag">Artist stream</p>' : ''}<p>${esc([sub, s.venue].filter(Boolean).join(' · '))}</p><p>${esc(when(s.startsAt))} · ${priceOf(s)}</p></div>
-  </a>`;
+const watchUrl = s => '/watch/' + encodeURIComponent(s.slug), have = s => !!store.get('mtl:pass:' + s.slug), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- the big screen ---------- */
+const spots = c => c.live.left + c.mix.left;
+function now(s, c) {
+  const live = s.status === 'live', [name, sub] = billing(s);
+  put(name);
+  $('#nWhen').innerHTML = live ? `<span class="pill live">Live now</span>` : `${esc(day(s.startsAt))}, ${esc(clock(s.startsAt))}`;
+  const where = [sub && !/\bpresents?\b/i.test(sub) ? sub : '', s.venue].filter(Boolean).join(', '), far = soon(s.startsAt), home = both(s.startsAt);
+  $('#nSub').textContent = live ? `${s.watching > 1 ? `${s.watching} people are in the room. ` : ''}Watch on your phone, or walk in.` : `${far}${where ? ', ' + where : ''}. ${home ? `That’s ${home}. ` : ''}${have(s) ? 'You have a ticket.' : s.free ? 'Free to watch, from anywhere.' : `Watch from anywhere, ${priceOf(s).replace('From ', 'from ')}.`}`;
+  $('#nAct').innerHTML = `<a class="btn primary" href="${watchUrl(s)}">${live ? 'Watch now' : have(s) ? 'Open the show' : s.free ? 'Get a free ticket' : 'Get a ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">Walk in</a>`;
+  $('#nDj').innerHTML = c ? `<a class="ndj" href="/compete/${encodeURIComponent(c.slug)}">${spots(c) ? `DJs, ${spots(c)} ${spots(c) === 1 ? 'spot is' : 'spots are'} open` : 'DJs, the lineup is full'}<b>${spots(c) ? 'Apply' : 'Join the waitlist'}</b></a>` : '';
 }
-
-/* ---------- the feature: what's live, or what's next ---------- */
-const TX = 'America/Chicago', parts = iso => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TX, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
-const spots = c => { const a = [c.live.left ? `${c.live.left} live` : '', c.mix.left ? `${c.mix.left} mix` : ''].filter(Boolean); return a.length ? `${a.join(' and ')} spot${c.live.left + c.mix.left === 1 ? '' : 's'} left` : 'Full: join the waitlist' };
-const compRow = (c, name) => `<a class="fdj" href="/compete/${encodeURIComponent(c.slug)}">${ic('headphones')}<span><b>${esc(name || c.title)}</b><small>${esc(name ? spots(c) : `${c.when} · ${spots(c)}`)}</small></span><em>${c.approve ? 'Apply' : 'Sign up'}</em></a>`;
-function feature(s, c) {
-  const live = s.status === 'live', d = parts(s.startsAt), [name, sub] = billing(s), time = d.minute === '00' ? d.hour : `${d.hour}:${d.minute}`;
-  return `<article class="feat">
-    <a class="fart${s.poster ? '' : ' none'}" href="${watchUrl(s)}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(name)} flyer">` : esc(name)}</a>
-    <div class="fhead">${live ? `<span class="pill live">Live</span>${s.watching ? ` <span class="pill count">${ic('users')}${s.watching}</span>` : ''}` : `<span class="kick">${soon(s.startsAt)}</span>`}
-      <h2><a href="${watchUrl(s)}">${esc(name)}</a></h2><p>${esc([sub, s.venue, s.city].filter(Boolean).join(' · '))}</p></div>
-    <div class="fgo"><dl class="fwhen"><div><dt>${esc(d.weekday)}, ${esc(d.month)}</dt><dd>${esc(d.day)}</dd></div><div><dt>Central time</dt><dd>${esc(time)} ${esc(d.dayPeriod)}</dd></div><div><dt>Ticket</dt><dd>${esc(priceOf(s).replace('From ', ''))}${s.ga && s.ga.nyp && !s.free ? '+' : ''}</dd></div></dl>
-      <div class="acts"><a class="btn ${live ? 'live' : 'primary'}" href="${watchUrl(s)}">${live ? 'Watch now' : s.free ? 'Get my free ticket' : 'Get my ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">${ic('vr')}VR</a></div>
-      ${c ? compRow(c, c.title === name ? 'DJs: enter the competition' : `DJs: enter ${c.title}`) : ''}</div>
-  </article>`;
+// the room comes alive once the page has settled: a short silent loop, only on a good connection, only while it's on screen
+function alive() {
+  const c = navigator.connection; if (calm || net.lite || (c && (c.saveData || /2g|3g/.test(c.effectiveType || '')))) return;
+  const wide = matchMedia('(min-aspect-ratio: 1/1)').matches, v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.preload = 'auto';
+  const hevc = v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') === 'probably';
+  v.src = `/media/room-club-${wide ? 'w1' : 'v1'}${hevc ? '-h' : ''}.mp4`; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); v.addEventListener('error', () => v.remove()); $('#room picture').after(v);
+  new IntersectionObserver(E => { E[0].isIntersecting ? v.play().catch(() => v.remove()) : v.pause() }).observe($('#hero'));
 }
+addEventListener('load', () => setTimeout(alive, 900));
 
-// shows, then competitions (a competition that's the featured show is offered right there instead of twice)
-let shows = [], comps = [], drawn = '';
+/* ---------- what's coming up: streams and shows in person, one list, soonest first ---------- */
+const card = x => `<a class="showcard ${x.live ? 'is-live' : ''}" href="${esc(x.href)}" ${x.out ? 'target="_blank" rel="noopener"' : 'data-art'}>
+    <div class="art" ${x.img ? `data-bg="${esc(x.img)}"` : ''}>${x.img ? '' : `<div class="ph">${esc(x.name)}</div>`}${x.live ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
+    <div class="meta"><h3>${esc(x.name)}</h3><p>${esc(x.when)}</p><p>${esc(x.where)}</p></div></a>`;
+const stream = s => ({ at: Date.parse(s.startsAt), live: s.status === 'live', href: watchUrl(s), img: s.poster, name: billing(s)[0], when: s.status === 'live' ? 'On right now' : `${day(s.startsAt)}, ${clock(s.startsAt)}`, where: have(s) ? 'You have a ticket' : `Online, ${priceOf(s).replace('Free', 'free').replace('From ', 'from ')}` });
+// flyers load as you get near them, down the page and along the row
+const near = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.style.backgroundImage = `url("${e.target.dataset.bg}")` }), { rootMargin: '350px 200px' }), hang = el => el.querySelectorAll('[data-bg]').forEach(a => near.observe(a));
+let shows = [], comps = [], inPerson = [], drawn = '';
 function draw() {
-  const live = shows.filter(s => s.status === 'live'), up = shows.filter(s => s.status === 'scheduled'), past = shows.filter(s => s.status === 'ended');
-  const first = live[0] || up[0], rest = [...live, ...up].filter(s => s !== first), mine = first && comps.find(c => c.slug === first.slug), others = comps.filter(c => c !== mine);
-  const key = JSON.stringify([shows, comps]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
-  $('#feat').innerHTML = first ? feature(first, mine) : '<div class="empty">No streams on the calendar yet. <a href="#follow">Get an alert</a> and you\'ll hear first.</div>';
-  $('#moreSec').hidden = !rest.length; $('#upShows').innerHTML = rest.map(card).join('');
-  $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => compRow(c)).join('');
-  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(card).join('');
-  const watching = live.reduce((a, s) => a + (s.watching || 0), 0);
-  $('#liveCount').innerHTML = live.length ? `<span class="pill live">Live</span> ${watching ? `${watching} here now` : 'Right now'}` : 'Live, everywhere';
-  lights.set(watching);
+  const live = shows.filter(s => s.status === 'live'), up = shows.filter(toCome), past = shows.filter(s => s.status === 'ended' && s.replay), first = live[0] || up[0], mine = first && comps.find(c => c.slug === first.slug), others = comps.filter(c => c !== mine);
+  const key = JSON.stringify([shows, comps, inPerson.length, shows.filter(have).length]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
+  if (first) now(first, mine); else light('Manifest');
+  const L = [...live, ...up].map(stream).concat(inPerson).sort((a, b) => !!b.live - !!a.live || a.at - b.at);
+  $('#upShows').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">Nothing on the calendar yet. <a href="#follow">Get alerts</a> and you’ll hear first.</div>';
+  $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => `<a href="/compete/${encodeURIComponent(c.slug)}"><b>${esc(c.title)}</b><span>${esc(`${day(c.startsAt)}, ${clock(c.startsAt)}. ${c.open ? `Apply by ${day(c.deadline + "T12:00:00")}` : "Sign-up is closed"}`)}</span></a>`).join('');
+  $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); hang($('#upShows')); hang($('#pastShows'));
 }
-async function load() {
-  try { shows = (await api('/api/public?a=shows')).shows || []; draw() }
-  catch (e) { if (!drawn) $('#feat').innerHTML = `<div class="empty">${esc(e.message)}</div>` }
-}
-async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (shows.length || drawn) draw() } catch { } }
+async function load() { try { shows = (await api('/api/public?a=shows')).shows || []; store.set('mtl:shows', shows.slice(0, 6)); draw() } catch (e) { if (!drawn) { light('Manifest'); $('#upShows').innerHTML = `<div class="empty">${esc(e.message)}</div>` } } }
+async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (drawn) draw() } catch { } }
 
+/* ---------- the rooms: the venue's own names and pictures ---------- */
+const ROOMS = [['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['neon', 'Starlight Carnival', 'Ferris wheel and a drone show'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],
+  ['temple', 'The Lost Temple', 'Lanterns, stone and fire'], ['sun', 'Golden Hour', 'Sunset arches and gold streamers'], ['bass', 'The Bass Pit', 'Red lasers, heavy drops'], ['vinyl', 'The Vinyl Room', 'Dig through the crates'], ['studio', 'The Studio', 'Sit in on a session'], ['under', 'The Underground', 'Velvet booths, low light']];
+$('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
+
+/* ---------- channels, alerts, and shows in person ---------- */
 $('#followForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.target, btn = f.querySelector('button');
-  busy(btn, true);
-  try { await api('/api/public', { a: 'follow', email: f.email.value, name: f.name.value }); f.reset(); toast("You're on the list. See you at the next show!") }
-  catch (err) { toast(err.message, true) }
+  e.preventDefault(); const f = e.target, btn = f.querySelector('button'); busy(btn, true);
+  try { await api('/api/public', { a: 'follow', email: f.email.value, name: f.name.value }); f.reset(); toast('You’re on the list. We’ll tell you when we go live.') } catch (err) { toast(err.message, true) }
   busy(btn, false);
 });
-
-// channels: live now first, then the ones you follow, then the most followed. The rest are on /channels
+// live now first, then the ones you follow, then the most followed. The rest are on /channels
 async function loadDjs() {
   try {
     const { channels = [] } = await api('/api/channels?a=list'), L = channels.slice().sort((a, b) => !!b.live - !!a.live || isFollowing(b.handle) - isFollowing(a.handle)).slice(0, 12);
-    $('#djSec').hidden = !channels.length; $('#djAll').textContent = channels.length > 1 ? `See all ${channels.length}` : 'See channels';
-    $('#djList').innerHTML = L.map(c => `<a class="djchip" href="/artist/${encodeURIComponent(c.handle)}">
-      <div class="avatar ${c.live ? 'live' : ''}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="" loading="lazy" decoding="async">` : esc((c.name || '?')[0])}</div>
-      <b>${esc(c.name)}</b>${c.level > 2 ? '<span class="lvtag">Headliner</span>' : ''}${c.live ? '<span class="pill live">Live</span>' : `<span class="muted small">${c.followers ? fans(c.followers) : esc(c.city || c.genres || c.kind || '')}</span>`}</a>`).join('');
+    $('#djSec').hidden = !channels.length;
+    $('#djList').innerHTML = L.map(c => `<a class="djchip" href="/artist/${encodeURIComponent(c.handle)}"><div class="avatar ${c.live ? 'live' : ''}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="" loading="lazy" decoding="async">` : esc((c.name || '?')[0])}</div><b>${esc(c.name)}</b><span class="muted">${c.live ? 'Live now' : c.followers >= 25 ? fans(c.followers) : esc(c.city || c.genres || c.kind || '')}</span></a>`).join('');
   } catch { }
 }
-
-// Manifest shows in person, from manifesttexas.com: the calendar here is never empty, and the room and the stream sell together
+// from manifesttexas.com: the room and the stream sell together
 async function loadTexas() {
   try {
     const r = await fetch('https://manifesttexas.com/public-snapshot.json', { cache: 'no-cache' }); if (!r.ok) return;
-    const j = await r.json(), d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const V = Object.fromEntries((j.venues || []).map(v => [v.id, v]));
-    const up = (j.events || []).filter(e => e.date >= today && ['announced', 'on-sale', 'sold-out'].includes(e.status) && e.venue !== 'mtlive').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
-    if (!up.length) return;
-    const day = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    const abs = u => /^https:\/\//.test(u || '') ? u : u ? 'https://manifesttexas.com' + u : '';
-    $('#txShows').innerHTML = up.map(e => { const v = V[e.venue] || {}, href = /^https:\/\//.test(e.extUrl || '') ? e.extUrl : `https://manifesttexas.com/#show-${encodeURIComponent(e.id)}`, img = abs(e.thumb || e.flyer);
-      return `<a class="showcard" href="${esc(href)}" target="_blank" rel="noopener">
-      <div class="art" ${img ? `style="background-image:url('${esc(img)}')"` : ''}>${img ? '' : `<div class="ph">${esc(e.artist)}</div>`}<div class="tags"><span class="pill">In person</span>${e.status === 'sold-out' ? '<span class="pill">Sold out</span>' : ''}</div></div>
-      <div class="meta"><h3>${esc(e.artist)}</h3><p>${esc([v.name, v.city && !(v.name || '').includes(v.city) ? v.city : ''].filter(Boolean).join(', '))}</p><p>${esc(day(e.date))} · ${esc(e.ext ? 'Tickets on ' + e.ext : e.rsvp ? 'RSVP free' : 'Details')}</p></div></a>` }).join('');
-    $('#txSec').hidden = false;
+    const j = await r.json(), d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, V = Object.fromEntries((j.venues || []).map(v => [v.id, v])), abs = u => /^https:\/\//.test(u || '') ? u : u ? 'https://manifesttexas.com' + u : '';
+    inPerson = (j.events || []).filter(e => e.date >= today && ['announced', 'on-sale', 'sold-out'].includes(e.status) && e.venue !== 'mtlive').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8).map(e => { const v = V[e.venue] || {};
+      return { at: Date.parse(e.date + 'T20:00:00-06:00'), out: 1, href: /^https:\/\//.test(e.extUrl || '') ? e.extUrl : `https://manifesttexas.com/#show-${encodeURIComponent(e.id)}`, img: abs(e.thumb || e.flyer), name: e.artist, when: new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), where: e.status === 'sold-out' ? 'Sold out' : `In person, ${[v.name, v.city && !(v.name || '').includes(v.city) ? v.city : ''].filter(Boolean).join(', ')}` } });
+    if (drawn) draw();
   } catch { }
 }
-
+{ const old = store.get('mtl:shows'); if (old && old.length) { shows = old.filter(s => s.status === 'live' || Date.parse(s.startsAt) > Date.now()); if (shows.length) draw() } }   // last time's list, until today's arrives
+addEventListener('scroll', () => document.documentElement.classList.toggle('stuck', scrollY > innerHeight * .24), { passive: true });
+addEventListener('pageshow', e => { if (e.persisted && drawn) draw() });   // came back to this page as it was left, maybe with a new ticket
 load(); loadComps(); loadDjs(); loadTexas();
 every(60000, () => { loadDjs(); return loadComps() });
 every(30000, load);

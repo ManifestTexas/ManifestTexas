@@ -1,16 +1,15 @@
-// The stage on the watch page. When the host puts someone on stage (a DJ in their booth, a green room guest, a crowd cam),
-// every fan's player switches to them, and back to the main stream after. During the host's countdown the next stream loads
-// out of sight, so the switch itself is instant: it fades in over half a second and the sound follows (if the fan had it on).
-// The switch lands when the stream fans see reaches the moment the countdown ended (live video runs a few seconds behind),
-// so the last seconds of one set and the first of the next both make it. A bar under the player says who's up next and who's on.
+// The stage, in the room. When the host puts someone on stage (a DJ in their booth, a green room guest, a crowd cam), every fan's player switches to them, and
+// back to the main stream after. During the host's countdown the next stream loads out of sight, so the switch itself is instant: it fades in over half a second
+// and the sound follows (if the fan had it on). The switch lands when the stream fans see reaches the moment the countdown ended (live video runs a few seconds
+// behind), so the last seconds of one set and the first of the next both make it. A row under the player says who's up next and who's on.
 // The judges' panel (kind "panel"): a grid of up to four judges, each their own WebRTC player, sound only to start on a weak signal.
-// watch.js passes on the stage from its chat poll (api/live.js) as a 'mtl:stage' event. Sits beside watch.js like cams.js.
+// showroom.js passes on the stage from its chat poll (api/live.js) as a 'mtl:stage' event, and asks guestSound() whether a guest is waiting for a tap for sound.
 import { $, esc, net } from './common.js';
 import { ic } from './icons.js';
 import { mount, mountWhep } from './whep.js';
 
 const FADE = 450, DEF_LAT = { whep: 0.6, mux: 6 };
-const S = { stg: null, off: 0, status: '', live: null, next: null, mainOff: false, sound: null, bar: null, layer: null, chip: null, gone: false };
+const S = { stg: null, off: 0, status: '', live: null, next: null, mainOff: false, sound: null, bar: null, layer: null };
 const srv = () => Date.now() + S.off;
 const keyOf = src => src ? (src.kind === 'panel' ? 'panel:' + (src.tiles || []).map(t => t.url).join('|') : src.kind === 'whep' ? src.url : src.playbackId) : 'main';
 const css = document.createElement('style');
@@ -20,28 +19,17 @@ css.textContent = `
 .stg-slot { position: absolute; inset: 0; opacity: 0; transition: opacity ${FADE}ms ease; background: #000; }
 .stg-slot.on { opacity: 1; }
 .stg-slot > video, .stg-slot > mux-player { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; --media-object-fit: contain; }
-.stg-slot .mtl-bug { display: none; }
-.stg-slot .stg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--steel, #a7adb5); font: 700 15px/1.3 var(--body, system-ui); text-align: center; padding: 20px; }
-.stg-chip { position: absolute; left: 10px; top: 10px; z-index: 5; display: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: rgba(8,9,11,.82); color: #fff; font: 600 13px/1 var(--body, system-ui); box-shadow: 0 2px 10px rgba(0,0,0,.5); cursor: pointer; }
-.stg-chip.on { display: inline-flex; }
-#stgbar { display: none; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; border-bottom: 1px solid var(--line, #24272c); background: linear-gradient(90deg, rgba(230,43,76,.14), rgba(230,43,76,.02)); font-size: 14px; }
-#stgbar.on { display: flex; }
-#stgbar.next { background: linear-gradient(90deg, rgba(217,185,120,.16), rgba(217,185,120,.02)); }
-#stgbar small { flex: none; font: 600 11px/1 var(--body, system-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--steel, #a7adb5); }
-#stgbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/1.1 var(--display, system-ui); text-transform: uppercase; letter-spacing: .02em; }
-#stgbar .cd { flex: none; min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(217,185,120,.2); color: var(--gold); font: 400 17px/1 var(--display, system-ui); font-variant-numeric: tabular-nums; }
-#stgbar .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); }
+.stg-slot .stg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--steel, #a7adb5); font: 400 15px/1.3 var(--body, system-ui); text-align: center; padding: 20px; }
 .stg-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3px; padding: 3px; }
 .stg-panel.p1 > .stg-pt { grid-column: 1 / 5; grid-row: 1 / 3; }
 .stg-panel.p2 > .stg-pt { grid-column: span 2; grid-row: 1 / 3; }
 .stg-panel.p3 > .stg-pt, .stg-panel.p4 > .stg-pt { grid-column: span 2; }
 .stg-panel.p3 > .stg-pt:nth-child(3) { grid-column: 2 / 4; }
-.stg-pt { position: relative; overflow: hidden; border-radius: 6px; background: #0b0c0f; min-height: 0; }
+.stg-pt { position: relative; overflow: hidden; background: #0b0c0f; min-height: 0; }
 .stg-pt > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.stg-pt .stg-pn { position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 2px; background: rgba(8,9,11,.78); color: #fff; font: 600 12px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stg-pt .stg-pw { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--steel, #a7adb5); font: 700 13px/1.3 var(--body, system-ui); }
-.stg-pt.snd .stg-pw { color: #fff; font: 400 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); text-transform: uppercase; }
-.stg-plite { position: absolute; right: 10px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: rgba(8,9,11,.82); color: #fff; font: 600 12.5px/1 var(--body, system-ui); }`;
+.stg-pt .stg-pn { position: absolute; left: 0; bottom: 0; z-index: 2; max-width: 100%; padding: 5px 10px; background: rgba(0,0,0,.72); color: #fff; font: 550 12.5px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stg-pt .stg-pw { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--steel, #a7adb5); font: 400 14px/1.3 var(--body, system-ui); }
+.stg-pt.snd .stg-pw { color: #fff; font: 400 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); }`;
 document.head.appendChild(css);
 
 /* ---------- the main player (mounted by watch.js) ---------- */
@@ -77,9 +65,7 @@ function layer() {
   if (!S.layer || !S.layer.isConnected) {
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
     S.layer = document.createElement('div'); S.layer.className = 'stg-layer';
-    S.chip = document.createElement('button'); S.chip.type = 'button'; S.chip.className = 'stg-chip'; S.chip.innerHTML = ic('sound') + 'Tap for sound';
-    S.chip.addEventListener('click', () => { const p = S.live && S.live.el; if (p) { try { p.muted = false; const q = p.play(); if (q && q.catch) q.catch(() => { }) } catch { } } S.sound = true; paintChip() });
-    S.layer.appendChild(S.chip); b.appendChild(S.layer);
+    b.appendChild(S.layer);
     if (S.live && S.live.box) S.layer.appendChild(S.live.box);   // watch.js redrew the player: put the guest back
     if (S.next && S.next.box) S.layer.appendChild(S.next.box);
   }
@@ -141,35 +127,30 @@ function loadPanel(src, id, name, video) {
     go(); o.parts.push(p);
   };
   for (const t of tiles) part(t);
-  if (o.lite) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'stg-plite'; b.textContent = 'Sound only · Show video';
-    b.addEventListener('click', () => {   // swap in the same panel with video, keeping the sound as it was
-      const n = loadPanel(src, id, name, true); if (!n) return;
-      n.mute = o.mute;
-      if (S.live === o) { S.live = n; n.box.classList.add('on') } else if (S.next === o) S.next = n;
-      drop(o); paintChip();
-    });
-    box.appendChild(b);
-  }
+  o.more = () => {   // the row under the picture asks: swap in the same panel with video, keeping the sound as it was
+    const n = loadPanel(src, id, name, true); if (!n) return; n.mute = o.mute;
+    if (S.live === o) { S.live = n; n.box.classList.add('on') } else if (S.next === o) S.next = n;
+    drop(o);
+  };
   o.tear = () => { for (const p of o.parts) { try { if (p.tear) p.tear() } catch { } } };
   L.appendChild(box);
   return o;
 }
 function drop(o) { if (!o) return; o.dead = true; if (o.tear) { try { o.tear() } catch { } } o.box.remove() }
-function paintChip() {
-  if (!S.chip) return;
-  const el = S.live && S.live.el;
-  S.chip.classList.toggle('on', !!(S.live && S.live.id !== 'main' && el && el.muted && S.sound !== false));
+// for the "Sound is off" row under the picture: null while the main stream is on, else whether the guest is muted and how to turn them on
+export function guestSound() {
+  const el = S.live && S.live.id !== 'main' && S.live.el; if (!el) return null;
+  return { off: !!el.muted, on() { try { el.muted = false; const q = el.play(); if (q && q.catch) q.catch(() => { }) } catch { } S.sound = true } };
 }
 
 /* ---------- the switch ---------- */
-// what was playing has sound? then what comes next gets it too (the browser may still want a tap: the chip asks for it)
+// what was playing has sound? then what comes next gets it too (the browser may still want a tap: the row under the picture asks for it)
 function giveSound(toEl, fromEl) {
   const want = S.sound === true || soundOn(fromEl);
   if (fromEl) { try { fromEl.muted = true } catch { } }
   if (!want || !toEl) return;
   S.sound = true;
-  try { toEl.muted = false; const p = toEl.play(); if (p && p.catch) p.catch(() => { try { toEl.muted = true; const q = toEl.play(); if (q && q.catch) q.catch(() => { }) } catch { } paintChip() }) } catch { }
+  try { toEl.muted = false; const p = toEl.play(); if (p && p.catch) p.catch(() => { try { toEl.muted = true; const q = toEl.play(); if (q && q.catch) q.catch(() => { }) } catch { } }) } catch { }
 }
 function showGuest(o) {   // a guest takes the stage
   const prev = S.live, fromEl = prev ? prev.el : mainMedia();
@@ -177,14 +158,14 @@ function showGuest(o) {   // a guest takes the stage
   const L = layer(); if (!L) return;
   o.box.classList.add('on'); L.classList.add('on');
   giveSound(o.el, fromEl);
-  setTimeout(() => { if (prev && prev !== S.live) drop(prev); if (S.live === o) mainRest(true); paintChip() }, FADE + 60);
+  setTimeout(() => { if (prev && prev !== S.live) drop(prev); if (S.live === o) mainRest(true) }, FADE + 60);
 }
 function showMain() {   // back to the main stream
   const prev = S.live; S.live = null; S.next = null;
   mainRest(false);
   giveSound(mainMedia(), prev && prev.el);
   if (S.layer) S.layer.classList.remove('on');
-  setTimeout(() => { if (prev && prev !== S.live) drop(prev); paintChip() }, FADE + 60);
+  setTimeout(() => { if (prev && prev !== S.live) drop(prev) }, FADE + 60);
 }
 
 /* ---------- every 200 ms: what should be on, what to load ---------- */
@@ -218,21 +199,17 @@ function tick() {
   paintBar();
 }
 
-/* ---------- the bar under the player ---------- */
+/* ---------- the row under the player ---------- */
 function paintBar() {
-  const p = mainBox(); if (!p) return;
-  if (!S.bar || !S.bar.isConnected) { S.bar = document.createElement('div'); S.bar.id = 'stgbar'; S.bar.setAttribute('role', 'status'); p.after(S.bar) }
-  const st = S.stg, t = srv();
-  let html = '', cls = '';
+  const at = $('#stageAt'); if (!at) return;
+  if (!S.bar || !S.bar.isConnected) { S.bar = document.createElement('div'); S.bar.id = 'stgbar'; S.bar.setAttribute('role', 'status'); S.bar.addEventListener('click', e => { if (e.target.closest('button') && S.live && S.live.more) S.live.more() }); at.append(S.bar) }
+  const st = S.stg, t = srv(); let html = '', cls = '';
   if (st && S.status !== 'ended' && !blocked()) {
     const n = st.next;
-    if (n && n.at > t - 1500) {
-      const s = Math.max(0, Math.ceil((n.at - t) / 1000));
-      html = `<small>Up next</small><b>${esc(n.id === 'main' ? 'Back to the main stage' : n.name || 'Guest')}</b><span class='cd'>${s}</span>`; cls = 'on next';
-    } else if (S.live && S.live.id !== 'main') { html = `<span class='dot'></span><small>On stage</small><b>${esc(S.live.name || st.name || 'Guest')}</b>`; cls = 'on' }
+    if (n && n.at > t - 1500) { html = `<small>Next</small><b>${esc(n.id === 'main' ? 'Back to the main stage' : n.name || 'A guest')}</b><span class="cd">${Math.max(0, Math.ceil((n.at - t) / 1000))}</span>`; cls = 'on' }
+    else if (S.live && S.live.id !== 'main') { html = `<small>On stage</small><b>${esc(S.live.name || st.name || 'A guest')}</b>${S.live.lite ? '<button type="button">Show the video</button>' : ''}`; cls = 'on' }
   }
-  if (S.bar.dataset.h !== html) { S.bar.dataset.h = html; S.bar.innerHTML = html }
-  S.bar.className = cls;
+  if (S.bar.dataset.h !== html) { S.bar.dataset.h = html; S.bar.innerHTML = html } S.bar.className = cls;
 }
 
 window.addEventListener('mtl:stage', e => {

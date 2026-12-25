@@ -3,25 +3,32 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
 <title>Venue payouts · Manifest Live</title>
 <meta name='robots' content='noindex'>
-<meta name='description' content='Your share of Manifest Live virtual ticket sales, and instant cash-outs.'>
-<meta name='theme-color' content='#060607'>
+<meta name='description' content='Your share of the tickets Manifest sells for shows at your place, and instant cash-outs.'>
+<meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<link rel='stylesheet' href='/assets/desk.css'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/cashout.js'>
 <link rel='modulepreload' href='/assets/common.js'>
 </head>
-<body>
-<header class='top'>
-  <a class='brand' href='/venue'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Venue payouts</b></a>
-  <div class='grow'></div>
-  <a class='btn sm ghost' href='/'>Shows</a>
-</header>
+<body class='stu'>
+<!--shell at=partner-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
 <main id='app' class='adm'><div class='empty ld'>Loading…</div></main>
 <script type='module' src='/assets/venue.js?v=6a57e1bdcf'></script>
+<!--dock-->
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 </body>
 </html>

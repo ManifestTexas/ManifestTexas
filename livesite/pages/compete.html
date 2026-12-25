@@ -3,97 +3,78 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'>
+<script>(p=>{const l=document.createElement('link');l.rel='canonical';l.href='https://manifesttexaslive.com'+p.replace(/\/+$/,'');document.head.append(l)})(location.pathname)</script>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Live'>
+<meta name='twitter:card' content='summary_large_image'><!--/head-->
 <title>DJ competitions · Manifest Live</title>
-<meta name='description' content='Apply for a spot in a Manifest DJ competition. Play live from your own booth or send a mix. The crowd votes from the show and the VR venue, and industry judges score every set.'>
-<meta name='theme-color' content='#060607'>
+<meta name='description' content='Apply for a spot in a Manifest DJ competition. Play live from your own booth or send a mix. A board of judges scores every set, and the crowd votes.'>
+<meta name='theme-color' content='#000000'>
 <meta property='og:title' content='DJ competitions · Manifest Live'>
-<meta property='og:description' content='Apply for a spot. Play live from your own booth or send a mix. The crowd votes and industry judges score every set.'>
-<meta property='og:image' content='https://manifesttexas.com/assets/img/share/compete-v3.jpg'>
+<meta property='og:description' content='Apply for a spot. Play live from your own booth or send a mix. A board of judges scores every set, and the crowd votes.'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/compete-v4.jpg'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/icons.js'>
+<link rel='modulepreload' href='/assets/time.js'>
+<link rel='modulepreload' href='/assets/bigscreen.js'>
 <style>
-.rhead { display: flex; justify-content: center; align-items: center; gap: 11px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
-.rhead img { height: 30px; width: auto; }
-.rhead b { padding-left: 11px; border-left: 1px solid var(--line2); font: 600 11px/1.5 var(--body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
-.rhead a { display: flex; align-items: center; min-height: 44px; }
-.cp { max-width: 640px; margin: 0 auto; padding: 0 16px 60px; }
-.cp > .key { margin-top: 16px; }
-/* the top: the flyer, what it is, when, and the button that takes you to the form */
-.cphero { padding: 26px 0 8px; text-align: center; }
-.cphero h1 { margin: 12px 0 10px; font-size: clamp(38px, 11.4vw, 62px); overflow-wrap: anywhere; }
-.cphero .sub { max-width: 480px; margin: 0 auto; color: var(--steel); font-size: 15.5px; overflow-wrap: anywhere; }
-.cpflyer { display: block; width: auto; max-width: 100%; max-height: 440px; margin: 24px auto 0; border: 1px solid var(--line2); border-radius: var(--r); object-fit: contain; background: var(--panel); }
-.cpspots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 22px 0 18px; border: solid var(--line); border-width: 1px 0; }
-.cpspot { padding: 14px 6px 13px; border-left: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
-.cpspot:first-child { border-left: 0; }
-.cpspot > .i { display: block; width: 24px; height: 24px; margin: 0 auto 8px; color: var(--gold); stroke-width: 1.3; }
-.cpspot b { display: block; margin-bottom: 4px; color: var(--gold2); font: 400 30px/1 var(--display); white-space: nowrap; }
-.cpspot.full b { color: var(--muted); }
-.cpsec { padding: 30px 0 0; }
-.cpsec > h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 25px; }
-.cpsec > h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.cpnote { margin: 0; white-space: pre-line; font-size: 16px; line-height: 1.6; }
-.cpcard { margin: 30px 0 0; padding: 26px 18px 20px; border: 1px solid var(--line2); border-top-color: var(--gold3); border-radius: var(--r); background: radial-gradient(420px 220px at 50% 0, rgba(217,185,120,.08), transparent 75%), var(--panel); scroll-margin-top: 14px; }
-.cpcard h2 { margin: 0 0 6px; font-size: 29px; text-align: center; }
-.cpcard > p { margin: 0 0 20px; color: var(--steel); text-align: center; }
-.cpsteps { margin: 0; padding: 0; list-style: none; counter-reset: st; }
-.cpsteps li { counter-increment: st; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 15px; }
-.cpsteps li:first-child { padding-top: 2px; }
-.cpsteps li:last-child { border-bottom: 0; }
-.cpsteps li::before { content: counter(st, upper-roman); font: 400 25px/1 var(--display); color: var(--gold); text-align: center; }
-.cpsteps b { color: var(--chrome); font-weight: 600; }
-.cphow { display: grid; gap: 10px; margin: 2px 0 4px; }
-.cpopt { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 13px; align-items: center; min-height: 64px; padding: 15px 14px; border: 1px solid var(--line2); border-radius: var(--r); background: #0a0a0b; cursor: pointer; transition: border-color .18s, background .18s; }
-.cpopt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.cpopt > .i { width: 26px; height: 26px; margin: 0; color: var(--muted); stroke-width: 1.3; transition: color .18s; }
-.cpopt:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: var(--wash); }
-.cpopt:has(input:checked) > .i { color: var(--gold); }
-.cpopt:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
-.cpopt .tx b { display: block; font-size: 16px; font-weight: 600; }
-.cpopt .tx small { display: block; margin-top: 2px; color: var(--steel); font-size: 13.5px; line-height: 1.45; }
-.cpopt .left { font-size: 13px; line-height: 1.3; color: var(--gold2); text-align: right; }
-.cpopt .left.full { color: var(--muted); }
-.cphp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.cpdone { text-align: center; }
-.cpdone .ic { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 16px; color: var(--gold2); }
-.cpdone .ic::before { content: ''; position: absolute; inset: 0; background: var(--foil); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
-.cpdone .ic .i { width: 32px; height: 32px; margin: 0; stroke-width: 1.6; }
-.cpdone > p { margin: 8px auto 12px; max-width: 460px; }
-.cpbtns { display: grid; gap: 10px; margin: 16px 0 8px; }
-.cpgets { display: grid; }
-.cpgets div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 1px 14px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--steel); font-size: 14.5px; }
-.cpgets div:first-child { padding-top: 2px; }
-.cpgets div:last-child { border-bottom: 0; }
-.cpgets .i { grid-row: 1 / span 2; width: 27px; height: 27px; margin: 1px auto 0; color: var(--gold); stroke-width: 1.3; }
-.cpgets b { color: var(--chrome); font-size: 15.5px; font-weight: 600; }
-.cplist { display: grid; gap: 14px; margin: 26px 0 0; }
-.cpitem { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 14px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); }
-.cpitem img, .cpitem .ph { width: 112px; height: auto; max-height: 200px; border: 1px solid var(--line); border-radius: var(--r-sm); object-fit: contain; background: #09090a; }
-.cpitem .ph { display: grid; place-items: center; height: 140px; color: var(--gold); }
-.cpitem .ph .i { width: 38px; height: 38px; margin: 0; stroke-width: 1.1; }
-.cpitem .kick { font-size: 10.5px; }
-.cpitem h3 { margin: 8px 0 6px; font-size: 25px; overflow-wrap: anywhere; }
-.cpitem .when { margin: 0; color: var(--steel); font-size: 14px; overflow-wrap: anywhere; }
-.cpitem > div { align-self: center; }
-.cpitem > .cpspots, .cpitem > .row { grid-column: 1 / -1; }
-.cpitem > .cpspots { margin: 14px 0; }
-.cpitem .cpspot > .i { display: none; }
-.cpitem .row { flex-wrap: nowrap; }
-.cpitem .row .btn { flex: 1; }
-.cpfoot { margin: 34px 0 0; text-align: center; }
-.cpfoot a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 10px; color: var(--steel); font-size: 14px; }
-.cperr { padding: 64px 8px; text-align: center; }
-.cperr p { color: var(--steel); }
+#dTitle.off { opacity: 0; }   /* from the very first paint: the shared sheet comes a moment later and would fade it out in front of you */
+/* the page under it */
+#body > .sx:first-child { padding-top: 24px; }
+.cpprize { max-width: 620px; margin: -4px 0 22px; font: 400 27px/1.22 var(--display); text-wrap: balance; }
+.cpgets { grid-auto-columns: min(74vw, 340px); }
+.cpgets .i-rm b { font-size: 25px; }
+.cpnote { max-width: 620px; margin: -4px 0 22px; font: 400 23px/1.35 var(--display); white-space: pre-line; overflow-wrap: anywhere; }
+.cpform { padding: 24px 18px 22px; } .cpform > p:first-child { margin: 0 0 20px; color: var(--steel); font-size: 15px; }
+.cpfix { display: inline-flex; align-items: center; min-height: 44px; margin: -2px 0; padding: 0; border: 0; background: none; color: var(--gold2); font-size: 14.5px; text-align: left; } .cpfix b { margin-left: 5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.cpside { display: none; }
+.cpedit { display: grid; gap: 10px; max-width: 460px; margin: 12px 0 0; } .cpedit .field { margin: 0; } .cpedit .cpgo { margin: 0; }
+.cpnext { margin-top: 34px; } .cpnext > h3, .cpsent > h3 { margin: 0 0 14px; font-size: 19px; letter-spacing: .06em; } .cpsent { margin-top: 34px; }
+.cpsent .lrows b { color: var(--steel); font: 400 15px/1.5 var(--body); } .cpsent .lrows span { color: var(--chrome); font-size: 16px; overflow-wrap: anywhere; } .cpsent .lrows > div { grid-template-columns: 112px minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 12px 0; }
+.cplist b { overflow-wrap: anywhere; }
+/* a bar with the one thing to do, while neither the button on top nor the form is on screen */
+.apbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: flex; align-items: center; gap: 14px; padding: 9px var(--edge) calc(9px + var(--safe-b)); background: rgba(0,0,0,.95); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); border-top: 1px solid rgba(243,227,184,.14); transform: translateY(110%); visibility: hidden; transition: transform .26s var(--ease), visibility 0s .26s; }
+.apbar.on { transform: none; visibility: visible; transition: transform .26s var(--ease); } .apbar p { flex: 1; min-width: 0; margin: 0; color: var(--steel); font-size: 13.5px; line-height: 1.35; } .apbar p b { display: block; overflow: hidden; color: var(--chrome); font: 400 17px/1.25 var(--display); text-overflow: ellipsis; white-space: nowrap; } .apbar .btn { flex: none; min-height: 48px; padding: 0 20px; }
+html:has(.apbar.on) .toast { bottom: calc(80px + var(--safe-b)); }
+@media (min-width: 900px) {
+  .apbar { left: auto; right: var(--edge); bottom: 24px; border: 1px solid var(--line2); padding: 12px 12px 12px 20px; gap: 22px; } .apbar p b { max-width: 260px; }
+  .cpprize { margin: 0; font-size: 46px; line-height: 1.12; } .cpgr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: end; } .cpgets { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; margin: 0; padding: 0; overflow: visible; }
+  .cpnote { font-size: 29px; margin-bottom: 30px; }
+  .cp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; border-top: 0; } .cp3 > li { display: block; padding: 24px 0 0; border: 0; border-top: 1px solid var(--line); } .cp3 > li::before { position: static; display: block; margin: 0 0 14px; font-size: 34px; }
+  .cpcols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 72px; align-items: start; } .cpform { padding: 34px 34px 32px; } .cpform .cptwo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; } .cpform .cphow:has(.cpopt + .cpopt) { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .cpside { display: block; position: sticky; top: calc(var(--top) + 24px); } .cpside .lrows > div { grid-template-columns: minmax(0, 1fr); padding: 15px 0 16px; } .cpside .lrows b { color: var(--steel); font: 400 14.5px/1.4 var(--body); } .cpside .lrows span { color: var(--chrome); font: 400 21px/1.25 var(--display); }
+}
 </style>
 </head>
 <body>
-<header class='rhead'><a href='/' aria-label='Manifest Live home'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a><b>Compete</b></header>
-<main class='cp' id='cp'><div class='empty ld' style='margin:40px 0'>Opening…</div></main>
-<script type='module' src='/assets/compete.js?v=e3d5c4b9f1'></script>
+<!--shell at=compete dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete' aria-current='page'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main id='cp'>
+<section class='dr chamber' id='hero' aria-labelledby='dTitle'>
+  <div class='dr-room'>
+    <picture><source media='(min-aspect-ratio: 1/1)' srcset='/assets/img/room/judges-w1.webp' type='image/webp'><img src='/assets/img/room/judges-v1.webp' alt='' width='720' height='1280' fetchpriority='high' decoding='async'></picture>
+    <div class='dr-scr'><h1 id='dTitle' class='off'>DJ competitions</h1></div>
+  </div>
+  <div class='dr-now' id='now'><p class='nwhen' id='nWhen'></p><p class='nsub' id='nSub'>A live DJ competition. Play from your own booth, or send a mix.</p><div class='nact' id='nAct'></div><div id='nLink'></div></div>
+</section>
+<div id='body' aria-live='off'></div>
+</main>
+<div class='apbar' id='bar' aria-hidden='true'></div>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script>if(location.pathname.split('/')[2]||/[?&]show=/.test(location.search))document.querySelector('.dock').remove()</script>
+<script type='module' src='/assets/compete.js'></script>
 </body>
 </html>

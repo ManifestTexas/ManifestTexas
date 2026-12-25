@@ -31,41 +31,41 @@ export function updatePanel(view) {
 /* ---------- drawing ---------- */
 function airText(v) {
   if (!v || !P.joined) return '';
-  if (v.air === 'on') return v.seat >= 0 ? `<span class='pdot on'></span><b>On air</b> · fans see and hear you` : `<span class='pdot'></span>The screens fit four judges, so fans can't see or hear you right now. The panel still can.`;
+  if (v.air === 'on') return v.seat >= 0 ? `<span class='pdot on'></span><b>On air.</b> Fans see and hear you.` : `<span class='pdot'></span>The screens fit four judges, so fans can't see or hear you right now. The panel still can.`;
   if (v.air === 'soon') { const s = Math.max(0, Math.ceil((v.at - (Date.now() + P.off())) / 1000)); return `<span class='pdot soon'></span><b>On air in ${s}</b>` }
-  return `<span class='pdot'></span>Not on air yet · only the judges can hear you`;
+  return `<span class='pdot'></span>Not on air. Only the other judges can hear you.`;
 }
 function paintAir() { const el = P.box && P.box.querySelector('[data-p=air]'); if (!el) return; const h = airText(P.view); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h } }
 function paint() {
   const v = P.view; if (!v) return;
   const others = v.others || [], inNow = others.filter(o => o.live);
-  if (!v.ready) { set(`<h3>${ic('mic')}The judges' panel</h3><p class='fine'>The judges' cameras aren't set up yet. Ask the host.</p>`); return }
+  if (!v.ready) { set(`<h3>The judges’ panel</h3><p class='fine'>The judges’ cameras aren’t set up yet. Ask the host.</p>`); return }
   if (!P.liteSet) { P.liteSet = true; P.lite = net.lite }   // a weak signal starts you on sound only; the box is yours after that
   if (!P.joined) {
     const lite = P.lite;
-    set(`<h3>${ic('mic')}The judges' panel</h3>
-      <p class='sub'>After the mixes, talk it over live with the other judges, like a video call. When the host puts the panel on air, fans see and hear you on the show and in the VR Judges' Chamber.</p>
-      <button type='button' class='btn primary pjoin' data-x='join'${P.joining ? ' disabled' : ''}>${P.joining ? 'Joining…' : 'Join the panel'}</button>
-      <label class='check plite'><input type='checkbox' name='lite'${lite ? ' checked' : ''}><span>Sound only: your camera off and the other judges as sound. For a weak signal.</span></label>
+    set(`<h3>The judges’ panel</h3>
+      <p class='sub'>After the sets, talk it over with the other judges, like a video call. When the host puts the panel on air, fans see and hear you on the show and in the Judges’ Chamber in VR.</p>
+      <button type='button' class='btn pjoin' data-x='join'${P.joining ? ' disabled' : ''}>${P.joining ? 'Joining…' : 'Join the panel'}</button>
+      <label class='check plite'><input type='checkbox' name='lite'${lite ? ' checked' : ''}><span>Sound only, for a weak signal. Your camera stays off.</span></label>
       <p class='fine pwho'>${inNow.length ? `In the panel now: ${inNow.map(o => esc(o.n)).join(', ')}` : 'Nobody is in the panel yet.'}</p>`);
     return;
   }
   // in the booth: the tiles stay put (a camera can't be redrawn), only the bits around them change
   if (!P.box.querySelector('.pgrid')) {
-    set(`<h3>${ic('mic')}The judges' panel</h3><p class='pair' data-p='air' role='status'></p>
-      <div class='pgrid' data-p='grid'><div class='ptile me' data-id='me'><video muted playsinline autoplay></video><span class='pname'>You</span><span class='poff'>Camera off</span></div></div>
+    set(`<h3>The judges’ panel</h3><p class='jpair' data-p='air' role='status'></p>
+      <div class='pgrid' data-p='grid'><div class='ptile jme' data-id='me'><video muted playsinline autoplay></video><span class='pname'>You</span><span class='poff'>Camera off</span></div></div>
       <div class='pctl'>
         <button type='button' class='btn sm' data-x='mic' aria-pressed='false'></button>
         <button type='button' class='btn sm' data-x='cam' aria-pressed='false'></button>
         <label class='check plite'><input type='checkbox' name='lite'${P.lite ? ' checked' : ''}><span>Sound only</span></label>
         <button type='button' class='btn sm ghost' data-x='leave'>Leave the panel</button>
       </div>`);
-    const me = P.box.querySelector('.ptile.me video'); if (me && P.stream) { me.srcObject = P.stream; me.play().catch(() => { }) }
+    const me = P.box.querySelector('.ptile.jme video'); if (me && P.stream) { me.srcObject = P.stream; me.play().catch(() => { }) }
   }
   const mic = P.box.querySelector('[data-x=mic]'), cam = P.box.querySelector('[data-x=cam]');
   if (mic) { mic.innerHTML = P.mic ? ic('mic') + 'Mute' : ic('mute') + 'Unmute'; mic.setAttribute('aria-pressed', String(!P.mic)) }
   if (cam) { cam.innerHTML = P.cam && !P.lite ? ic('camera') + 'Camera off' : ic('camera') + 'Camera on'; cam.setAttribute('aria-pressed', String(!P.cam || P.lite)); cam.disabled = P.lite }
-  const meT = P.box.querySelector('.ptile.me'); if (meT) meT.classList.toggle('dark', !P.cam || P.lite);
+  const meT = P.box.querySelector('.ptile.jme'); if (meT) meT.classList.toggle('dark', !P.cam || P.lite);
   paintAir();
 }
 function set(html) { if (P.drawn === html) return; P.drawn = html; P.box.innerHTML = html }

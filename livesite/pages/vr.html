@@ -3,10 +3,12 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'>
+<link rel='canonical' href='https://manifesttexaslive.com/vr'><!--/head-->
 <!-- inside the venue the name is just "Manifest" (patch 56 in src/assemble.py), so this page says Manifest Live, like the rest of the site -->
 <title>VR venue · Manifest Live</title>
 <meta name='description' content='Step inside the Manifest Live VR venue: the live stream on a giant LED wall, a crowd you can walk through, react with and talk to, lights and shoutouts. Works on phones, computers and Meta Quest.'>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <meta property='og:type' content='website'>
@@ -14,16 +16,16 @@
 <meta property='og:title' content='VR venue · Manifest Live'>
 <meta property='og:description' content='Walk into a live show from anywhere. Phone, computer or VR headset.'>
 <meta property='og:url' content='https://manifesttexaslive.com/vr'>
-<meta property='og:image' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
-<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/vr-v4.jpg'>
+<meta property='og:image:secure_url' content='https://manifesttexas.com/assets/img/share/vr-v4.jpg'>
 <meta property='og:image:type' content='image/jpeg'>
 <meta property='og:image:width' content='1200'>
 <meta property='og:image:height' content='630'>
-<meta property='og:image:alt' content='Manifest Live logo: VR venue'>
+<meta property='og:image:alt' content='The gold Manifest sign on the big screen in the Cyber Dome, over a crowd'>
 <meta name='twitter:card' content='summary_large_image'>
 <meta name='twitter:title' content='VR venue · Manifest Live'>
 <meta name='twitter:description' content='Walk into a live show from anywhere. Phone, computer or VR headset.'>
-<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/vr-v3.jpg'>
+<meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/vr-v4.jpg'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/bigshoulders-basic2.woff2' as='font' type='font/woff2' crossorigin>
@@ -31,14 +33,23 @@
 <meta name='apple-mobile-web-app-capable' content='yes'>
 <meta name='apple-mobile-web-app-status-bar-style' content='black'>
 <meta name='apple-mobile-web-app-title' content='Manifest Live'>
+<style>
+@view-transition { navigation: auto; }
+/* coming in from the site: the room opens as a circle from where you tapped (shell.js keeps the spot in mtldoor) */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: opendoor .8s cubic-bezier(.5,0,.25,1) both; }
+@keyframes opendoor { from { clip-path: circle(20px at var(--dx, 50vw) var(--dy, calc(100vh - 34px))); } to { clip-path: circle(112vmax at var(--dx, 50vw) var(--dy, calc(100vh - 34px))); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; } }
+</style>
+<script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var p=(sessionStorage.mtldoor||'').split(','),s=document.documentElement.style;if(p[1]){s.setProperty('--dx',p[0]+'px');s.setProperty('--dy',p[1]+'px')}}catch(x){}})</script>
 <link rel='stylesheet' href='/assets/app-classic.css'>
 <link rel='stylesheet' href='/assets/vr-look.css'>
 <script>/* the signs inside the venue are painted with these, so they load up front (document.fonts.ready then waits for them) */
 try { for (const f of ["900 40px 'Big Shoulders Display'", "800 40px 'Big Shoulders Display'", '700 20px Archivo', "20px 'Manifest Serif'"]) document.fonts.load(f).catch(() => { }) } catch (e) { }</script>
 <style>
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;background:#000}
 body{display:flex;flex-direction:column;min-height:0;-webkit-user-select:none;user-select:none}
-#stage{position:relative;flex:1;min-height:0;background:#030304}
+#stage{position:relative;flex:1;min-height:0;background:#000}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -61,33 +72,91 @@ body{display:flex;flex-direction:column;min-height:0;-webkit-user-select:none;us
 body.playing .spots,body.playing .reacts,body.playing .hint{display:flex}
 body.playing.touch .joy{display:block}
 body.playing .hint{display:block}
-#panel{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(3,3,4,.55);overflow:auto}
-#panel[hidden]{display:none}
-.vrcard{width:100%;max-width:440px;background:rgba(14,15,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.vrcard h1{font-size:clamp(34px,8vw,52px);margin:12px 0 8px}
-.vrcard p{margin:0 0 14px}
-.vrshow{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;text-decoration:none}
-.vrshow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-details.play{position:relative;flex:none}
-details.play summary{list-style:none;cursor:pointer;white-space:nowrap}
-details.play summary::-webkit-details-marker{display:none}
-details.play summary::after{content:'';width:7px;height:7px;margin:-3px 0 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
-details.play[open] summary::after{transform:rotate(-135deg);margin-top:3px}
-.pmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(270px,86vw);padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.6)}
-.pmenu a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:700}
-.pmenu a:hover,.pmenu a:focus-visible{background:var(--panel3)}
-.pmenu small{display:block;font-weight:400;font-size:12.5px;color:var(--steel)}
-@media (max-width:420px){.top{gap:8px;padding-left:12px;padding-right:12px}}
+/* ---------- the bar, the same as on every page (css/10-shell.css). This page keeps its own copy because the venue doesn't load app.css; "html body" wins over
+   the styles the venue adds while it runs (vr-look.css). At the door it's the site's bar; inside it says where you are and who's there ---------- */
+html body{--hd:56px;--dk:58px;--eg:20px;--sb:env(safe-area-inset-bottom,0px);--sfb:'Manifest Serif',Didot,'Bodoni 72',Georgia,serif;--bdb:Archivo,'Helvetica Neue',Arial,sans-serif;--fb:linear-gradient(102deg,#d3ae69,#efdba9 44%,#dfc285 60%,#cda55f)}
+html body .top{position:relative;z-index:20;flex:none;display:flex;align-items:center;gap:4px;min-height:var(--hd);padding:calc(5px + env(safe-area-inset-top,0px)) max(var(--eg),env(safe-area-inset-right,0px)) 5px max(var(--eg),env(safe-area-inset-left,0px));border-bottom:1px solid rgba(243,227,184,.09);background:#000;view-transition-name:top}
+html body .top .brand{display:flex;align-items:center;min-height:44px;margin-right:auto}html body .top .brand img{width:auto;height:27px}
+html body .top nav{display:none}html body .top .grow{flex:0 1 auto;min-width:0}html body .top .title{display:none;font:400 18px/1.2 var(--sfb);letter-spacing:.02em;color:#f6f1e7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .top .go{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:0;background:none;color:#f6f1e7;font:550 14.5px/1 var(--bdb);text-decoration:none;white-space:nowrap;cursor:pointer;list-style:none}html body .top .go:hover{color:#f1e1b4}html body .top #flatBtn{margin-right:-12px}
+html body .top .go::-webkit-details-marker{display:none}
+html body #playMenu{position:relative;flex:none}html body #playMenu summary::after{content:'';width:6px;height:6px;margin:-4px 0 0 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}html body #playMenu[open] summary::after{margin-top:3px;transform:rotate(-135deg)}
+html body .pmenu{position:absolute;right:-8px;top:calc(100% + 6px);z-index:60;width:min(300px,86vw);padding:0;border:1px solid #40392e;border-radius:2px;background:#0c0a08;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+html body .pmenu a{display:block;padding:13px 18px 14px;border-radius:0;border-top:1px solid #26211a;font:400 19px/1.2 var(--sfb);text-decoration:none}html body .pmenu a:first-child{border-top:0}html body .pmenu a:hover,html body .pmenu a:focus-visible{background:rgba(217,185,120,.07)}html body .pmenu small{display:block;margin-top:3px;color:#bab2a5;font:400 14px/1.4 var(--bdb)}
+html body .top .pill.count{display:inline-flex;align-items:center;gap:6px;padding:0 6px;border:0;font:600 14px/1 var(--bdb);letter-spacing:0;color:#f6f1e7}
+/* the number is only real once you're in, so the door doesn't show one */
+body:not(.playing) #topCount{display:none!important}body.playing .top .title{display:block}
+@media (max-width:480px){html body .top .title{display:none!important}}@media (max-width:299px){html body .top .go{padding:0 8px}body:not(.playing) .top #flatBtn{display:none}}
+@media (min-width:900px){html body{--hd:68px;--dk:0px;--eg:32px}html body .top{gap:8px}html body .top .brand{margin-right:26px}html body .top .brand img{height:31px}body:not(.playing) .top nav{display:flex;margin-right:auto}body.playing .top .brand{margin-right:auto}body:not(.playing) .top #flatBtn{display:none}html body .top nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#bab2a5;font:500 15px/1 var(--bdb);text-decoration:none}html body .top nav a:hover{color:#f6f1e7}html body .top nav a[aria-current]{color:#f1e1b4}html body .top nav a[aria-current]::after{content:'';position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:#d9b978}}
+@media (max-width:899px) and (max-height:480px) and (orientation:landscape){html body{--hd:48px;--dk:46px}html body .top{padding-top:calc(1px + env(safe-area-inset-top,0px));padding-bottom:1px}}
+/* the site's dock, at the door only */
+html body nav.dock[aria-label]{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:0;height:calc(var(--dk) + var(--sb));padding:0 6px var(--sb);border-top:1px solid rgba(243,227,184,.12);background:#000;pointer-events:auto;view-transition-name:dock}html body.playing nav.dock[aria-label]{display:none!important}
+html body nav.dock[aria-label] a{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;height:var(--dk);color:#938b7e;font:550 10.5px/1 var(--bdb);letter-spacing:.01em;text-decoration:none}html body nav.dock[aria-label] .i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+html body nav.dock[aria-label] .vrd{color:#f1e1b4}html body nav.dock[aria-label] .vrd i{display:grid;place-items:center;width:44px;height:44px;margin:-2px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23dcbe7e'%3E%3Ccircle cx='50' cy='50' r='40.4' stroke-width='1.6'/%3E%3Cpath d='M50.0 9.6L50.0 3.0L59.6 4.0L58.7 8.5L54.3 7.9L54.6 5.7M61.4 11.3L63.2 4.9L72.2 8.6L70.0 12.6L66.0 10.8L66.8 8.8M71.8 16.0L75.4 10.5L82.9 16.5L79.7 19.8L76.4 16.9L77.8 15.2M80.5 23.6L85.5 19.2L91.1 27.1L87.0 29.4L84.7 25.7L86.4 24.5M86.7 33.2L92.8 30.5L95.8 39.6L91.3 40.6L90.1 36.4L92.1 35.8M90.0 44.3L96.5 43.3L96.9 53.0L92.3 52.7L92.3 48.3L94.4 48.2M90.0 55.7L96.5 56.7L94.2 66.0L89.8 64.5L91.1 60.3L93.1 60.8M86.7 66.8L92.8 69.5L87.9 77.8L84.1 75.1L86.5 71.5L88.4 72.5M80.5 76.4L85.5 80.8L78.5 87.4L75.7 83.7L79.0 80.9L80.5 82.4M71.8 84.0L75.4 89.5L66.8 93.9L65.1 89.6L69.1 87.8L70.1 89.7M61.4 88.7L63.2 95.1L53.8 96.8L53.4 92.2L57.7 91.7L58.1 93.7M50.0 90.4L50.0 97.0L40.4 96.0L41.3 91.5L45.7 92.1L45.4 94.3M38.6 88.7L36.8 95.1L27.8 91.4L30.0 87.4L34.0 89.2L33.2 91.2M28.2 84.0L24.6 89.5L17.1 83.5L20.3 80.2L23.6 83.1L22.2 84.8M19.5 76.4L14.5 80.8L8.9 72.9L13.0 70.6L15.3 74.3L13.6 75.5M13.3 66.8L7.2 69.5L4.2 60.4L8.7 59.4L9.9 63.6L7.9 64.2M10.0 55.7L3.5 56.7L3.1 47.0L7.7 47.3L7.7 51.7L5.6 51.8M10.0 44.3L3.5 43.3L5.8 34.0L10.2 35.5L8.9 39.7L6.9 39.2M13.3 33.2L7.2 30.5L12.1 22.2L15.9 24.9L13.5 28.5L11.6 27.5M19.5 23.6L14.5 19.2L21.5 12.6L24.3 16.3L21.0 19.1L19.5 17.6M28.2 16.0L24.6 10.5L33.2 6.1L34.9 10.4L30.9 12.2L29.9 10.3M38.6 11.3L36.8 4.9L46.2 3.2L46.6 7.8L42.3 8.3L41.9 6.3' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;font:400 15px/1 var(--sfb);font-style:normal}html body nav.dock[aria-label] .vrd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:900px){html body nav.dock[aria-label]{display:none}}@media (max-width:899px) and (max-height:480px) and (orientation:landscape){html body nav.dock[aria-label] a{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;font-size:12px}html body nav.dock[aria-label] .i{width:20px;height:20px}html body nav.dock[aria-label] .vrd i{width:40px;height:40px}}
+/* ---------- the door: every room as a big picture in one row you swipe, and the way in always at the bottom. What's in it is drawn by the venue
+   (panel() in its code); what you see until then is written out below, in the same shape ---------- */
+html body #panel{position:absolute;inset:0 0 calc(var(--dk) + var(--sb)) 0;display:block;padding:0;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(180deg,rgba(0,0,0,.9),#000 46%)}html body #panel[hidden]{display:none}
+html body #panel>.vrcard{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:600px;min-height:100%;margin:0 auto;padding:22px var(--eg) 30px;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:400 16px/1.55 var(--bdb)}
+html body #panel h1{margin:0;font:400 34px/1.08 var(--sfb);letter-spacing:.05em;text-transform:uppercase;text-wrap:balance;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#f6f1e7;overflow-wrap:anywhere}html body #panel p{margin:10px 0 0;max-width:560px;color:#bab2a5}
+html body #panel>.vrcard>.pill{align-self:flex-start;padding:0;border:0;background:none;color:#d9b978;font:600 15px/1.3 var(--bdb);letter-spacing:0;text-transform:none}html body #panel>.vrcard>.pill.live{padding:4px 9px;border-radius:2px;background:#df2949;color:#fff;font-size:13px}html body #panel>.vrcard>.pill.live::before{content:none}html body #panel>.vrcard>.pill+h1{margin-top:8px}html body #panel>.vrcard:has(#goBtn)>.pill+h1{letter-spacing:.05em;text-transform:uppercase}
+html body #panel .btn{min-height:52px;margin-top:18px;border:1px solid #40392e;border-radius:2px;background:rgba(255,255,255,.022);color:#f6f1e7;font:600 16px/1.3 var(--bdb)}html body #panel .btn.primary{border-color:#d2b171;background:var(--fb);color:#161005;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)}html body #panel .field>span{color:#bab2a5;font:600 13.5px/1.35 var(--bdb);letter-spacing:0;text-transform:none}html body #panel form .btn{margin-top:4px}html body #panel .field input{min-height:52px;border:1px solid #40392e;border-radius:2px;background:#0c0a08;font-size:16px}
+html body #panel>.vrcard>.pill+h1,html body #panel>.vrcard:has(p.steel+p.steel) h1{letter-spacing:.005em;text-transform:none}html body #panel>.vrcard:has(#goBtn){padding-bottom:28px}html body #panel>.vrcard:has(#goBtn)>.pill:not(.live){display:none}
+html body #panel>.vrcard:has(#goBtn)>p.steel{order:1}html body #panel .vpick{order:2}html body #panel #goBtn{order:3}html body #panel #goVr{order:4}html body #panel #yRow{order:5}html body #panel #showList{order:6}html body #panel .vrartist{order:7}
+/* you came for a friend (Social sends you to /vr?party=...#friend) */
+html body #panel>.vrcard:has(#goBtn) h1::after{content:none;display:block;margin-top:10px;font:550 16px/1.5 var(--bdb);letter-spacing:0;text-transform:none;color:#d9b978;text-wrap:wrap}html body #friend:target~#stage #panel>.vrcard:has(#goBtn) h1::after{content:'Your friend is in there now. You’ll come in right next to them.'}html body #friend:target~#stage #panel>.vrcard:has(#goBtn)>p.steel{display:none}
+/* the rooms */
+html body #panel .vpick{display:flex;gap:12px;margin:20px calc(-1*var(--eg)) 0;padding:0 var(--eg);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--eg);scrollbar-width:none;animation:vfirst .4s}html body #panel .vpick::-webkit-scrollbar{display:none}html body #panel .vpick .vrow{display:contents}html body #panel .vpick .vsec{display:none}
+/* for its first moment the row can only rest on the room that's picked, so it opens on the one you came for */
+@keyframes vfirst{from,to{--vs:none}}html body #panel .vcard{scroll-snap-align:var(--vs,center)}html body #panel .vcard.on{scroll-snap-align:center}
+html body #panel .vcard{position:relative;flex:0 0 min(72vw,300px);align-self:flex-start;min-width:0;aspect-ratio:4/5;padding:0;content-visibility:auto}
+html body #panel .vimg{position:absolute;inset:0;display:block;width:auto;aspect-ratio:auto;border-radius:0;background-color:#15120e;background-size:cover;background-position:50% 40%;box-shadow:none;transform:none!important}
+html body #panel .vimg::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}html body #panel .vcard.on .vimg::before{content:'';position:absolute;inset:0;z-index:1;border:2px solid #d9b978}
+html body #panel .vcard b{position:absolute;z-index:1;left:18px;right:18px;bottom:42px;margin:0;font:400 27px/1.1 var(--sfb);letter-spacing:.005em;color:#fff;white-space:normal}html body #panel .vcard small{position:absolute;z-index:1;left:18px;right:18px;bottom:16px;margin:0;font:400 14px/1.4 var(--bdb);color:rgba(255,255,255,.8);white-space:normal}
+html body #panel .vok{z-index:2;top:12px;right:12px;width:30px;height:30px;border-radius:2px;background:var(--fb);color:#161005;font:700 15px/30px var(--bdb);text-align:center}
+/* a live show comes first, in place of the words under the title */
+html body #panel #showList{margin-top:26px}html body #panel #showList .sep{display:none}html body #panel #showList>p{margin:0 0 4px!important;color:#f6f1e7;font:400 20px/1.2 var(--sfb);letter-spacing:.06em;text-transform:uppercase}
+html body #panel .vrshow{display:flex;align-items:center;gap:12px;min-height:62px;margin:0;padding:10px 0;border:0;border-bottom:1px solid #26211a;border-radius:0;background:none;text-decoration:none}html body #panel .vrshow b{flex:1;min-width:0;font:400 21px/1.2 var(--sfb);color:#f6f1e7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #panel .vrshow .muted{flex:none;color:#bab2a5;font:400 14px/1.4 var(--bdb)}html body #panel .vrshow .pill.live{padding:4px 8px;border:0;border-radius:2px;background:#df2949;color:#fff;font:700 12.5px/1.3 var(--bdb);letter-spacing:0;text-transform:none}html body #panel .vrshow .pill.live::before{content:none}
+html body #panel>.vrcard:has(.vrshow .pill.live) #showList{order:1;margin-top:8px}html body #friend:target~#stage #panel #showList{order:6!important;margin-top:26px!important}html body #panel>.vrcard:has(.vrshow .pill.live) #showList>p,html body #panel>.vrcard:has(.vrshow .pill.live) .vrshow:not(:has(.pill.live)),html body #panel>.vrcard:has(#goBtn):has(.vrshow .pill.live)>p.steel{display:none}
+/* your avatar, and how artists and creators get in here */
+html body #panel #yRow{min-height:68px;margin:24px 0 0;padding:9px 0;border:solid #26211a;border-width:1px 0;border-radius:0;background:none}html body #panel .yrt b{font:600 16px/1.3 var(--bdb)}html body #panel .yrt small{color:#bab2a5;font:400 14px/1.4 var(--bdb)}
+html body #panel .vrartist{display:flex;align-items:center;min-height:56px;margin:0!important;padding:0;border:0;border-bottom:1px solid #26211a;border-radius:0;background:none;font-size:0;text-decoration:none}html body #panel .vrartist b{color:#f6f1e7;font:600 16px/1.3 var(--bdb)}html body #panel #showList+.vrartist{margin-top:22px!important;border-top:1px solid #26211a}
+/* the way in */
+html body #panel #goBtn{position:sticky;bottom:12px;z-index:3;flex:none;display:grid;place-content:center;justify-items:center;gap:2px;width:100%;min-height:58px;margin:20px 0 0;padding:8px 16px;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 -5px 14px 5px #000}html body #panel #goBtn small{opacity:.72;font:600 13px/1.2 var(--bdb)}html body #panel #goBtn[disabled]{opacity:1;filter:none;border-color:#40392e;background:#15120e;color:#bab2a5;box-shadow:none;cursor:default}
+/* still not open after a while: say so, and offer the way on */
+.vlate{order:4;visibility:hidden;animation:vlate 1ms 20s forwards}@keyframes vlate{to{visibility:visible}}html body #panel .vlate a{color:#f1e1b4}
+@media (max-height:700px){html body #panel>.vrcard:has(#goBtn){padding-top:14px}html body #panel>.vrcard:has(#goBtn) h1{font-size:27px}html body #panel>.vrcard:has(#goBtn)>p.steel{display:none}html body #panel .vpick{margin-top:14px}html body #panel .vcard{flex-basis:min(62vw,240px)}}
+@media (max-height:480px) and (orientation:landscape){html body #panel>.vrcard{max-width:none;padding-left:max(var(--eg),env(safe-area-inset-left,0px));padding-right:max(var(--eg),env(safe-area-inset-right,0px))}html body #panel>.vrcard:has(#goBtn){padding-top:10px}html body #panel>.vrcard:has(#goBtn) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html body #panel .vpick{margin-top:0}html body #panel .vcard{flex-basis:230px;aspect-ratio:3/2}html body #panel .vcard b{font-size:22px;bottom:36px}html body #panel .vcard small{bottom:12px;font-size:13px}html body #panel #goBtn{min-height:48px;grid-auto-flow:column;gap:10px;align-items:baseline}html body #panel #goBtn{margin-top:12px}html body #panel>.vrcard:has(.vrshow .pill.live) #showList{order:6;margin-top:16px}}
+@media (min-width:900px) and (min-height:481px){html body #panel>.vrcard{max-width:1304px;padding-top:32px}html body #panel h1{font-size:52px}html body #panel>.vrcard:not(:has(#goBtn))>.btn,html body #panel>.vrcard form{width:100%;max-width:480px}html body #panel p{font-size:18px;margin-top:14px}html body #panel .vpick{gap:18px;margin-top:22px}html body #panel .vcard{flex-basis:300px}html body #panel>.vrcard:has(#goBtn)>#goBtn,html body #panel>.vrcard:has(#goBtn)>#yRow,html body #panel>.vrcard:has(#goBtn)>.vrartist,html body #panel>.vrcard:has(#goBtn)>#showList,html body #panel>.vrcard:has(#goBtn)>#goVr{width:100%;max-width:480px}html body #panel #goBtn{bottom:20px;margin-top:18px}html body #panel #yRow{margin-top:14px}}
+@media (min-width:900px) and (min-height:481px) and (max-height:760px){html body #panel>.vrcard:has(#goBtn){padding-top:22px}html body #panel>.vrcard:has(#goBtn) h1{font-size:40px}html body #panel .vcard{flex-basis:244px}}
+/* the rooms' pictures and words, the same as on the home page. By name, so the order they come in doesn't matter */
+html body .vimg[style*='venues/cyber-']{background-image:url(/assets/img/room/cyber.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/cyber-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/cyber-']) small::after{content:'Glass floor, neon canopy';font-size:14px}
+html body .vimg[style*='venues/skyline-']{background-image:url(/assets/img/room/skyline.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/skyline-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/skyline-']) small::after{content:'A rooftop over the city';font-size:14px}
+html body .vimg[style*='venues/temple-']{background-image:url(/assets/img/room/temple.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/temple-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/temple-']) small::after{content:'Lanterns, stone and fire';font-size:14px}
+html body .vimg[style*='venues/canyon-']{background-image:url(/assets/img/room/canyon.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/canyon-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/canyon-']) small::after{content:'Red rock at sundown';font-size:14px}
+html body .vimg[style*='venues/crystal-']{background-image:url(/assets/img/room/crystal.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/crystal-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/crystal-']) small::after{content:'Chandeliers and marble';font-size:14px}
+html body .vimg[style*='venues/sun-']{background-image:url(/assets/img/room/sun.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/sun-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/sun-']) small::after{content:'Sunset arches and gold streamers';font-size:14px}
+html body .vimg[style*='venues/bass-']{background-image:url(/assets/img/room/bass.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/bass-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/bass-']) small::after{content:'Red lasers, heavy drops';font-size:14px}
+html body .vimg[style*='venues/neon-']{background-image:url(/assets/img/room/neon.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/neon-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/neon-']) small::after{content:'Ferris wheel and a drone show';font-size:14px}
+html body .vimg[style*='venues/club-']{background-image:url(/assets/img/room/club.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/club-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/club-']) small::after{content:'A ceiling made of light';font-size:14px}
+html body .vimg[style*='venues/studio-']{background-image:url(/assets/img/room/studio.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/studio-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/studio-']) small::after{content:'Sit in on a session';font-size:14px}
+html body .vimg[style*='venues/vinyl-']{background-image:url(/assets/img/room/vinyl.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/vinyl-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/vinyl-']) small::after{content:'Dig through the crates';font-size:14px}
+html body .vimg[style*='venues/under-']{background-image:url(/assets/img/room/under.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/under-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/under-']) small::after{content:'Velvet booths, low light';font-size:14px}
+html body .vimg[style*='venues/judges-']{background-image:url(/assets/img/room/judges.webp)!important}html body #panel .vcard:has(.vimg[style*='venues/judges-']) small{font-size:0}html body #panel .vcard:has(.vimg[style*='venues/judges-']) small::after{content:'Where a competition is decided';font-size:14px}
+html body .vimg[style*='venues/vocal-'],html body .vth[style*='venues/vocal-']{background-image:url(/assets/img/room/studio.webp)!important}   /* the vocal booth has no picture of its own yet */
 </style>
 </head>
 <body>
+<!--shell dock=vr-->
 <header class='top'>
-  <a class='brand' href='/'><img src='/assets/vr-logo-sm.png' width='69' height='30' alt='Manifest'><b>Live</b></a>
-  <div class='grow'><div class='title' id='topTitle'>VR venue</div></div>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr' aria-current='page'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <div class='grow'><div class='title' id='topTitle'>VR rooms</div></div>
   <span class='pill count' id='topCount' aria-label='Fans here'><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>–</span>
-  <details class='play' id='playMenu'><summary class='btn sm vip'>Play</summary><div class='pmenu'><a href='/vr/date'>Date night<small>Pick a date and keep them happy</small></a><a href='/vr/date#solo'>Go solo<small>The bar, the patio, VIP and games</small></a><a href='/vr/date#production'>Production day<small>Load in, sound check, doors, load out</small></a></div></details>
-  <a class='btn sm ghost' id='flatBtn' href='/'>2D</a>
+  <details class='play' id='playMenu'><summary class='go'>Play</summary><div class='pmenu'><a href='/vr/date'>Date night<small>Pick a date and keep them happy</small></a><a href='/vr/date#solo'>Go solo<small>The bar, the patio and games</small></a><a href='/vr/date#production'>Production day<small>Load in, sound check, doors, load out</small></a></div></details>
+  <a class='go' id='flatBtn' href='/'>Watch</a>
 </header>
+<i id='friend' hidden></i>
 <div id='stage'>
   <canvas id='gl' aria-label='The Manifest Live VR venue. Drag to look around, walk with W A S D or the on-screen stick.'></canvas>
   <div class='vig'></div>
@@ -98,9 +167,13 @@ details.play[open] summary::after{transform:rotate(-135deg);margin-top:3px}
     <div class='joy' id='joy' aria-label='Walk'><i></i></div>
     <div class='reacts' id='reacts'></div>
   </div>
-  <div id='panel'><div class='card vrcard'><h1>Loading the venue…</h1></div></div>
+  <div id='panel'><div class='card vrcard'><h1>Step inside the venue</h1><p class='steel'>Walk around, react with the crowd and say hi to the people next to you. When a show is live, its stream plays on the big LED wall.</p><div class='vpick' aria-hidden='true'><span class='vcard'><span class='vimg' style="background-image:url('/assets/img/venues/cyber-v5.jpg')"></span><b>Cyber Dome</b><small>Glass floor, neon canopy</small></span><span class='vcard'><span class='vimg' style="background-image:url('/assets/img/venues/skyline-v5.jpg')"></span><b>Neon Skyline</b><small>A rooftop over the city</small></span><span class='vcard'><span class='vimg' style="background-image:url('/assets/img/venues/temple-v5.jpg')"></span><b>The Lost Temple</b><small>Lanterns, stone and fire</small></span><span class='vcard'><span class='vimg' style="background-image:url('/assets/img/venues/canyon-v5.jpg')"></span><b>The Canyon</b><small>Red rock at sundown</small></span></div><p class='vlate'>This is taking a while. <a href=''>Try again</a>, or <a href='/'>see what’s on</a>.</p><button class='btn primary block' id='goBtn' disabled><span>Opening the doors</span></button></div></div>
 </div>
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr' aria-current='page'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
 <script>document.addEventListener('click',e=>{const d=document.getElementById('playMenu');if(d&&d.open&&!d.contains(e.target))d.open=false})</script>
+<script>/* the venue writes the door (#panel). This only tidies its words: a count shows from 2 up, and a show that needs a ticket says so in one line */
+{const p=document.getElementById('panel');new MutationObserver(()=>{for(const e of p.querySelectorAll('.vrshow .muted'))if(/^[01] watching/.test(e.textContent))e.remove();for(const e of p.querySelectorAll('.vrcard>p.steel'))if(e.textContent.includes('uses your virtual ticket'))e.textContent='This show needs a ticket. Get one, or open the one you have.'}).observe(p,{childList:true,subtree:true})}</script>
 <script type='module' src='/assets/vr.js'></script>
 <script type='module' src='/assets/app-mode.js'></script>
 </body>

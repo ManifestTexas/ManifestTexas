@@ -270,7 +270,7 @@ async function soloIntro(){const id=++run.id;soloStart=true;mode='cine';resetNig
  audioTo('inside');where='moving';place(player,[.45,13.3],Math.PI);
  const until=clamp(jumpToDrop(),5.2,9.5);
  shot({dur:until,from:[-.8,2.3,15.5],to:[3,1.85,-1.2],look:[2.4,1.4,6],lookTo:[.8,2.7,-13]});
- walk(player,[HUB,SPOT.floor.p],'watch',clamp(19.5/(until-.5),2,3.6));caption('The bar, the patio, VIP and the games are all yours.');
+ walk(player,[HUB,SPOT.floor.p],'watch',clamp(19.5/(until-.5),2,3.6));caption('The bar, the patio, the tables and the games are all yours.');
  await fade(0,.3);guard(id);await sleep(until);guard(id);where='floor';faceTo(player,...SPOT.floor.f);player.state='cheer';
  caption('Drop.','','CO2, pyro, confetti. Welcome in.');shot({dur:6,from:[1.4,1.55,-3.1],to:[1.6,5.4,.9],look:[.6,2.4,-14],lookTo:[.4,3.6,-14]});
  await sleep(4.4);guard(id);await fade(1,.3);guard(id);startSolo();await fade(0,.4)}

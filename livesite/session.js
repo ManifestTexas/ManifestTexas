@@ -1,6 +1,7 @@
 // Recording sessions on the watch page: a studio banner, a please-don't-record note, and the VR button opens the studio.
 import { ic } from './icons.js';
 import { billing } from './common.js';
+import { shareTime } from './time.js';
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 if (slug) fetch('/api/fan?a=live&slug=' + encodeURIComponent(slug)).then(r => r.json()).then(d => {
   if (!d || d.kind !== 'session') return;
@@ -88,16 +89,11 @@ function mark() {
   const FONT = "'Manifest Serif', Didot, Georgia, serif", BODY = "Archivo, 'Helvetica Neue', Arial, sans-serif";
   const link = via => { const u = new URL('/watch/' + encodeURIComponent(slug), location.origin); if (via) u.searchParams.set('via', via); return u.toString() };
   const who = () => (S.show && (billing(S.show)[0])) || 'This show';
-  const whenTag = iso => {
-    const d = new Date(iso); if (isNaN(d)) return 'SOON';
-    const tm = d.toLocaleTimeString([], { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).replace(/\s/g, ' ').toUpperCase();
-    const days = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString())) / 864e5);
-    return `${days === 0 ? 'TONIGHT' : days === 1 ? 'TOMORROW' : days > 1 && days < 7 ? d.toLocaleDateString([], { weekday: 'short' }).toUpperCase() : d.toLocaleDateString([], { month: 'short', day: 'numeric' }).toUpperCase()} · ${tm}`;
-  };
-  const when = iso => { const d = new Date(iso); return isNaN(d) ? 'soon' : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) };
+  // whoever gets the picture or the message can be on any clock: the show's own time, with its zone spelled out (time.js)
+  const when = iso => shareTime(iso) || 'soon', whenTag = iso => when(iso).split(' (')[0].toUpperCase();
   const status = () => (S.show && S.show.status) || 'scheduled';
   const line = () => status() === 'live' ? `${who()} is live right now on Manifest Live. Come watch with me:`
-    : status() === 'ended' ? `Watch ${who()} on Manifest Live:` : `${who()} goes live ${when(S.show && S.show.startsAt)} on Manifest Live. Get in the virtual crowd:`;
+    : status() === 'ended' ? `Watch ${who()} on Manifest Live:` : `${who()} goes live ${when(S.show && S.show.startsAt)} on Manifest Live. Come watch with me:`;
   const say = t => { const n = document.getElementById('shrN'); if (n) n.textContent = t };
 
   function style() {
@@ -147,7 +143,7 @@ function mark() {
     if (lg) x.drawImage(lg, 280, 140, 520, 520 * lg.naturalHeight / lg.naturalWidth);
     const tag = live ? '●  LIVE NOW' : st === 'ended' ? 'WATCH THE REPLAY' : whenTag(s.startsAt);
     x.font = `600 36px ${BODY}`; try { x.letterSpacing = '6px' } catch { } const tw = x.measureText(tag).width + 70, ty = 438;
-    x.fillStyle = live ? '#e62b4c' : '#d9b978'; x.beginPath(); x.roundRect ? x.roundRect((1080 - tw) / 2, ty - 50, tw, 76, 6) : x.rect((1080 - tw) / 2, ty - 50, tw, 76); x.fill();
+    x.fillStyle = live ? '#df2949' : '#d9b978'; x.beginPath(); x.roundRect ? x.roundRect((1080 - tw) / 2, ty - 50, tw, 76, 6) : x.rect((1080 - tw) / 2, ty - 50, tw, 76); x.fill();
     x.fillStyle = live ? '#fff' : '#0b0c0f'; x.fillText(tag, 543, ty - 1); try { x.letterSpacing = '0px' } catch { }
     const title = who().toUpperCase(); let z = po ? 140 : 190;
     do { x.font = `400 ${z}px ${FONT}`; z -= 4 } while (x.measureText(title).width > 960 && z > 40);
@@ -155,7 +151,7 @@ function mark() {
     const sub = S.kind === 'session' ? 'RECORDING SESSION · UNRELEASED MUSIC' : [billing(s)[1], s.venue && s.venue !== 'VR' ? s.venue : '', s.city].filter(Boolean).join(' · ');
     if (sub) { x.font = `500 42px ${BODY}`; x.fillStyle = 'rgba(243,239,231,.9)'; x.fillText(sub, 540, ny + 80, 960) }
     if (live && s.watching > 0) { x.font = `600 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(`${Number(s.watching).toLocaleString()} watching right now`, 540, ny + (sub ? 156 : 90)) }
-    x.font = `600 44px ${BODY}`; x.fillStyle = '#f3efe7'; x.fillText(live ? 'Watch live on your phone' : st === 'ended' ? 'Watch it on your phone' : 'Get in the virtual crowd', 540, 1670);
+    x.font = `600 44px ${BODY}`; x.fillStyle = '#f3efe7'; x.fillText(live ? 'Watch live on your phone' : st === 'ended' ? 'Watch it on your phone' : 'Watch from anywhere', 540, 1670);
     x.font = `500 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(location.host.replace(/^www\./, ''), 540, 1730);
     let b = null;
     try { b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)) } catch { return withPoster && po ? card(false) : null }

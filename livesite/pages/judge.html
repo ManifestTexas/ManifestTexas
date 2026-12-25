@@ -3,77 +3,73 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
-<title>Board room · Manifest Live</title>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<title>Judging · Manifest Live</title>
 <meta name='robots' content='noindex, nofollow'>
 <meta name='referrer' content='no-referrer'>
-<meta name='theme-color' content='#060607'>
+<meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
 <link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css?v=c3dd9cae82'>
+<style>@view-transition { navigation: auto; }</style>
 <link rel='modulepreload' href='/assets/common.js'>
-<link rel='modulepreload' href='/assets/icons.js'>
+<link rel='modulepreload' href='/assets/time.js'>
+<link rel='modulepreload' href='/assets/bigscreen.js'>
 <link rel='modulepreload' href='/assets/judgepanel.js'>
 <link rel='modulepreload' href='/assets/lessonplay.js'>
-<link rel='modulepreload' href='/assets/player.js'>
-<link rel='modulepreload' href='/assets/whep.js'>
 <style>
-.rhead { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.rhead img { height: 30px; width: auto; }
-.rhead b { padding-left: 11px; border-left: 1px solid var(--line2); font: 600 11px/1.5 var(--body); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
-.br { max-width: 560px; margin: 0 auto; padding: 0 16px 64px; }
-.brhead { text-align: center; padding: 22px 0 4px; }
-.brhead .kick { font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--vip); }
-.brhead h1 { font-size: clamp(30px, 8vw, 46px); margin: 8px 0 6px; }
-.brhead .sub { color: var(--steel); font-size: 14px; max-width: 440px; margin: 0 auto; }
-.brnow { margin: 18px 0; padding: 18px 16px; border-radius: var(--r); border: 1px solid var(--line2); background: radial-gradient(420px 160px at 50% 0%, rgba(217,185,120,.10), transparent 70%), var(--panel); text-align: center; }
-.brnow small { font: 600 11.5px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--steel); }
-.brnow b { display: block; font: 400 clamp(30px, 8vw, 40px)/1.05 var(--display); margin: 8px 0 2px; text-transform: uppercase; overflow-wrap: anywhere; }
-.brnow .t { color: var(--steel); }
-.brgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
-.brgrid button { height: 56px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); font: 400 24px/1 var(--display); cursor: pointer; }
-.brgrid button.on { background: var(--vip); border-color: var(--vip); color: var(--vip-ink); }
-.brgrid button:disabled { opacity: .5; }
-.brsaved { min-height: 20px; margin: 4px 0 0; font-size: 13px; color: var(--steel); }
-.brsaved.ok { color: var(--ok); }
-.brlist h3 { margin: 22px 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.brlist h3 small { font: 600 13px/1.2 var(--body); color: var(--steel); letter-spacing: 0; text-transform: none; }
-.brbadge { min-width: 46px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel2); color: var(--chrome); font: 400 22px/1 var(--display); cursor: pointer; }
-.brbadge.none { font: 700 13px/1 var(--body); color: var(--steel); }
-.brbadge.on { border-color: var(--vip); }
-.brrow { display: block; }
-.brrow .brgrid { margin: 10px 0 4px; }
-.brpanel { margin: 18px 0; padding: 18px 16px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); }
-.brpanel h3 { margin: 0 0 6px; }
-.brpanel .sub { color: var(--steel); font-size: 14px; margin: 0 0 12px; }
-.pjoin { width: 100%; min-height: 48px; }
-.plite { margin: 12px 0 4px; font-size: 14px; }
-.pwho { margin: 6px 0 0; }
-.pair { display: flex; align-items: center; gap: 8px; min-height: 22px; margin: 0 0 10px; font-size: 14px; color: var(--steel); }
-.pair b { color: var(--chrome); }
-.pdot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--steel); }
-.pdot.on { background: var(--live); box-shadow: 0 0 10px var(--live); animation: pblink 1.4s ease-in-out infinite; }
-.pdot.soon { background: var(--vip); }
-@keyframes pblink { 50% { opacity: .35 } }
-.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ptile { position: relative; aspect-ratio: 3 / 4; border-radius: var(--r); overflow: hidden; background: #050607; border: 1px solid var(--line2); }
-.ptile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ptile.me video { transform: scaleX(-1); }
-.ptile .pname { position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 2px; background: rgba(8,9,11,.78); color: #fff; font: 600 12.5px/1.1 var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptile .pwait { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 10px; text-align: center; color: var(--steel); font: 700 13px/1.3 var(--body); }
-.ptile .poff { display: none; position: absolute; inset: 0; z-index: 1; place-items: center; color: var(--steel); font: 700 13px/1 var(--body); background: #050607; }
-.ptile.me.dark .poff { display: grid; }
-.pctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.pctl .btn { min-height: 44px; }
-.pctl .plite { margin: 0; min-height: 44px; display: inline-flex; align-items: center; }
-.brerr { text-align: center; padding: 48px 8px; }
-.brerr p { color: var(--steel); }
+#dTitle.off { opacity: 0; }   /* from the very first paint: the shared sheet comes a moment later and would fade it out in front of you */
+/* the chamber fills the screen until the first set starts */
+.brhd { padding-top: calc(var(--top) + 18px); } .brhd h1 { font-size: 22px; letter-spacing: .075em; } .brhd p { margin: 6px 0 0; color: var(--steel); font-size: 15px; }
+.brnow { margin: 22px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); } .brk { margin: 0 0 6px; color: var(--gold2); font: 550 14.5px/1.3 var(--body); }
+.brnow h2 { font-size: 40px; line-height: 1.06; letter-spacing: .01em; text-transform: none; overflow-wrap: anywhere; } .brnow .brwait { font-size: 30px; } .brt { margin: 7px 0 0; color: var(--steel); font-size: 15.5px; overflow-wrap: anywhere; }
+.brgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 20px 0 10px; }
+.brgrid button { height: 60px; border: 1px solid var(--line2); border-radius: var(--r); background: #09090a; color: var(--chrome); font: 400 28px/1 var(--display); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, background .15s; }
+.brgrid button:hover { border-color: var(--gold3); } .brgrid button:active { transform: scale(.96); } .brgrid button.on { border-color: #d2b171; background: var(--foil-b); color: var(--vip-ink); } .brgrid button:disabled { opacity: .55; }
+.brsaved { min-height: 22px; margin: 0; color: var(--steel); font-size: 14.5px; }
+.brhear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; } .brhear p { flex: 1 1 180px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.brows { border-top: 1px solid var(--line); } .brrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.brrow b { display: block; font: 400 23px/1.15 var(--display); overflow-wrap: anywhere; } .brrow span:not(.err) { display: block; margin: 3px 0 0; color: var(--steel); font-size: 14.5px; overflow-wrap: anywhere; } .bropen { grid-column: 1 / -1; } .bropen .brgrid { margin-top: 14px; }
+.brbadge { min-width: 56px; height: 48px; padding: 0 12px; border: 1px solid var(--line2); border-radius: var(--r); background: none; color: var(--gold2); font: 400 25px/1 var(--display); cursor: pointer; } .brbadge.none { color: var(--chrome); font: 600 14px/1 var(--body); } .brbadge[aria-expanded=true] { border-color: var(--gold); }
+#jList:not(:empty) + .jfirst { padding-top: 44px; } .brpanel { padding-top: 52px; }
+/* the panel: a call with the other judges */
+.brpanel h3 { font-size: 22px; letter-spacing: .075em; } .brpanel h3 .i { display: none; } .brpanel .sub { max-width: 520px; margin: 10px 0 16px; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .brpanel .btn { min-height: 48px; } .plite { margin: 12px 0 4px; } .pwho { margin: 6px 0 0; font-size: 14px; }
+.jpair { display: flex; align-items: center; gap: 9px; min-height: 24px; margin: 12px 0; color: var(--steel); font-size: 15px; } .jpair b { color: var(--chrome); font-weight: 600; } .pdot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); } .pdot.on { background: var(--live); } .pdot.soon { background: var(--gold); }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; } .ptile { position: relative; aspect-ratio: 3/4; overflow: hidden; background: #0c0a08; } .ptile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .ptile.jme video { transform: scaleX(-1); }
+.ptile .pname { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font: 400 17px/1.1 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptile .pwait, .ptile .poff { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 10px; background: #0c0a08; color: var(--steel); font-size: 14px; text-align: center; } .ptile .poff { display: none; } .ptile.jme.dark .poff { display: grid; }
+.pctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; } .pctl .plite { margin: 0; }
+@media (min-width: 900px) {
+  .brhd { padding-top: calc(var(--top) + 40px); } .brhd h1 { font-size: 30px; } .brnow h2 { font-size: 62px; } .brnow .brwait { font-size: 44px; } .brgrid { max-width: 720px; } .brgrid button { height: 76px; font-size: 34px; } .brhear p { flex: 0 1 auto; }
+  .jcols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 80px; align-items: start; } .jcols .lrows > div { grid-template-columns: minmax(0, 1fr); padding: 17px 0 18px; } .brpanel { padding-top: 0; } .brpanel h3 { font-size: 30px; }
+}
 </style>
 </head>
 <body>
-<header class='rhead'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><b>Board room</b></header>
-<main class='br' id='br'><div class='empty ld' style='margin:40px 0'>Opening the board room…</div></main>
-<script type='module' src='/assets/judge.js?v=123cb645ae'></script>
+<!--shell at=compete-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete' aria-current='page'>Competitions</a><a href='/friends'>Social</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main id='br'>
+<section class='dr chamber' id='jRoom' aria-labelledby='dTitle'>
+  <div class='dr-room'>
+    <picture><source media='(min-aspect-ratio: 1/1)' srcset='/assets/img/room/judges-w1.webp' type='image/webp'><img src='/assets/img/room/judges-v1.webp' alt='' width='720' height='1280' fetchpriority='high' decoding='async'></picture>
+    <div class='dr-scr'><h1 id='dTitle' class='off'>Judges</h1></div>
+  </div>
+  <div class='dr-now'><p class='nwhen' id='jWhen'></p><p class='nsub' id='jSub'>Opening the Judges’ Chamber…</p><div class='nact' id='jAct'></div></div>
+</section>
+<div class='wrap brhd' id='jHead' hidden></div>
+<div class='wrap' id='jMain' hidden><section class='brnow' id='jNow' aria-live='polite'></section></div>
+<section class='sx' id='jRest' hidden><div class='wrap jcols'><div><div id='jList'></div><div class='sech jfirst'><h2>How it works</h2></div><div class='lrows' id='jHow'></div></div>
+  <section class='brpanel jfirst' id='jPanel' aria-label='The judges’ panel'></section></div></section>
+</main>
+<!--dock-->
+<script type='module' src='/assets/shell.js'></script><!--/dock-->
+<script type='module' src='/assets/judge.js'></script>
 </body>
 </html>
