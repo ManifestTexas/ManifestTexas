@@ -2,12 +2,11 @@
 // night: Add to calendar, then Walk in, then Watch now. Under them: finding a ticket by email, go-live alerts (alerts.js puts its row in #app), getting the app,
 // what's coming up, and the calendar (/app#calendar). Tickets are the ones the show page saves on this phone.
 // Opens at once from the last list it saw (even offline), then refreshes quietly. Every time is the fan's own (time.js).
-import { $, $$, api, esc, money, toast, modal, busy, store, every, billing, priceOf, inIos, toCome, VIP } from './common.js';
+import { $, $$, api, esc, money, toast, modal, store, every, billing, priceOf, inIos, toCome, VIP } from './common.js';
 import { showTime, day, clock, both, setTimes } from './time.js';
 import { ic } from './icons.js';
 import { isApp, isIOS, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from './app-mode.js';
 import { calendar } from './ticket.js';
-import { fill, remember } from './whoami.js';
 
 const CACHE = 'mtl:app:shows', SEEN_LIVE = 'mtl:app:live', DOORS = 36e5;   // the last hour before a show, the ticket's button walks you into its room
 let shows = store.get(CACHE, []) || [], fresh = false, sig = '';
@@ -119,18 +118,23 @@ function getApp(e) {
 $('#install').hidden = isApp() || native(); $('#instBtn').addEventListener('click', getApp);
 addEventListener('appinstalled', () => { $('#install').hidden = true; toast('It’s on your home screen. Open Manifest Live from there.') });
 
-/* ---------- find my ticket, by email ---------- */
-function find() {
-  modal(`<h3>Find my ticket</h3><p class="steel">Enter the email you used. Every ticket under it opens here.</p>
-    <form id="ff"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label><button class="btn primary block">Find my ticket</button><p class="err" role="alert"></p></form>`, {
-    onOpen: (sh, close) => { const f = sh.querySelector('#ff'), b = f.querySelector('button'), er = f.querySelector('.err'); fill(f); f.addEventListener('submit', async e => {
-      e.preventDefault(); er.textContent = ''; busy(b, true, 'Looking…'); let r; if (!fresh) await load();
-      try { r = await api('/api/public', { a: 'restoreall', email: f.email.value.trim() }) } catch (x) { er.textContent = x.message; return busy(b, false) }
-      const T = r.tickets || []; for (const t of T) store.set('mtl:pass:' + t.slug, { pass: t.pass, tier: t.tier, name: t.name || '' });
-      if (!T.length) { er.textContent = shows.some(s => s.status !== 'ended' || s.replay) ? 'No ticket under that email. Try the one you used when you got it.' : 'There are no shows on right now.'; return busy(b, false) }
-      remember(f); close(); toast(T.length === 1 ? 'Here’s your ticket' : `Here are your ${T.length} tickets`); mirrorTickets(); renderAll(true); scrollTo({ top: 0, behavior: 'smooth' });
-    }) }
-  });
+/* ---------- find my ticket, by email (findticket.js: a ticket that cost money takes the code we email, or the card that paid) ---------- */
+const finder = () => import('./findticket.js'), keep = T => { for (const t of T) store.set('mtl:pass:' + t.slug, { pass: t.pass, tier: t.tier, name: t.name || '' }) };
+async function got(r) {
+  const T = r.tickets || []; if (!fresh) await load(); if (!T.length) return shows.some(s => s.status !== 'ended' || s.replay) ? 'No ticket under that email. Try the one you used when you got it.' : 'There are no shows on right now.';
+  keep(T); toast(T.length === 1 ? 'Here’s your ticket' : `Here are your ${T.length} tickets`); mirrorTickets(); renderAll(true); scrollTo({ top: 0, behavior: 'smooth' });
+}
+const find = async o => (await finder()).findTicket({ got, ...o });
+// a button in the code's email opened this page, or they're back from Mail with the code and the phone had let the page go
+async function comeBack() {
+  if (!/^#(open|copy)=/.test(location.hash) && !store.get('mtl:find')) return;
+  const F = await finder(), l = F.fromLink(), o = !l && F.waiting(), at = async x => { const m = await got(await F.openBy(x)); if (m) throw new Error(m) }; if (l && l.copy) return F.copyCode(l, at);
+  if (o) return find({ email: o.email, step: 'code', at: o.at }); if (l) try { await at({ email: l.email, code: l.code }) } catch (x) { find({ email: l.email, step: 'code', err: x.message }) }
+}
+// signed in to Manifest Social? Then their tickets come by themselves, on any phone they sign in on. Looked up a few times a day, and quietly
+async function bringMine() {
+  const t = store.get('mtl:me'); if (!t || !t.tok || Date.now() - (store.get('mtl:synced') || 0) < 6 * 36e5) return;
+  try { const r = await api('/api/public', { a: 'mytickets' }, { headers: { authorization: 'Bearer ' + t.tok } }), have = new Set(passes().map(p => p.slug)), N = (r.tickets || []).filter(x => !have.has(x.slug)); store.set('mtl:synced', Date.now()); if (N.length) { keep(N); mirrorTickets(); renderAll(true) } } catch { }
 }
 
 /* ---------- the calendar (/app#calendar): a month at a time, then the day you picked ---------- */
@@ -179,6 +183,7 @@ document.addEventListener('click', e => { if (e.target.closest('#findBtn, [data-
 if (bringTickets()) toast('Your tickets are here');
 renderCreator(); renderDesk(); if (shows.length || passes().length) renderAll(); else renderTickets(); view(); load();
 if (location.hash === '#install' && !isApp() && !native()) setTimeout(() => getApp(), 300);
+comeBack(); bringMine();
 every(30000, load); setInterval(() => { if (!document.hidden) renderAll() }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadKeep(true); renderCreator(); renderDesk() } });
 addEventListener('online', load); addEventListener('pageshow', e => { if (e.persisted) load() });

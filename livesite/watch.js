@@ -9,7 +9,7 @@ import { chanRow, wireFollow } from './follow.js';
 import { fill, remember } from './whoami.js';
 
 const app = $('#app'), html = document.documentElement, q = new URLSearchParams(location.search), slug = decodeURIComponent(location.pathname.split('/')[2] || q.get('show') || '');
-const PK = 'mtl:pass:' + slug, PAY = 'mtl:paid:' + slug, NM = 'mtl:name:' + slug, wait = ms => new Promise(r => setTimeout(r, ms));
+const PK = 'mtl:pass:' + slug, OLD = 'mtl:pass0:' + slug, PAY = 'mtl:paid:' + slug, NM = 'mtl:name:' + slug, wait = ms => new Promise(r => setTimeout(r, ms));
 const showUrl = () => `/api/public?a=show&slug=${encodeURIComponent(slug)}${W.host ? '&preview=1&t=' + Date.now() : ''}`;
 
 const W = {
@@ -19,7 +19,10 @@ const W = {
   name: () => billing(W.show)[0], sub: () => { const s = billing(W.show)[1]; return /\bpresents?\b/i.test(s) ? '' : s },
   fan: () => store.get(NM) || String((W.ticket || {}).name || '').split(' ')[0] || '', call: n => store.set(NM, String(n).trim().slice(0, 30)),
   save(r) { W.ticket = { pass: r.pass, tier: r.tier, name: r.name || '' }; store.set(PK, W.ticket) },
-  lose() { store.del(PK); W.ticket = null; if (W.host) { store.del('mtl:admin'); W.host = null } gate('Your ticket needs to be opened again.') },
+  lose() {   // the server says no to this ticket. If a link just put it in the place of another one, that one is back
+    const old = store.get(OLD), bad = (W.ticket || {}).pass; store.del(OLD); store.del(PK); if (old && old.pass && bad && old.pass !== bad) { store.set(PK, old); return location.reload() }
+    W.ticket = null; if (W.host) { store.del('mtl:admin'); W.host = null } gate('Your ticket needs to be opened again.');
+  },
   async refresh() { W.show = (await api(showUrl())).show; document.title = `${W.name()} · Manifest Live`; mark(W.show); return W.show }
 };
 // every price here is what the fan pays in all: the ticket plus the streaming fee, which is said underneath
@@ -31,7 +34,7 @@ async function init() {
   if (!slug) return missing('Pick a show', 'This address doesn’t say which one.');
   creator(); const paid = q.get('paid'), tip = q.get('tip'), code = q.get('code'), pass = q.get('pass');
   if (paid) store.set(PAY, { s: paid, at: Date.now() });   // the receipt stays on this phone until the ticket does
-  if (pass) { W.ticket = { pass, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); W.ticket.tier = o.t; W.ticket.name = o.n } catch { } store.set(PK, W.ticket) }
+  if (pass) { if (W.ticket && W.ticket.pass !== pass) store.set(OLD, W.ticket); W.ticket = { pass, tier: 'ga', name: '' }; try { const o = JSON.parse(atob(pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); W.ticket.tier = o.t; W.ticket.name = o.n } catch { } store.set(PK, W.ticket) }
   if (paid || tip || pass || code) clean('paid', 'tip', 'pass', 'code');
   justPaid();
   const due = store.get(PAY), owed = due && due.s && Date.now() - due.at < 14 * 864e5 ? due.s : '';
@@ -43,7 +46,7 @@ async function init() {
   if (W.ticket || W.host) enter(); else gate();
   if (owed) collect(owed, true);
   if (tip && W.ticket) tipped(tip);
-  if (code && !W.ticket) codeSheet(code);
+  if (code && !W.ticket) codeSheet(code); else comeBack();
 }
 // the show itself. The page asks for it in its head, before any script loads; a weak signal gets a second try, and a way to try again
 async function open() {
@@ -94,7 +97,7 @@ function paying(n = 0) {
   const g = frame(); if (s) art(g.firstElementChild);
   g.lastElementChild.innerHTML = `<header class="ghead"><h1>${esc(s ? W.name() : known ? known.textContent : '')}</h1></header><div class="payw" role="status"><p class="gwhen">You’ve paid. Getting your ticket…</p>
     <p>${long ? 'The signal is weak, so this is taking a while. Your ticket is safe, it’s also saved under the email you paid with, and you won’t be charged twice.' : 'It takes a few seconds. Keep this page open.'}</p>${long ? '<div class="yn"><button type="button" class="btn primary block" id="payTry">Try again</button><button type="button" class="btn block" id="payFind">Find it with my email</button></div>' : ''}</div>`;
-  if (long) { $('#payTry').addEventListener('click', () => { if (nudge) nudge() }); $('#payFind').addEventListener('click', findSheet) }
+  if (long) { $('#payTry').addEventListener('click', () => { if (nudge) nudge() }); $('#payFind').addEventListener('click', () => findSheet()) }
 }
 let nudge = null, collecting = false;
 async function collect(cs, quiet) {
@@ -159,7 +162,7 @@ async function gate(note = '') {
         <label class="field half"><span>First name</span><input type="text" name="name" autocomplete="given-name" autocapitalize="words" maxlength="30" required></label><label class="field half"><span>Email</span><input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></label>
         ${s.free ? '' : '<label class="check"><input type="checkbox" name="optin" checked> <span>Email me about Manifest shows</span></label>'}
         <button class="btn primary block" id="buyBtn" type="submit"></button><p class="err" id="buyErr" role="alert"></p></div>
-      <p class="fine">${s.free ? 'A free ticket puts you on the Manifest email list. Every email has a link to stop them. ' : `You pay on Stripe’s secure page. ${s.dj ? '' : 'Promo codes work there. '}${s.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}`}It plays on one screen at a time. We don’t sell or share your info. <a href="/privacy">Privacy policy</a></p>
+      <p class="fine">${s.free ? 'A free ticket puts you on the Manifest email list. Every email has a link to stop them. ' : `You pay on Stripe’s secure page. ${s.dj ? '' : 'Promo codes work there. '}${s.ff ? 'The streaming fee pays for streaming the show and running the site. ' : ''}Your ticket comes to your email too, so check the spelling. `}It plays on one screen at a time. We don’t sell or share your info. <a href="/privacy">Privacy policy</a></p>
       <div class="blk"><button type="button" class="linkish" id="haveTicket">Already have a ticket?</button><button type="button" class="linkish" id="haveCode">Have a code?</button><button type="button" class="linkish" id="shrGate">Share</button></div></form>`}
     ${s.dj && s.dj.join && !s.free && !gone ? `<a class="memrow" href="/artist/${encodeURIComponent(s.dj.handle)}?join=1">${ic('crown')}<span><b>Members watch free</b><small>Join ${esc(s.dj.name)} for ${money(s.dj.join.price)} a month</small></span></a>` : ''}
     ${gone ? '' : `<a class="walk" href="/vr/${encodeURIComponent(slug)}"><img src="/assets/img/room/club-s.webp" alt="" width="92" height="115" loading="lazy" decoding="async"><span><b>Walk in</b><small>${live ? 'Stand in the crowd in a VR room, and watch on its big screen.' : 'The show plays in a VR room too. Stand in the crowd and watch on its big screen.'} No headset needed.</small></span></a>`}
@@ -205,32 +208,35 @@ function form(g, tierOf, pick) {
       if (tierOf() === 'ga' && s.free) { W.save(await api('/api/public', { a: 'rsvp', slug, email: f.email.value, name: f.name.value, optin: f.optin ? f.optin.checked : true })); return enter({ fresh: true }) }
       const r = await api('/api/public', { a: 'checkout', slug, tier: tierOf(), email: f.email.value, name: f.name.value, optin: f.optin ? f.optin.checked : true, amount: nyp && tierOf() === 'ga' ? typed() : undefined });
       try { sessionStorage.setItem('mtl:new', JSON.stringify([slug, ''])) } catch { } location.href = r.url;
-    } catch (x) { busy(btn, false); if (x.data && x.data.have) return haveSheet(f); err.textContent = x.message }
+    } catch (x) { busy(btn, false); if (x.data && x.data.have) return haveSheet(f.email.value.trim(), 'so nothing was charged. Buying for a friend? Use their email instead.'); if (x.data && x.data.code) return askCode(f.email.value.trim(), x); err.textContent = x.message }
   });
-  $('#haveTicket', f).addEventListener('click', findSheet); $('#shrGate', f).addEventListener('click', () => share(W.name(), `${location.origin}/watch/${encodeURIComponent(slug)}`));   // session.js opens its own share sheet first, when it's there
+  $('#haveTicket', f).addEventListener('click', () => findSheet()); $('#shrGate', f).addEventListener('click', () => share(W.name(), `${location.origin}/watch/${encodeURIComponent(slug)}`));   // session.js opens its own share sheet first, when it's there
   $('#haveCode', f).addEventListener('click', () => codeSheet(''));
   $('button', bar).addEventListener('click', () => { const i = [f.name, f.email].find(x => !x.value) || btn; i.focus({ preventScroll: true }); (tierOf() === 'ga' && v ? f : $('.bf', f)).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }) });
   document.body.append(bar); eye = new IntersectionObserver(([e]) => { if (bar) bar.hidden = e.isIntersecting }, { threshold: .6 }); eye.observe(btn);
 }
 
 /* ---------- a ticket you already have, and guest codes ---------- */
-// the email they were about to pay with already has a ticket to this show (api/public.js), so it opens instead
-function haveSheet(f) {
-  modal(`<h3>You already have a ticket</h3><p class="steel">There’s one for ${esc(f.email.value.trim())}, so nothing was charged. Buying for a friend? Use their email instead.</p><button type="button" class="btn primary block">Open my ticket</button><p class="err" role="alert"></p>`, {
+const finder = () => import('./findticket.js'), opened = async r => { W.save(r); store.del(PAY); if (!W.show && !await open()) return; toast('Found it. Welcome back.'); enter() };   // findticket.js: the code we email, or the card that paid
+async function findSheet(o) {
+  const F = await finder(); F.findTicket({ slug, got: opened, none: W.show && W.show.free ? 'There’s no ticket for that email yet. You can get a free one on this page.' : 'There’s no ticket for that email. Check the spelling, or try another one you use.', ...o });
+}
+const askCode = async (email, x) => findSheet({ email, ...(await finder()).after(x) });
+// the email they were about to pay with, or use a guest code with, already has a ticket to this show (api/public.js), so it opens instead
+function haveSheet(email, line) {
+  modal(`<h3>You already have a ticket</h3><p class="steel">There’s one for ${esc(email)}, ${line}</p><button type="button" class="btn primary block">Open my ticket</button><p class="err" role="alert"></p>`, {
     onOpen: (m, close) => $('button.primary', m).addEventListener('click', async e => {
       const b = e.currentTarget; busy(b, true);
-      try { W.save(await api('/api/public', { a: 'restore', slug, email: f.email.value })); store.del(PAY); close(); toast('Found it. Welcome back.'); enter() } catch (x) { $('.err', m).textContent = x.message; busy(b, false) }
+      try { const F = await finder(); await opened(await F.openBy({ slug, email })); close() } catch (x) { busy(b, false); if (x.data && x.data.code) { close(); return askCode(email, x) } $('.err', m).textContent = x.message }
     })
   });
 }
-function findSheet() {
-  modal(`<h3>Find my ticket</h3><p class="steel">Type the email you used, and it opens here.</p><form novalidate><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" autocapitalize="none" required></label><button class="btn primary block">Open my ticket</button><p class="err" role="alert"></p></form>`, {
-    onOpen: (m, close) => { const f = $('form', m); fill(f); f.addEventListener('submit', async e => {
-      e.preventDefault(); const b = $('button', f), er = $('.err', f); er.textContent = ''; if (!f.email.value.trim() || !f.email.checkValidity()) { er.textContent = 'Check your email address.'; return f.email.focus() } busy(b, true);
-      try { W.save(await api('/api/public', { a: 'restore', slug, email: f.email.value })); remember(f); store.del(PAY); if (!W.show && !await open()) return; close(); toast('Found it. Welcome back.'); enter() }
-      catch (x) { er.textContent = x.status === 404 ? W.show && W.show.free ? 'There’s no ticket for that email yet. You can get a free one on this page.' : 'There’s no ticket for that email. Check the spelling, or try another one you use.' : x.message; busy(b, false) }
-    }) }
-  });
+// a button in the code's email opened this page, or they're back from Mail with the code and the phone had let the page go
+async function comeBack() {
+  if (!/^#(open|copy)=/.test(location.hash) && !store.get('mtl:find')) return;
+  const F = await finder(), l = F.fromLink(), o = !l && F.waiting(slug), at = async x => opened(await F.openBy({ slug, ...x })); if (l && l.copy) return F.copyCode(l, at); if (W.ticket || W.host) return;
+  if (o) return findSheet({ email: o.email, step: 'code', at: o.at });
+  if (l) try { await at({ email: l.email, code: l.code }) } catch (x) { findSheet({ email: l.email, step: 'code', err: x.message }) }
 }
 function codeSheet(code) {
   modal(`<h3>${code ? 'Your ticket is ready' : 'Have a code?'}</h3><p class="steel">${code ? 'Add your name and it opens on this phone.' : 'Codes come from Manifest, the artist, or a friend who bought you a ticket.'}</p>
@@ -240,7 +246,7 @@ function codeSheet(code) {
       e.preventDefault(); const b = $('button', f), er = $('.err', f); er.textContent = '';
       const bad = !f.code.value.trim() ? [f.code, 'Type your code.'] : !f.name.value.trim() ? [f.name, 'Add your first name.'] : !f.email.value.trim() || !f.email.checkValidity() ? [f.email, 'Check your email address.'] : null; if (bad) { er.textContent = bad[1]; return bad[0].focus() } busy(b, true);
       try { W.save(await api('/api/public', { a: 'redeem', slug, code: f.code.value, email: f.email.value, name: f.name.value, optin: f.optin.checked })); remember(f); W.call(f.name.value.trim().split(' ')[0]); close(); enter({ fresh: true }) }
-      catch (x) { er.textContent = x.message; busy(b, false) }
+      catch (x) { busy(b, false); if (x.data && x.data.have) { const e = f.email.value.trim(); close(); return haveSheet(e, 'so your code is still good. Give it to a friend, with their own email.') } er.textContent = x.message }
     }) }
   });
 }

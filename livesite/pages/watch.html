@@ -30,6 +30,12 @@
 <meta name='twitter:description' content='Get a ticket and watch the show live from anywhere.'>
 <meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
 <script>
+// The button in a ticket's email (#ticket=): the ticket is kept on this phone, and taken out of the address. One that was here already is put aside
+// (mtl:pass0), and comes back if the server says no to the new one (watch.js, lose)
+{ const m = /^#ticket=([\w-]+)\.([\w-]+)$/.exec(location.hash); if (m) { history.replaceState(history.state, '', location.pathname + location.search);
+  try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (o.typ === 'pass') { const slug = decodeURIComponent(location.pathname.split('/')[2] || ''), was = localStorage.getItem('mtl:pass:' + slug); if (was) localStorage.setItem('mtl:pass0:' + slug, was); localStorage.setItem('mtl:pass:' + slug, JSON.stringify({ pass: m[1] + '.' + m[2], tier: o.t, name: o.n || '' })) } } catch { } } }
+</script>
+<script>
 // Ask for the show before anything else loads, and start on its flyer the moment the answer lands. watch.js picks the answer up
 { let host = ''; try { host = localStorage.getItem('mtl:admin') ? '&preview=1&t=' + Date.now() : '' } catch { }
   window.mtlSlug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');

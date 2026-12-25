@@ -165,7 +165,7 @@ function chat() {
   rb.addEventListener('click', () => { const stick = low(); panel.hidden = !panel.hidden; rb.setAttribute('aria-expanded', String(!panel.hidden)); if (stick) m.scrollTop = m.scrollHeight; if (!panel.hidden && !i.value) i.blur() });
   panel.addEventListener('mousedown', e => e.preventDefault()); panel.addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (b) react(b.dataset.rx) });
   // the small cam window keeps clear of the box (cams.js)
-  const room = () => { hint(); html.style.setProperty('--mb', Math.max(0, Math.round(innerHeight - $('.composer').getBoundingClientRect().top)) + 'px') }; if ('ResizeObserver' in window) { S.ro && S.ro.disconnect(); S.ro = new ResizeObserver(() => { room(); if (S.atEnd) m.scrollTop = m.scrollHeight }); S.ro.observe($('.composer')); S.ro.observe(m) } m.addEventListener('scroll', () => { S.atEnd = low() }, { passive: true }); S.atEnd = true; room();
+  const room = () => { const c = $('.composer'); if (!c) return; hint(); html.style.setProperty('--mb', Math.max(0, Math.round(innerHeight - c.getBoundingClientRect().top)) + 'px') }; if ('ResizeObserver' in window) { S.ro && S.ro.disconnect(); S.ro = new ResizeObserver(() => { room(); if (S.atEnd) m.scrollTop = m.scrollHeight }); S.ro.observe($('.composer')); S.ro.observe(m) } m.addEventListener('scroll', () => { S.atEnd = low() }, { passive: true }); S.atEnd = true; room();
 }
 async function pollChat() {
   try {
