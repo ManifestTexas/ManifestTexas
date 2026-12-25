@@ -7,6 +7,15 @@ import { ic } from './icons.js';
 import { me, link, send, words } from './list.js';
 
 const W = 1080, H = 1920, G = ['#f8ebc6', '#dfc286', '#eed9a6', '#b18b4c'], pic = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src });
+// nothing may hold the picture up: a part that isn't here in time is left out. On a weak signal a phone can leave a picture hanging without ever saying so
+const soon = (p, ms, or = null) => Promise.race([Promise.resolve(p).catch(() => or), new Promise(r => setTimeout(() => r(or), ms))]);
+// the flyer matters most: if it hangs, it's asked for a second way
+const FLY = {};
+const flyer = src => FLY[src] || (FLY[src] = soon(Promise.any([pic(src), new Promise(r => setTimeout(r, 2500)).then(() => fetch(src, { cache: 'reload' })).then(r => r.ok ? r.blob() : Promise.reject()).then(b => pic(URL.createObjectURL(b)))]), 9000).then(i => { if (!i) delete FLY[src]; return i }));
+const fonts = () => Promise.all(["400 40px 'Manifest Serif'", '500 30px Archivo'].map(f => soon(document.fonts.load(f, 'A\u00e99'), 2500)));
+const logoPic = () => pic('/assets/manifest-gold.png');
+// on the ticket screen: get the parts ready, so the picture is there when they ask for it
+export const warm = s => { if (s.poster) flyer(s.poster); fonts(); logoPic().catch(() => { }) };
 // a drawing from the stylesheet, at the size it's needed (an SVG without a size of its own doesn't draw on every phone)
 const cssPic = async (k, w, h) => {
   const m = /url\("data:image\/svg\+xml[^,]*,(.*)"\)/.exec(getComputedStyle(document.documentElement).getPropertyValue(k)); if (!m) return null;
@@ -22,8 +31,7 @@ function fit(x, t, max, size, least, font) { let s = size; for (; s > least; s -
 
 export async function drawStory(s, name, face) {
   const [c, x] = sheetOf(W, H), serif = n => `400 ${n}px 'Manifest Serif'`, sans = (n, w = 500) => `${w} ${n}px Archivo`, t = showTime(s.startsAt), [who] = billing(s);
-  await Promise.all(["400 40px 'Manifest Serif'", '500 30px Archivo'].map(f => document.fonts.load(f, 'Aé9').catch(() => { })));
-  const [fly, ring, key, logo, me2, tone] = await Promise.all([s.poster ? pic(s.poster).catch(() => null) : null, cssPic('--ring', 620, 620), cssPic('--key', 36, 30), pic('/assets/manifest-gold.png').catch(() => null), face ? pic(face).catch(() => null) : null, mood(s.poster)]);
+  const [fly, ring, key, logo, me2, tone] = await Promise.all([s.poster ? flyer(s.poster) : null, soon(cssPic('--ring', 620, 620), 2500), soon(cssPic('--key', 36, 30), 2500), soon(logoPic(), 4000), face ? soon(pic(face), 4000) : null, soon(mood(s.poster), 4000), fonts()]);
   x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
   if (fly) { const [b, y] = sheetOf(18, 32), k = Math.max(18 / fly.width, 32 / fly.height); y.drawImage(fly, (18 - fly.width * k) / 2, (32 - fly.height * k) / 2, fly.width * k, fly.height * k); x.globalAlpha = .62; x.drawImage(b, -60, -60, W + 120, H + 120); x.globalAlpha = 1 }   // the flyer, far out of focus: drawn tiny, then large
   const v = x.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,.72)'); v.addColorStop(.3, 'rgba(0,0,0,.34)'); v.addColorStop(.68, 'rgba(0,0,0,.62)'); v.addColorStop(1, 'rgba(0,0,0,.9)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
@@ -46,7 +54,7 @@ export async function drawStory(s, name, face) {
 
 export function storySheet(V) {
   const s = V.show, p = (me() || {}).me, name = p ? p.n.split(' ')[0] : V.fan(); let file = null, url = `${location.origin}/watch/${encodeURIComponent(s.slug)}`;
-  modal(`<h3>Tell your people</h3><p class="steel">A picture for your story, with your name on the ticket. Your link comes along, so anyone who uses it is a plus by your name.</p><div class="stc" data-c><canvas width="1080" height="1920" aria-label="The picture is being made"></canvas></div><div class="yn"><button type="button" class="btn primary block" data-sh disabled>One sec…</button><div class="tkt-2"><button type="button" class="btn" data-sv disabled>Save the picture</button><button type="button" class="btn" data-ln>Copy my link</button></div></div>`, {
+  modal(`<h3>Tell your people</h3><p class="steel">A picture for your story, with your name on it. Friends who use your link are a plus by your name.</p><div class="stc" data-c><canvas width="1080" height="1920" aria-label="The picture is being made"></canvas></div><div class="yn"><button type="button" class="btn primary block" data-sh disabled>One sec…</button><div class="tkt-2"><button type="button" class="btn" data-sv disabled>Save the picture</button><button type="button" class="btn" data-ln>Copy my link</button></div></div>`, {
     onOpen: async m => {
       const b = $('[data-sh]', m), sv = $('[data-sv]', m), box = $('[data-c]', m); let src = '';
       $('[data-ln]', m).addEventListener('click', () => copy(url, 'Your link is copied')); link(s.slug).then(d => { url = d.url }).catch(() => { });
@@ -56,9 +64,9 @@ export function storySheet(V) {
         try { await navigator.share({ files: [file], text: `${words(s)} ${url}` }) } catch (e) { if (e && e.name !== 'AbortError') { save(); toast('Saved to your phone. Add it to your story.') } }
       });
       try {
-        const c = await drawStory(s, name, p && p.pic ? `/api/me?a=pic&u=${encodeURIComponent(p.id)}&v=${+p.pic}` : ''), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); if (!m.isConnected || !blob) throw 0;
+        const c = await drawStory(s, name, p && p.pic ? `/api/me?a=pic&u=${encodeURIComponent(p.id)}&v=${+p.pic}` : ''), blob = await soon(new Promise(r => c.toBlob(r, 'image/jpeg', .92)), 4000) || await (await fetch(c.toDataURL('image/jpeg', .92))).blob(); if (!m.isConnected || !blob) throw 0;
         file = new File([blob], 'going.jpg', { type: 'image/jpeg' }); src = URL.createObjectURL(blob); box.innerHTML = `<img src="${src}" width="1080" height="1920" alt="${esc(`${name || 'I’m'} going to ${billing(s)[0]}: the flyer, with a ticket under it`)}">`; sv.disabled = false; b.innerHTML = `${ic('share')}Share it`;
-      } catch { box.remove(); sv.hidden = true; b.innerHTML = `${ic('share')}Send my link` } b.disabled = false;
+      } catch { box.remove(); sv.hidden = true; b.innerHTML = `${ic('share')}Send my link`; const h = m.querySelector('h3 + p'); if (h) h.textContent = 'The picture didn’t load on this signal. Your link works now, and you can try the picture again later.' } b.disabled = false;
     }
   });
 }

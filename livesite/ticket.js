@@ -90,6 +90,7 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
   };
   document.body.append(el); document.documentElement.classList.add('tkton'); done = over(el, close); shown = close;
   if (q('#tkWho')) { people(); const again = () => el.isConnected ? people() : removeEventListener('mtl:signed', again); addEventListener('mtl:signed', again);   // signed here, or on the list over it (list.js)
+    if (q('[data-story]')) import('./storycard.js').then(m => m.warm(s)).catch(() => { });
     Promise.resolve(W.here).then(() => bring(q('[data-br]'), s)).then(d => { if (d) gold(d.pl); else if (d === undefined && q('[data-br]')) q('[data-br]').closest('section').hidden = q('[data-story]').hidden = true }) }
   if (quick) timer = setTimeout(close, 2600);   // the show is on: a look at the ticket, and in you go
   else if (!live && !ended) textRow(el.querySelector('[data-tm]'), s.slug);
