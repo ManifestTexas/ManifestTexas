@@ -145,13 +145,17 @@ class Film:
     def sound(f, p):
         w = wave.open(f'/home/claude/evo/beats/{f.bed}.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).astype(np.float32) / 32768; n = int(f.dur * sr); i = int(f.at * sr); x = np.tile(x, (1 + (i + n) // len(x), 1))[i:i + n] * f.gain
         if x.shape[1] == 1: x = np.repeat(x, 2, 1)
-        t = np.arange(int(.06 * sr)) / sr; c = (np.sin(2 * np.pi * 1450 * t) + .5 * np.sin(2 * np.pi * 2210 * t)) * np.exp(-t / .009) * .2
+        t = np.arange(int(.09 * sr)) / sr; c = np.sin(2 * np.pi * 620 * t) * (1 - np.exp(-t / .004)) * np.exp(-t / .016) * .16   # a round tap, no crack
         for tt, *_ in f.taps: j = int(tt * sr); x[j:j + len(c)] += c[:max(0, n - j), None]
-        e = np.minimum(1, np.minimum(np.arange(n) / (.04 * sr), (n - np.arange(n)) / (1.6 * sr)))[:, None]; x = np.clip(x * e, -.98, .98); o = wave.open(p, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(sr); o.writeframes((x * 32767).astype(np.int16).tobytes()); o.close()
+        e = np.minimum(1, np.minimum(np.arange(n) / (.5 * sr), (n - np.arange(n)) / (1.6 * sr)))[:, None]; x = np.clip(x * e, -.98, .98); o = wave.open(p, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(sr); o.writeframes((x * 32767).astype(np.int16).tobytes()); o.close()
     def go(f):
         a = sys.argv[1:]
         if a and a[0] == 'stills':
             ims = [cv2.resize(f.frame(float(t)), (360, 640), interpolation=cv2.INTER_AREA) for t in a[1:]]; k = 6; rows = [np.hstack(ims[i:i + k] + [np.zeros_like(ims[0])] * (k - len(ims[i:i + k])) if len(ims) > k else ims[i:i + k]) for i in range(0, len(ims), k)]; cv2.imwrite(f'{D}/tmp/{f.name}.jpg', np.vstack(rows), [1, 90]); print(f'{D}/tmp/{f.name}.jpg'); return
+        if a and a[0] == 'sound':   # new sound under the pictures that are there: nothing is drawn again
+            wv = f'{D}/tmp/{f.name}.wav'; f.sound(wv)
+            for d, br in (('out', '160k'), ('site', '96k')): o = f'{D}/{d}/{f.name}.mp4'; t2 = f'{D}/tmp/{f.name}.{d}.mp4'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', o, '-i', wv, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', br, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '44100', '-movflags', '+faststart', '-t', str(f.dur), t2], check=True); os.rename(t2, o)
+            print(f.name); return
         wv, tm, o = f'{D}/tmp/{f.name}.wav', f'{D}/tmp/{f.name}.part.mp4', f'{D}/out/{f.name}.mp4'; f.sound(wv)
         p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wv, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-af', 'loudnorm=I=-15:TP=-1.2:LRA=9', '-ar', '44100', '-movflags', '+faststart', '-t', str(f.dur), tm], stdin=subprocess.PIPE)
         for i in range(int(f.dur * FPS)): p.stdin.write(f.frame(i / FPS).tobytes())

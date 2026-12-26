@@ -75,7 +75,7 @@ function paint() {
   const ready = P.at !== 'in', btn = (x, icon, text, on) => { const b = q(`[data-x=${x}]`), h = ic(icon) + `<span>${text}</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h } b.setAttribute('aria-pressed', String(on)) };
   P.box.dataset.at = P.at; q('[data-p=go]').hidden = q('[data-p=meter]').hidden = !ready; q('[data-x=leave]').hidden = ready;
   const g = q('[data-x=go]'); g.disabled = P.at === 'go'; g.textContent = P.at === 'go' ? 'Connecting…' : v.air === 'on' ? 'Go in, on air' : 'Go in';
-  btn('mic', P.mic ? 'mic' : 'mute', P.mic ? 'Mute' : 'Unmute', !P.mic); btn('cam', 'camera', camOn() ? 'Camera off' : 'Camera on', !camOn()); btn('lite', 'sound', P.lite ? 'Show video' : 'Sound only', P.lite);
+  btn('mic', P.mic ? 'mic' : 'mute', P.mic ? 'Mute' : 'Unmute', !P.mic); btn('cam', 'camera', camOn() ? 'Camera off' : 'Camera on', !camOn()); btn('lite', P.lite ? 'camera' : 'sound', P.lite ? 'Turn video on' : 'Sound only', P.lite); q('[data-x=cam]').hidden = P.lite;   // on sound only, one button brings the picture back, not two
   q('.pgrid').classList.toggle('air', inIt() && v.air === 'on' && v.seat >= 0 && !P.down);
   const my = q('.jme'); cover(my, camOn() ? '' : `<b>${esc(v.n || 'You')}</b><small>Your camera is off${P.mic ? '' : ', and you’re on mute'}</small>`); q('.jme .pname').innerHTML = (P.mic ? '' : ic('mute')) + 'You';
   tick();
@@ -89,6 +89,7 @@ const hot = new Map(), lit = (el, id, n) => { if (n > .02) hot.set(id, Date.now(
 function tick() {
   if (!P.at || !P.box) return; const a = q('[data-p=air]'); if (!a) return; const h = airText(); if (a.dataset.h !== h) { a.dataset.h = h; a.innerHTML = h }
   if (P.an) { P.an.getByteTimeDomainData(P.buf); let m = 0; for (const x of P.buf) m = Math.max(m, Math.abs(x - 128) / 128); if (!P.mic) m = 0; P.lvl = Math.max(m, (P.lvl || 0) * .7); const e = q('[data-p=meter] em'); if (e) e.style.width = Math.min(100, Math.round(P.lvl * 220)) + '%'; if (inIt()) lit(q('.jme'), 'me', P.lvl / 3) }
+  const sv = q('.jme video'); if (sv && sv.videoWidth > 2) q('.jme').classList.toggle('tall', sv.videoHeight > sv.videoWidth);   // a phone held upright: the whole picture, not a slice of it
   for (const t of P.tiles.values()) {
     const o = (P.view.others || []).find(x => x.id === t.id) || {}, v = t.el.querySelector('video'), big = v && v.videoWidth > 2 && v.readyState > 1, dark = big && v.videoWidth === v.videoHeight, who = `<b>${esc(t.n)}</b>`, mute = o.mic === false ? ', on mute' : '';
     cover(t.el, t.gone ? `${who}<small>Their signal dropped</small>` : !t.tear ? `${who}<small>${t.tries > 1 ? 'Stepped out for a moment' : 'Connecting…'}</small>` : P.demo ? `${who}<small>Made up</small>` : t.quiet ? `${who}<small>Sound only${mute}</small>` : dark || (o.cam === false && !big) ? `${who}<small>Camera off${mute}</small>` : big ? '' : `${who}<small>Connecting…</small>`);

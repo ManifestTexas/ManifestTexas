@@ -8,18 +8,21 @@ hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def lp(x, fc, q=.7):   # gentle low-pass by spectrum (whole notes at a time, so no clicks)
     f = rfftfreq(len(x), 1 / SR); return irfft(rfft(x) / np.sqrt(1 + (f / fc) ** 4), len(x))
 def hp(x, fc): f = rfftfreq(len(x), 1 / SR); return irfft(rfft(x) * (f / fc) ** 2 / np.sqrt(1 + (f / fc) ** 4), len(x))
+def soft(y, a=.004, z=.004):   # nothing starts or stops from one sample to the next: that's a pop on a phone's speaker (Anthony heard it before we did, Dec 26, 2026)
+    y = y.copy(); i, k = min(len(y), n(a)), min(len(y), n(z)); y[:i] *= .5 - .5 * np.cos(np.linspace(0, np.pi, i)); y[-k:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, k)); return y
 def adsr(L, a=.005, d=.1, s=.6, r=.1):
-    t = np.arange(L) / SR; e = np.minimum(1, t / a) * (s + (1 - s) * np.exp(-np.maximum(0, t - a) / d)); k = min(L, n(r)); e[-k:] *= np.linspace(1, 0, k) ** 1.5; return e
+    a = max(a, .007); t = np.arange(L) / SR; e = (.5 - .5 * np.cos(np.pi * np.minimum(1, t / a))) * (s + (1 - s) * np.exp(-np.maximum(0, t - a) / d)); k = min(L, n(r)); e[-k:] *= np.linspace(1, 0, k) ** 1.5; return e
 def saw(f, s, det=0, k=14):   # band-limited, a few detuned voices
     t = T(s); y = 0; V = [0] if not det else [-det, -det * .4, det * .45, det]
     for c in V:
         g = f * 2 ** (c / 1200); ph = R.random() * 6.28; H = int(min(k, SR * .42 / g)); y = y + sum(np.sin(2 * np.pi * g * h * t + ph * h) / h for h in range(1, H + 1))
     return y / len(V) * .6
-def kick(p=52, L=.42, drive=1.6): t = T(L); f = p + 170 * np.exp(-t / .018) + 40 * np.exp(-t / .07); y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .16); y[:n(.004)] += hp(R.normal(size=n(.004)), 3000) * .25; return np.tanh(y * drive) * .95
-def clap(): t = T(.24); x = hp(lp(R.normal(size=len(t)), 6500), 1100); e = sum(np.where(t >= o, np.exp(-(t - o) / (.012 if o < .02 else .075)), 0) for o in (0, .010, .021)); return x * e * .34
-def snare(): t = T(.24); return (np.sin(2 * np.pi * (185 + 60 * np.exp(-t / .02)) * t) * np.exp(-t / .07) * .55 + hp(lp(R.normal(size=len(t)), 9500), 1500) * np.exp(-t / .085) * .42)
-def hat(o=False): t = T(.26 if o else .05); return hp(R.normal(size=len(t)), 8200) * np.exp(-t / (.085 if o else .013)) * .22
-def rim(): t = T(.05); return (np.sin(2 * np.pi * 1720 * t) + .6 * np.sin(2 * np.pi * 2480 * t)) * np.exp(-t / .008) * .3
+def kick(p=52, L=.42, drive=1.6): t = T(L); f = p + 105 * np.exp(-t / .024) + 30 * np.exp(-t / .08); y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .17); return soft(np.tanh(y * min(drive, 1.25)) * .95, .005, .06)
+def clap():   # three soft hands, no edge on any of them
+    t = T(.24); x = hp(lp(R.normal(size=len(t)), 3600), 800); e = sum(np.where(t >= o, (1 - np.exp(-(t - o) / .0022)) * np.exp(-(t - o) / (.012 if o < .02 else .08)), 0) for o in (0, .011, .023)); return soft(x * e * .3, .003, .05)
+def snare(): t = T(.24); return soft(np.sin(2 * np.pi * (185 + 45 * np.exp(-t / .025)) * t) * np.exp(-t / .07) * .5 + hp(lp(R.normal(size=len(t)), 4200), 900) * np.exp(-t / .085) * .26, .004, .05)
+def hat(o=False): t = T(.28 if o else .07); return soft(lp(hp(R.normal(size=len(t)), 6200), 9500) * (1 - np.exp(-t / .003)) * np.exp(-t / (.09 if o else .018)) * .15, .003, .02)
+def rim(): t = T(.08); return soft(np.sin(2 * np.pi * 860 * t) * np.exp(-t / .016) * .16, .004, .02)
 def room(x, s=1.6, wet=.2, lo=250, hi=6000):   # a hall
     L = n(s); o = []
     for c in range(2): ir = hp(lp(R.normal(size=L), hi), lo) * np.exp(-np.arange(L) / SR / (s / 4.5)); ir /= np.sqrt((ir ** 2).sum()); N = len(x) + L; o.append(irfft(rfft(x[:, c], N) * rfft(ir, N), N)[:len(x)])
@@ -35,15 +38,16 @@ class Mix:
         for h in hits:
             i = n(h); k = min(s.L - i, n(.5))
             if k > 0: e[i:i + k] = np.minimum(e[i:i + k], 1 - depth * np.exp(-np.arange(k) / SR / rel))
+        w = np.hanning(n(.016)); e = np.convolve(np.pad(e, len(w), 'edge'), w / w.sum(), 'same')[len(w):-len(w)]   # the dip is a slope, not a step
         s.b[bus] *= e[:, None]
     def out(s, levels):   # the buses, leaned toward the balance of a finished record (so it carries on a phone's speaker too), then a soft ceiling
         y = sum(s.b[k] * g for k, g in levels.items() if k in s.b); L = len(y); f = rfftfreq(L, 1 / SR); Y = [rfft(y[:, c]) for c in (0, 1)]; P = sum(np.abs(q) ** 2 for q in Y)
-        edge = np.array([20, 60, 120, 250, 500, 1000, 2000, 4000, 8000, 16000]); want = np.array([-9, -5, -7.5, -9.5, -12, -14, -16, -18, -21.]); e = np.array([P[(f >= u) & (f < v)].sum() for u, v in zip(edge[:-1], edge[1:])])
-        for _ in range(2): d = np.clip(want - 10 * np.log10(e / e.sum()), -7, 11); g = 10 ** (np.interp(np.log2(np.maximum(f, 1)), np.log2(np.sqrt(edge[:-1] * edge[1:])), d) / 20)
-        y = np.stack([irfft(q * g, L) for q in Y], 1); y = y / np.percentile(np.abs(y), 99.85); y = np.where(np.abs(y) > .8, np.sign(y) * (.8 + .2 * np.tanh((np.abs(y) - .8) / .2)), y); return y * .89
+        edge = np.array([20, 60, 120, 250, 500, 1000, 2000, 4000, 8000, 16000]); want = np.array([-9, -5, -7.5, -9.5, -12, -15, -20, -26, -34.]); e = np.array([P[(f >= u) & (f < v)].sum() for u, v in zip(edge[:-1], edge[1:])])
+        for _ in range(2): d = np.clip(want - 10 * np.log10(e / e.sum()), -9, 5); g = 10 ** (np.interp(np.log2(np.maximum(f, 1)), np.log2(np.sqrt(edge[:-1] * edge[1:])), d) / 20)
+        y = np.stack([irfft(q * g, L) for q in Y], 1); y = y / np.percentile(np.abs(y), 99.97); y = np.where(np.abs(y) > .8, np.sign(y) * (.8 + .2 * np.tanh((np.abs(y) - .8) / .2)), y); return y * .89
 def chord(ms, s, fc, det=9, a=.006, d=.25, su=.35, r=.12): y = sum(saw(hz(m), s, det, 12) for m in ms); return lp(y, fc) * adsr(len(y), a, d, su, r) / len(ms)
 def keys(m, s, bright=1.):   # a soft electric piano
-    t = T(s); f = hz(m); I = 1.6 * bright * np.exp(-t / .35); return (np.sin(2 * np.pi * f * t + I * np.sin(2 * np.pi * f * t)) + .18 * np.sin(2 * np.pi * f * 7 * t) * np.exp(-t / .06)) * np.exp(-t / 1.1) * adsr(len(t), .004, 1, 1, .12)
+    t = T(s); f = hz(m); I = 1.6 * bright * np.exp(-t / .35); return (np.sin(2 * np.pi * f * t + I * np.sin(2 * np.pi * f * t)) + .1 * np.sin(2 * np.pi * f * 5 * t) * np.exp(-t / .07)) * np.exp(-t / 1.1) * adsr(len(t), .012, 1, 1, .14)
 def velvet(bars=20, bpm=118, full=True):   # deep, slow-dressed house: soft keys, a warm bass, four on the floor. Quiet in, one lift, a clean end
     b = 60 / bpm; bar = 4 * b; M = Mix(bars * bar + 2.5); C = [[57, 60, 64, 67, 71], [53, 57, 60, 64, 67], [50, 57, 60, 65, 69], [52, 56, 59, 62, 67]]; root = [33, 29, 26, 28]; kk = []; drop = bars * 2 // 5
     for i in range(bars):
@@ -71,7 +75,7 @@ def house(bars=14, bpm=126):
             kk.append(t + q * b); M.put('kick', t + q * b, kick(50, .4, 1.8)); M.put('hat', t + (q + .5) * b, hat(True), .62, .1)
             for z in range(4): M.put('hat', t + (q + z / 4) * b, hat(), (.4, .2, .34, .24)[z], .25 if z % 2 else -.15)
         for q in (1, 3): M.put('clap', t + q * b, clap())
-        for q, g in ((0, .9), (.75, .7), (1.5, .85), (2.75, .7), (3.5, .6)): M.put('stab', t + q * b, chord([m + 12 for m in c], .2, 1200 + 260 * i, 12, .003, .09, .2, .05), g, .15)
+        for q, g in ((0, .9), (.75, .7), (1.5, .85), (2.75, .7), (3.5, .6)): M.put('stab', t + q * b, chord([m + 12 for m in c], .2, 1200 + 260 * i, 12, .012, .11, .25, .07), g, .15)
         if full:
             for q in (.5, 1.5, 2.5, 3.25, 3.5): y = lp(saw(hz(root[i % 4] + 12), .4 * b, 0, 14), 700); M.put('bass', t + q * b, np.tanh(y * 1.6) * adsr(len(y), .004, .09, .6, .04), .7)
     M.duck('bass', kk, .6, .08); M.duck('stab', kk, .5, .12); M.b['stab'] = room(M.b['stab'], 1.3, .28); return M.out({'kick': .9, 'bass': .5, 'stab': 1.1, 'hat': .7, 'clap': .8})
@@ -92,7 +96,7 @@ def trap(bars=10, bpm=140):
     b = 60 / bpm; bar = 4 * b; M = Mix(bars * bar); mel = [69, 72, 76, 74, 69, 72, 77, 76]; root = [33, 33, 29, 28]
     for i in range(bars):
         t = i * bar; r = root[i % 4]
-        for q, d in ((0, 1.4), (1.75, .7), (2.5, 1.3)): L = T(d * b); f = hz(r + 12) * (1 + .9 * np.exp(-L / .02)); y = np.tanh(np.sin(2 * np.pi * np.cumsum(f) / SR) * 2.1) * adsr(len(L), .003, .6, .5, .08); M.put('808', t + q * b, y, .8)
+        for q, d in ((0, 1.4), (1.75, .7), (2.5, 1.3)): L = T(d * b); f = hz(r + 12) * (1 + .9 * np.exp(-L / .02)); y = np.tanh(np.sin(2 * np.pi * np.cumsum(f) / SR) * 1.5) * adsr(len(L), .008, .6, .5, .08); M.put('808', t + q * b, y, .8)
         for q in (0, 1.75, 2.5): M.put('drum', t + q * b, kick(54, .2, 2), .7)
         M.put('drum', t + 2 * b, clap() + snare()[:n(.24)] * .7, 1)
         for z in range(16): M.put('hat', t + z * b / 4, hat(), .5 if z % 2 == 0 else .3, .3 * np.sin(z))

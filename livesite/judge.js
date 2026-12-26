@@ -110,7 +110,7 @@ root.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.closest('#jPanel')) return; const d = b.dataset;
   if (d.x === 'again') { b.disabled = true; return start() }
   if (J && /^d-/.test(d.x || '')) { J.tap(d.x); note = {}; open = ''; await load(); return scrollTo({ top: 0 }) }
-  if (d.x === 'sound') { sound = true; anyway = micOn; D.unlock(); follow(); return paint() } if (d.x === 'mute') { sound = anyway = false; follow(); return paint() }
+  if (d.x === 'sound') { sound = true; anyway = micOn; if (J) { J.fromTop(); if (data) data.st = J.state() } D.unlock(); follow(); return paint() } if (d.x === 'mute') { sound = anyway = false; follow(); return paint() }
   if (d.open) { open = open === d.open ? '' : d.open; return paint() }
   if (d.v || d.clear) {   // tapping the number that's already yours changes nothing: a double tap must never clear a score
     const fid = d.fid || d.clear, e = (data.entries || []).find(x => x.id === fid), v = d.clear ? null : +d.v; if (!e || (v && mineOf(e) === v)) return;
