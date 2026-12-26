@@ -27,16 +27,16 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
 <meta name='twitter:title' content='Streaming guide · Manifest Live'>
 <meta name='twitter:description' content='Step by step: from your first stream key to your first live set.'>
 <meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/guide-v3.jpg'>
-<link rel='preload' href='/assets/fonts/archivo-basic2.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='preload' href='/assets/fonts/manifest-serif.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='stylesheet' href='/assets/app.css'>
 <style>@view-transition { navigation: auto; }</style>
 <style>
 /* Which are you? Only the parts for that person show (data-for); with no script, everything does */
 #guide[data-who='ios'] [data-for]:not([data-for~='ios']), #guide[data-who='android'] [data-for]:not([data-for~='android']), #guide[data-who='laptop'] [data-for]:not([data-for~='laptop']),
 #guide[data-who='mix'] [data-for]:not([data-for~='mix']), #guide[data-who='venue'] [data-for]:not([data-for~='venue']), #guide[data-who='cam'] [data-for]:not([data-for~='cam']) { display: none; }
-#guide[data-who] .g-on { display: none; } #guide:not([data-who]) span[data-for] + span[data-for]::before { content: ' '; } #guide:not([data-who]) .g-alt > span[data-for] + span[data-for]::before { content: ' or '; }
-.g-who { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; } .g-who legend { padding: 0 0 12px; font: 400 22px/1.1 var(--display); letter-spacing: .075em; text-transform: uppercase; } .g-who > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+#guide[data-who] .g-on, #guide:not([data-who]) .g-off { display: none; } #guide:not([data-who]) span[data-for] + span[data-for]::before { content: ' '; } #guide:not([data-who]) .g-alt > span[data-for] + span[data-for]::before { content: ' or '; }
+.g-who { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; } .g-who legend { padding: 0 0 12px; font: 400 22px/1.1 var(--display); letter-spacing: -.018em; } .g-who > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
 .g-who label { position: relative; padding: 13px 8px 13px 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; } .g-who label:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); } .g-who input { position: absolute; opacity: 0; }
 .g-who b { display: block; font: 400 21px/1.15 var(--display); } .g-who small { display: block; margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.35; }
 .g-who label:has(:checked) b { color: var(--gold2); } .g-who label:has(:checked)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); } .g-who label:nth-child(even):has(:checked)::after { left: -1px; } .g-who label:has(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; } .g-who label:hover b { color: var(--gold2); }
@@ -61,12 +61,12 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
 <!--shell at=guide dock=none-->
 <!--top--><header class='top'>
   <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
-  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a></nav>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a><a href='/app'>Tickets</a><a class='hw' href='/demo'>How it works</a></nav>
   <a class='go' href='/start'>Start a channel</a>
   <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
 </header><!--/top-->
 <main class='wrap' id='guide'>
-  <div class='pt'><h1>Go live, step by step</h1><p>Never streamed before? Start here. Give it about 20 minutes the first time, and do a test before your real set.</p><p class='g-paper'>Online: manifesttexaslive.com/guide</p></div>
+  <div class='pt'><img class='g-paper' src='/assets/manifest-gold.png' width='110' height='48' alt='Manifest' loading='lazy' style='margin:0 0 14pt'><h1>Go live, step by step</h1><p>Never streamed before? Start here. Give it about 20 minutes the first time, and do a test before your real set.</p><p class='g-paper'>Online: manifesttexaslive.com/guide</p></div>
   <div class='g-cols'>
   <fieldset class='g-who'><legend>Which are you?</legend><div>
     <label><input type='radio' name='who' value='ios' autocomplete='off'><b>iPhone</b><small>With Moblin, the easiest</small></label>
@@ -119,7 +119,7 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
           <li>In Moblin, open <b>Settings → Streams</b> and make sure the <b>Manifest Live</b> stream is the one switched on.</li>
         </ol>
         <p>Your stream key stays the same for every stream, like a Twitch channel, so you only do this once. Under <strong>Other apps and encoders</strong>, Setup also has your <strong>Server</strong> and <strong>Stream key</strong>, and an SRT link that holds up better on a weak cell signal.</p>
-        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Moblin link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, message Manifest right away.</p></div></details>
+        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Moblin link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, make a new one: in the Studio, under <strong>Setup</strong>, tap <strong>Make a new stream key</strong>. The old one stops working right away, and you set up your app once more.</p></div></details>
 
       <details class='g-n' id='android' data-for='android'><summary><span>Set up Larix<small>Once. Moblin is only for iPhone</small></span></summary><div class='i-in'>
         <ol>
@@ -127,8 +127,8 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
           <li>On the same phone, open the Studio (<b>manifesttexaslive.com/studio</b>). Tap <strong>More</strong>, then <strong>Setup</strong>, and pick <strong>Android</strong>.</li>
           <li>Tap <strong>Set up Larix</strong>. Larix opens with your stream filled in at 1080p.</li>
         </ol>
-        <p>The free version of Larix may put a small watermark on your video. Larix Premium removes it.</p>
-        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Larix link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, message Manifest right away.</p></div></details>
+        <p>The free Larix adds its logo after 30 minutes and stops at an hour. For a longer set, get Larix Premium before the night.</p>
+        <p class='g-key'><b>Keep your stream key secret.</b> The key, and the Set up Larix link that carries it, let anyone stream to your channel. Don’t post them, screenshot them or send them in a group chat. If they get out, make a new one: in the Studio, under <strong>Setup</strong>, tap <strong>Make a new stream key</strong>. The old one stops working right away, and you set up your app once more.</p></div></details>
 
       <details class='g-n' id='obs' data-for='laptop'><summary><span id='s6'>Set up OBS<small>Once, at home. Then it’s ready every time</small></span></summary><div class='i-in'>
         <h3>Connect it to your channel</h3>
@@ -161,7 +161,7 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
           <li>In OBS: <b>Sources → + → Browser</b>. Paste the link, set width <b>1920</b> and height <b>1080</b>, and click OK.</li>
           <li>Make sure the Browser source sits <b>above</b> your camera in the Sources list. The background is see-through, so it only shows alerts and the crowd count.</li>
         </ol>
-        <p class='g-key'><b>Keep your stream key secret.</b> It lets anyone stream to your channel. Don’t post it, screenshot it or send it in a group chat. If it gets out, message Manifest right away.</p></div></details>
+        <p class='g-key'><b>Keep your stream key secret.</b> It lets anyone stream to your channel. Don’t post it, screenshot it or send it in a group chat. If it gets out, make a new one: in the Studio, under <strong>Setup</strong>, tap <strong>Make a new stream key</strong>. The old one stops working right away, and you set up your app once more.</p></div></details>
 
       <details class='g-n' id='s4' data-for='ios android'><summary><span>Get your mix in<span class='g-on'>, on a phone</span><small>The step that matters most</small></span></summary><div class='i-in'>
         <p>Fans should hear exactly what your speakers play, not your room.</p>
@@ -203,7 +203,7 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
         <ol>
           <li data-for='ios android'>Put the phone on a tripod, <b>sideways</b>, plugged into a charger, with <b>Do Not Disturb</b> on. Get your hands and gear in the shot.</li>
           <li data-for='laptop'>Plug the laptop into your router with a network cable if you can. Wi-Fi drops are the number one cause of choppy streams.</li>
-          <li><span data-for='ios android'>On a second device (a laptop, tablet or another phone), open the Studio, then <strong>Shows</strong>, and pick one:</span><span data-for='laptop'>In the Studio, open <strong>Shows</strong> and pick one:</span>
+          <li><span data-for='ios android'>On a second device (a laptop, tablet or another phone), open the Studio, then <strong>Shows</strong>, and pick one:</span><span class='g-off' data-for='laptop'>In the Studio, open <strong>Shows</strong> and pick one:</span>
             <ul><li><strong>Go live now</strong> makes a free show right away, with tips on.</li><li><strong>New</strong>, then <strong>Show</strong>, lets you set a time, flyer and ticket price, or let fans pay what they want.</li></ul></li>
           <li>Tap the show to open it. <strong>What’s left</strong> lists what’s ready and what isn’t. <span data-for='ios android'>Keeping it on the second device lets the streaming app stay open on your phone.</span></li>
           <li><span data-for='ios'>In Moblin, tap the red <b>Go Live</b> button.</span><span data-for='android'>In Larix, tap the big record button.</span><span data-for='laptop'>In OBS, click <b>Start Streaming</b>.</span> Within a few seconds the show’s page says <strong>Video is coming in</strong>.</li>
@@ -231,8 +231,8 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
       <li><b>Apply</b><p>Do it at <a href='/compete'>manifesttexaslive.com/compete</a>. If you’re in, your link comes by email. Keep it to yourself: it’s your key.</p></li>
       <li><b>Playing live</b><p>Open your <strong>booth link</strong> on the phone you’ll stream from. Pick <strong>This phone</strong> to go live with no app, or Moblin (iPhone) or Larix (Android) if you want to keep the recording. One tap sets either one up.</p></li>
       <li><b>Get your mix into the phone</b><p>Run a cable from your mixer’s or controller’s Booth or Rec out into a small USB audio interface, and plug that into the phone with a USB-C or Lightning adapter before you open the camera. Skip Bluetooth. Set the booth knob in your test, then leave it.</p></li>
-      <li><b>Try it any day before</b><p>Go live from your booth and you’re in the green room, where fans can’t see you.</p></li>
-      <li><b>On the night</b><p>Go live from your booth a little early and wait. You get a countdown before you’re put on stage.</p></li>
+      <li><b>Try it any day before</b><p>Open your booth, turn on your camera and tap <strong>Go to the green room</strong>. Fans can’t see you there.</p></li>
+      <li><b>On the night</b><p>Go to the green room a little early and wait. You get a countdown before you’re put on stage. The winner and every place are on the competition’s page after the show, and your booth link leads to how you did.</p></li>
     </ol>
     <div class='sech g-or'><h2 id='mix'>Sending a mix instead</h2></div>
     <p class='i-say i-up'>Open your <b>upload link</b>, pick the file (MP3 is best, up to 500 MB) and send it any time before the night. You can replace it until it plays.</p></section>
@@ -272,7 +272,7 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
       <details data-for='ios android mix venue cam'><summary>The stream is choppy or drops</summary><div class='i-in'><ul>
         <li>Run the <a href='/speed'>internet check</a>. Under 6 Mbps upload, move closer to the Wi-Fi or switch to 5G.</li>
         <li>Keep the phone plugged in, close other apps and turn on Do Not Disturb.</li>
-        <li>On a weak cell signal, the <b>SRT</b> link in Setup holds up better than the regular one. Message Manifest and we’ll help you switch.</li></ul></div></details>
+        <li>On a weak cell signal, the <b>SRT</b> link in Setup holds up better than the regular one. <a href='mailto:anthonyjones@manifesttexas.com?subject=Help%20with%20SRT'>Email Manifest</a> and we’ll help you switch.</li></ul></div></details>
       <details data-for='laptop venue'><summary>OBS says “Failed to connect to server”</summary><div class='i-in'><ul>
         <li>Check that the Server field is exactly what Setup shows.</li>
         <li>Some work and school networks block streaming. Try home internet or a phone hotspot.</li></ul></div></details>
@@ -288,8 +288,8 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
       <details data-for='ios android laptop mix venue'><summary>The sound is distorted or crunchy</summary><div class='i-in'><p>The input is too loud. Turn the booth knob or the interface gain down until the loud parts stop crackling. <span data-for='laptop venue'>In OBS, keep the meter in the yellow, never the red.</span></p></div></details>
       <details data-for='laptop venue'><summary>My video and music are out of sync</summary><div class='i-in'><p>Go to <b>Edit → Advanced Audio Properties</b> and raise <b>Sync Offset</b> on your music source (try 100 to 300 ms) until it lines up.</p></div></details>
       <details data-for='ios android laptop'><summary>I can’t sell tickets or get tips</summary><div class='i-in'><p>In <strong>Earn</strong>, finish <strong>Set up payouts</strong>. Paid tickets and tips switch on when it says <strong>Payouts are on</strong>.</p></div></details>
-      <details data-for='ios android laptop'><summary>I forgot my password</summary><div class='i-in'><p>Message Manifest and we’ll send you a reset link.</p></div></details>
-      <details><summary>Something else</summary><div class='i-in'><p>Email <b>anthonyjones@manifesttexas.com</b> or message <a href='https://www.instagram.com/manifesttexas' target='_blank' rel='noopener'>@manifesttexas</a> on Instagram. Include a screenshot of Moblin, OBS or the problem.</p></div></details>
+      <details data-for='ios android laptop'><summary>I forgot my password</summary><div class='i-in'><p><a href='mailto:anthonyjones@manifesttexas.com?subject=New%20Studio%20password'>Email Manifest</a> from the address you log in with, and we’ll send you a link to pick a new one.</p></div></details>
+      <details><summary>Something else</summary><div class='i-in'><p>Email <a href='mailto:anthonyjones@manifesttexas.com?subject=Help%20with%20my%20stream'>anthonyjones@manifesttexas.com</a> or message <a href='https://www.instagram.com/manifesttexas' target='_blank' rel='noopener'>@manifesttexas</a> on Instagram. Include a screenshot of Moblin, OBS or the problem.</p></div></details>
     </div></section>
 
   <section class='sx' id='rules'><div class='sech'><h2>The rules</h2></div>
@@ -297,7 +297,7 @@ if (/(^|\.)manifesttexas\.com$/.test(location.hostname)) { document.documentElem
     <div class='i-links'><a href='https://manifesttexaslive.com/guide.pdf' download='Manifest-Live-Streaming-Guide.pdf'>Download the PDF</a><a href='/studio'>Open the Studio</a></div></section>
   </div></div>
 </main>
-<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/demo'>See how it works</a><a href='/#shows'>Shows</a><a href='/app'>Tickets</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/how-to-buy'>How tickets work</a><a href='/how-to-buy#ask'>Ask us</a><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
 <!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
 <script type='module' src='/assets/shell.js'></script><!--/dock-->
 <script>

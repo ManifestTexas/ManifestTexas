@@ -1,0 +1,27 @@
+/* ---------- every page, in every setting: on paper, in high contrast, with bigger words, on a phone on its side ---------- */
+/* the names on the big screens are part of the picture: they were sized to it (bigscreen.js, bigname.js), so a phone's bigger text leaves them alone */
+.dr-scr, .i-scr, .dn-s, .key, .sm-on, .sm-snd, .sm-proj { -webkit-text-size-adjust: none; text-size-adjust: none; }
+/* on paper: black on white, no bars, every answer open (shell.js opens them) */
+@page { margin: 14mm; }
+@media print {
+  .showcard .art, .top, .dock, .foot, .buybar, .apbar, .bobar, .nbar, .savebar, .snav, .toast, .frb, .appbar, .dr-room, .ringd, .i-big, .sm-stage, .sm-proj, .i-go, .hw-p, .rc-ring, video, audio, iframe, form.follow { display: none !important; }
+  html, body { min-height: 0 !important; padding: 0 !important; background: #fff !important; font-size: 11pt; } * { background: none !important; color: #111 !important; text-shadow: none !important; box-shadow: none !important; -webkit-text-fill-color: currentColor !important; } *::before, *::after { background-color: transparent !important; } input:checked { background: #111 !important; }
+  .dr, .dr-now, .dr.chamber { position: static !important; height: auto !important; min-height: 0 !important; padding: 0 !important; text-align: left; } .wrap { max-width: none; padding: 0 !important; } .stu .adm { max-width: none !important; padding: 0 !important; } .sx { padding-top: 20pt !important; } .pt { padding: 0 0 8pt !important; } .pt h1 { font-size: 24pt !important; }
+  .slide { display: grid !important; grid-auto-flow: row !important; grid-template-columns: repeat(3, 1fr) !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } a { text-decoration: none; } h1, h2, h3 { break-after: avoid; } li, tr, .ln, .lrows > *, .showcard { break-inside: avoid; }
+}
+/* Windows' high contrast: what's picked keeps a color of its own */
+@media (forced-colors: active) {
+  input[type=checkbox]:checked, input[type=radio]:checked { forced-color-adjust: none; background-color: Highlight; border-color: Highlight; } .bk-pkc.on, .cpopt:has(:checked), .chips button.on, .seg button.on, .tabs button.on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .dr-scr h1 span, .i-scr b span { background: none; color: CanvasText; } .btn.primary { border: 2px solid ButtonText; }
+}
+/* on a phone on its side the live room keeps clear of the notch by itself (30-show.css), so what's in it needs only the usual edge */
+@media (orientation: landscape) and (max-height: 500px) { .watch.on { --edge: 20px; } }
+/* Channels on a phone on its side: the next show under the picture fits above the dock */
+@media (max-height: 520px) and (orientation: landscape) { .rc { --t: clamp(96px, calc(100svh - var(--top) - var(--dock) - var(--safe-b) - 140px), 240px); } }
+/* the hover look belongs to a mouse: a phone would keep it on after a tap */
+@media (hover: none) { .btn:hover:not(.primary, .vip, .live) { background: rgba(255,255,255,.022); border-color: var(--line2); } .btn.primary:hover { background: var(--foil-b); } .btn.vip:hover { background: var(--wash); border-color: var(--gold); } .btn.live:hover { background: var(--live); border-color: var(--live); } .btn.ghost:hover { background: transparent; } .foot a:hover { color: var(--chrome); } .lrows a:hover b { color: inherit; } .top .go:hover { color: var(--chrome); } .msg:hover { background: none; } }
+/* numbers in the DJ's booth: the narrow column keeps the phone's size, so no word is cut in two */
+@media (min-width: 900px) { .boref .i-strip > div { padding: 16px 6px 16px 14px; } .boref .i-strip > div:first-child { padding-left: 0; } .boref .i-strip b { font-size: 33px; } .boref .i-strip i { margin-top: 9px; font-size: 14.5px; } .boref .i-strip span { font-size: 13px; } }
+/* a strip of numbers: side by side while a number and its name fit, one under the other when the words are big */
+.i-strip { display: flex; flex-wrap: wrap; } .i-strip[hidden] { display: none; } .i-strip > div { flex: 1 1 0; min-width: min-content; }
+small, .fine, .lrows span, .i-in, dd { text-wrap: pretty; }

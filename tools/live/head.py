@@ -15,7 +15,7 @@ SITE = 'https://manifesttexaslive.com'; PIC = 'https://manifesttexas.com/assets/
 # (robots noindex: admin, backstage, judge...) get no canonical and no share data
 HERE, ARTIST = "location.pathname", "'/artist/'+(location.pathname.split('/')[2]||'').toLowerCase()"
 AT = {'home': '/', 'watch': HERE, 'compete': HERE, 'clip': HERE, 'dj': ARTIST, 'friends': HERE, 'studio': '/start',   # /studio itself is kept out of search (vercel.json); /start is the same page
-      'artists': '/artists', 'creators': '/creators', 'live-guide': '/guide', **{k: '/' + k for k in ('app', 'book', 'channels', 'delete-account', 'demo', 'earn', 'how-to-buy', 'pass', 'privacy', 'sample', 'speed', 'terms', 'vr')}}
+      'artists': '/artists', 'creators': '/creators', 'live-guide': '/guide', **{k: '/' + k for k in ('app', 'book', 'channels', 'delete-account', 'earn', 'how-to-buy', 'pass', 'privacy', 'sample', 'speed', 'terms', 'vr')}}
 ORG = {'@context': 'https://schema.org', '@graph': [
     {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'Manifest', 'url': SITE + '/', 'logo': PIC + 'manifest-app-512.png', 'sameAs': ['https://manifesttexas.com/', 'https://www.instagram.com/manifesttexas']},
     {'@type': 'WebSite', '@id': SITE + '/#site', 'name': 'Manifest Live', 'alternateName': 'Manifest', 'url': SITE + '/', 'publisher': {'@id': SITE + '/#org'}}]}
@@ -29,8 +29,6 @@ q = lambda s: s.replace("'", '&#39;')   # already-escaped words from the page, i
 def block(name, h):
     out, hidden, at = [], 'noindex' in (meta(h, 'robots') or ''), AT.get(name)
     if meta(h, 'color-scheme') is None: out.append("<meta name='color-scheme' content='dark'>")
-    if 'apple-touch-icon' not in h: out.append(f"<link rel='apple-touch-icon' sizes='180x180' href='{PIC}manifest-app-180.png'>")
-    if not re.search(r"rel=[\"']?icon", h): out.append("<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>")
     if hidden or not at: return out
     moving = not at.startswith('/')
     if not re.search(r"<link\b[^>]*rel=[\"']?canonical", h, re.I):

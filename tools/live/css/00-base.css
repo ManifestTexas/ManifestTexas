@@ -21,7 +21,7 @@
   --display: 'Manifest Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
   --body: 'Manifest Sans', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
   --r: 2px; --r-sm: 2px; --ease: cubic-bezier(.2,.8,.2,1);
-  --safe-b: env(safe-area-inset-bottom, 0px); --top: 56px; --dock: 58px; --edge: 20px;
+  --safe-b: env(safe-area-inset-bottom, 0px); --top: 56px; --dock: 58px; --sl: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --edge: max(20px, var(--sl));   /* --sl: what the notch takes when a phone is on its side */
   /* ornaments: the Greek-key band, the flyer's ring, small marks, and the control room menu's icons */
 %%ORN%%
   color-scheme: dark;
@@ -597,3 +597,4 @@ details.lsadd form { padding: 4px 0 14px; }
 }
 html.lite .empty.ld, html.lite .ring { animation: none !important; }
 html.lite .showcard .art[style]::before { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #09090a; }
+.chips button, button.linkish, .auth .tabs button { min-width: 44px; }

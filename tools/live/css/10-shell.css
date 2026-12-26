@@ -19,7 +19,7 @@ html { -webkit-tap-highlight-color: rgba(217,185,120,.13); }   /* what a finger 
 .top .ico:last-child { margin-right: -10px; }
 .top .ico .i { width: 22px; height: 22px; margin: 0; }
 .frb { margin: 0; color: var(--chrome); }
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--dock) + var(--safe-b)); padding: 0 6px var(--safe-b); background: rgba(0,0,0,.95); -webkit-backdrop-filter: saturate(1.5) blur(22px); backdrop-filter: saturate(1.5) blur(22px); border-top: 1px solid rgba(243,227,184,.12); view-transition-name: dock; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--dock) + var(--safe-b)); padding: 0 max(6px, var(--sl)) var(--safe-b); background: rgba(0,0,0,.95); -webkit-backdrop-filter: saturate(1.5) blur(22px); backdrop-filter: saturate(1.5) blur(22px); border-top: 1px solid rgba(243,227,184,.12); view-transition-name: dock; }
 .dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; height: var(--dock); color: var(--muted); font: 550 10.5px/1 var(--body); letter-spacing: .01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .18s; }
 .dock .i { width: 23px; height: 23px; margin: 0; stroke-width: 1.45; }
 .dock a[aria-current] { color: var(--gold2); }
@@ -37,7 +37,7 @@ html:has(.dock) .toast { bottom: calc(var(--dock) + 14px + var(--safe-b)); }
 .sech { flex-wrap: wrap; } .sech h2 { flex: 1 1 auto; width: min-content; }
 /* zoomed in to 200% on a phone: the logo, LIVE and alerts fit; "Start a channel" is also in the footer */
 @media (max-width: 299px) {
-  :root { --edge: 14px; }
+  :root { --edge: max(14px, var(--sl)); }
   .top .go:not(.on) { display: none; }
   .dock { padding-inline: 3px; }
   .btn { padding-inline: 10px; }
@@ -51,16 +51,21 @@ html:has(.dock) .toast { bottom: calc(var(--dock) + 14px + var(--safe-b)); }
   .dock em { left: 50%; top: 4px; }
 }
 @media (min-width: 900px) {
-  :root { --top: 68px; --edge: 32px; --dock: 0px; }
+  :root { --top: 68px; --edge: max(32px, var(--sl)); --dock: 0px; }
   .dock { display: none; }
   .top { gap: 8px; }
-  .top .brand { margin-right: 26px; } .top .brand img { height: 31px; }
-  .top nav { display: flex; margin-right: auto; }
+  .top .brand { margin-right: 26px; } .top:not(:has(nav)) .brand { margin-right: auto; } .top .brand img { height: 31px; }
+  .top nav { display: flex; flex: none; margin-right: auto; white-space: nowrap; }
   .top nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--steel); font: 500 15px/1 var(--body); text-decoration: none; transition: color .18s; }
   .top nav a:hover { color: var(--chrome); }
   .top nav a[aria-current] { color: var(--gold2); }
   .top nav a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: var(--gold); }
+  .top nav .hw { display: none; } .top .go.on b { max-width: 210px; }
+  /* the logo stands on the same line as the page under it, however wide the window is. Not over a live show, which fills it */
+  html:not(:has(.watch.on)) .top:has(nav) { padding-inline: max(var(--edge), calc((100% - 1240px) / 2 + var(--edge))); } .top.top:has(nav) .brand { min-width: 72px; margin-right: 26px; }
 }
+@media (min-width: 900px) and (max-width: 1059px) { .top nav a { padding: 0 10px; } .top nav a[aria-current]::after { left: 10px; right: 10px; } .top.top:has(nav) .brand { margin-right: 14px; } }
+@media (min-width: 1000px) { .top nav .hw { display: inline-flex; } }
 /* moving between pages: the bar and the dock stay where they are, and what's between them changes. A flyer you tap travels to its page */
 ::view-transition-group(root) { animation-duration: .26s; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: var(--ease); }
@@ -72,7 +77,7 @@ html:has(.dock) .toast { bottom: calc(var(--dock) + 14px + var(--safe-b)); }
 .foot nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(max(8.6em, 34%), 100%), 1fr)); gap: 22px 20px; }   /* two lists side by side; one when the words are big */
 .foot nav div { display: grid; align-content: start; justify-items: start; }
 .foot h2 { margin: 0 0 4px; color: var(--muted); font: 500 13.5px/1.4 var(--body); letter-spacing: 0; text-transform: none; -webkit-text-stroke: 0; }
-.foot a { min-height: 44px; padding: 0; color: var(--chrome); font-size: 15px; }
+.foot a { min-width: 44px; min-height: 44px; padding: 0; color: var(--chrome); font-size: 15px; }
 .foot p { display: flex; align-items: center; gap: 14px; margin: 30px 0 0; font-size: 13.5px; } .foot p img { height: 24px; width: auto; }
 @media (min-width: 900px) { .foot { margin-top: 110px; padding: 56px 0 44px; } .foot nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 900px) and (pointer: fine) { .foot a { min-height: 36px; } }
