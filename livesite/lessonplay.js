@@ -53,9 +53,11 @@ export function deck({ onPlaying, onBlocked, calm = APPLE } = {}) {
     const drift = el.currentTime - pos, off = Math.abs(drift);
     if (since < 1500) return;
     if (!t.read) { t.read = true; const g = t.lag - drift; if (g >= 0 && g < 2) { took[t.how].push(g); if (took[t.how].length > 9) took[t.how].shift() } }
-    if (off <= (alone ? 1 : 0.15)) { if (since > 30000) t.tries = 0; return }
+    // one mix by itself, a bit behind (a slow start on a weak signal): let it be. Starting over to catch up is what stutters
+    const there = p => { try { const b = el.buffered; for (let i = 0; i < b.length; i++) if (p >= b.start(i) && p + 1 < b.end(i)) return true } catch { } return false };
+    if (off <= (alone ? drift < 0 ? 4 : 1 : 0.15) || (alone && drift < 0 && off < 20 && !there(pos))) { if (since > 30000) t.tries = 0; return }
     if (tries && since < 5000 || tries >= 4) return;   // four tries: it plays on from where it is
-    t.tries = tries + 1; if (t.to > 3 && el.currentTime < 3 + since / 1000 - 1.5 && drift < -2) { t.by = 2; return begin(t, pos, alone) }   // it was told where to go and went to the top
+    t.tries = tries + 1; if (t.how === 'jump' && el.currentTime < t.to - 2) { t.by = 2; return begin(t, pos, alone) }   // it was told where to go and went to the top
     t.sk = performance.now(); t.read = false; t.how = 'jump'; t.lag = usual('jump'); t.to = Math.max(0, pos + t.lag); try { el.currentTime = t.to } catch { }
   }
   const afresh = () => { if (calm) for (const t of T.values()) { if (!t.cold) t.el.pause(); t.cold = true; t.tries = 0 } };   // over, or played again from another spot: the next start is a new one

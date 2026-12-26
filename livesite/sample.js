@@ -67,7 +67,7 @@ addEventListener('load', () => setTimeout(alive, 900)); addEventListener('resize
 const TRACKS = ['Opening set', 'New single', 'Crowd favorite', 'Freestyle', 'Fan pick', 'Encore'], T = { bpm: 122, drop: 33.7, el: null, last: 0, n: 0, built: -1, dropped: -1, want: false }, snd = $('#snd'), np = $('#np'); let ti = 0;
 function soundOn() {
   if (!T.el) {
-    const a = T.el = new Audio(); a.src = '/media/demo-drop-v1.m4a'; a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
+    const a = T.el = new Audio(); a.src = '/media/demo-drop-v2.m4a'; a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
     a.addEventListener('playing', () => { snd.classList.remove('sm-big'); snd.innerHTML = ic('sound'); snd.setAttribute('aria-label', 'Turn the sound off'); snd.setAttribute('aria-pressed', 'true') });
     a.addEventListener('pause', () => { snd.innerHTML = ic('mute'); snd.setAttribute('aria-label', 'Turn the sound on'); snd.setAttribute('aria-pressed', 'false') });
     a.addEventListener('error', () => { snd.classList.remove('sm-big'); snd.innerHTML = ic('mute'); say('The sound didn’t load. The show goes on without it.', 'sm-sys') });
