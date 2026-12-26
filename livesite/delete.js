@@ -9,7 +9,7 @@ const list = items => `<div class='i-read'><ul>${items.map(x => `<li>${esc(x)}</
 function result(r) {
   say(`<h1>${r.todo && r.todo.length ? 'Almost done' : 'Your data is deleted'}</h1>
     ${r.done && r.done.length ? `<p>What we removed:</p>${list(r.done.map(x => String(x).replace(/^Their /, 'Your ')))}` : ''}
-    ${r.todo && r.todo.length ? `<p>Manifest finishes the rest by hand within 30 days and emails you when it's done:</p>${list(r.todo)}` : ''}
+    ${r.todo && r.todo.length ? `<p>Manifest finishes the rest by hand within 30 days and emails you when it’s done:</p>${list(r.todo)}` : ''}
     <p>Questions? Email <a href='mailto:anthonyjones@manifesttexas.com'>anthonyjones@manifesttexas.com</a>.</p>`);
 }
 
@@ -32,7 +32,7 @@ if (t) {
       const r = await api('/api/account', { a: 'request', email, website: f.website.value });
       say(r.mailed
         ? `<h1>Check your email</h1><p>We sent a link to <b>${esc(email)}</b>. Open it within 3 days and press the button to delete your data. No email? Check spam, or write to <a href='mailto:anthonyjones@manifesttexas.com'>anthonyjones@manifesttexas.com</a>.</p>`
-        : `<h1>We got your request</h1><p>Manifest will email <b>${esc(email)}</b> from anthonyjones@manifesttexas.com to make sure it's you, then delete your data within 30 days.</p>`);
+        : `<h1>We got your request</h1><p>Manifest will email <b>${esc(email)}</b> from anthonyjones@manifesttexas.com to make sure it’s you, then delete your data within 30 days.</p>`);
     } catch (x) { toast(x.message, true); busy(b, false) }
   });
 }

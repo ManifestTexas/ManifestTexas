@@ -15,7 +15,7 @@ const RULES = `<ul class='rules'>
   <li>No hate, slurs or harassment</li>
   <li>No threats, and never tell anyone to hurt themselves</li>
   <li>No sexual content, spam or selling</li>
-  <li>Don't share anyone's personal info</li>
+  <li>Don’t share anyone’s personal info</li>
 </ul>`;
 
 const css = document.createElement('style');
@@ -88,22 +88,27 @@ export function msgSheet({ name, text, w, report, after }) {
     <button class='btn ghost block' type='button' data-close>Cancel</button></div></div>`, {
     onOpen: (sh, done) => {
       sh.querySelector('[data-rep]').addEventListener('click', () => {
-        sh.querySelector('.stack').innerHTML = `<p class='steel' style='margin:0 0 4px'>What's wrong with it?</p>${REASONS.map(r => `<button class='btn block' type='button' data-why='${esc(r)}'>${esc(r)}</button>`).join('')}<button class='btn ghost block' type='button' data-close>Cancel</button>`;
+        sh.querySelector('.stack').innerHTML = `<p class='steel' style='margin:0 0 4px'>What’s wrong with it?</p>${REASONS.map(r => `<button class='btn block' type='button' data-why='${esc(r)}'>${esc(r)}</button>`).join('')}<button class='btn ghost block' type='button' data-close>Cancel</button>`;
         sh.querySelectorAll('[data-why]').forEach(b => b.addEventListener('click', async () => {
           sh.querySelectorAll('button').forEach(x => { x.disabled = true });
-          try { await report(b.dataset.why); done(); toast('Reported. Thanks: Manifest reviews every report within 24 hours.'); after && after('report') }
+          try { await report(b.dataset.why); done(); toast('Thank you. A person at Manifest looks at it within 24 hours.'); after && after('report') }
           catch (x) { toast(x.message, true); sh.querySelectorAll('button').forEach(y => { y.disabled = false }) }
         }));
       });
       const bb = sh.querySelector('[data-blk]');
-      if (bb) bb.addEventListener('click', async () => {
+      // the same question Social asks (friends.js): one block counts in every chat and on Manifest Social (lib/safety.js)
+      if (bb) bb.addEventListener('click', () => {
+        sh.querySelector('.stack').innerHTML = `<p class='steel' style='margin:0 0 4px'>You won’t see what they write in any show. If you both have a page on Manifest Social, you can’t find, see or write to each other there either. They aren’t told.</p><button class='btn block' type='button' data-blk1>Block ${esc(name || 'this person')}</button><button class='btn primary block' type='button' data-close>Don’t block</button>`;
+        const b1 = sh.querySelector('[data-blk1]'); b1.addEventListener('click', () => blockNow(b1));
+      });
+      const blockNow = async bb => {
         bb.disabled = true;
         try {
           await L('block', { w });
           store.set(NAMES, { ...names(), [w]: name || 'Someone' });
           done(); toast(`Blocked. You won’t see ${name ? name + '’s' : 'their'} messages anymore.`); after && after('block');
         } catch (x) { toast(x.message, true); bb.disabled = false }
-      });
+      };
     }
   });
   return close;

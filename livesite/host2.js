@@ -151,7 +151,7 @@ function renderSafety() {
   if (!sc) return;
   if (!sd) { sc.innerHTML = `<h2>Chat and privacy</h2><div class='empty ld'></div>`; return }
   const openDel = sd.deletes.filter(r => r.st !== 'done'), pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-  sc.innerHTML = `<h2>Chat reports</h2><p class='sub' style='margin-top:0'>${sd.reports.length ? 'Messages and photos fans reported.' : 'Nothing to look at.'} ${sd.banned ? pl(sd.banned, 'person is', 'people are') + ' banned from every chat.' : ''}</p>
+  sc.innerHTML = `<h2>Chat reports</h2><p class='sub' style='margin-top:0'>${sd.reports.length ? 'Messages and photos fans reported.' : 'Nothing to look at.'}</p>
     ${sd.reports.length ? `<div class='lns'>${sd.reports.map(r => repHtml([r])).join('')}</div>` : ''}
     <h2 style='margin-top:38px'>Data deletion requests</h2><p class='sub' style='margin-top:0'>${openDel.length ? 'Answer within 30 days.' : 'None waiting.'} People ask at <a class='linkish' href='/delete-account' target='_blank'>${esc(location.host)}/delete-account</a>.${sd.mail || !openDel.length ? '' : ` Email isn’t set up, so they can’t confirm by link: email each person first to make sure it’s really them.`}</p>
     ${sd.deletes.length ? `<div class='lns'>${sd.deletes.map(r => `<div class='ln dl'><div class='g'><b>${esc(r.email || 'Deleted')}</b><small>${esc([DST[r.st] || r.st, 'asked ' + ago(r.at)].join(', '))}</small>${r.done.length ? `<small>Removed: ${esc(r.done.join(', '))}</small>` : ''}${r.todo.length ? `<small class='hot'>To do: ${esc(r.todo.join(' '))}</small>` : ''}</div>
