@@ -1,7 +1,7 @@
 // See how it works (/demo): each part has a short film, 9:16 with sound, at /media/how/NAME.mp4 with its still NAME.webp. A film opens over the page at
 // full size when it's tapped, and nothing of it is asked for before that. Its still isn't there yet: the part shows a picture of ours, and its picture is
 // simply the way to try it, so there's never an empty frame or a play button that does nothing.
-import { $, $$, over } from './common.js';
+import { $, $$, over, share } from './common.js';
 import { ic } from './icons.js';
 
 for (const a of $$('.hw article')) {
@@ -12,9 +12,11 @@ for (const a of $$('.hw article')) {
   b.addEventListener('click', () => a.classList.contains('nofilm') ? location.assign(go.href) : film(a.id, name, go));
 }
 
+$('[data-share]')?.addEventListener('click', () => share('How Manifest Live works', location.origin + '/demo'));
+
 function film(id, name, go) {
   const f = document.createElement('div'); f.className = 'flm'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-label', name); f.tabIndex = -1;
-  f.innerHTML = `<p class='flm-w' role='status'>Loading the film…</p><video playsinline preload='auto' src='/media/how/${id}.mp4?2'></video><div class='flm-b'><button type='button' data-s aria-label='Turn the sound off'>${ic('sound')}</button><button type='button' data-x aria-label='Close'>${ic('close')}</button></div><div class='flm-e' hidden><a class='btn primary' href='${go.getAttribute('href')}'>${go.textContent}</a><button type='button' class='btn' data-r>Watch again</button></div><div class='flm-l'><i></i></div>`;
+  f.innerHTML = `<p class='flm-w' role='status'>Loading the film…</p><video playsinline preload='auto' src='/media/how/${id}.mp4?3'></video><div class='flm-b'><button type='button' data-s aria-label='Turn the sound off'>${ic('sound')}</button><button type='button' data-x aria-label='Close'>${ic('close')}</button></div><div class='flm-e' hidden><a class='btn primary' href='${go.getAttribute('href')}'>${go.textContent}</a><button type='button' class='btn' data-r>Watch again</button></div><div class='flm-l'><i></i></div>`;
   document.body.append(f); const v = $('video', f), say = $('.flm-w', f), end = $('.flm-e', f), bar = $('.flm-l i', f), s = $('[data-s]', f); let done = () => { }, gone = false;
   const close = () => { if (gone) return; gone = true; v.pause(); v.removeAttribute('src'); v.load(); f.remove(); done() }; done = over(f, close);
   const sound = on => { v.muted = !on; s.innerHTML = ic(on ? 'sound' : 'mute'); s.setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on') };

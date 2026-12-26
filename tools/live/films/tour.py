@@ -1,0 +1,16 @@
+from film import *
+b = 60 / 126 * 4; B = lambda n: n * b   # bars of the house bed
+f = Film('tour', B(26) + 3.0, 'house', at=b, end=('manifesttexaslive.com/demo', 'The shows and people in this film are samples'))
+f.say(.12, B(2) - .1, 'A live show.\nOn your phone.').full(0, B(1) + .1, 'cyber', 30, .12).full(B(1) - .12, B(2) + .15, 'temple', 30, .16)
+f.say(B(2), B(5) - .1, 'Get a ticket.\nA name and an email.').show(0, 't_page.jpg').tap(B(2) + 1.35, 303, 755).show(B(2) + 1.55, 't_form.jpg', 'fade', .3).cam(B(2) + 1.8, 1.25, 195, 440, .9).tap(B(5) - .75, 195, 589).cam(B(5) - .5, 1., 195, 395, .5)
+f.say(B(5), B(8) - .1, 'Watch it live.\nChat, tip, say hi.').show(B(5) - .05, 't_room.jpg', 'push', .45).vid('club', 0, 55, 390, 219).cam(B(5) + .6, 1.35, 195, 390, 1.1).tap(B(8) - .55, 348, 28).cam(B(8) - 1.5, 1., 195, 395, .8)
+f.say(B(8), B(10) - .1, 'Or walk inside').say(B(10), B(12) - .1, 'Any phone or computer.\nNo headset needed.')
+for i, n in enumerate(('canyon', 'neon', 'crystal', 'skyline')): f.full(B(8 + i) - .15, B(9 + i) + (.3 if i == 3 else .05), n, 30, .16)
+f.say(B(12), B(14) + .02, 'Come as you are.\nOr as anyone.').show(B(12) - .1, 'a_who1.jpg').show(B(12) + 1.1, 'a_st_texas.jpg', 'fade', .2).show(B(12) + 2.1, 'a_st_y2k.jpg', 'fade', .2).show(B(12) + 3.1, 'a_b_done.jpg', 'fade', .25).full(B(14) + .1, B(15) + .15, [f'{D}/shot/a_pic_story.jpg'], 30, .2, clean=True)
+f.say(B(15), B(17) - .1, 'DJs compete.\nYou vote.').show(B(15) - .05, 'd_vote.jpg').cam(B(15) + .3, 1.3, 195, 330, .8).tap(B(16) + .3, 324, 272).show(B(16) + .42, 'd_voted.jpg', 'fade', .12)
+f.say(B(17), B(19) - .1, 'Judges’ scores turn over\non every screen').seq(B(17) - .05, [f'd_sc_{i:03}.jpg' for i in range(0, 108)], 'fade', .15).cam(B(17), 1.3, 195, 330, .1)
+f.say(B(19), B(20) - .08, 'One winner').show(B(19), 'd_win.jpg', 'fade', .2).cam(B(20) - .5, 1., 195, 395, .5)
+f.say(B(20), B(22) - .1, 'Stay friends\nafter the show').seq(B(20), [f's_sc_{i:02}.jpg' for i in range(45)], 'push', .4, 15)
+f.say(B(22), B(24) - .1, 'Play music?\nOpen your own channel.').show(B(22), 'n_page.jpg', 'push', .4).show(B(23) - .1, 'n_num_tall.jpg', 'push', .4).foot('n_num.jpg').scroll(B(23) + .4, 330, 1.2)
+f.say(B(24), B(26) - .05, 'Try a sample night.\nFree, right now.').show(B(24), 'd_door.jpg', 'push', .4).tap(B(25) + .55, 195, 572).show(B(25) + .7, 'd_vote.jpg', 'fade', .25)
+f.go()

@@ -1,13 +1,13 @@
 # the whole night, untouched, listening for jumps in the music: python3 crowd3.py webkit [base]
-import sys; sys.path.insert(0, '/home/claude/evo/beta/bin')
+import sys; sys.path.insert(0, '/home/claude/manifesttexas/tools/live/beta/bin')
 from kit import *
 BASE = sys.argv[2] if len(sys.argv) > 2 else 'http://127.0.0.1:8900'; ENG = sys.argv[1]
-SPY = open('/home/claude/evo/beta/lead/t/snd.py').read().split('SPY = """')[1].split('"""')[0]
+SPY = open('/home/claude/manifesttexas/tools/live/beta/lead/t/snd.py').read().split('SPY = """')[1].split('"""')[0]
 async def main():
     async with async_playwright() as p:
         b = await launch(p, ENG); c = await ctx(b, 395, 723, 1, eng=ENG); await c.add_init_script(SPY); g = await page(c, 'c3')
         async def song(route):
-            f = open('/home/claude/evo/wt/assets/media/' + route.request.url.split('/')[-1].split('?')[0], 'rb').read(); r = route.request.headers.get('range'); h = {'content-type': 'audio/mp4', 'accept-ranges': 'bytes'}
+            f = open('/home/claude/manifesttexas/assets/media/' + route.request.url.split('/')[-1].split('?')[0], 'rb').read(); r = route.request.headers.get('range'); h = {'content-type': 'audio/mp4', 'accept-ranges': 'bytes'}
             if r: a, z = r.split('=')[1].split('-'); a = int(a or 0); z = min(int(z) if z else len(f) - 1, len(f) - 1); await route.fulfill(status=206, body=f[a:z + 1], headers={**h, 'content-range': f'bytes {a}-{z}/{len(f)}'})
             else: await route.fulfill(status=200, body=f, headers=h)
         if '127' in BASE: await c.route('**/media/rehearsal-*', song)
