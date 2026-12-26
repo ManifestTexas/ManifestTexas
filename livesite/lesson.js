@@ -66,8 +66,8 @@ const X = () => ({ st, info, t: Date.now() + off, voted, title: info.title || 'T
 function line() {
   const tabs = $('.watch .tabs', app), r = tabs && info && info.kind === 'contest' ? row(X()) : null; let el = $('#ctRow'); document.documentElement.classList.toggle('ctnow', !!(r && st.m === 'flip' && st.f && st.live));
   if (!r) { if (el) el.remove(); return }
-  if (!el) { el = document.createElement('div'); el.id = 'ctRow'; el.setAttribute('role', 'status'); el.addEventListener('click', e => { if (e.target.closest('[data-vote]')) onClick(e); else if (e.target.closest('[data-x=tab], .ctk, .ctn') && tab) tab.click() }) }
-  const [html, cls] = r; if (el.dataset.h !== html.replace(/data-ctcd>\d+/, '')) { el.dataset.h = html.replace(/data-ctcd>\d+/, ''); el.className = 'ctrow ' + cls; el.innerHTML = html } else { const c = el.querySelector('[data-ctcd]'), n = /data-ctcd>(\d+)/.exec(html); if (c && n) c.textContent = n[1] }
+  if (!el) { el = document.createElement('div'); el.id = 'ctRow'; el.setAttribute('role', 'status'); el.addEventListener('click', e => { if (e.target.closest('[data-vote]')) { if (Date.now() - +el.dataset.at > 450) onClick(e) } else if (e.target.closest('[data-x=tab], .ctk, .ctn') && tab) tab.click() }) }
+  const [html, cls] = r; if (el.dataset.h !== html.replace(/data-ctcd>\d+/, '')) { el.dataset.h = html.replace(/data-ctcd>\d+/, ''); const f = (/data-vote='([^']*)/.exec(html) || [])[1] || ''; if (f !== el.dataset.f) { el.dataset.f = f; el.dataset.at = Date.now() } el.className = 'ctrow ' + cls; el.innerHTML = html } else { const c = el.querySelector('[data-ctcd]'), n = /data-ctcd>(\d+)/.exec(html); if (c && n) c.textContent = n[1] }
   const at = $('#lsSound') || tabs; if (el.nextElementSibling !== at) at.before(el);
 }
 // something is playing on everyone's phone and this one is silent: said right under the picture, whatever tab is open
