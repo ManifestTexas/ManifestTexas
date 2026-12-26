@@ -114,8 +114,8 @@ function mount() {
     pane.addEventListener('click', onClick); pane.addEventListener('change', onChange); pane.addEventListener('input', onInput); pane.addEventListener('submit', onSubmit);
     side.appendChild(pane); for (const k of Object.keys(drawn)) delete drawn[k];
   }
-  const bar = $('#sessBar b'); if (bar && info.kind !== 'contest' && bar.textContent !== (info.night ? 'FLIP NIGHT' : 'PRODUCTION LESSON')) {
-    bar.textContent = info.night ? 'FLIP NIGHT' : 'PRODUCTION LESSON';   // (the bar's own capitals)
+  const bar = $('#sessBar b'); if (bar && info.kind !== 'contest' && bar.textContent !== (info.night ? 'Flip night' : 'Production lesson')) {
+    bar.textContent = info.night ? 'Flip night' : 'Production lesson';
     const sub = bar.nextElementSibling; if (sub) sub.textContent = info.night ? 'Fans\u2019 flips, played live and voted on' : 'Learn how this track was made, live from the studio';
   }
 }

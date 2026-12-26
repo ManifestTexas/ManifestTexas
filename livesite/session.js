@@ -6,17 +6,16 @@ const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearch
 if (slug) fetch('/api/fan?a=live&slug=' + encodeURIComponent(slug)).then(r => r.json()).then(d => {
   if (!d || d.kind !== 'session') return;
   const css = document.createElement('style');
-  css.textContent = `#sessBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:10px 16px;background:linear-gradient(90deg,#1a0606,#2a0b0b 50%,#1a0606);border-bottom:1px solid rgba(230,43,76,.35);font-size:13px;color:#f3d9d9}
-#sessBar b{font: 400 15px/1 var(--display);letter-spacing:.12em;color:#fff}
-#sessBar .dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live);animation:sessP 1.6s ease-in-out infinite}
-#sessBar small{display:block;width:100%;color:#d3a9a9;font-size:12px}
-@keyframes sessP{50%{opacity:.35}}`;
+  css.textContent = `#sessBar{padding:11px var(--edge,20px) 12px;background:#000;border-bottom:1px solid var(--hair,rgba(217,185,120,.18));font-size:14px;line-height:1.4;color:var(--steel)}
+#sessBar b{margin-right:8px;font:400 17px/1.2 var(--display);letter-spacing:-.01em;color:var(--gold2)}
+#sessBar small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+@media (min-width:900px){#sessBar{text-align:center}}`;
   document.head.appendChild(css);
   const bar = document.createElement('div'); bar.id = 'sessBar';
-  bar.innerHTML = `<span class='dot'></span><b>RECORDING SESSION</b><span>Unreleased music, live from the studio</span><small>This music isn't out yet. Please don't record or share the audio.</small>`;
+  bar.innerHTML = `<b>Recording session</b><span>Unreleased music, live from the studio</span><small>This music isn’t out yet. Please don’t record or share it.</small>`;
   const app = document.getElementById('app'); if (app) app.parentNode.insertBefore(bar, app);
   const vr = document.getElementById('vrBtn');
-  if (vr) { vr.innerHTML = ic('mic') + 'Studio'; vr.title = 'Watch from the studio in the VR venue' }
+  if (vr) vr.title = 'Watch from the studio, in VR'
 }).catch(() => { });
 
 // The ticket holder's name and email drift across the video in a session, so a leaked recording shows whose ticket it was.
@@ -38,9 +37,9 @@ function mark() {
   const css = document.createElement('style');
   css.textContent = `#player mux-player{--fullscreen-button:none;--pip-button:none}
 .wm{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none}
-.wm .tile{position:absolute;inset:-50%;transform:rotate(-24deg);display:flex;flex-wrap:wrap;gap:46px 70px;align-content:center;justify-content:center;font:700 12px/1 Archivo,sans-serif;color:rgba(255,255,255,.07);white-space:nowrap}
-.wm .tag{position:absolute;font:800 13px/1.2 Archivo,sans-serif;color:rgba(255,255,255,.42);text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;transition:left 7s linear,top 7s linear}
-.wmFs{position:absolute;right:10px;top:10px;z-index:6;pointer-events:auto;border:0;border-radius:8px;padding:6px 9px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer}
+.wm .tile{position:absolute;inset:-50%;transform:rotate(-24deg);display:flex;flex-wrap:wrap;gap:46px 70px;align-content:center;justify-content:center;font:700 12px/1 var(--body);color:rgba(255,255,255,.07);white-space:nowrap}
+.wm .tag{position:absolute;font:800 13px/1.2 var(--body);color:rgba(255,255,255,.42);text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;transition:left 7s linear,top 7s linear}
+.wmFs{position:absolute;right:4px;top:4px;z-index:6;pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:none;color:#fff;font-size:15px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 #player.wmTheater{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;z-index:9999!important;top:0!important}`;
   document.head.appendChild(css);
   const label = who();
