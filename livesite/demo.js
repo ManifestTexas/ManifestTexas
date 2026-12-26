@@ -23,7 +23,7 @@ const POSTS = [
   ['d5', 'jay', ['j1'], 'Boots on in the Canyon.', 26, 0, [], ['tess', 'marcus', 'ava'], [['tess', 'Who taught the hat to pose']]],
   ['d6', 'tess', ['b1'], 'Bass Pit with @jay.demo. We were not standing still for long.', 30, 1, ['jay'], ['jay', 'ava', 'leo'], [['jay', 'My knees remember']]],
   ['d7', 'marcus', ['m2'], 'The whole floor lit up at once.', 50, 0, [], ['ava', 'tess'], []],
-  ['d8', 'nia', ['n1'], 'Gold on gold. The dress code was understood.', 3, 1, [], ['ava', 'leo', 'tess'], [['ava', 'Queen of the Club'], ['leo', 'Best one yet']]],
+  ['d8', 'nia', ['n1'], 'Gold on gold. The dress code was understood.', 3, 1, [], ['ava', 'leo', 'tess'], [['ava', 'Queen of the Crystal Palace'], ['leo', 'Best one yet']]],
   ['d9', 'nia', ['n2'], 'The Club, from the balcony.', 27, 1, [], ['ava', 'leo'], []],
   ['d10', 'nia', ['l2'], 'They wrote it in the sky.', 52, 1, [], ['tess', 'ava', 'leo'], [['tess', 'With drones!']]],
   ['d11', 'ava', ['a3'], 'The Lost Temple at full power.', 54, 1, [], ['marcus', 'nia', 'jay'], []],
