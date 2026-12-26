@@ -10,7 +10,8 @@ import { $, api, esc, toast, every } from './common.js';
 import { showTime } from './time.js';
 import { put } from './bigscreen.js';
 import { deck, offsetFrom } from './lessonplay.js';
-import { initPanel, awake } from './judgepanel.js';
+import { initPanel } from './judgepanel.js';
+import { awake } from './awake.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
 const key = new URLSearchParams(location.search).get('k') || '', root = $('#br'), D = deck({ onBlocked: () => { if (sound) { sound = false; follow(); paint() } } });   // the phone wants a tap first: the button comes back

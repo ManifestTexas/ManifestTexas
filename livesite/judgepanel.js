@@ -11,6 +11,7 @@
 // The server side is the live site's api/panel.js (jview, jcam, jbeat); the player for fans is stage.js (kind 'panel').
 import { api, esc, toast, net } from './common.js';
 import { ic } from './icons.js';
+import { awake } from './awake.js';
 import { publishWhip, mountWhep, loud } from './whep.js';
 
 const BEAT = 5000, SEND = { kbps: 300, audioKbps: 32, voice: true }, MIC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
@@ -204,11 +205,3 @@ function onClick(ev) {
   if (x === 'mic') { P.mic = !P.mic; if (P.mt) P.mt.enabled = P.mic; paint(); return beat() } if (x === 'cam') { if (!P.lite) return camera(!camOn()); P.cam = true; return sound(false) } if (x === 'lite') return sound(!P.lite);
 }
 
-/* ---------- keep the screen on (while you're in the panel, and while the competition is live) ---------- */
-let lock = null; const wants = new Set();
-export async function awake(on, who = 'panel') {
-  on ? wants.add(who) : wants.delete(who);
-  if (!wants.size) { if (lock) { try { lock.release() } catch { } lock = null } return }
-  if (lock || document.hidden || !navigator.wakeLock) return; try { const l = await navigator.wakeLock.request('screen'); if (!wants.size) return l.release(); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null }) } catch { }
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && wants.size) awake(true, [...wants][0]) });
