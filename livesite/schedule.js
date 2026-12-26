@@ -20,6 +20,7 @@ function txToMs(local) { // Texas wall-clock time -> real moment (handles daylig
   const off = t => { const p = txParts(t); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(t / 60000) * 60000 };
   const t = wall - off(wall); return wall - off(t);
 }
+const noSuch = local => { const t = txToMs(local); return isFinite(t) && msToTx(t) !== String(local).slice(0, 16) }, GAP = 'There’s no such time that night: the clocks jump from 2 to 3 AM. Start it at 3 AM or later.';   // one night in March
 const addMin = (local, mins) => { const m = LRE.exec(local || ''); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) + mins * 60000); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}` };
 const dowOf = local => { const m = LRE.exec(local || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() : -1 };
 const clock = (ms, tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
@@ -87,13 +88,14 @@ function picker(f, showId, origStart) {
     const el = $('#tzHint'), v = startIn.value, ms = txToMs(v);
     if (!isFinite(ms)) { el.textContent = ''; return }
     const at = tz => clock(ms, tz).replace(':00', '');
+    if (noSuch(v)) { el.style.color = 'var(--bad)'; el.textContent = GAP; return }
     if (ms < Date.now() - 36e5) { el.style.color = 'var(--bad)'; el.textContent = 'That night has already passed. Check the date and the year.'; return } el.style.color = '';
     el.textContent = `${at('America/New_York')} in New York, ${at('America/Los_Angeles')} in Los Angeles. ${isPrime(v) ? 'Prime time' : 'Outside prime time (Thursday to Sunday, 7 to 9 PM)'}.${streamTaken(v) ? ' Another show starts around then.' : ''}`;
   }
   function problem() {
     const v = scIn.value; if (!v) return '';
     if (v === scOrig && startIn.value === origStart) return ''; // already booked, nothing changed
-    const t = txToMs(v), st = txToMs(startIn.value);
+    const t = txToMs(v), st = txToMs(startIn.value); if (noSuch(startIn.value)) return GAP;
     if (!isFinite(t)) return 'Pick a soundcheck date and time.';
     if (t < Date.now() - 5 * 60000) return 'That soundcheck time already passed. Pick a later one.';
     if (isFinite(st) && t + data.scMins * 60000 > st) return `Soundcheck has to finish before the show starts. Pick a time at least ${data.scMins} minutes before.`;

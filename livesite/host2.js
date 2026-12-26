@@ -1,8 +1,8 @@
 // Show extras on a show's page in the control room (and in the Studio, for an artist's own shows): chat reports, tip goal, now playing, the go-live
 // alert, sponsors and merch. And Manifest Pass under Email, the Safety screen's chat reports, recording sessions and the Vinyl Room record.
-import { $, api, esc, money, toast, store, busy, copy, when } from './common.js';
+import { $, api, esc, money, toast, store, busy, copy, when, modal } from './common.js';
 import { ic } from './icons.js';
-import { ask } from './sheets.js';
+import { ask, menu, DOTS } from './sheets.js';
 
 const DJ = location.pathname.startsWith('/studio');
 const app = $('#app');
@@ -34,7 +34,7 @@ function render() {
   if (!x) { card.innerHTML = `<h2>Show extras</h2><div class='empty ld'></div>`; return }
   const g = x.goal, pct = g ? Math.min(100, Math.round(x.tips / g.amount * 100)) : 0, live = x.status === 'live';
   const sec = (k, title, side, body) => `<details class='fold' data-k='${k}' ${open.has(k) ? 'open' : ''}><summary>${title}<small>${side}</small></summary><div class='in'>${body}</div></details>`, two = (inp, btn) => `<span class='two'>${inp}<button class='btn'>${btn}</button></span>`;
-  card.dataset.sum = reps.length ? `${many(reps.length, 'report')} to look at` : '';
+  tellReps(); card.dataset.sum = reps.length ? `${many(reps.length, 'report')} to look at` : x.toship ? `${many(x.toship, 'order')} to send` : '';
   let html = `<h2>Show extras</h2><p class='sub' style='margin-bottom:16px'>What you put here shows on the show’s page${DJ ? '' : ' and the venue screen'} right away.</p>`;
   html += sec('rep', 'Chat reports', reps.length ? reps.length : 'None', repHtml(reps));
   html += sec('goal', 'Tip goal', g ? `${esc(money(x.tips))} of ${esc(money(g.amount))}` : `${esc(money(x.tips))} so far`, `
@@ -45,22 +45,16 @@ function render() {
     <form data-f='track'><label class='field'><span>What’s playing now</span>${two(`<input type='text' name='text' maxlength='90' placeholder='Artist - Song' autocomplete='off'>`, 'Add')}<small>Fans see it live. After the show, each track and set becomes a chapter in the replay.</small></label></form>
     ${x.setlist.map(t => `<div class='ln'><div class='g'>${esc(t.t)}<small>${esc(ct(t.at))}</small></div><button type='button' class='btn ic1' data-untrack='${esc(t.id)}' aria-label='Take off ${esc(t.t)}'>${ic('close')}</button></div>`).join('')}`);
   if (!DJ) {
-    html += sec('alert', 'Go-live alerts', many(x.subs, 'phone'), `<p class='sub' style='margin:0'>It goes out by itself within a minute of going live. People who tapped Remind me get one 15 minutes before too.</p>${live ? `<button type='button' class='btn sm' data-alert style='margin-top:16px'>Send it now</button>` : ''}`);
+    html += sec('alert', 'Go-live alerts', many(x.subs, 'phone'), `<p class='sub' style='margin:0'>It goes out by itself within a minute of going live. People who tapped Remind me get one 15 minutes before too.</p>${live ? `${x.alerted ? `<p class='sub' style='margin:14px 0 0'>It went out for this show already.</p>` : ''}<button type='button' class='btn sm' data-alert style='margin-top:16px'>${x.alerted ? 'Send it again' : 'Send it now'}</button>` : ''}`);
     const on = x.sponsors.filter(s => s.on && !s.off).length;
     html += sec('sp', 'Sponsors', on ? `${on} on this show` : '', `
       ${x.sponsors.length ? `<form data-f='showsp'>${x.sponsors.filter(s => !s.off).map(s => `<label class='check'><input type='checkbox' name='sp' value='${esc(s.id)}' ${s.on ? 'checked' : ''}> <span>${esc(s.name)}${s.tag ? `<small>${esc(s.tag)}</small>` : ''}</span></label>`).join('')}<button class='btn sm primary' style='margin-top:16px'>Put them on this show</button></form>
-      <p class='lbl'>Their reports</p>${x.sponsors.map(s => `<div class='ln'><div class='g'>${esc(s.name)}${s.off ? '<small>Paused</small>' : ''}</div><button type='button' class='btn sm' data-sprep='${esc(s.id)}'>Copy report link</button><button type='button' class='btn sm quiet' data-spoff='${esc(s.id)}' data-to='${s.off ? '0' : '1'}'>${s.off ? 'Turn on' : 'Pause'}</button></div>`).join('')}` : `<p class='sub' style='margin:0'>None yet. Each one gets a private report with how many people saw them.</p>`}
-      <details class='fold inner'><summary>Add a sponsor</summary><div class='in'><form data-f='sp'><label class='field'><span>Name</span><input type='text' name='name' maxlength='60' required></label><label class='field'><span>Their link</span><input name='url' type='url' placeholder='https://'></label><label class='field'><span>Link to their logo</span><input name='logo' type='url' placeholder='https://…png'></label><label class='field'><span>One line about them</span><input type='text' name='tag' maxlength='80' placeholder='Protect your ears'></label><button class='btn sm primary'>Add the sponsor</button></form></div></details>`);
-    html += sec('merch', 'Merch', x.orders.length ? many(x.orders.length, 'order') : x.merch.length ? many(x.merch.length, 'item') : '', `
-      ${x.merch.map(i => `<div class='ln'><div class='g'><b>${esc(i.name)}</b> ${STATE[i.state] || ''}<small>${esc([money(i.price), `${i.sold} sold${i.stock ? ' of ' + i.stock : ''}`, i.dropLocal ? 'opens ' + when(i.dropAt) : 'opens when you go live', i.mins ? i.mins + ' min' : '', i.off ? 'hidden' : ''].filter(Boolean).join(', '))}</small></div><button type='button' class='btn sm quiet' data-moff='${esc(i.id)}' data-to='${i.off ? '0' : '1'}'>${i.off ? 'Show' : 'Hide'}</button></div>`).join('') || `<p class='sub' style='margin:0'>Nothing for sale yet.</p>`}
-      ${x.orders.length ? `<p class='lbl'>Orders, ${esc(money(x.revenue))}</p>${x.orders.map((o, i) => `<div class='ln'><div class='g'><b>${esc(o.name || o.email)}</b><small>${o.qty} × ${esc(o.itemName)}${o.size ? ', ' + esc(o.size) : ''}</small><small>${esc([o.email, o.phone].filter(Boolean).join(', '))}</small>${o.ship ? `<small>${esc([o.ship.line1, o.ship.line2, o.ship.city, o.ship.state, o.ship.postal_code].filter(Boolean).join(', '))}</small>` : ''}</div><button type='button' class='btn sm' data-ship='${i}'>${o.status === 'shipped' ? 'Shipped' + ic('check') : 'Mark shipped'}</button></div>`).join('')}` : ''}
-      <details class='fold inner'><summary>Add an item</summary><div class='in'><form data-f='merch'>
-        <label class='field'><span>Item</span><input type='text' name='name' maxlength='60' required placeholder='Tour tee'></label>
-        <div class='grid2'><label class='field'><span>Price</span><span class='pre'><i>$</i><input name='price' type='number' min='1' step='0.01' inputmode='decimal' required></span></label><label class='field'><span>How many (0 is no limit)</span><input name='stock' type='number' min='0' step='1' inputmode='numeric' value='0'></label></div>
-        <label class='field'><span>Link to a photo</span><input name='img' type='url' placeholder='https://…jpg'></label>
-        <label class='field'><span>Sizes, with commas between</span><input type='text' name='sizes' maxlength='80' placeholder='S, M, L, XL'></label>
-        <label class='field'><span>Opens, in Texas time</span><input name='dropAt' type='datetime-local'><small>Leave it empty and it opens when you go live.</small></label><label class='field'><span>Stays open for (minutes, 0 is until the show ends)</span><input name='mins' type='number' min='0' step='1' value='0'></label>
-        <label class='field'><span>A note for fans</span><input type='text' name='note' maxlength='120' placeholder='Ships in 2 weeks'></label>
+      <p class='lbl'>Their reports</p>${x.sponsors.map(s => `<div class='ln'><div class='g'>${esc(s.name)}${s.off ? '<small>Paused</small>' : ''}</div><button type='button' class='btn sm' data-sprep='${esc(s.id)}'>Copy report link</button><button type='button' class='btn ic1' data-spmore='${esc(s.id)}' aria-haspopup='menu' aria-expanded='false' aria-label='More for ${esc(s.name)}'>${DOTS}</button></div>`).join('')}` : `<p class='sub' style='margin:0'>None yet. Each one gets a private report with how many people saw them.</p>`}
+      <details class='fold inner'><summary>Add a sponsor</summary><div class='in'><form data-f='sp'>${spBoxes()}<button class='btn sm primary'>Add the sponsor</button></form></div></details>`);
+    html += sec('merch', 'Merch', x.toship ? `${x.toship} to send` : x.ordersN ? many(x.ordersN, 'order') : x.merch.length ? many(x.merch.length, 'item') : '', `
+      ${x.merch.map(i => `<div class='ln'><div class='g'><b>${esc(i.name)}</b> ${STATE[i.state] || ''}<small>${esc([money(i.price), `${i.sold} sold${i.stock ? ' of ' + i.stock : ''}`, i.dropLocal ? 'opens ' + when(i.dropAt) : 'opens when you go live', i.mins ? i.mins + ' min' : '', i.off ? 'hidden' : ''].filter(Boolean).join(', '))}</small></div><button type='button' class='btn ic1' data-mmore='${esc(i.id)}' aria-haspopup='menu' aria-expanded='false' aria-label='More for ${esc(i.name)}'>${DOTS}</button></div>`).join('') || `<p class='sub' style='margin:0'>Nothing for sale yet.</p>`}
+      ${x.ordersN ? `<button type='button' class='ln' data-go='#orders/${esc(x.id)}'>${ic('bag')}<span class='g'><b>${x.toship ? many(x.toship, 'order') + ' to send' : 'Every order is sent'}</b><small>${many(x.ordersN, 'order')}, ${esc(money(x.revenue))} in all</small></span>${ic('up', 'go')}</button>` : ''}
+      <details class='fold inner'><summary>Add an item</summary><div class='in'><form data-f='merch'>${itemBoxes()}
         <button class='btn sm primary'>Add the item</button></form></div></details>`);
   }
   card.innerHTML = html;
@@ -89,14 +83,23 @@ function onClick(e) {
   const b = e.target.closest('button'); if (!b || !card.contains(b)) return;
   if (b.dataset.rep) { repAct(b).then(ok => { if (ok) load().catch(() => {}) }); return }
   if (b.dataset.untrack) act(b, { a: 'untrack', track: b.dataset.untrack });
-  else if (b.hasAttribute('data-alert')) ask({ title: 'Send the alert now?', text: 'Everyone signed up for alerts gets it on their phone.', yes: 'Send it', no: 'Not yet' }).then(y => { if (y) act(b, { a: 'alert' }, r => `Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}`) });
+  else if (b.hasAttribute('data-alert')) ask({ title: x.alerted ? 'Send it a second time?' : 'Send the alert now?', text: x.alerted ? 'Everyone signed up for alerts got it already when you went live. Do it only if something went wrong the first time.' : 'Everyone signed up for alerts gets it on their phone.', yes: x.alerted ? 'Send it again' : 'Send it', no: 'Not yet', kind: x.alerted ? 'quiet' : '' }).then(y => { if (y) act(b, { a: 'alert', again: x.alerted }, r => `Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}`) });
   else if (b.dataset.sprep) act(b, { a: 'sponsor', do: 'link', sid: b.dataset.sprep }, r => { copy(r.link, `${r.name}’s report link is copied. Seen ${r.report.views} times so far, ${r.report.taps} taps.`); return '' });
-  else if (b.dataset.spoff) act(b, { a: 'sponsor', do: 'off', sid: b.dataset.spoff, off: b.dataset.to === '1' }, 'Saved');
-  else if (b.dataset.moff) act(b, { a: 'merch', do: 'off', item: b.dataset.moff, off: b.dataset.to === '1' }, 'Saved');
-  else if (b.dataset.ship) act(b, { a: 'merch', do: 'ship', order: orderKey(+b.dataset.ship) });
+  else if (b.dataset.mmore) { const i = x.merch.find(m => m.id === b.dataset.mmore); menu(b, [{ i: 'edit', t: 'Change it', s: 'The price, how many, the sizes', on: () => change('Change the item', itemBoxes(i), { a: 'merch', do: 'save', item: i.id }) }, { i: i.off ? 'eye' : 'hidden', t: i.off ? 'Put it back on sale' : 'Hide it from fans', on: () => act(b, { a: 'merch', do: 'off', item: i.id, off: !i.off }, i.off ? 'It’s back on sale' : 'Fans don’t see it now') }], { title: i.name }) }
+  else if (b.dataset.spmore) { const s = x.sponsors.find(m => m.id === b.dataset.spmore); menu(b, [{ i: 'edit', t: 'Change it', s: 'The name, the logo, the link', on: () => change('Change the sponsor', spBoxes(s), { a: 'sponsor', do: 'save', sid: s.id }) }, { i: s.off ? 'play' : 'pause', t: s.off ? 'Turn it on again' : 'Pause it everywhere', on: () => act(b, { a: 'sponsor', do: 'off', sid: s.id, off: !s.off }, 'Saved') }], { title: s.name }) }
 }
-// Orders come back newest first; the server keys them by checkout id.
-const orderKey = i => x.orders[i] && x.orders[i].cs;
+// the boxes for something on sale and for a sponsor: empty for a new one, filled in to change one
+const itemBoxes = (i = {}) => `<label class='field'><span>Item</span><input type='text' name='name' maxlength='60' required placeholder='Tour tee' value='${esc(i.name || '')}'></label>
+        <div class='grid2'><label class='field'><span>Price</span><span class='pre'><i>$</i><input name='price' type='number' min='1' step='0.01' inputmode='decimal' required value='${i.price ? i.price / 100 : ''}'></span></label><label class='field'><span>How many (0 is no limit)</span><input name='stock' type='number' min='0' step='1' inputmode='numeric' value='${+i.stock || 0}'></label></div>
+        <label class='field'><span>Link to a photo</span><input name='img' type='url' placeholder='https://…jpg' value='${esc(i.img || '')}'></label>
+        <label class='field'><span>Sizes, with commas between</span><input type='text' name='sizes' maxlength='80' placeholder='S, M, L, XL' value='${esc((i.sizes || []).join(', '))}'></label>
+        <label class='field'><span>Opens, in Texas time</span><input name='dropAt' type='datetime-local' value='${esc(i.dropLocal || '')}'><small>Leave it empty and it opens when you go live.</small></label><label class='field'><span>Stays open for (minutes, 0 is until the show ends)</span><input name='mins' type='number' min='0' step='1' value='${+i.mins || 0}'></label>
+        <label class='field'><span>A note for fans</span><input type='text' name='note' maxlength='120' placeholder='Ships in 2 weeks' value='${esc(i.note || '')}'></label>`;
+const spBoxes = (s = {}) => `<label class='field'><span>Name</span><input type='text' name='name' maxlength='60' required value='${esc(s.name || '')}'></label><label class='field'><span>Their link</span><input name='url' type='url' placeholder='https://' value='${esc(s.url || '')}'></label><label class='field'><span>Link to their logo</span><input name='logo' type='url' placeholder='https://…png' value='${esc(s.logo || '')}'></label><label class='field'><span>One line about them</span><input type='text' name='tag' maxlength='80' placeholder='Protect your ears' value='${esc(s.tag || '')}'></label>`;
+const change = (title, boxes, body) => modal(`<h2>${title}</h2><form style='margin-top:18px'>${boxes}<p class='err' role='alert'></p><div class='acts'><button class='btn primary'>Save</button><button type='button' class='btn quiet' data-close>Cancel</button></div></form>`, { onOpen: (sh, close) => sh.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const b = sh.querySelector('.btn.primary'); busy(b, true); try { await H({ id: cur, ...body, ...Object.fromEntries(new FormData(e.target)) }); close(); await load(); toast('Saved') } catch (x2) { sh.querySelector('.err').textContent = x2.message; busy(b, false) } }) });
+// chat reports count on the Live tab, and one tap there opens them here
+const tellReps = () => dispatchEvent(new CustomEvent('mtl:chatreps', { detail: { id: cur, n: reps.length } }));
+addEventListener('mtl:showreps', () => { if (!card) return; open.add('rep'); const h = card.querySelector('h2[data-fh]'); if (h && card.dataset.fold === 'shut') h.click(); const d = card.querySelector('details[data-k=rep]'); if (d) { d.open = true; const bar = $('#crtabs'); scrollTo({ top: d.getBoundingClientRect().top + scrollY - (bar ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) : 0) - 8, behavior: 'smooth' }) } });
 
 /* ---------- Manifest Pass, under Email (/admin#email) ---------- */
 let pc = null, pd = null;

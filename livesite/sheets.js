@@ -4,7 +4,7 @@
 //   menu(button, [{ i: icon, t: 'Edit', s: 'a note', go: '#edit/x' | href: '/x' | on: fn, n: badge }, '-', ...], { title })
 //   ask({ title, text, yes, no, kind: '' | 'quiet' })            resolves true only for yes. quiet: for anything that takes something away
 //   askDelete({ id, name, when, token })                         deletes the show if the answer is yes, and resolves true once it's gone
-//   showMenu(show, button, { DJ, token, name, run, from, gone })  everything else you can do with a show
+//   showMenu(show, button, { DJ, token, name, run, from, gone })  everything else you can do with a show. over: the night passed and it never went live
 //   photo(file, 1200)                                            the picture as a small WebP (JPEG where the browser can't make one)
 import { api, esc, modal, busy, when, toast, copy, over } from './common.js';
 import { ic } from './icons.js';
@@ -62,8 +62,8 @@ async function affects(id, auth) {
   const [c, ls] = await Promise.all([api('/api/control', { id }, auth), api('/api/lesson', { a: 'get', id }, auth).catch(() => null)]);
   const L = ls && ls.lesson, contest = !!(L && L.on && L.kind === 'contest'), su = contest ? await api('/api/compete', { a: 'get', id }, auth).catch(() => null) : null;
   const n = (c.sales && +c.sales.tickets) || 0, codes = (c.codes || []).reduce((t, x) => t + (x.used || 0), 0), out = [];
-  if (n) out.push(`<b>${plural(n, 'person has', 'people have')} a ticket.</b> Deleting it doesn’t refund or email anyone.`);
-  if (codes) out.push(`<b>${plural(codes, 'person came', 'people came')} in with a free code.</b>`);
+  if (n) out.push(`<b>${plural(n, 'ticket is', 'tickets are')} out.</b> Deleting it doesn’t refund or email anyone.`); const w = n && c.show.status !== 'ended' && !c.show.practice ? await import('./saveasks.js').then(m => m.who(id, auth.headers.authorization.slice(7))).catch(() => null) : null;
+  if (codes && !n) out.push(`<b>${plural(codes, 'person came', 'people came')} in with a free code.</b>`);
   if (contest) {
     const wl = (su && su.wl) || [], ap = wl.filter(w => w.ap).length, wait = wl.length - ap, inn = (ls.flips || []).length, js = (ls.judges || []).length;
     if (inn) out.push(`<b>${plural(inn, 'DJ is', 'DJs are')} in.</b> Their booth and upload links stop working, and nobody tells them.`);
@@ -71,7 +71,7 @@ async function affects(id, auth) {
     if (wait) out.push(`<b>${plural(wait, 'DJ is', 'DJs are')} on the waitlist.</b>`);
     if (js) out.push(`<b>${plural(js, 'judge has', 'judges have')} a link</b> that stops working.`);
   }
-  return { show: c.show, live: c.show.status === 'live', out, title: contest && L.title && !/^mix competition$/i.test(L.title) ? L.title : '' };
+  return { w, sold: ((c.sales || {}).gross || 0) + ((c.sales || {}).tips || 0), show: c.show, live: c.show.status === 'live', out, title: contest && L.title && !/^mix competition$/i.test(L.title) ? L.title : '' };
 }
 export function askDelete({ id, name, when: day, token }) {
   const auth = { headers: { authorization: 'Bearer ' + token } };
@@ -81,13 +81,17 @@ export function askDelete({ id, name, when: day, token }) {
       <p class="err" role="alert"></p><div class="acts"><button type="button" class="btn" data-yes disabled>Delete it</button><button type="button" class="btn quiet" data-close>Keep it</button></div>`, {
       onClose: () => res(gone),
       onOpen: (sh, close) => {
-        const go = sh.querySelector('[data-yes]'), box = sh.querySelector('[data-f]'), end = '<p class="steel">It comes off the site right away and its link stops working. You can’t undo this.</p>';
+        const go = sh.querySelector('[data-yes]'), box = sh.querySelector('[data-f]'), end = p => `<p class="steel">${p ? 'Its link stops working. You can’t undo this.' : 'It comes off the site right away, and its link stops working. Its sales stay in Money. For 60 days you can bring it back, at the bottom of Shows.'}</p>`;
         affects(id, auth).then(a => {
           if (!sh.isConnected) return; if (a.title) sh.querySelector('[data-n]').textContent = a.title; sh.querySelector('[data-w]').textContent = when(a.show.startsAt);
           if (a.live) { box.innerHTML = '<p><b>It’s live right now.</b> End the show first, then delete it.</p>'; return }
-          box.innerHTML = a.out.length ? `<ul class="who">${a.out.map(x => `<li>${x}</li>`).join('')}</ul>${end}<label class="check"><input type="checkbox" name="agree"> <span>I know they lose this show</span></label>` : `<p class="steel">Nobody has a ticket or a spot yet.</p>${end}`;
+          box.innerHTML = a.out.length ? `<ul class="who">${a.out.map(x => `<li>${x}</li>`).join('')}</ul>${end(a.show.practice)}<label class="check"><input type="checkbox" name="agree"> <span>I know they lose this show</span></label>` : `<p class="steel">Nobody has a ticket or a spot yet.</p>${end(a.show.practice)}`;
+          if (a.w && a.w.mail && a.w.people && !(a.w.sent || {}).canceled) {   // tell them first, then delete
+            box.querySelector('.who').insertAdjacentHTML('afterend', `<button type="button" class="btn block" data-off style="margin:16px 0">${icon('mail')}Tell ${a.w.people === 1 ? 'them' : `all ${a.w.people.toLocaleString('en-US')}`} it’s canceled</button>`);
+            box.querySelector('[data-off]').addEventListener('click', async e => { const b = e.currentTarget, r = await (await import('./saveasks.js')).tellCanceled(id, token, sh.querySelector('[data-n]').textContent, a.w); if (r && b.isConnected) b.outerHTML = `<p class="fine" style="margin:16px 0">${plural(r.sent, 'email')} sent. It’s off the site already, and its page says it’s canceled.</p>` });
+          }
           const c = box.querySelector('input'); go.disabled = !!c; if (c) { go.textContent = 'Delete it anyway'; c.addEventListener('change', () => { go.disabled = !c.checked }) }
-        }).catch(() => { box.innerHTML = `<p class="steel">Couldn’t check who has a ticket.</p>${end}`; go.disabled = false });
+        }).catch(() => { box.innerHTML = `<p class="steel">Couldn’t check who has a ticket.</p>${end()}`; go.disabled = false });
         go.addEventListener('click', async () => {
           sh.querySelector('.err').textContent = ''; busy(go, true, 'Deleting…');
           try { await api('/api/admin', { a: 'remove', id }, auth); gone = true; close() } catch (e) { busy(go, false); sh.querySelector('.err').textContent = e.status === 401 ? 'Your login timed out. Log in again, then delete it.' : `It wasn’t deleted. ${e.message}` }
@@ -99,14 +103,16 @@ export function askDelete({ id, name, when: day, token }) {
 
 /* ---------- everything you can do with a show, behind its "..." (the list, its own page, the calendar) ---------- */
 // from: 'show' on its own page, which has Edit beside Go live already. gone(): after it's deleted. back(): for one that ended, to undo that
-export function showMenu(s, at, { DJ, token, name, run, from, gone, back }) {
+export function showMenu(s, at, { DJ, token, name, run, from, gone, back, over }) {
   const live = s.status === 'live', past = s.status === 'ended';
   menu(at, [
-    run && from !== 'show' && { i: 'edit', t: 'Edit', go: '#edit/' + s.id },
-    DJ && !s.practice && !past ? { i: 'play', t: 'Watch it free', s: 'With a ticket of your own', on: () => watchFree(s.id, token) } : { i: 'eye', t: 'See it as a fan', href: '/watch/' + encodeURIComponent(s.slug) },
+    run && over && { i: 'calendar', t: 'Give it a new night', go: '#edit/' + s.id }, run && over && { i: 'done', t: 'File it under Past', on: over },
+    run && from !== 'show' && !over && { i: 'edit', t: 'Edit', go: '#edit/' + s.id },
+    !s.practice && from !== 'show' && { i: 'ticket', t: 'Who has a ticket', go: '#tickets/' + s.id },
+    DJ && !s.practice && !past ? { i: 'play', t: 'Watch it free', s: 'With a ticket of your own', on: () => watchFree(s.id, token) } : { i: 'eye', t: 'See it as a fan', href: `/watch/${encodeURIComponent(s.slug)}${DJ ? '' : '?fan=1'}` },
     { i: 'link', t: 'Copy the link', on: () => copy(`${location.origin}/watch/${s.slug}`, 'Link copied') },
     !DJ && !s.practice && { i: 'mail', t: 'Email fans about it', go: `#email/${live ? 'live' : past ? 'replay' : 'onsale'}-${s.id}` },
-    !past && !s.practice && { i: 'calendar', t: 'Add to my calendar', href: `/api/calendar?a=ics&id=${encodeURIComponent(s.id)}${DJ ? '' : '&for=host'}` },
+    !past && !s.practice && { i: 'calendar', t: 'Add to my calendar', href: `/api/calendar?a=ics&id=${encodeURIComponent(s.id)}${DJ ? '' : '&for=host'}&k=${encodeURIComponent(s.ics || '')}` },
     run && back && { i: 'repeat', t: 'Put it back on the calendar', s: 'As if it hadn’t happened yet', on: back },
     run && !live && '-',
     run && !live && { i: 'trash', t: 'Delete this show', on: async () => { if (await askDelete({ id: s.id, name, when: when(s.startsAt), token })) { toast('Deleted'); gone() } } }
@@ -128,8 +134,9 @@ export function photo(file, max = 1200) {
       const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
       const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      let d = c.toDataURL('image/webp', .8);
+      let d = c.toDataURL('image/webp', .8); const most = max > 900 ? 880000 : 390000;   // what the server takes
       if (!d.startsWith('data:image/webp')) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', .72) }   // a JPEG has no see-through parts: black behind them
+      for (let q = .6; d.length > most && q > .2; q -= .12) d = c.toDataURL('image/jpeg', q);
       res(d);
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That photo couldn’t be read. Try a different one.')) };

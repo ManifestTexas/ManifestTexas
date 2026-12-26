@@ -13,9 +13,9 @@ let el = null, cur = null, data = null;
 // the email, written from the current numbers
 function emailFor(p) {
   const sh = data.show, st = data.stats || {}, name = billing(sh)[0] || 'the show', on = sh.startsAt ? day(sh.startsAt, { weekday: 'short' }) : '';
-  const lines = [`Hi ${first(p)},`, '', `Here is where online tickets stand for ${name}${sh.venue ? ' at ' + sh.venue : ''}${on ? ' (' + on + ')' : ''}:`, '', `Tickets: ${st.tickets || 0}${st.vip ? ' (' + st.vip + ' VIP)' : ''}`,
+  const lines = [`Hi ${first(p)},`, '', `Here’s where virtual tickets stand for ${name}${sh.venue ? ' at ' + sh.venue : ''}${on ? ' (' + on + ')' : ''}:`, '', `Virtual tickets: ${st.tickets || 0}${st.vip ? ' (' + st.vip + ' VIP)' : ''}${st.free && st.free < st.tickets ? `, ${st.tickets - st.free} of them bought and ${st.free} free` : ''}`,
     p.money ? `Ticket sales: ${money(st.gross)}` : null, sh.status === 'live' ? `Watching right now: ${st.count || 0}` : null, `As of ${day(st.at || Date.now(), { hour: 'numeric', minute: '2-digit' })} CT`, '',
-    'See the live count anytime at your private link (please keep it to your team):', p.link, '', 'Anthony Jones', 'Manifest Live'].filter(x => x !== null);
+    'See the live count anytime at your private link (please keep it to your team):', p.link, '', 'Anthony Jones', 'Manifest'].filter(x => x !== null);
   return 'mailto:' + encodeURIComponent(p.email).replace('%40', '@') + '?subject=' + encodeURIComponent(`${name}: ticket count${on ? ', ' + on : ''}`) + '&body=' + encodeURIComponent(lines.join(NL));
 }
 const row = p => `<div class='ln' data-id='${esc(p.id)}'><div class='g'><b>${esc(p.name)}</b><small>${esc([ROLES[p.role] || 'Other', p.views ? `opened it ${plural(p.views, 'time')}, last ${day(p.seen)}` : 'not opened yet'].join(', '))}</small><small>${p.money ? 'Sees tickets and dollars' : 'Sees tickets, not dollars'}</small></div>
@@ -43,7 +43,7 @@ function onClick(e) {
   menu(b, [
     { i: 'link', t: 'Copy their link', on: () => copy(p.link, 'Report link copied') }, { i: 'share', t: 'Share their link', on: () => share(`${billing(data.show)[0]}: ticket count`, p.link) }, { i: 'eye', t: 'See what they see', href: p.link }, data.canSend && { i: 'mail', t: 'Write the email yourself', href: emailFor(p) },
     { i: p.money ? 'hidden' : 'tip', t: p.money ? 'Hide the dollars' : 'Show the dollars', on: () => act('update', { money: !p.money }, p.money ? 'They see tickets only' : 'They see dollars too') }, { i: 'repeat', t: 'Make a new link', s: 'The old one stops working', on: () => act('reset', {}, `New link made. Send it to ${first(p)}.`) }, '-',
-    { i: 'trash', t: 'Take their link away', on: async () => { if (await ask({ title: `Take away ${p.name}’s link?`, text: 'Their page stops working right away.', yes: 'Take it away', no: 'Keep it', kind: 'quiet' })) act('remove', {}, `${first(p)} can’t see it any more`) } }
+    { i: 'trash', t: 'Take their link away', on: async () => { if (await ask({ title: `Take away ${p.name}’s link?`, text: 'Their page stops working right away.', yes: 'Take it away', no: 'Keep it', kind: 'quiet' })) act('remove', {}, `${first(p)} can’t see it anymore`) } }
   ], { title: p.name });
 }
 async function onSubmit(e) {

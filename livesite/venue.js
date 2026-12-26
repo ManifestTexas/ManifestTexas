@@ -14,7 +14,7 @@ const noLink = msg => { app.innerHTML = `<div class="enter"><h1>Venue payouts</h
 async function load() {
   if (!token) return noLink();
   try { render(await V({ do: 'me' })) } catch (e) {
-    if (e.status === 401) { store.del('mtl:venue'); token = null; return noLink('That link doesn’t work any more. Ask us for a new one.') }
+    if (e.status === 401) { store.del('mtl:venue'); token = null; return noLink('That link doesn’t work anymore. Ask us for a new one.') }
     app.innerHTML = `<div class="enter"><h1>Venue payouts</h1><p class="lead">${esc(e.message)}</p><button type="button" class="btn" id="again">Try again</button></div>`; $('#again').addEventListener('click', load);
   }
 }

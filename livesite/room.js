@@ -11,7 +11,7 @@ import { plural } from './sheets.js';
 
 const app = $('#app'), DJ = location.pathname.startsWith('/studio');
 const showIdNow = () => { const m = /^#show[/]([A-Za-z0-9_-]+)$/.exec(location.hash); return m ? m[1] : null };
-let ctl = null, les = null, box = null, drawn = '';
+let ctl = null, les = null, box = null, drawn = '', news = null;   // news: people whose ticket still says the old night (lib/tell.js), asked once when the page opens
 
 /* ---------- the checklist ---------- */
 const day = ymd => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
@@ -19,6 +19,7 @@ const some = (L, n = 3) => L.slice(0, n).join(', ') + (L.length > n ? ` and ${L.
 // each line: [done?, title, what's true right now, where the tap goes, does it need you now?]
 function lines() {
   const s = ctl.show, edit = `#edit/${s.id}`, L = les && les.data && les.data.lesson, contest = !!(L && L.on && L.kind === 'contest'), su = les && les.su && les.su.su, out = [];
+  if (news && news.id === s.id && news.moved && s.status === 'scheduled') out.push([false, 'Tell them the new night', news.waiting ? `${plural(news.moved.n, 'person', 'people')} still to be emailed. It goes on by itself` : `${plural(news.moved.n, 'person’s ticket says', 'people’s tickets say')} ${when(news.moved.from)}`, 'act:moved', !news.waiting]);
   if (ctl.unpaid) out.push([false, 'Payouts', 'Nobody can buy a ticket until you turn them on', '#me', true]);
   if (ctl.sc && Date.parse(ctl.sc) > Date.now() - 9e5) out.push([false, 'Soundcheck', `${when(ctl.sc)}. ${DJ ? 'Start your video 5 minutes early and wait for Video is coming in. Manifest checks your sound and picture.' : 'Preview the stream with headphones on: the level, the picture, and sound in time with it.'}`, 'card:cStream', true]);
   if (contest) {
@@ -54,6 +55,7 @@ function paint() {
 // a line on the checklist opens the card that fixes it
 function goTo(to) {
   if (to.startsWith('#')) { location.hash = to; return true }
+  if (to === 'act:moved') { import('./saveasks.js').then(m => m.tellMoved(ctl.show.id, tok())).then(() => ask4()).catch(() => { }); return true }
   const [kind, name] = to.split(':'), card = kind === 'sub' ? $('#lsset', app) : document.getElementById(name); if (!card || !card.dataset.fold) return false;
   if (kind === 'sub') { const b = $(`.subtabs [data-sub=${name}]`, card); if (b) b.click() }
   fold(card, false, true); labels();
@@ -66,6 +68,9 @@ function arrive() {
   const id = showIdNow(), K = 'mtl:crgo:' + id; let to = null; try { to = sessionStorage.getItem(K) } catch { } if (!to || !les || les.id !== id || !les.data) return;
   try { sessionStorage.removeItem(K) } catch { } requestAnimationFrame(() => goTo(to));
 }
+
+const tok = () => store.get(DJ ? 'mtl:dj' : 'mtl:admin');
+function ask4() { const s = ctl && ctl.show; if (!s || s.practice || s.status !== 'scheduled' || !ctl.sales || !ctl.sales.tickets || document.body.hasAttribute('data-look')) return; import('./saveasks.js').then(m => m.who(s.id, tok())).then(r => { news = { ...r, id: s.id }; paint() }).catch(() => { }) }
 
 /* ---------- folding cards ---------- */
 // open to start with, by tab (everything else starts folded): '*' is everything but the ones in SHUT
@@ -101,7 +106,7 @@ function mark() {
 // what a folded card is holding, beside its title
 function labels() {
   if (!ctl) return;
-  const s = ctl.show, codes = (ctl.codes || []).length, pend = (ctl.waves || []).filter(w => w.st === 'pending').length, apps = ((les && les.su && les.su.wl) || []).filter(w => w.ap).length;
+  const s = ctl.show, codes = (ctl.codes || []).length, pend = (ctl.waves || []).filter(w => w.st === 'pending').length, apps = ((les && les.su && les.su.wl) || []).filter(w => w.ap && !w.hp).length;
   const say = { cCodes: [codes ? plural(codes, 'code') : ''], cStream: [ctl.streaming === true ? 'Video is coming in' : ''], cVip: [s.vipRoom && s.vipRoom.open ? 'Open now' : '', 1], cWaves: [pend ? `${pend} waiting` : '', 1], lsset: [apps ? `${apps} waiting for you` : on() ? '' : 'Off', apps ? 1 : 0], sesscard: [s.kind === 'session' ? 'On' : 'Off'] };
   for (const c of $$('.card[data-fold]', app)) {
     const h = $('h2[data-fh]', c), v = say[c.id] || [c.dataset.sum || '']; if (!h) continue; const t = c.dataset.fold === 'shut' ? v[0] || '' : '';
@@ -129,6 +134,7 @@ const run = () => { mark(); if (box && !box.isConnected) paint() };
 new MutationObserver(run).observe(app, { childList: true, subtree: true });   // before the next frame is drawn, so nothing flickers
 ctl = window.mtlControl || null; les = window.mtlLesson || null;   // what was said before this loaded
 window.addEventListener('mtl:control', e => { ctl = e.detail; paint(); mark() });
+let asked = ''; window.addEventListener('mtl:control', e => { const k = e.detail && e.detail.show ? `${e.detail.show.id} ${e.detail.show.startsAt} ${e.detail.sales.tickets > 0}` : ''; if (k && k !== asked) { asked = k; ctl = e.detail; ask4() } }); window.addEventListener('hashchange', () => { asked = '' });
 window.addEventListener('mtl:lesson', e => { les = e.detail; paint(); mark(); arrive() });
 window.addEventListener('hashchange', () => { delete app.dataset.kinds; if (!showIdNow()) { ctl = null; les = null; if (box) { box.remove(); box = null; drawn = '' } } });
 paint(); run(); arrive();

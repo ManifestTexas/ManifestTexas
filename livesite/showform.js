@@ -5,6 +5,7 @@
 import { $, api, esc, money, toast, busy, modal, VIP } from './common.js';
 import { ic } from './icons.js';
 import { askDelete, photo, plural } from './sheets.js';
+import { saveShow } from './saveasks.js';
 
 let ffP = null;   // the streaming fee fans pay on top of the price (api/pay.js)
 const fanFee = () => ffP ||= api('/api/pay?a=plan').then(r => r.ff).catch(() => (ffP = null));
@@ -15,7 +16,7 @@ export async function editView({ app, nav, A, token, DJ, me, id, saved, gone }) 
   // always asked for new: a competition or session made a second ago isn't in any list this page kept
   const [list, dj] = await Promise.all([fresh ? null : A('shows').then(r => r.shows), DJ ? null : A('djs').catch(() => null)]);
   const s = fresh ? null : list.find(x => x.id === id), back = s ? '#show/' + s.id : '#shows';
-  if (!fresh && !s) { app.innerHTML = `${nav}<div class="pagehead"><h1>Edit show</h1></div><div class="empty">This show isn’t here any more. It may have been deleted.<br><button type="button" class="btn" data-go="#shows" style="margin-top:14px">All shows</button></div>`; return }
+  if (!fresh && !s) { app.innerHTML = `${nav}<div class="pagehead"><h1>Edit show</h1></div><div class="empty">This show isn’t here anymore. It may have been deleted.<br><button type="button" class="btn" data-go="#shows" style="margin-top:14px">All shows</button></div>`; return }
   const v = s || { artist: DJ && me ? me.dj.name : '', ga: { price: DJ ? 0 : 1000 }, vip: { enabled: false, price: 4000, cap: 20, perks: '' }, source: { type: 'mux' }, published: true, waves: true, tips: true, replay: true };
   const artists = ((dj && dj.djs) || []).filter(d => d.status === 'approved'), src = (v.source || {}).type, vip = v.vip || {}, min = DJ && me ? me.minPrice : 0, me0 = !!(DJ && me && !me.member);
   const sw = (name, on, t, sm = '') => `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}> <span>${t}${sm ? `<small>${sm}</small>` : ''}</span></label>`, dot = (val, on, t, sm) => `<label class="check rd"><input type="radio" name="sourceType" value="${val}" ${on ? 'checked' : ''}> <span>${t}<small>${sm}</small></span></label>`;
@@ -78,7 +79,8 @@ export async function editView({ app, nav, A, token, DJ, me, id, saved, gone }) 
     if (!DJ) f.artist.required = !f.title.value.trim();   // a competition or a session can go by its own name
     if (VIP) $('#vipBox').classList.toggle('hidden', !f.vipOn.checked); $('#linkBox').classList.toggle('hidden', f.sourceType.value !== 'link');
     const acts = f.lineup.value.split('\n').filter(x => x.trim()).length, sc = f.scLocal && f.scLocal.value;
-    $('#moreSum').textContent = [f.venue.value.trim(), acts > 1 ? plural(acts, 'act') : '', VIP ? f.vipOn.checked ? `VIP ${usd(cents(f.vipPrice))}` : 'no VIP' : '', sc ? 'soundcheck set' : '', f.replay.checked ? 'replay on' : 'no replay'].filter(Boolean).slice(0, 4).join(', ').replace(/^./, x => x.toUpperCase());
+    const sum = [f.venue.value.trim(), acts > 1 ? plural(acts, 'act') : '', VIP ? f.vipOn.checked ? `VIP ${usd(cents(f.vipPrice))}` : 'no VIP' : '', sc ? 'soundcheck set' : '', f.replay.checked ? 'replay on' : 'no replay'].filter(Boolean).slice(0, 4).join(', ').replace(/^./, x => x.toUpperCase()), ms = $('#moreSum');
+    if (!ms.firstChild) ms.textContent = sum; else if (ms.firstChild.data !== sum) ms.firstChild.data = sum;   // the same piece of text, changed: a new one in its place under a finger loses the tap (Safari)
   };
   f.addEventListener('input', () => { sync(); priceSays(); keep() }); f.addEventListener('change', () => { sync(); priceSays(); keep() }); sync(); priceSays(); setTimeout(sync, 1200);
   if (f.owner) f.owner.addEventListener('change', () => { const d = artists.find(x => x.id === f.owner.value); if (d && !f.artist.value.trim()) f.artist.value = d.name });
@@ -108,9 +110,11 @@ export async function editView({ app, nav, A, token, DJ, me, id, saved, gone }) 
     try {
       // the last try may have got through with only its answer lost: finish that show instead of making a second one
       if (!s && lost) { const twin = (await A('shows')).shows.find(x => x.title === show.title.trim() && x.startsLocal === show.startsLocal && (DJ || x.artist === show.artist.trim()) && Date.now() - Date.parse(x.createdAt) < 9e5); if (twin) show.id = twin.id }
-      const r = await A('save', { show }), paid = r.show.ga.price || r.show.ga.nyp || (r.show.vip && r.show.vip.enabled);
+      const r = await saveShow({ A, token, show, base: s }); if (!r) return busy(b, false); if (r.same) { forget(); return saved(r) }
+      const moved = r.show.startsLocal && r.show.startsLocal !== show.startsLocal.slice(0, 16), paid = r.show.ga.price || r.show.ga.nyp || (r.show.vip && r.show.vip.enabled);
       if (unpaid && paid) addEventListener('hashchange', () => setTimeout(() => payFirst(A, me), 60), { once: true });
-      else toast(r.note && !/payout/i.test(r.note) ? r.note : s ? 'Saved' : show.published ? 'Your show is up' : 'Saved. It’s hidden until you turn on Show it on the site.');
+      else if (moved) toast(`There’s no such time that night: the clocks jump ahead an hour. It starts at ${new Date(r.show.startsAt).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })}.`, true);
+      else if (r.told === undefined) toast(r.note && !/payout/i.test(r.note) ? r.note : s ? 'Saved' : show.published ? 'Your show is up' : 'Saved. It’s hidden until you turn on Show it on the site.');
       forget(); saved(r);
     } catch (err) { if (!err.status) lost = true; $('#saveErr').textContent = err.message; busy(b, false) }
   });

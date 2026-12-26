@@ -7,6 +7,10 @@ import { list, ask, plural } from './sheets.js';
 const HOUR = 36e5, KEY = 'mtl:needs', get = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch { return null } }, set = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)) } catch { } };
 export const lastNeeds = () => get(KEY), forgetNeeds = () => { set(KEY, null); set(KEY + ':posts', null) };
 export const nameOf = (s, DJ) => s.practice ? 'Practice session' : DJ || s.owner ? s.title || s.artist : billing(s)[0];   // a channel's shows are all by the same artist, so there the show's own name leads
+// the list as it goes on the page. Before the answer is here it keeps the room the last one took, and with nothing to do it says so in a row's height: the shows
+// under it stay where they are while a finger is on its way to one
+const ROWS = KEY + ':n' + (typeof location === 'undefined' || !location.pathname.startsWith('/studio') ? '' : ':dj'), room = () => { try { return Math.min(4, Math.max(1, +localStorage.getItem(ROWS) || 1)) } catch { return 1 } };
+export const needsBox = r => !r ? `<p class="nd0" style="min-height:${room() * 67 - 1}px">Looking for what needs you…</p>` : r.rows.length ? needsHtml(r) : '<p class="nd0">Nothing needs you right now.</p>';
 const be = (n, one, many) => n === 1 ? one : many;
 
 // posts waiting for a yes (Manifest Social): asked at most every 5 minutes, because that answer counts everybody
@@ -45,8 +49,10 @@ export async function needs({ token, DJ, me, shows }) {
   const fresh = ((bk && bk.bookings) || []).filter(b => b.status === 'new');
   if (fresh.length) rows.push({ n: fresh.length, w: 4, t: be(fresh.length, 'booking request', 'booking requests'), s: list(fresh.slice(0, 3).map(b => b.venue)), go: '#bookings' });
   if (wait) rows.push({ n: wait, w: 5, t: be(wait, 'post is waiting for your yes', 'posts are waiting for your yes'), s: 'Photos from Manifest Social', href: '/friends#approve' });
+  for (const o of (sf && sf.orders) || []) { const s = by(o.id); if (s) rows.push({ n: o.n, w: 5, t: be(o.n, 'merch order to send', 'merch orders to send'), s: nameOf(s, DJ), go: '#orders/' + o.id }) }
   const del = ((sf && sf.deletes) || []).filter(r => r.st === 'waiting' || r.st === 'review').length;
   if (del) rows.push({ n: del, w: 6, t: be(del, 'person asked to have their data deleted', 'people asked to have their data deleted'), s: 'Answer within 30 days', go: '#safety' });
+  try { localStorage.setItem(ROWS, rows.length) } catch { }   // how much room to keep next time, before the answer is here
   Object.assign(counts, { bookings: fresh.length, djs: pend.length, safety: rep + del });
   const out = { at: t, rows: rows.sort((a, b) => a.w - b.w), counts, sc: at, pay }; set(KEY, out); return out;
 }
