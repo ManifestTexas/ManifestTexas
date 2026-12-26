@@ -359,7 +359,7 @@ body:has(.modal, #more) .toast.show { transform: translateX(-50%) translateY(0);
    The calendar, bookings and venues scripts add their own buttons here, so the icons hang on where each one goes. */
 
 /* a long form's buttons ride the bottom edge, so saving never means scrolling to the end */
-.savebar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 25; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 -14px; padding: 12px 14px calc(12px + var(--safe-b)); background: rgba(6,6,7,.95); border-top: 1px solid var(--line2); }
+.savebar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 25; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 -14px; padding: 12px 14px calc(12px + var(--safe-b)); background: #060607; border-top: 1px solid var(--line2); }
 .savebar .err { flex-basis: 100%; margin: 0; } .savebar .err:empty { display: none; }
 .savebar .btn { flex: 1; } .savebar .btn.primary { flex: 2.4; }
 @media (min-width: 1000px) { .savebar { justify-content: flex-end; } .savebar .btn, .savebar .btn.primary { flex: none; min-width: 170px; } }
@@ -413,7 +413,7 @@ body:has(.modal, #more) .toast.show { transform: translateX(-50%) translateY(0);
 .crstats > div:first-child { border-left: 0; }
 .crstats b { display: block; font: 400 clamp(20px, 6vw, 29px)/1.1 var(--display); white-space: nowrap; }
 .crstats span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
-.crtabs { position: sticky; top: var(--top); z-index: 31; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -14px 18px; padding: 0 14px; background: rgba(6,6,7,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: solid var(--line); border-width: 1px 0; scroll-margin-top: var(--top); }
+.crtabs { position: sticky; top: var(--top); z-index: 31; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -14px 18px; padding: 0 14px; background: #060607; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: solid var(--line); border-width: 1px 0; scroll-margin-top: var(--top); }
 .crtabs button { position: relative; min-height: 50px; padding: 0 6px; border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--body); transition: color .18s; }
 .crtabs button.on { color: var(--gold2); }
 .crtabs button.on::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 2px; background: var(--gold); }
@@ -574,7 +574,7 @@ details.lsadd form { padding: 4px 0 14px; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
 /* the watch page's ticket bar: on a phone's bottom edge while the ticket form is off screen (watch.js buyBar) */
-.buybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: flex; align-items: center; gap: 12px; padding: 11px 14px calc(11px + var(--safe-b)); background: rgba(9,9,10,.96); border-top: 1px solid var(--gold3); box-shadow: 0 -14px 36px rgba(0,0,0,.55); }
+.buybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: flex; align-items: center; gap: 12px; padding: 11px 14px calc(11px + var(--safe-b)); background: #09090a; border-top: 1px solid var(--gold3); box-shadow: 0 -14px 36px rgba(0,0,0,.55); }
 .buybar[hidden] { display: none; }
 .buybar .grow { flex: 1; min-width: 0; }
 .buybar b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
