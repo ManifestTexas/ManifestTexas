@@ -32,13 +32,16 @@ export function embedFor(url, host = (typeof location !== 'undefined' ? location
     return null;
   }
   if (h === 'facebook.com' || h === 'fb.watch') return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true` };
-  return { type: 'iframe', src: url };
+  return { type: 'iframe', src: url, other: true };
   function yt(id) { return /^[A-Za-z0-9_-]{6,20}$/.test(id || '') ? { type: 'iframe', src: `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1` } : null }
 }
 
 const loaded = {};
+// The players come from another company's computers. Each has its exact version and a fingerprint, so a file that was changed there never runs here
+const SEAL = { '@mux/mux-player@3.14.1/dist/mux-player.js': 'noxMZp3g5zWTJ/g+QoncaGB8Llo5Pdw8RUc1TOt14jk2h8zk7MjoqS4T1SwFujZM', 'hls.js@1.7.5/dist/hls.min.js': 'OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2' };
+const sealed = s => { const k = Object.keys(SEAL).find(k => s.src.endsWith('/' + k)); if (k) { s.crossOrigin = 'anonymous'; s.integrity = 'sha384-' + SEAL[k] } };
 function loadScript(src) {
-  if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('The video player couldn’t load. Check your signal, then tap Try again.')) }; document.head.appendChild(s) });
+  if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; sealed(s); s.async = true; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('The video player couldn’t load. Check your signal, then tap Try again.')) }; document.head.appendChild(s) });
   return loaded[src];
 }
 // Google’s cast script: once it’s on the page, Mux Player shows a Chromecast button whenever a TV is on the same Wi-Fi.
@@ -53,9 +56,13 @@ function castLater() {
   } catch { }
 }
 // Mux Player, pinned to one version so phones keep it cached instead of fetching it again
-const MUXP = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3.14.1/dist/mux-player.js';
+const MUXP = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3.14.1/dist/mux-player.js', MUXP2 = MUXP.replace('cdn.jsdelivr.net/npm', 'unpkg.com');   // the second is for a network that blocks the first
+const muxPlayer = () => loadScript(MUXP).catch(() => loadScript(MUXP2));
+const film = src => `https://stream.mux.com/${src.playbackId}.m3u8${src.token ? '?token=' + encodeURIComponent(src.token) : ''}`, apple = v => v.canPlayType('application/vnd.apple.mpegurl');
+// a live show with no picture coming in yet (or right after it dropped): Mux says so before a player has to find out. No answer at all counts as yes, so the player tries
+export const onAir = src => src.kind !== 'mux' || !src.live ? Promise.resolve(true) : fetch(film(src), { cache: 'no-store' }).then(r => r.ok, () => true);
 // get the player on the phone before it's needed (while someone waits for a show to start), but never on a weak or paid-by-the-megabyte signal
-export const warm = () => { if (!weak()) loadScript(MUXP).catch(() => { }) };
+export const warm = () => { if (!weak()) muxPlayer().catch(() => { }) };
 const weak = () => { try { const c = navigator.connection || {}; return !!(c.saveData || /2g|3g/.test(c.effectiveType || '') || document.documentElement.classList.contains('lite')) } catch { return false } };
 
 // The bug: the logo in the bottom-right corner, with a LIVE or REPLAY tag under it. It fades in when the stream starts. Only where a page asks for it.
@@ -90,10 +97,18 @@ function addBug(box, live) {
 
 /* Put the right player into `box`. Returns a function that tears it down. */
 // sound: try to start with it on (someone just tapped their way in); where the browser says no, it starts muted
-export async function mountPlayer(box, src, { title = '', poster = '', accent = '#d9b978', bug = false, sound = false } = {}) {
-  box.querySelectorAll('iframe,video,mux-player,.waitcard,.blocker,.mtl-bug').forEach(n => n.remove());
+// onTrouble(why): the picture broke ('error'), a live one came to its end ('ended') or stands still ('stuck'). The page then says so in its own words, not the player's
+export async function mountPlayer(box, src, { title = '', poster = '', accent = '#d9b978', bug = false, sound = false, onTrouble = null } = {}) {
+  const clear = () => box.querySelectorAll('iframe,video,mux-player,.waitcard,.blocker,.mtl-bug').forEach(n => n.remove());   // only once there's something to put there: the player is big, and on a weak signal the flyer stays until it's here
+  const watch = v => {
+    if (!onTrouble) return () => { }; let done = 0, last = -1, still = 0; const say = why => { if (!done) { done = 1; clearInterval(t); onTrouble(why) } }, t = setInterval(() => { if (!src.live || document.hidden || v.paused || v.currentTime !== last) { last = v.currentTime; still = 0 } else if (++still > 4) say('stuck') }, 6000);
+    v.addEventListener('error', e => { const x = e.detail || v.error; if (!x || x.fatal !== false) say('error') }); v.addEventListener('ended', () => { if (src.live) say('ended') }); return () => { done = 1; clearInterval(t) };
+  };
   if (src.kind === 'mux') {
-    await loadScript(MUXP); castLater();
+    try { await muxPlayer() } catch (e) {   // neither address lets us have the player: an iPhone, and most phones, play the film by themselves
+      const v = document.createElement('video'); if (!apple(v)) throw e; clear(); v.controls = v.playsInline = v.autoplay = true; v.muted = !sound; v.setAttribute('x-webkit-airplay', 'allow'); v.src = film(src); box.appendChild(v); const off = watch(v); v.play().catch(() => { v.muted = true; v.play().catch(() => { }) }); return () => { off(); v.pause(); v.remove() };
+    }
+    clear(); castLater();
     const p = document.createElement('mux-player');
     // no bigger picture than the player can show (a phone never pulls 1080p into a small screen), and 720p at most on a weak signal
     p.setAttribute('cap-rendition-to-player-size', '');
@@ -111,16 +126,17 @@ export async function mountPlayer(box, src, { title = '', poster = '', accent = 
     p.setAttribute('metadata-video-title', title);
     p.setAttribute('playsinline', '');
     box.appendChild(p);
-    const b = bug ? addBug(box, src.live) : null;
-    return () => { p.remove(); if (b) b.remove() };
+    const b = bug ? addBug(box, src.live) : null, off = watch(p);
+    return () => { off(); p.remove(); if (b) b.remove() };
   }
   if (src.kind === 'link') {
+    clear();
     const e = embedFor(src.url);
     if (!e) throw new Error('This stream link is not supported.');
     if (e.type === 'iframe') {
       const f = document.createElement('iframe');
       f.src = e.src; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.title = title || 'Live stream';
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.referrerPolicy = 'strict-origin-when-cross-origin'; if (e.other) f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation');   // a player we don't know can play, but never send the whole page somewhere else
       box.appendChild(f);
       const b = bug ? addBug(box, src.live !== false) : null;
       return () => { f.remove(); if (b) b.remove() };
@@ -131,7 +147,7 @@ export async function mountPlayer(box, src, { title = '', poster = '', accent = 
     box.appendChild(v);
     const b = bug ? addBug(box, src.live !== false) : null, off = () => { v.remove(); if (b) b.remove() };
     if (e.type === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) {
-      await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js');
       const hls = new window.Hls({ lowLatencyMode: true });
       hls.loadSource(e.src); hls.attachMedia(v);
       return () => { hls.destroy(); off() };

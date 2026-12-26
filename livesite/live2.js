@@ -63,12 +63,12 @@ async function clipIt() {
 const bought = () => store.get('mtl:gifts:' + W.slug, []) || [], keepGifts = L => store.set('mtl:gifts:' + W.slug, L);
 async function links(ids, first) {
   const R = await Promise.all(ids.map(session => patient(() => F({ a: 'squad', do: 'codes', pass: pass(), session })))), sq = R.some(r => r.squad), L = R.flatMap(r => r.codes.map(c => `${location.origin}/watch/${encodeURIComponent(W.slug)}?code=${c}${r.squad ? '&squad=' + r.squad : ''}`)); if (first) first();
-  modal(`<h3>Tickets for your friends</h3><p class="steel">Send each friend one link. Each link opens one ticket${sq ? ' and puts them in your squad' : ''}.</p><div class="sendl">${L.map((l, i) => `<div><span>Friend ${i + 1}</span><button type="button" class="btn sm" data-l="${esc(l)}">Send</button></div>`).join('')}</div><button type="button" class="btn block" data-all>Copy all the links</button>`,
+  modal(`<h3>Tickets for your friends</h3><p class="steel">Send each friend one link. Each link opens one ticket${sq ? ' and puts them in your squad' : ''}. They’re in your email too.</p><div class="sendl">${L.map((l, i) => `<div><span>Friend ${i + 1}</span><button type="button" class="btn sm" data-l="${esc(l)}">Send</button></div>`).join('')}</div><button type="button" class="btn block" data-all>Copy all the links</button>`,
     { onOpen: sh => sh.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { share('Your ticket', b.dataset.l); b.textContent = 'Sent' } if (e.target.closest('[data-all]')) copy(L.join('\n'), 'All the links are copied') }) });
 }
 function gift() {
   const p = W.show.ga.price, f = feeOn(p, W.show.ff); let n = 2;
-  modal(`<h3>Tickets for friends</h3><p class="steel">${money(allIn(p, W.show.ff))} each${f ? `, with the ${money(f)} streaming fee` : ''}. After you pay you get one link for each friend.</p>
+  modal(`<h3>Tickets for friends</h3><p class="steel">${money(allIn(p, W.show.ff))} each${f ? `, with the ${money(f)} streaming fee` : ''}. After you pay you get one link for each friend, here and in your email.</p>
     <div class="stepn"><button type="button" class="btn" data-n="-1" aria-label="One less">−</button><output aria-live="polite">2</output><button type="button" class="btn" data-n="1" aria-label="One more">+</button></div><button type="button" class="btn primary block" data-go></button><p class="err" role="alert"></p>${bought().length ? '<div class="blk"><button type="button" class="linkish" data-old>Links you already bought</button></div>' : ''}`, {
     onOpen: (sh, close) => {
       const go = $('[data-go]', sh), draw = () => { $('output', sh).textContent = n; go.textContent = `Buy ${n === 1 ? '1 ticket' : n + ' tickets'}, ${money(allIn(p, W.show.ff) * n)}` }; draw();

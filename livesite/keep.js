@@ -15,7 +15,7 @@ const one = st => inIos() ? st.base : st.price, both = st => inIos() ? st.baseTo
 export async function keepReturn(W) {
   const K = 'mtl:kept:' + W.slug, u = new URL(location.href), cs = u.searchParams.get('kept');
   if (cs) { store.set(K, { s: cs, at: Date.now() }); u.searchParams.delete('kept'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) }
-  const due = store.get(K); if (!due || !due.s || Date.now() - due.at > 14 * 864e5) { store.del(K); return false }
+  const due = store.get(K) || (cs ? { s: cs, at: Date.now() } : null); if (!due || !due.s || Date.now() - due.at > 14 * 864e5) { store.del(K); return false }
   const claim = async tries => {
     for (let n = 0; n < tries; n++) {
       try { W.save(await ask(W, 'claim', { pass: undefined, session: due.s })); store.del(K); return true }
@@ -59,9 +59,11 @@ export async function locked(W, box) {
 export async function gateKeep(W, g) {
   let st; try { st = await ask(W, 'status') } catch { return } const f = $('#buy', g); if (!f || !f.isConnected || !st.offer || st.status !== 'ended') return;
   const say = st.freeOpen && left(st.freeUntil) && $('.tone p, [data-tier=ga] .perks', f); if (say) say.textContent = `${say.textContent.trim()} A ticket plays it for another ${left(st.freeUntil)}.`;   // nobody pays for a replay without knowing it ends
+  // after that the show itself is what's for sale: said on the page, with its price and what it is, not only on the button
+  if (!st.freeOpen && $('.tone', f)) $('.tone', f).innerHTML = `<h2>Keep the show</h2><b>${esc(money(both(st)))}</b><p>The free replay is over. Keep the show, and you get ${PERKS}. ${fee(both(st), st.baseTotal)}</p>`;
   const main = $('#buyBtn', f), only = !st.freeOpen && !$('[data-tier=vip]', f), b = document.createElement('button'), p = document.createElement('p');
-  b.type = 'button'; b.id = 'keepBuy'; b.className = 'btn block' + (only ? ' primary' : ''); b.textContent = `Keep the show, ${money(both(st))}`; p.className = 'fine'; p.id = 'keepinfo'; p.textContent = `${Up(PERKS)}. ${fee(both(st), st.baseTotal)} Had a ticket? Open it first with “Already have a ticket?”, and keeping it is ${money(one(st))}.`;
+  b.type = 'button'; b.id = 'keepBuy'; b.className = 'btn block' + (only ? ' primary' : ''); b.textContent = `Keep the show, ${money(both(st))}`; p.className = 'fine'; p.id = 'keepinfo'; p.textContent = `${st.freeOpen ? `${Up(PERKS)}. ${fee(both(st), st.baseTotal)} ` : ''}Had a ticket? Open it first with “Already have a ticket?”, and keeping it is ${money(one(st))}.`;
   b.addEventListener('click', () => { const err = $('#buyErr', f); err.textContent = ''; if (!f.email.value.trim() || !f.email.checkValidity()) { err.textContent = 'Check your email address.'; return f.email.focus() } buy(W, b, { email: f.email.value, name: f.name.value }) });
-  if (!st.freeOpen) { const ga = $('[data-tier=ga]', f), vip = $('button[data-tier=vip]', f); if (ga) ga.hidden = true; if (vip) vip.click(); if (only) { main.hidden = true; const n = $('#nypField', f); if (n) n.hidden = true; g.keep = { price: money(both(st)), what: 'Keep the show' }; if (g.relabel) g.relabel(b) } }
+  if (!st.freeOpen) { const ga = $('[data-tier=ga]', f), vip = $('button[data-tier=vip]', f); if (ga && !ga.matches('.tone')) ga.hidden = true; if (vip) vip.click(); if (only) { main.hidden = true; const n = $('#nypField', f); if (n) n.hidden = true; g.keep = { price: money(both(st)), what: 'Keep the show' }; if (g.relabel) g.relabel(b) } }
   main.after(b, p);
 }

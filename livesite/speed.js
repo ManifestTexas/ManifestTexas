@@ -1,9 +1,9 @@
 import { $, toast, busy } from './common.js';
 
 // The venue internet check (/speed): measures the delay to the site and how fast this network can send data up,
-// which is what a live stream needs. A show stream sends about 2.6 Mbps (720p video plus sound), and with headroom
-// for the room filling up, 5 Mbps of upload is the safe floor. Random bytes are sent so nothing compresses them.
-const STREAM = 2.6, SAFE = 5, GOOD = 10, PER_CAM = 4;
+// which is what a live stream needs. A full HD show sends about 4.8 Mbps (4500 of video and 320 of sound, as Setup has it), and it needs
+// some to spare. One rule on every page: under 6 isn't enough, 6 to 10 is one stream in 720p, 10 and up is full HD. Random bytes are sent so nothing compresses them.
+const SAFE = 6, GOOD = 10, PER_CAM = 4.8;
 const CHUNK = 1024 * 1024, ROUNDS = 4, PARALLEL = 2, ROUND_MAX = 20000;
 let result = null;
 
@@ -24,7 +24,7 @@ async function call(url, opts) {
 }
 
 function gauge(mbps, tone) {
-  $('#arc').style.width = Math.min(1, Math.max(0, mbps) / 20) * 100 + '%';   // the line runs from 0 to 20 Mbps, with marks at 5 and 10
+  $('#arc').style.width = Math.min(1, Math.max(0, mbps) / 20) * 100 + '%';   // the line runs from 0 to 20 Mbps, with marks at 6 and 10
   $('#g').className = 'sp' + (tone ? ' ' + tone : '');
   $('#up').textContent = mbps >= 100 ? Math.round(mbps) : mbps.toFixed(1);
 }
@@ -71,9 +71,9 @@ async function run(btn) {
     gauge(up, tone);
     const shaky = p.jitter >= 40 ? ' The connection is also shaky, so a cable or hotspot would help.' : '';
     const T = {
-      good: ['Good to go', `Plenty for an HD stream, with room for ${cams > 10 ? 'more than 10' : 'about ' + cams} cameras on this network at once.${shaky}`],
-      ok: ['Good for one stream', `Enough for one HD stream from a phone or laptop (it needs about ${STREAM} Mbps). A full crew setup with several cameras needs ${GOOD} Mbps. Keep other devices off this network during the show.${shaky}`],
-      low: ['Tight', `Streaming may stutter. Plug in with a cable or use a hotspot, or stream at a lower quality. It needs ${SAFE} Mbps to be safe.`],
+      good: ['Good for full HD', `Enough for a show in full HD (1080p)${cams > 2 ? `, with room for ${cams > 10 ? 'more than 10' : 'about ' + cams} cameras on this network at once` : ''}. Keep other devices off this network during the show.${shaky}`],
+      ok: ['Good for one stream', `Enough for one stream in 720p, from a phone or a laptop. Full HD, or more than one camera, needs ${GOOD} Mbps. Keep other devices off this network during the show.${shaky}`],
+      low: ['Not quite enough', `A show would stutter here. It needs at least ${SAFE} Mbps of upload. Plug in with a cable, move closer to the Wi-Fi or use a phone hotspot, then run this again.`],
       bad: ['Not enough to stream', `Switch to a cable or a phone hotspot and run this again. A show needs at least ${SAFE} Mbps of upload.`]
     }[tone];
     verdict(T[0], T[1]); $('#facts').hidden = false;

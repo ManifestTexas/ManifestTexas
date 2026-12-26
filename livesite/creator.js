@@ -61,7 +61,7 @@ function savedCams() {
   return out;
 }
 function saveCam(d) {
-  const v = { k, artist: billing(d.show)[0], startsAt: d.show.startsAt, name: d.cam.name };
+  const v = { k, artist: billing(d.show)[0], startsAt: d.show.startsAt, name: d.cam.name, ...(d.cam.role === 'guest' ? { booth: 1 } : {}) };   // booth: Tickets says "your booth", not "your cam"
   store.set('mtl:creator:' + d.cam.id, v);
   try { const all = savedCams(); all[d.cam.id] = v; const s = enc(JSON.stringify(all)); if (s.length < 3500) document.cookie = `${COOKIE}=${s}; path=/; max-age=31536000; SameSite=Lax; Secure` } catch { }
 }
@@ -95,13 +95,18 @@ function batonHtml(d, st) {
 // on stage during the show, and off it again: that was their set. Kept on this phone, so a reload knows it too
 const setKey = () => 'mtl:booth:' + me.cam.id, played = () => isGuestPage() && !!store.get(setKey()) && boothState(me) === 'room';
 function noteSet() { if (isGuestPage() && me.show.status === 'live' && boothState(me) === 'live' && !store.get(setKey())) store.set(setKey(), Date.now()) }
+// they've played and their camera is off, or the show is over: there's nothing left to set up. back: they tapped Go back on camera (the host may want them again)
+let back = false;
+const isOver = () => me.show.status === 'ended', finished = () => isGuestPage() && (isOver() ? !cam.live : me.show.status === 'live' && !!store.get(setKey()) && boothState(me) === 'off' && !back && !cam.stream && !cam.connecting && !onStage());
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), toComp = (t, cls = '') => me.comp ? `<div class='cpgo' style='margin-top:14px'><a class='btn ${cls}' href='/compete/${encodeURIComponent(me.show.slug)}#k=${encodeURIComponent(k)}'>${t}</a></div>` : '';
 const stat = (cls, h, p, more = '') => `<div class='bstat ${cls}' id='stat'><div class='wrap'><h2>${h}</h2><p>${p}</p>${more}</div></div>`;
 const preview = (on, label) => on ? `<div class='pv'><button class='btn sm' type='button' id='pvBtn'>${pvOpen ? 'Hide the preview' : label}</button><div class='player' id='pv' ${pvOpen ? '' : 'hidden'}></div></div>` : '';
 function guestStatus(d) {
   const b = d.booth || {}, st = boothState(d), bt = batonHtml(d, st), over = d.show.status === 'ended', secs = at => `<span class='gcd' data-to='${at}'>${secsTo(at)}</span>`;
   const cue = b.cue ? `<p class='gcue'><span>From the host</span>${esc(b.cue.t)}</p>` : '', more = bt + cue + preview(d.live && d.via === 'mux', 'See your stream');
   if (cam.live && cam.note) return stat('wait', esc(cam.note), 'Your signal dropped. Stay on this page: it comes back by itself.', cue);
-  if (over) return stat('', 'The show is over', st === 'off' ? 'Thanks for playing.' : 'Thanks for playing. Fans can’t see you, so end your stream when you’re ready.', cue);
+  if (over) return stat('', 'Thanks for playing', st === 'off' ? 'The show is over. You can close this page.' : 'The show is over. Fans can’t see you, so end your stream when you’re ready.', cue + toComp('See how it came out', 'primary'));
+  if (finished()) return stat('', 'Thanks for playing', `Your set is done. You can close this page.${d.comp ? ' Once the winner is named, how you did is on the competition’s page.' : ''}`, cue + toComp('The competition’s page'));
   if (st === 'off' && onStage()) return stat('wait', cam.connecting ? 'Connecting…' : 'You’re on stage, with no picture', `${cam.stream ? 'Tap Go back on stage' : 'Turn your camera on'}: everyone watching sees and hears you ${cam.stream ? 'straight away' : 'as soon as you’re back'}.`, cue);
   if (st === 'off' && os !== 'web' && links) return stat('wait', 'Waiting for your camera', `Go live in ${os === 'other' ? 'your app' : esc(appFor().name)}, and this changes within about 15 seconds. You wait in the green room until you’re put on.`, cue);
   if (st === 'off' && cam.stream && !cam.connecting) return stat('', 'Your camera is on', 'Only you can see it. Next, go to the green room: fans can’t see you there, and you wait until you’re put on stage.', cue);
@@ -144,11 +149,11 @@ function statusHtml(d) {
 }
 
 /* ---------- the steps: one open at a time, the others folded to a line ---------- */
-let peek = 0, more = false;   // a folded step they opened, and the extra camera settings
+let peek = 0, more = false, hand = false;   // a folded step they opened, the extra camera settings, and the steps for setting it up by hand
 const picked = () => !!store.get('mtl:creator:os') && (os !== 'web' || me.web), isOn = () => cam.live || cam.connecting || !!me.live;
 const stepNow = () => !picked() ? 1 : isOn() || (os === 'web' ? !!cam.stream : !!links) ? 3 : 2;
 function fold(n, title, line, html) {
-  const at = stepNow(), open = peek ? peek === n : n === at || (n === 2 && at === 3 && os === 'web'), body = open && html;
+  const at = stepNow(), open = peek ? peek === n : n === at || (n === 2 && at === 3 && (os === 'web' || (os === 'other' && !isOn()))), body = open && html;
   return `<section class='bs${open ? ' open' : ''}'><button type='button' class='bsh' data-step='${n}' aria-expanded='${open}'><i>${'I'.repeat(n)}</i><b>${title}</b>${line ? `<span>${line}</span>` : ''}</button>${body ? `<div class='bsb'>${html}</div>` : ''}</section>`;
 }
 function appStep() {
@@ -180,9 +185,9 @@ function connectStep() {
     : `<div class='camprev${cam.facing === 'user' && !cam.camId ? ' mirror' : ''}'><video id='camv' playsinline muted autoplay></video>${cam.stream ? `<div class='lvl' id='lvl'><i></i></div>` : ''}${cam.live && !g ? `<span class='camlive'>Live</span>` : ''}${cam.live ? `<span class='sig' id='sig'>Checking signal…</span>` : ''}${cam.muted ? `<span class='muted'>Your mic is off</span>` : ''}${g ? `<span class='gtag' id='gtag' hidden></span>` : ''}</div>
     <div class='boacts'><button class='btn' type='button' id='flipBtn'>Flip</button><button class='btn' type='button' id='muteBtn' aria-pressed='${cam.muted}'>${cam.muted ? 'Turn the mic on' : 'Mute'}</button>${cam.torch ? `<button class='btn' type='button' id='torchBtn'>${cam.torchOn ? 'Light off' : 'Light'}</button>` : ''}</div>${gearHtml()}`);
   const a = appFor(), deep = links && os !== 'other';
-  return fold(2, 'Connect your camera', links ? 'Ready' : '', os === 'other' ? `<p>${links ? 'Put these into your app as a custom RTMP server. If it has SRT, use that on cell signal.' : 'This makes your own private camera link for this show.'}</p>${keyRows()}`
+  return fold(2, 'Connect your camera', links && (os !== 'other' || isOn()) ? 'Ready' : '', os === 'other' ? `<p>${links ? 'Put these into your app as a custom RTMP server. If it has SRT, use that on cell signal.' : 'This makes your own private camera link for this show.'}</p>${keyRows()}`
     : `<ol class='boapp'><li><a class='btn sm' href='${esc(a.get)}' target='_blank' rel='noopener'>Get ${esc(a.name)}</a><span>if it isn’t on your phone yet.</span></li><li><span>${links ? `Then tap <b>Open in ${esc(a.name)}</b> below. It opens with Manifest Live Cam filled in. If it asks, tap OK or Import.` : 'Then tap <b>Set up my camera</b> below. It makes your own private camera link for this show.'}</span></li></ol>
-      ${deep ? `<div class='cplinks'><button type='button' data-setupqr='${os === 'android' ? 'larix' : 'moblin'}'>On a computer? Show the QR code</button></div><details class='bocp'><summary>Set it up by hand</summary>${keyRows()}</details>` : ''}`);
+      ${deep ? `<div class='cplinks'><button type='button' data-setupqr='${os === 'android' ? 'larix' : 'moblin'}'>On a computer? Show the QR code</button></div><details class='bocp' ${hand ? 'open' : ''}><summary>Set it up by hand</summary>${keyRows()}</details>` : ''}`);
 }
 const TIPS = [['Charge up', 'Streaming drains a phone fast. Bring a power bank.'], ['Use 5G or LTE', 'Venue Wi-Fi is usually slower than it looks.'], ['Hold it steady', 'Chest height or higher, and move slowly. Sideways or tall both work.'], ['Fans hear the main stage', 'Unless they switch to your mic, so your mic is the crowd noise.'], ['Ask before you film anyone up close', 'Skip anyone who says no.']];
 const GUEST_TIPS = [['Stay on the whole time', 'You wait out of sight, and get a countdown before you go on.'], ['Real sound', 'Your mixer’s booth or record out, into a USB audio interface, gives fans the same mix as your speakers.'], ['Power and signal', 'Plug in, and use 5G or strong Wi-Fi.']];
@@ -194,7 +199,7 @@ function goStep() {
 }
 // the one thing to do next
 function barHtml() {
-  const g = isGuestPage(), b = (id, t, cls) => `<button class='btn block ${cls}' type='button' id='${id}'>${t}</button>`; if (!picked() || (g && me.show.status === 'ended' && !isOn())) return '';
+  const g = isGuestPage(), b = (id, t, cls) => `<button class='btn block ${cls}' type='button' id='${id}'>${t}</button>`; if (!picked() || (g && me.show.status === 'ended' && !isOn()) || finished()) return '';
   if (os === 'web') return cam.live || cam.connecting ? b('endBtn', cam.connecting ? 'Stop' : g ? 'End my stream' : 'End my cam', '') : cam.stream ? b('goBtn', g ? onStage() ? 'Go back on stage' : 'Go to the green room' : 'Go live', g && !onStage() ? 'primary' : 'live') : b('camOnBtn', 'Turn on my camera', 'primary');
   if (me.live) return ''; if (!links) return b('setupBtn', 'Set up my camera', 'primary');
   return os === 'other' ? '' : `<a class='btn primary block' href='${esc(os === 'android' ? links.larix : links.moblin)}'>Open in ${esc(appFor().name)}</a>`;
@@ -210,9 +215,9 @@ function render() {
   document.title = `${g ? 'Your booth' : 'Your camera'}: ${name} · Manifest Live`;
   const w = $('.top .brand b'); if (w) w.textContent = g ? 'Booth' : 'Camera';
   if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
-  box.innerHTML = `<div class='wrap bohd'><h1>${esc(name)}</h1><p>${esc(`${d.cam.name}, this is your ${g ? 'booth' : `camera${d.cam.angle ? ' (' + d.cam.angle + ')' : ''}`}.`)}${t.ok ? `<br>${esc(t.line)}${where ? ', ' + esc(where) : ''}` : ''}</p></div>
+  box.innerHTML = `<div class='wrap bohd'><h1>${esc(name)}</h1><p>${esc(`${d.cam.name}, this is your ${g ? 'booth' : `camera${d.cam.angle ? ' (' + d.cam.angle + ')' : ''}`}.`)}${t.ok ? `<br>${esc(t.line)}${where ? ', ' + esc(where) : ''}` : ''}${d.comp && d.comp.of > 1 ? `<br>You’re ${ord(d.comp.place)} in the running order.` : ''}</p></div>
     <div id='statWrap' role='status'>${statusHtml(d)}</div>
-    <div class='wrap bocols'><div>${appStep()}${connectStep()}${goStep()}</div><aside>${refStep(d)}<div class='sech bogood'><h2>Good to know</h2></div>${tipRows(g ? GUEST_TIPS : TIPS)}<p class='bofine'>Keep this page to yourself: it’s your key, and it lets anyone in as ${esc(d.cam.name)}. Add it to your home screen to open it fast.</p></aside></div>
+    ${finished() ? isOver() ? '' : `<div class='wrap'><div class='cplinks'><button type='button' id='backOn'>Go back on camera</button></div></div><div class='wrap bocols'><div>${refStep(d)}</div></div>` : `<div class='wrap bocols'><div>${appStep()}${connectStep()}${goStep()}</div><aside>${refStep(d)}<div class='sech bogood'><h2>Good to know</h2></div>${tipRows(g ? GUEST_TIPS : TIPS)}<p class='bofine'>Keep this page to yourself: it’s your key, and it lets anyone in as ${esc(d.cam.name)}. Add Manifest to your home screen, and your ${g ? 'booth' : 'camera'} is under Tickets.</p></aside></div>`}
     <div class='bobar' id='boBar'>${barHtml()}</div>`;
   $('#boBar').hidden = !barHtml(); wire(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
 }
@@ -220,7 +225,7 @@ let gSig = '';
 function paintStatus() {
   const w = $('#statWrap'); if (!w) return;
   if (isGuestPage()) {   // a guest: redraw only when where they stand changes (an open preview stays put)
-    noteSet(); const b = me.booth || {}, sig = JSON.stringify([boothState(me), b.cue, b.goingOn, b.goingOff, b.until, b.next, me.baton, me.live, me.via, cam.live, cam.connecting, cam.note, me.show.status, played(), os, !!links]);
+    noteSet(); const b = me.booth || {}, sig = JSON.stringify([boothState(me), b.cue, b.goingOn, b.goingOff, b.until, b.next, me.baton, me.live, me.via, cam.live, cam.connecting, cam.note, me.show.status, played(), finished(), os, !!links]);
     if (sig === gSig && w.firstElementChild) return;
     gSig = sig;
     if (pvTear) { try { pvTear() } catch { } pvTear = null; pvId = '' }
@@ -249,6 +254,8 @@ function wire() {
   showPreview();
   $$('[data-os]').forEach(b => b.addEventListener('click', () => { if (cam.live || cam.connecting) return; os = b.dataset.os; peek = 0; store.set('mtl:creator:os', os); if (os !== 'web') camOff(); render() }));
   $$('[data-step]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.step; peek = peek === n || b.getAttribute('aria-expanded') === 'true' ? 0 : n; render(); const x = $(`[data-step='${n}']`); if (x) x.focus({ preventScroll: true }) }));
+  const hd = $('.bocp'); if (hd) hd.addEventListener('toggle', () => { hand = hd.open });
+  const bk = $('#backOn'); if (bk) bk.addEventListener('click', () => { back = true; render() });
   const mo = $('#boMore'); if (mo) mo.addEventListener('toggle', () => { more = mo.open });
   const sb = $('#setupBtn');
   if (sb) sb.addEventListener('click', async () => {
@@ -259,8 +266,8 @@ function wire() {
   const sk = $('#showKey'); if (sk) sk.addEventListener('click', () => { showKey = !showKey; render() });
   $$('[data-setupqr]').forEach(b => b.addEventListener('click', () => import('/assets/setupqr.js').then(m => m.setupQR(b.dataset.setupqr, links && (b.dataset.setupqr === 'larix' ? links.larix : links.moblin), 'creator-cam')).catch(() => toast('The QR code could not load. Try again.', true))));
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(links[b.dataset.copy], b.dataset.copy === 'server' ? 'Server copied' : b.dataset.copy === 'key' ? 'Stream key copied' : b.dataset.copy === 'srt' ? 'SRT link copied' : 'Link copied')));
-  $('#shareRef').addEventListener('click', () => share(`${billing(me.show)[0]} live on Manifest`, me.refLink));
-  $('#copyRef').addEventListener('click', () => copy(me.refLink, 'Fan link copied'));
+  if ($('#shareRef')) $('#shareRef').addEventListener('click', () => share(`${billing(me.show)[0]} live on Manifest`, me.refLink));
+  if ($('#copyRef')) $('#copyRef').addEventListener('click', () => copy(me.refLink, 'Fan link copied'));
   const on = $('#camOnBtn'); if (on) on.addEventListener('click', async () => { busy(on, true, 'Starting camera…'); try { await camOn(); peek = 0; render() } catch (e) { toast(e.message, true); busy(on, false) } });
   const fl = $('#flipBtn'); if (fl) fl.addEventListener('click', flip);
   const cs = $('#camSel'); if (cs) cs.addEventListener('change', () => { if (!cs.value) return; cam.camId = cs.value; store.set('mtl:cam:vid', cam.camId); switchVideo() });

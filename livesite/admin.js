@@ -30,7 +30,7 @@ const crewOn = () => !!(DJ && me && me.dj && me.dj.crew && me.dj.status === 'app
 
 /* ---------- the menu: the site's dock on a phone (four places and More), a rail on a computer ---------- */
 function places() {
-  if (!DJ) return [['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ['cal', 'Calendar', 'calendar'], ['djs', 'Channels', 'chan'], ['bookings', 'Bookings', 'clipboard'], ['money', 'Money', 'tip'], ['email', 'Email', 'mail'], ['people', 'People', 'users'], ['venues', 'Venues', 'temple'], ['safety', 'Safety', 'flag'], ['setup', 'Setup', 'sliders']];
+  if (!DJ) return [['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ['cal', 'Calendar', 'calendar'], ['djs', 'Channels', 'chan'], ['bookings', 'Bookings', 'clipboard'], ['money', 'Money', 'tip'], ['email', 'Email', 'mail'], ['people', 'People', 'users'], ['venues', 'Venues', 'temple'], ['safety', 'Safety', 'flag'], ['health', 'Health', 'done'], ['setup', 'Setup', 'sliders']];
   if (!me || !me.member && me.dj.status !== 'approved') return [];   // waiting for a yes: nothing to go to yet
   const crew = crewOn() ? [['artists', !me.member && me.dj.kind !== 'Collective' ? 'Crew' : 'Artists', 'mic']] : [];
   if (me.member) return [['shows', 'Shows', 'shows'], ['stats', 'Analytics', 'chart'], ...(me.member.run ? crew : []), ['cal', 'Calendar', 'calendar'], ['team', 'My team', 'users'], ...(me.member.run ? [['setup', 'Setup', 'sliders']] : [])];
@@ -94,6 +94,7 @@ function route(again) {
   if (view === 'djs') return screen('djs', './chanadmin.js', m => m.channelsPage({ app, token, nav: nav('djs'), A }));
   if (view === 'people') return screen('people', './people.js', m => m.peopleView({ app, token, nav: `${nav('people')}<div class="pagehead"><h1>People</h1></div>` }));
   if (view === 'money') return screen('money', './money.js', m => { app.innerHTML = `${nav('money')}<div class="pagehead"><h1>Money</h1></div><div data-mny></div>`; return m.moneyView($('[data-mny]'), token) });
+  if (view === 'health') return screen('health', './health.js', m => m.healthPage({ app, nav: nav('health'), token, out: logout }));
   if (view === 'team' && id) return screen('djs', './team.js', m => m.artistTeam({ app, token, nav: nav('djs'), artist: id }));
   if (view === 'artists' && id) return screen('djs', './roster.js', m => m.rosterView({ app, token, nav: nav('djs'), artist: id, practice: null }));
   if (view === 'email') return screen('email', './emailpage.js', m => m.emailPage({ app, nav: nav('email'), A, arg: id }));

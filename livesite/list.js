@@ -1,7 +1,7 @@
 // Who's going: the faces on a show's page, the list itself, your name on it, and bringing your people (a +1 by your name for everyone who comes with your link,
 // the way a door list has it; three turn your ticket gold). The server decides who sees whom (lib/list.js). Used by a show's page (watch.js, ticket.js), Tickets
 // (appshell.js), the home page (home.js) and Social (friends.js).
-import { $, api, esc, store, modal, busy, toast, copy, billing } from './common.js';
+import { $, api, esc, store, modal, busy, toast, copy, billing, toCome } from './common.js';
 import { shareTime } from './time.js';
 
 export const GOLD = 3, me = () => { const t = store.get('mtl:me'); return t && t.tok ? t : null };
@@ -24,9 +24,9 @@ const get = (slug, o = {}) => me() || passOf(slug) ? ask('list', { slug, pass: p
 
 /* ---------- on a show's page, right under its name ---------- */
 export async function going(el, W) {
-  const s = W.show; if (!el) return; let d = null; try { d = await get(s.slug) } catch { } if (!el.isConnected) return; const over = s.status === 'ended', T = d && d.on ? total(d) : 0; W.going = d;
+  const s = W.show; if (!el) return; let d = null; try { d = await get(s.slug) } catch { } if (!el.isConnected) return; const over = s.status === 'ended' || s.status === 'scheduled' && !toCome(s), T = d && d.on ? total(d) : 0; W.going = d;
   if (!d || !d.on || (over && !T)) { el.innerHTML = ''; el._k = ''; el.classList.add('no'); return } const k = JSON.stringify([s.status, d.n, d.names, d.list]); if (k === el._k && el.firstChild) return; el._k = k; el.classList.remove('no');
-  el.innerHTML = T ? `<button type="button" class="lrow" data-list>${faces(d.list, 6, 46)}<span class="lsay">${say(d, over ? { are: ' were on the list', is: ' was on the list' } : {})}<u>See the list</u></span></button>` : `<div class="lrow nil"><i class="ring" aria-hidden="true"></i><span class="lsay"><b>The list is open</b>Get a ticket and be the first name on it.</span></div>`;
+  el.innerHTML = T ? `<button type="button" class="lrow" data-list>${faces(d.list, 6, 46)}<span class="lsay">${say(d, over ? { are: ' were on the list', is: ' was on the list' } : {})}<u>See the list</u></span></button>` : `<div class="lrow nil"><i class="ring" aria-hidden="true"></i><span class="lsay"><b>The list is open</b>${W.ticket ? 'No names yet. Yours can be the first.' : 'Get a ticket and be the first name on it.'}</span></div>`;
   const b = $('[data-list]', el); if (b) b.addEventListener('click', () => openList(W));
 }
 // somebody sent them this show: their name and face, over the ticket

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang='en' data-b='352dd107'>
+<html lang='en' data-b='c99d4a49'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
@@ -30,19 +30,22 @@
 <meta name='twitter:description' content='Get a ticket and watch the show live from anywhere.'>
 <meta name='twitter:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
 <script>
+// The show's address as it's meant: typed off a flyer in capitals, with a dot at the end or a stray %, it's still the same show. Every script here reads the address
+window.mtlSlug = (v => { try { v = decodeURIComponent(v) } catch { } return v.trim().toLowerCase().replace(/[^a-z0-9-]+$/, '') })(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
+if (mtlSlug && location.pathname !== '/watch/' + mtlSlug) history.replaceState(history.state, '', '/watch/' + encodeURIComponent(mtlSlug) + location.search + location.hash);
+</script>
+<script>
 // The button in a ticket's email (#ticket=): the ticket is kept on this phone, and taken out of the address. One that was here already is put aside
-// (mtl:pass0), and comes back if the server says no to the new one (watch.js, lose)
-{ const m = /^#ticket=([\w-]+)\.([\w-]+)$/.exec(location.hash); if (m) { history.replaceState(history.state, '', location.pathname + location.search);
-  try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (o.typ === 'pass') { const slug = decodeURIComponent(location.pathname.split('/')[2] || ''), was = localStorage.getItem('mtl:pass:' + slug); if (was) localStorage.setItem('mtl:pass0:' + slug, was); localStorage.setItem('mtl:pass:' + slug, JSON.stringify({ pass: m[1] + '.' + m[2], tier: o.t, name: o.n || '' })) } } catch { } } }
+// (mtl:pass0), and comes back if the server says no to the new one (watch.js, lose). A browser that keeps nothing (cookies blocked, or full) leaves it in the address
+{ const m = /^#ticket=([\w-]+)\.([\w-]+)$/.exec(location.hash); if (m) { try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (o.typ === 'pass') { const slug = mtlSlug, now = JSON.stringify(window.mtlTicket = { pass: m[1] + '.' + m[2], tier: o.t, name: o.n || '' }), was = localStorage.getItem('mtl:pass:' + slug); if (was && was !== now) localStorage.setItem('mtl:pass0:' + slug, was); localStorage.setItem('mtl:pass:' + slug, now); if (localStorage.getItem('mtl:pass:' + slug) === now) { window.mtlTicket = null; history.replaceState(history.state, '', location.pathname + location.search) } } } catch { } } }
 </script>
 <script>
 // Ask for the show before anything else loads, and start on its flyer the moment the answer lands. watch.js picks the answer up
-{ let host = ''; try { host = localStorage.getItem('mtl:admin') ? '&preview=1&t=' + Date.now() : '' } catch { }
-  window.mtlSlug = decodeURIComponent(location.pathname.split('/')[2] || new URLSearchParams(location.search).get('show') || '');
-  if (mtlSlug) window.mtlShow = fetch('/api/public?a=show&slug=' + encodeURIComponent(mtlSlug) + host).then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) })).catch(() => null) }
+{ let host = null; try { host = JSON.parse(localStorage.getItem('mtl:admin') || localStorage.getItem('mtl:dj')) } catch { }   // whoever runs it sees a show that isn't up yet, signed in
+  if (mtlSlug) window.mtlShow = fetch('/api/public?a=show&slug=' + encodeURIComponent(mtlSlug) + (host ? '&preview=1&t=' + Date.now() : ''), host ? { headers: { authorization: 'Bearer ' + host } } : {}).then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) })).catch(() => null) }
 </script>
 <link rel='expect' href='#first' blocking='render'>
-<script type='importmap'>{"imports":{"/assets/alerts.js":"/assets/alerts.js?v=43ef15c42a","/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/around.js":"/assets/around.js?v=7bb00bac74","/assets/cams.js":"/assets/cams.js?v=ae18409606","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/contest.js":"/assets/contest.js?v=d69347322f","/assets/demo.js":"/assets/demo.js?v=8a8866db5d","/assets/djbook.js":"/assets/djbook.js?v=8c0805bec9","/assets/findticket.js":"/assets/findticket.js?v=b44bba6404","/assets/flag.js":"/assets/flag.js?v=0f2b55863a","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/follow.js":"/assets/follow.js?v=893551355e","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/friends.js":"/assets/friends.js?v=609adb9e54","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/keep.js":"/assets/keep.js?v=0fffa183dc","/assets/lesson.js":"/assets/lesson.js?v=da67b61bdd","/assets/lessonplay.js":"/assets/lessonplay.js?v=8fb4b1c940","/assets/lineup.js":"/assets/lineup.js?v=ae5a328543","/assets/list.js":"/assets/list.js?v=6b15735b01","/assets/live2.js":"/assets/live2.js?v=93a46aedd9","/assets/make.js":"/assets/make.js?v=dc0ab1482b","/assets/mood.js":"/assets/mood.js?v=6d6cda2467","/assets/player.js":"/assets/player.js?v=27432bfed8","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/reactions.js":"/assets/reactions.js?v=e3c3d2069f","/assets/safety.js":"/assets/safety.js?v=82cacbb925","/assets/shell.js":"/assets/shell.js?v=dd7d90c508","/assets/showroom.js":"/assets/showroom.js?v=2552df45de","/assets/social.js":"/assets/social.js?v=76acd403f5","/assets/stage.js":"/assets/stage.js?v=af8602f30a","/assets/stories.js":"/assets/stories.js?v=0ff21c4103","/assets/storycard.js":"/assets/storycard.js?v=862d411895","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/textme.js":"/assets/textme.js?v=53c27e48d8","/assets/ticket.js":"/assets/ticket.js?v=74b66e2cf6","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/upnext.js":"/assets/upnext.js?v=fbb14df3de","/assets/watch.js":"/assets/watch.js?v=ba81061625","/assets/whep.js":"/assets/whep.js?v=e319aa7a43","/assets/whoami.js":"/assets/whoami.js?v=f6d80a7964"}}</script>
+<script type='importmap'>{"imports":{"/assets/alerts.js":"/assets/alerts.js?v=174bc32ac3","/assets/app-mode.js":"/assets/app-mode.js?v=d5201c27c3","/assets/around.js":"/assets/around.js?v=7bb00bac74","/assets/cams.js":"/assets/cams.js?v=ae18409606","/assets/common.js":"/assets/common.js?v=9f7f814180","/assets/contest.js":"/assets/contest.js?v=d69347322f","/assets/demo.js":"/assets/demo.js?v=8a8866db5d","/assets/djbook.js":"/assets/djbook.js?v=8c0805bec9","/assets/findticket.js":"/assets/findticket.js?v=b44bba6404","/assets/flag.js":"/assets/flag.js?v=0f2b55863a","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/follow.js":"/assets/follow.js?v=0e08e00fc1","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/friends.js":"/assets/friends.js?v=609adb9e54","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/keep.js":"/assets/keep.js?v=ca21656c13","/assets/lesson.js":"/assets/lesson.js?v=da67b61bdd","/assets/lessonplay.js":"/assets/lessonplay.js?v=8fb4b1c940","/assets/lineup.js":"/assets/lineup.js?v=ae5a328543","/assets/list.js":"/assets/list.js?v=c04a73a77e","/assets/live2.js":"/assets/live2.js?v=0d29fa2f19","/assets/make.js":"/assets/make.js?v=dc0ab1482b","/assets/mood.js":"/assets/mood.js?v=6d6cda2467","/assets/player.js":"/assets/player.js?v=f4cc23d069","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/reactions.js":"/assets/reactions.js?v=e3c3d2069f","/assets/safety.js":"/assets/safety.js?v=82cacbb925","/assets/shell.js":"/assets/shell.js?v=dd7d90c508","/assets/showroom.js":"/assets/showroom.js?v=f8170fc4ad","/assets/social.js":"/assets/social.js?v=f001ab2319","/assets/stage.js":"/assets/stage.js?v=af8602f30a","/assets/stories.js":"/assets/stories.js?v=0ff21c4103","/assets/storycard.js":"/assets/storycard.js?v=0bee82ff13","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/textme.js":"/assets/textme.js?v=53c27e48d8","/assets/ticket.js":"/assets/ticket.js?v=75ddf4df30","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/upnext.js":"/assets/upnext.js?v=fbb14df3de","/assets/watch.js":"/assets/watch.js?v=5c3e7fc192","/assets/whep.js":"/assets/whep.js?v=e319aa7a43","/assets/whoami.js":"/assets/whoami.js?v=f6d80a7964"}}</script>
 <script>(() => {
 const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
 // Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
@@ -53,20 +56,20 @@ addEventListener('error', e => { const s = e.target, ours = s && s.tagName === '
 addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=af0880db5e'>
-<link rel='stylesheet' href='/assets/show.css?v=f65bbf56e8'>
-<link rel='modulepreload' href='/assets/alerts.js?v=43ef15c42a'>
-<link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
+<link rel='stylesheet' href='/assets/app.css?v=8c404aa744'>
+<link rel='stylesheet' href='/assets/show.css?v=b41843ae5b'>
+<link rel='modulepreload' href='/assets/alerts.js?v=174bc32ac3'>
+<link rel='modulepreload' href='/assets/common.js?v=9f7f814180'>
 <link rel='modulepreload' href='/assets/contest.js?v=d69347322f'>
 <link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
-<link rel='modulepreload' href='/assets/follow.js?v=893551355e'>
+<link rel='modulepreload' href='/assets/follow.js?v=0e08e00fc1'>
 <link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
 <link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
 <link rel='modulepreload' href='/assets/lessonplay.js?v=8fb4b1c940'>
 <link rel='modulepreload' href='/assets/lineup.js?v=ae5a328543'>
-<link rel='modulepreload' href='/assets/list.js?v=6b15735b01'>
+<link rel='modulepreload' href='/assets/list.js?v=c04a73a77e'>
 <link rel='modulepreload' href='/assets/mood.js?v=6d6cda2467'>
-<link rel='modulepreload' href='/assets/player.js?v=27432bfed8'>
+<link rel='modulepreload' href='/assets/player.js?v=f4cc23d069'>
 <link rel='modulepreload' href='/assets/stage.js?v=af8602f30a'>
 <link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
 <link rel='modulepreload' href='/assets/upnext.js?v=fbb14df3de'>
@@ -89,7 +92,7 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 // The first picture: the flyer somebody just tapped (shell.js leaves it in mtlart), or this show from the last list this phone saw, or the show itself the moment
 // it's here. watch.js and showroom.js keep these same elements and fill in the rest around them, so nothing goes blank and nothing pops in twice
 { const d = document, app = d.getElementById('app'), root = d.documentElement, read = (s, k) => { try { return JSON.parse(window[s].getItem(k)) } catch { return null } }, e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const name = s => { const a = s.artist || '', t = s.title || ''; return !a || !t || a === t ? a || t : /\bpresents?\b/i.test(a) ? t : a }, inside = !!(read('localStorage', 'mtl:pass:' + mtlSlug) || read('localStorage', 'mtl:admin'));
+  const name = s => { const a = s.artist || '', t = s.title || ''; return !a || !t || a === t ? a || t : /\bpresents?\b/i.test(a) ? t : a }, inside = !!(window.mtlTicket || read('localStorage', 'mtl:pass:' + mtlSlug) || read('localStorage', 'mtl:admin'));
   const draw = a => { const u = a.i ? new URL(a.i, location.origin).href : '', im = u ? ` style="--im:url(${e(JSON.stringify(u))})"` : '', pic = u ? `<img src="${e(a.i)}" alt="" fetchpriority="high" decoding="async">` : '';
     app.innerHTML = inside ? `<div class="watch on"><section class="stage"><div class="player" id="player"><div class="waitcard"${im}>${pic}<div></div></div></div><div class="infobar"><div><h1 id="stTitle">${e(a.n)}</h1><p class="sub">&nbsp;</p></div></div></section></div>`
       : `<div class="gate"><div class="poster" id="art"${im}>${pic || (a.n ? `<div class="ph">${e(a.n)}</div>` : '')}</div><div class="gt"><header class="ghead"><h1>${e(a.n)}</h1><p class="gwhen">${e(a.w)}</p></header></div></div>` };
@@ -102,9 +105,9 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a><a href='/how-to-buy'>How tickets work</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
 <!--dock-->
 <script type='module' src='/assets/shell.js?v=dd7d90c508'></script><!--/dock-->
-<script type='module' src='/assets/watch.js?v=ba81061625'></script>
+<script type='module' src='/assets/watch.js?v=5c3e7fc192'></script>
 <script type='module' src='/assets/around.js?v=7bb00bac74'></script>
-<script type='module' src='/assets/app-mode.js?v=818817d3e8'></script>
+<script type='module' src='/assets/app-mode.js?v=d5201c27c3'></script>
 <script type='module' src='/assets/lesson.js?v=da67b61bdd'></script>
 <script type='module' src='/assets/session.js'></script>
 <script type='module' src='/assets/flag.js?v=0f2b55863a'></script>

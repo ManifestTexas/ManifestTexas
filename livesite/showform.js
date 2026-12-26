@@ -25,7 +25,7 @@ export async function editView({ app, nav, A, token, DJ, me, id, saved, gone }) 
       : `<div class="grid2 st"><label class="field"><span>Artist</span><input type="text" name="artist" maxlength="80" value="${esc(v.artist || '')}" required></label><label class="field"><span>Show name (optional)</span><input type="text" name="title" maxlength="90" value="${esc(v.title || '')}" placeholder="Holla Gang Takeover"></label></div>`}
     <label class="field"><span>Starts, in Texas time</span><input type="datetime-local" name="startsLocal" value="${esc(v.startsLocal || '')}" required></label>
     <div id="primeSlot"></div>
-    <label class="field"><span>Ticket price</span><span class="pre"><i>$</i><input type="number" name="gaPrice" min="0" max="1000" step="0.01" inputmode="decimal" value="${(v.ga.price || 0) / 100}"></span></label>
+    <label class="field"><span>Ticket price</span><span class="pre"><i>$</i><input type="number" name="gaPrice" min="0" max="1000" step="0.01" inputmode="decimal" value="${(v.ga.price || (v.ga.nyp ? 100 : 0)) / 100}"></span></label>
     <p class="fine note" id="priceNote"></p>
     <div class="field fly"><span>Flyer</span><div class="flyr"><label class="flyb${v.poster ? ' has' : ''}" id="posterPrev"${v.poster ? ` style="background-image:url('${esc(v.poster)}')"` : ''}><input type="file" accept="image/*" id="posterFile" class="vh"><span>${ic('plus')}Add a flyer</span></label><div><label class="btn" for="posterFile" id="flyBtn">${v.poster ? 'Change it' : 'Choose a picture'}</label><small>Tall works best, like 4 by 5. It’s the first thing fans see, and it goes on every share.</small></div></div></div>
     ${sw('published', v.published !== false, 'Show it on the site', 'Off keeps it hidden while you get it ready')}
@@ -68,7 +68,10 @@ export async function editView({ app, nav, A, token, DJ, me, id, saved, gone }) 
   async function priceSays() {
     const ff = await fanFee(), el = $('#priceNote'); if (!el || !f.isConnected) return;
     const g = cents(f.gaPrice), v2 = VIP && f.vipOn.checked ? cents(f.vipPrice) : 0, line = (c, what) => `${what}Fans pay <b>${usd(c + (ff ? Math.round(c * ff.pct / 100) + ff.flat : 0))}</b>${ff ? ' with the streaming fee' : ''}${me0 ? `, you keep <b>${usd(c - Math.round(c * me.fee / 100))}</b>` : ''}.`;
-    el.innerHTML = g || v2 ? [g ? line(g, '') : '', v2 ? line(v2, 'VIP: ').replace('VIP: Fans', 'For VIP, fans') : '', unpaid ? '<span class="hot">Nobody can buy until your payouts are on. You can do that right after you save.</span>' : ''].filter(Boolean).join(' ') : `Free, with an email. Tips stay on.${min ? ` Paid tickets start at ${money(min)}.` : ''}`;
+    const own = DJ || (f.owner && f.owner.value), least = own ? 300 : 50, more = f.nyp.checked;   // a channel's paid shows start at $3 (lib/dj.js)
+    if (g && g < least) { el.innerHTML = `<span class="hot">Paid tickets start at ${money(least)}. Put at least that, or 0 for a free show.</span>`; return }
+    if (!g && more && !v2) { el.innerHTML = `Free, with an email, and fans can already tip. “Let fans pay more” starts from a price, so it does nothing at 0.`; return }
+    el.innerHTML = g || v2 ? [g ? more ? line(g, '').replace('Fans pay', 'Fans choose what to pay, from').replace('you keep', 'and you keep at least') : line(g, '') : '', v2 ? line(v2, 'VIP: ').replace('VIP: Fans', 'For VIP, fans') : '', unpaid ? '<span class="hot">Nobody can buy until your payouts are on. You can do that right after you save.</span>' : ''].filter(Boolean).join(' ') : `Free, with an email. Tips stay on.${min ? ` Paid tickets start at ${money(min)}.` : ''}`;
   }
   const sync = () => {
     if (!f.isConnected) return;

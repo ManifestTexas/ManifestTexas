@@ -5,6 +5,9 @@ import './fresh.js';
 
 export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// a page opened inside another app (from a story, a message): that small browser keeps its own tickets, and has no home screen and no calendar. '' for a real one
+const APPS = { Instagram: /Instagram/, Facebook: /FBA[NV]|FB_IAB/, TikTok: /TikTok|musical_ly|Bytedance/i, Snapchat: /Snapchat/, LinkedIn: /LinkedInApp/, Google: /\bGSA\// };
+export const inApp = () => Object.keys(APPS).find(k => APPS[k].test(navigator.userAgent)) || '';
 const COOKIE = 'mtl_tix';
 
 /* ---------- tickets on this phone ---------- */

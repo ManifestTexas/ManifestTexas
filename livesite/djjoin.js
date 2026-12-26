@@ -1,7 +1,7 @@
 // An invite, on the Studio (/studio?invite=KEY): says who it's for and what happens next, fills in the sign-up form, approves them as soon as they
 // sign up or log in, then opens a new show with the invite's night, name and venue filled in. Sits beside admin.js on /studio, so admin.js
 // doesn't know about it. Its look is in 35-studio.css (.djinvbar). Server: lib/djinvite.js.
-import { $, api, esc, toast, store } from './common.js';
+import { $, api, esc, toast, store, when } from './common.js';
 
 const IK = 'mtl:djinv', FK = 'mtl:djinv:fill', TK = 'mtl:dj';
 const app = $('#app');
@@ -20,7 +20,7 @@ async function peek() {
   try { inv = await api('/api/creator?x=djinv', { a: 'peek', t }) }
   catch (e) { if (e.status === 404) { store.del(IK); t = ''; banner('', 'This invite link no longer works', ['Ask Manifest to send you a new one.']) } return }
   if (inv.kit) kitBanner();
-  else banner('You’re invited', inv.title ? `Play ${inv.title}` : 'Play a show on Manifest', [[String(inv.when || '').replace(':00', ''), [inv.venue, inv.city].filter(Boolean).join(' in ')].filter(Boolean).join(', '), inv.note,
+  else banner('You’re invited', inv.title ? `Play ${inv.title}` : 'Play a show on Manifest', [[inv.startsAt ? when(inv.startsAt, { both: true }) : String(inv.when || '').replace(':00', ''), [inv.venue, inv.city].filter(Boolean).join(' in ')].filter(Boolean).join(', '), inv.note,
     store.get(TK) ? 'One moment, setting you up.' : 'Start a channel here and you’re approved right away. Already have one? Log in and the invite still counts.']);
   tick();
 }

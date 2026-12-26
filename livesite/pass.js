@@ -8,11 +8,12 @@ const app = $('#app'), P = body => api('/api/fan', { a: 'pass', ...body }), q = 
 const two = (a, b) => `<div class="pw"><div>${a}</div><div>${b}</div></div>`;   // side by side on a computer, one after the other on a phone
 const top = (title, text) => `<header class="pt"><h1>${title}</h1>${text ? `<p>${text}</p>` : ''}</header>`, clean = () => history.replaceState(history.state, '', location.pathname), bad = f => { const e = f.email; if (e.value.trim() && e.checkValidity()) return false; $('.err', f).textContent = 'Check your email address.'; e.focus(); return true };
 
+let mem = '';   // a browser that keeps nothing: the membership lasts as long as the page, and the link by email brings it back
 // back from paying: the receipt stays on this phone until the membership does, so a weak signal can't lose it
 async function joined() {
-  const K = 'mtl:joined', cs = q.get('joined'); if (cs) { store.set(K, { s: cs, at: Date.now() }); clean() } const due = store.get(K); if (!due || !due.s || Date.now() - due.at > 14 * 864e5) return;
+  const K = 'mtl:joined', cs = q.get('joined'); if (cs) { store.set(K, { s: cs, at: Date.now() }); clean() } const due = store.get(K) || (cs ? { s: cs, at: Date.now() } : null); if (!due || !due.s || Date.now() - due.at > 14 * 864e5) return;
   for (let n = 0; n < 5; n++) {
-    try { const r = await P({ do: 'claim', session: due.s }); store.set('mtl:member', r.token); store.del(K); return toast('Welcome to Manifest Pass.') }
+    try { const r = await P({ do: 'claim', session: due.s }); store.set('mtl:member', r.token); store.del(K); if (store.get('mtl:member') !== r.token) mem = r.token; return toast('Welcome to Manifest Pass.') }
     catch (e) { if (e.status >= 400 && e.status < 500 && ![402, 408, 429].includes(e.status)) { store.del(K); return toast(e.message, true) } if (!n) app.innerHTML = top('You’ve paid', 'Getting your membership. It takes a few seconds, and you won’t be charged twice.'); await new Promise(r => setTimeout(r, 2000 * (n + 1))) }
   }
   toast('The signal is weak. Your membership is safe: open this page again in a minute.', true);
@@ -20,7 +21,7 @@ async function joined() {
 async function main() {
   await joined();
   try { if (q.get('add')) { const r = await P({ do: 'redeem', t: q.get('add') }); store.set('mtl:member', r.token); clean(); toast('This phone is signed in to Manifest Pass.') } else if (q.get('m')) { store.set('mtl:member', q.get('m')); clean() } } catch (e) { clean(); toast(e.message, true) }
-  const token = store.get('mtl:member'); let r;
+  const token = store.get('mtl:member') || mem; let r;
   try { r = await P(token ? { token } : {}) } catch (e) {
     if (e.status === 401) { store.del('mtl:member'); toast(e.message, true); r = await P({}).catch(() => ({ conf: { on: false } })) }
     else { app.innerHTML = `${top('Manifest Pass', esc(e.message))}<button type="button" class="btn primary">Try again</button>`; $('.btn', app).addEventListener('click', () => location.reload()); return }
@@ -39,7 +40,7 @@ async function main() {
 }
 
 function member(m) {
-  const token = store.get('mtl:member'), first = String(m.name || '').split(' ')[0];
+  const token = store.get('mtl:member') || mem, first = String(m.name || '').split(' ')[0];
   app.innerHTML = two(`${top('You’re a member', `${first ? `${esc(first)}, since` : 'Since'} ${esc(day(m.since))}${m.cancel && m.until ? `. It ends ${esc(day(m.until))}` : ''}.`)}
     <p class="steel" style="margin:20px 0 22px;font-size:16px;line-height:1.55">Open any Manifest show and tap “Watch with your Manifest Pass”.</p><a class="btn primary block" href="/#shows">See the shows</a>`,
     `<section><div class="sech"><h2>Your other phone or laptop</h2></div><p>Make a link and open it there. It works once, for 30 minutes.</p><button type="button" class="btn block" id="add">Make a sign-in link</button></section>
@@ -47,6 +48,6 @@ function member(m) {
   const on = (id, fn) => $('#' + id).addEventListener('click', e => fn(e.currentTarget));
   on('add', async b => { busy(b, true); try { const r = await P({ do: 'add', token }); copy(r.link, 'Copied. Open it on your other device within 30 minutes.') } catch (x) { toast(x.message, true) } busy(b, false) });
   on('portal', async b => { busy(b, true, 'Opening…'); try { location.href = (await P({ do: 'portal', token })).url } catch (x) { toast(x.message, true); busy(b, false) } });
-  on('out', async () => { if (await ask('Log out of Manifest Pass?', 'Your membership goes on. To come back, use the link in your email.', 'Log out')) { store.del('mtl:member'); location.reload() } });
+  on('out', async () => { if (await ask('Log out of Manifest Pass?', 'Your membership goes on. To come back, open this page and have your member link emailed to you.', 'Log out')) { store.del('mtl:member'); location.reload() } });
 }
 main();

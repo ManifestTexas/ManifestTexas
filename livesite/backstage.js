@@ -1,7 +1,7 @@
 // An artist's own page on a collective's channel (/backstage?k=KEY). The link is theirs for good: no account, no password. They add
 // their photo, links and a few words, and every show the channel puts them on shows up here with a button into their stream booth.
 // The data is api/roster.js {me, save}. The link is kept on this phone, so opening /backstage again brings them back.
-import { $, api, esc, toast, busy, store, share, every } from './common.js';
+import { $, api, esc, toast, busy, store, share, every, when } from './common.js';
 import { ic } from './icons.js';
 import { photo as small } from './sheets.js';
 
@@ -22,7 +22,7 @@ async function testCam(box, btn) {   // the camera and mic on this phone, only h
     busy(btn, false); btn.textContent = 'Turn it off';
   } catch (e) { busy(btn, false); box.innerHTML = `<p class='err'>${e && e.name === 'NotAllowedError' ? 'Your phone blocked the camera. Allow the camera and microphone for this site in your browser’s settings, then try again.' : 'No camera or microphone was found on this phone.'}</p>` }
 }
-const showHtml = s => `<article class='bshow'><span class='n'>${esc(s.title)}</span><p class='s'>${s.status === 'live' ? `<span class='pill live'>Live</span> ` : ''}${esc([String(s.when || '').replace(':00 ', ' '), s.venue].filter(Boolean).join(', '))}</p><div class='acts2'><a class='btn${d.me.done ? ' primary' : ''}' href='${esc(s.booth)}'>${ic('live')}Open my booth</a>${s.practice ? '' : `<button type='button' class='btn' data-x='tell' data-s='${esc(s.slug)}'>${ic('share')}Share the show</button>`}</div></article>`;
+const showHtml = s => `<article class='bshow'><span class='n'>${esc(s.title)}</span><p class='s'>${s.status === 'live' ? `<span class='pill live'>Live</span> ` : ''}${esc([s.startsAt && !s.practice ? when(s.startsAt, { both: true }) : String(s.when || '').replace(':00 ', ' '), s.venue].filter(Boolean).join(', '))}</p><div class='acts2'><a class='btn${d.me.done ? ' primary' : ''}' href='${esc(s.booth)}'>${ic('live')}Open my booth</a>${s.practice ? '' : `<button type='button' class='btn' data-x='tell' data-s='${esc(s.slug)}'>${ic('share')}Share the show</button>`}</div></article>`;
 const shows = () => d.shows.length ? d.shows.map(showHtml).join('') : `<p class='sub' style='margin-top:-6px'>You’re not on one yet. When ${esc(d.channel.name)} puts you on, it shows up here with your booth.</p>`;
 function draw() {
   const m = d.me, L = m.links || {}, c = d.channel, txt = `maxlength='300' inputmode='url' autocapitalize='none' autocorrect='off' spellcheck='false'`; document.title = `${m.name}, ${c.name} · Manifest Live`;

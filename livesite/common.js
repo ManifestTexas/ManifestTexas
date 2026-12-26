@@ -39,6 +39,17 @@ function liteNow() {
 }
 export const net = { get lite() { return liteNow() }, get ms() { return Math.round(NET.ms) } };
 
+// A login that's over a day old comes back fresh with the answer (x-login), and is saved wherever the old one is kept, so somebody who
+// keeps using the site isn't logged out in the middle of a show. The page goes on with the one it has; the next visit starts with the new one.
+const LOGINS = new Map();
+function keepLogin(h, nl) {
+  try {
+    const sent = String(h.authorization || h.Authorization || '').replace(/^Bearer\s+/i, '') || h['x-admin'] || h['x-dj'] || '', old = LOGINS.get(sent) || sent;
+    if (sent.length < 40 || nl.length < 40 || old === nl) return;
+    for (const st of [localStorage, sessionStorage]) for (let i = 0; i < st.length; i++) { const k = st.key(i), v = st.getItem(k); if (v && v.includes(old)) st.setItem(k, v.split(old).join(nl)) }
+    LOGINS.set(sent, nl);
+  } catch { }
+}
 export async function api(path, body, opts = {}) {
   const headers = { 'content-type': 'application/json', ...(opts.headers || {}) };
   // a request that hangs on a weak signal gives up instead of spinning forever
@@ -56,6 +67,7 @@ export async function api(path, body, opts = {}) {
   let data = {};
   try { data = await r.json() } catch { }
   clearTimeout(timer);
+  { const nl = r.headers.get('x-login'); if (nl) keepLogin(headers, nl) }
   const dt = Date.now() - t0; NET.ms = NET.ms ? NET.ms * 0.7 + dt * 0.3 : dt; NET.fails = 0; liteNow();
   if (!r.ok) throw Object.assign(new Error(String(data.error || `Something went wrong (${r.status}).`).replace(/[\u{1F000}-\u{1FAFF}]\uFE0F?\s?/gu, '')), { status: r.status, data });
   return data;
@@ -145,6 +157,22 @@ export const ask = (title, text = '', yes = 'Yes', no = 'Cancel') => new Promise
   modal(`<h3>${esc(title)}</h3>${text ? `<p class="steel">${esc(text)}</p>` : ''}<div class="yn"><button type="button" class="btn primary block" data-yes>${esc(yes)}</button><button type="button" class="btn block" data-close>${esc(no)}</button></div>`,
     { onOpen: (sh, close) => sh.querySelector('[data-yes]').addEventListener('click', () => { v = true; close() }), onClose: () => res(v) });
 });
+
+// a slip in an email address (gmial.com, .con) is the easiest way to lose somebody, so it's asked about once. They can keep what they typed
+const KNOWN = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'live.com', 'me.com', 'msn.com', 'proton.me', 'protonmail.com', 'ymail.com', 'gmx.com', 'comcast.net', 'hotmail.co.uk', 'yahoo.co.uk', 'mail.com', 'email.com', 'yahoo.ca', 'hotmail.ca', 'live.ca', 'yahoo.co.in', 'yahoo.co.jp'];
+const far = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q } return p[b.length] };
+export function better(e) {
+  const at = e.lastIndexOf('@'), who = e.slice(0, at), d = e.slice(at + 1).toLowerCase(); if (at < 1 || !d || KNOWN.includes(d)) return '';
+  const end = d.replace(/\.(con|cm|cmo|ocm|vom|xom|comm|coom|cim|c0m)$/, '.com').replace(/^(gmail|yahoo|hotmail|outlook|icloud)\.?(co|om|c)?$/, '$1.com'), near = KNOWN.slice(0, 16).map(k => [far(end, k), k]).filter(([x, k]) => x <= (k.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0], fix = near ? near[1] : end;
+  return fix !== d ? `${who}@${fix}` : '';
+}
+// for any form with an email: if (slip(f.email)) return;   true once, with the better one to tap under the box. Sent again as it is, it goes
+export function slip(el) {
+  const v = el.value.trim(), b = better(v), at = el.closest('.field') || el, n = at.nextElementSibling; if (n && n.classList.contains('emfix')) n.remove(); if (!b || el.dataset.sure === v) return false; el.dataset.sure = v;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'emfix'; x.style.cssText = 'display:block;min-height:44px;margin:-6px 0 12px;padding:0;border:0;background:none;color:var(--gold2);font-size:14.5px;line-height:1.45;text-align:left;overflow-wrap:anywhere';
+  x.innerHTML = `Did you mean <b style="text-decoration:underline;text-underline-offset:4px">${esc(b)}</b>? If yours is right, send it again.`; x.addEventListener('click', () => { el.value = b; x.remove(); el.dispatchEvent(new Event('input', { bubbles: true })) });
+  at.after(x); x.scrollIntoView({ block: 'nearest' }); return true;
+}
 
 const held = new Set();
 export function busy(btn, on, label) {

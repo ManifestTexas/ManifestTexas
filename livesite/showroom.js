@@ -1,13 +1,13 @@
 // The room: the video, the chat, the crowd, VIP. watch.js opens it once there's a ticket (or for Manifest's own login), and W is what they share: the show, the
 // ticket, who it belongs to. On a phone the screen is the room: the picture, the show's name, four buttons and the chat with its box always on it. On a computer the
 // chat stands beside the picture. Around it: stage.js (guests on stage), cams.js (crowd cams), live2.js (merch, tip goal, clips, squads), keep.js, ticket.js.
-import { $, $$, api, esc, money, toast, modal, busy, store, plain, shrinkImage, share, copy, every, allIn, feeOn, over, ask, billing, VIP } from './common.js';
+import { $, $$, api, esc, money, toast, modal, busy, store, plain, shrinkImage, share, copy, every, allIn, feeOn, over, ask, billing, toCome, VIP } from './common.js';
 import { showTime, day, clock } from './time.js';
 import { ic } from './icons.js';
 import { upNext } from './upnext.js';
 import { mountSets, countdown } from './lineup.js';
 import { followBtn, chanRow } from './follow.js';
-import { mountPlayer, warm } from './player.js';
+import { mountPlayer, warm, onAir } from './player.js';
 import { CODES, rx, rxName, rxChar, drawn, onlyRx } from './reactions.js';
 import { ticketScreen, invite, remind, reminded } from './ticket.js';
 import { going } from './list.js';
@@ -18,10 +18,10 @@ import { mountExtras } from './live2.js';
 
 const app = $('#app'), html = document.documentElement, wide = matchMedia('(min-width: 980px) and (min-height: 501px)');
 let W = null, S = {}, info = null;
-const fresh = () => ({ status: null, rendered: null, teardown: null, lastChat: 0, seen: new Set(), timers: [], tab: 'chat', shoutQ: [], shouting: false, seat: 'ok', vipRoom: null, vipRoomOpen: false, count: 0, peek: false, rx: [], rxT: 0, rxAt: 0 });
+const fresh = () => ({ status: null, rendered: null, teardown: null, lastChat: 0, seen: new Set(), timers: [], tab: 'chat', shoutQ: [], shouting: false, seat: 'ok', vipRoom: null, vipRoomOpen: false, count: 0, peek: false, lost: 0, rx: [], rxT: 0, rxAt: 0 });
 const live = (a, extra = {}) => api('/api/live', { a, slug: W.slug, pass: W.ticket && W.ticket.pass, device: W.dev, ...extra }, { headers: W.isHost() ? { 'x-admin': W.host } : {} });
 const host = () => W.isHost(), vip = () => W.vip() || host(), myName = () => W.fan() || (host() ? 'Manifest' : 'Fan'), showCity = () => store.get('mtl:city', true) !== false, link = () => `${location.origin}/watch/${encodeURIComponent(W.slug)}`;
-const stop = () => { (S.timers || []).forEach(clearInterval); S.timers = []; clearTimeout(S.rxT) };
+const stop = () => { (S.timers || []).forEach(clearInterval); S.timers = []; clearTimeout(S.rxT); clearTimeout(S.again) };
 
 /* ---------- opening it ---------- */
 export function enterRoom(w) {
@@ -54,7 +54,7 @@ document.addEventListener('mtl:keep', () => { const k = $('#keepcard'); if (!k |
 /* ---------- the four buttons under the picture, and More ---------- */
 const btn = (id, icon, text, attr = '') => `<button type="button" id="${id}" ${attr}>${ic(icon)}${text}</button>`;
 function four() {
-  const el = $('#four'); if (!el) return; const s = W.show, end = S.status === 'ended';
+  const el = $('#four'); if (!el) return; const s = W.show, end = S.status === 'ended' || S.status === 'scheduled' && !toCome(s);
   // a wave only ever shows on the screen at the venue, so a show without one doesn't offer it
   el.innerHTML = host() ? btn('editShowBtn', 'edit', 'Edit show') + (S.status === 'scheduled' && !S.peek ? btn('peekBtn', 'play', 'Preview') : '') + (!end && !s.practice && s.published !== false ? btn('fanBtn', 'ticket', 'Tickets') : '') + btn('shareBtn', 'share', 'Share')
     : (end ? btn('postBtn', 'camera', 'Post', 'data-post') + btn('shareBtn', 'share', 'Share') : (s.tips ? btn('tipBtn', 'tip', 'Tip') : '') + (s.waves && s.venue ? btn('waveBtn', 'hand', 'Wave') : '') + btn('invBtn', 'invite', 'Invite')) + btn('moreBtn', 'more', 'More', 'aria-haspopup="dialog"');
@@ -98,7 +98,7 @@ function setStatus(st) {
 // the line under the name: LIVE and how many are here; before that the day and time, and "Starting soon" only in the last hour
 function line() {
   const el = $('#stSub'); if (!el) return; const s = W.show, t = showTime(s.startsAt), n = S.count > 1 ? `${S.count} here` : '', ms = Date.parse(s.startsAt) - Date.now();
-  const h = S.status === 'live' ? `<span class="pill live">Live</span>${n ? `<span>${n}</span>` : ''}` : S.status === 'ended' ? `<span>${s.replay ? 'Replay, ' : ''}${esc(t.day)}</span>` : `<span>${ms < 36e5 ? 'Starting soon' : esc(t.line)}${n ? `, ${n} already` : ''}</span>`;
+  const h = S.status === 'live' ? `<span class="pill live">Live</span>${n ? `<span>${n}</span>` : ''}` : S.status === 'ended' ? `<span>${s.replay ? 'Replay, ' : ''}${esc(t.day)}</span>` : `<span>${ms < 36e5 && ms > -36e5 ? 'Starting soon' : esc(t.line)}${n ? `, ${n} already` : ''}</span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h }
 }
 const bg = () => ` style="--im:url(${esc(JSON.stringify(new URL(W.show.poster || '/assets/img/room/club-w1.webp', location.origin).href))})"`;
@@ -108,23 +108,39 @@ function card(box, words) {
   if (!c || (u ? !im || im.src !== u : !c.classList.contains('room'))) { box.innerHTML = `<div class="waitcard${u ? '' : ' room'}"${bg()}>${u ? `<img src="${esc(W.show.poster)}" alt="">` : ''}<div></div></div>`; c = box.firstElementChild }
   for (const n of [...box.children]) if (n !== c && !n.matches('.wm,.wmFs')) n.remove(); const w = c.lastElementChild; if (w.dataset.h !== words) { w.innerHTML = words; w.dataset.h = words } return w;
 }
-async function renderPlayer() {
-  const box = $('#player'); if (!box) return; if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } const st = S.rendered = S.status; document.documentElement.classList.toggle('replaying', st === 'ended');
+// quiet: a try by itself. What stands there stays until there's a picture
+async function renderPlayer(quiet) {
+  const box = $('#player'); if (!box) return; clearTimeout(S.again); if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } const st = S.rendered = S.status, turn = S.turn = (S.turn || 0) + 1, mine = () => S.turn === turn && S.rendered === st && box.isConnected; document.documentElement.classList.toggle('replaying', st === 'ended');
   if (S.seat === 'taken') return seatBlock(); if (st === 'scheduled' && !(host() && S.peek)) return waiting();
   if (st === 'ended' && !W.show.replay && !host()) return wrap(box);
-  const words = card(box, '<h2>Connecting…</h2>');
+  const words = quiet === true && $(':scope > .waitcard > div', box) || card(box, '<h2>Connecting…</h2>');
   try {
-    const src = await live('play'); if (S.rendered !== st || !box.isConnected) return; if (src.kind === 'wait') return waiting();
-    if (src.kind === 'none') { if (src.keep) return locked(W, words); words.innerHTML = `<h2>Stand by</h2><p>${esc(src.reason || 'The show will play here.')}</p>`; words.dataset.h = ''; return }
-    const td = await mountPlayer(box, src, { title: W.name(), poster: W.show.poster, sound: true }); if (!box.isConnected) return td(); S.teardown = td; sound();
+    const src = await live('play'); if (!mine()) return; if (src.kind === 'wait') return waiting();
+    if (src.kind === 'none') {
+      if (src.keep) return locked(W, words); const soon = st === 'ended' && /processing/i.test(src.reason || ''); say(words, soon ? 'The replay is on its way' : 'Stand by', soon ? 'It takes a few minutes to make. It plays right here as soon as it’s ready.' : src.reason || 'The show will play here.'); return later(soon ? replayIn : () => renderPlayer(true), 20000);
+    }
+    if (!await onAir(src)) { if (!mine()) return; say(words, S.shown ? 'The picture stopped' : 'Stand by', S.shown ? 'It comes back by itself, as soon as the stage is back on.' : 'The show is on, and the picture is on its way. It plays right here.'); return later(() => renderPlayer(true), 7000) }
+    if (!mine()) return; const td = await mountPlayer(box, src, { title: W.name(), poster: W.show.poster, sound: true, onTrouble: () => { if (mine()) trouble(st) } }); if (!mine()) return td(); S.teardown = td; sound(); setTimeout(() => { if (mine() && S.teardown === td) { S.shown = 1; S.miss = 0 } }, 15000);
   } catch (e) {
-    if (e.data && e.data.seat === 'taken') { S.seat = 'taken'; return seatBlock() }
-    const w = card(box, ''); w.innerHTML = `<h2>Stand by</h2><p>${esc(e.message)}</p><button type="button" class="btn">Try again</button>`; w.dataset.h = 'x'; $('button', w).addEventListener('click', renderPlayer);
+    if (e.data && e.data.seat === 'taken') { S.seat = 'taken'; return seatBlock() } if (!mine()) return;
+    say(card(box, ''), 'Stand by', e.message, true); later(() => renderPlayer(true), 15000);
   }
 }
+function say(w, title, text, again) { w.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${again ? '<button type="button" class="btn">Try again</button>' : ''}`; w.dataset.h = 'x'; const b = $('button', w); if (b) b.addEventListener('click', renderPlayer) }
+// tries again by itself, a little apart from everybody else's phone, and right away when the signal is back
+const later = (fn, ms) => { clearTimeout(S.again); S.again = setTimeout(() => { if (document.hidden) return later(fn, 4000); fn() }, ms * (.85 + Math.random() * .4)) };
+addEventListener('online', () => { if (S.again && W && $('.watch.on', app) && S.seat === 'ok' && !S.teardown) renderPlayer(true) });
+// the picture broke or stopped. Said in our words over the flyer, and it comes back by itself
+function trouble(st) {
+  if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } S.miss = (S.miss || 0) + 1; const box = $('#player'), w = card(box, '');
+  say(w, st === 'live' ? 'The picture stopped' : 'The replay stopped', st === 'live' ? 'It comes back by itself. The chat is still on.' : 'Check your signal. It tries again by itself.', true); later(() => renderPlayer(true), Math.min(30000, 3000 * S.miss));
+}
+// waiting for the replay: the show itself says when it's made (that answer is shared by everyone), so nobody asks for the film before it's there
+async function replayIn() { try { await W.refresh() } catch { } if (S.status !== 'ended') return; if (W.show.ready === false) return later(replayIn, 20000); renderPlayer(true) }
 function waiting() {
-  const box = $('#player'); if (!box) return; const t = showTime(W.show.startsAt), cd = countdown(W.show.startsAt), late = Date.parse(W.show.startsAt) < Date.now();
-  card(box, `<h2>${late ? 'Any minute now' : esc(t.soon)}</h2>${cd}<p>${host() ? 'When the stream starts, it plays here.' : 'The show plays right here.'}</p>`);
+  const box = $('#player'); if (!box) return; const t = showTime(W.show.startsAt), cd = countdown(W.show.startsAt), ago = Date.now() - Date.parse(W.show.startsAt), paid = W.ticket && ['paid', 'keep'].includes(W.pass().k);
+  if (!toCome(W.show) && !host()) return card(box, `<h2>It didn’t stream that night</h2><p>${paid ? 'You get back everything you paid. <a href="/how-to-buy#refund">Write to us</a>.' : 'Thanks for being here.'}</p>`);
+  card(box, `<h2>${ago > 36e5 ? 'Running late' : ago > 0 ? 'Any minute now' : esc(t.soon)}</h2>${cd}<p>${host() ? 'When the stream starts, it plays here.' : ago > 36e5 ? 'It starts right here, by itself, the moment they’re on.' : 'The show plays right here.'}</p>`);
   if (Date.parse(W.show.startsAt) - Date.now() < 12e5) warm();   // twenty minutes out, the player comes down so the show starts at once
 }
 const clockTick = () => { if (S.status === 'scheduled' && S.seat === 'ok' && !S.peek) waiting(); line() };
@@ -147,13 +163,13 @@ function sound() {
 
 async function beat(takeover) {
   try {
-    const r = await live('beat', { name: myName(), city: showCity(), takeover: takeover === true }); S.count = +r.count || 0; const n = $('#crowdN'), t = $('#topCount'); if (n) n.textContent = S.count > 1 ? S.count : ''; if (t) { t.lastChild.textContent = S.count; t.classList.toggle('hidden', S.count < 2) }
-    if (r.seat === 'revoked') { S.seat = 'taken'; S.rendered = 'blocked'; if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } $('#player').innerHTML = '<div class="blocker"><div><h2>This ticket has moved on</h2><p>It was refunded, or given to a friend.</p></div></div>'; return }
+    const r = await live('beat', { name: myName(), city: showCity(), takeover: takeover === true, got: S.got || [] }); S.lost = 0; S.count = +r.count || 0; const n = $('#crowdN'), t = $('#topCount'); if (n) n.textContent = S.count > 1 ? S.count : ''; if (t) { t.lastChild.textContent = S.count; t.classList.toggle('hidden', S.count < 2) }
+    if (r.seat === 'revoked') { stop(); if (S.teardown) { try { S.teardown() } catch { } S.teardown = null } return W.lose('The ticket on this phone was refunded, or given to a friend, so it doesn’t open the show anymore. You can get another one here, or open one you already have.') }
     if (r.seat === 'taken' && S.seat !== 'taken') { S.seat = 'taken'; seatBlock() } else if (r.seat === 'ok' && S.seat === 'taken') { S.seat = 'ok'; S.rendered = null }
     if (r.status !== S.status || S.rendered === null) setStatus(r.status); else line();
     const moved = (r.vipRoom || null) !== S.vipRoom || !!r.vipRoomOpen !== S.vipRoomOpen; S.vipRoom = r.vipRoom || null; S.vipRoomOpen = !!r.vipRoomOpen; if (moved && VIP) { vipTab(); if (S.vipRoom && vip()) toast('The video meet & greet is open.') }
-    for (const m of r.inbox || []) S.shoutQ.push(m); nextShout();
-  } catch (e) { if (e.status === 401) { stop(); W.lose() } }
+    for (const m of r.inbox || []) { if (m.at && (S.got || (S.got = [])).includes(m.at)) continue; (S.got || (S.got = [])).push(m.at); if (S.got.length > 30) S.got.shift(); S.shoutQ.push(m) } nextShout();   // got: the server keeps a shoutout until this phone has it
+  } catch (e) { if (e.status === 401) { stop(); W.lose() } else if (e.status === 404 && ++S.lost > 2) location.reload() }
 }
 
 /* ---------- the chat ---------- */
@@ -168,9 +184,12 @@ function chat() {
   // the small cam window keeps clear of the box (cams.js)
   const room = () => { const c = $('.composer'); if (!c) return; hint(); html.style.setProperty('--mb', Math.max(0, Math.round(innerHeight - c.getBoundingClientRect().top)) + 'px') }; if ('ResizeObserver' in window) { S.ro && S.ro.disconnect(); S.ro = new ResizeObserver(() => { room(); if (S.atEnd) m.scrollTop = m.scrollHeight }); S.ro.observe($('.composer')); S.ro.observe(m) } m.addEventListener('scroll', () => { S.atEnd = low() }, { passive: true }); S.atEnd = true; room();
 }
+// which messages are yours goes by who you are, not by your first name: somebody else can have the same one, and has to stay somebody you can report. w is a code for the
+// person, the same on every show. The server says which is yours (me); from before it did, it's learned from the first thing you send
+const WK = () => 'mtl:w:' + (W.pass().e || ''), isMine = m => !!m.w && m.w === S.me, learn = w => { if (w && w !== S.me && !host()) { S.me = w; store.set(WK(), w) } };
 async function pollChat() {
   try {
-    const r = await live('chat', { since: S.lastChat });
+    const r = await live('chat', { since: S.lastChat }); if (!S.me) S.me = r.me || (W.ticket && store.get(WK())) || ''; if (r.me) learn(r.me);
     if ('stg' in r) dispatchEvent(new CustomEvent('mtl:stage', { detail: { stg: r.stg, px: r.px || 0, now: r.now, status: S.status } }));   // who's on stage rides along with the chat (stage.js)
     add(r.msgs || []); for (const id of r.del || []) { const el = $(`.msg[data-id="${+id}"]`); if (el) el.remove() }
   } catch { }
@@ -182,7 +201,7 @@ function add(list) {
     if (m.b === 'sys') { el.className = 'msg sys'; el.innerHTML = drawn(plain(m.t)) }
     else if (m.b === 'tip') { el.className = 'msg tip'; el.innerHTML = `<span class="amt">${money(m.amt)}</span><span class="who" style="color:${esc(m.c)}">${esc(m.n)}</span>tipped${m.t ? ': ' : ''}<span class="tx">${drawn(m.t || '')}</span>` }
     else {
-      el.className = 'msg' + (m.n === myName() ? ' mine' : '') + (onlyRx(m.t) ? ' rxo' : ''); const tag = m.b === 'host' ? '<span class="bd host">Host</span>' : (VIP && m.b === 'vip' ? '<span class="bd vip">VIP</span>' : '') + (m.m ? '<span class="bd mem">Member</span>' : '');
+      el.className = 'msg' + (isMine(m) ? ' mine' : '') + (onlyRx(m.t) ? ' rxo' : ''); const tag = m.b === 'host' ? '<span class="bd host">Host</span>' : (VIP && m.b === 'vip' ? '<span class="bd vip">VIP</span>' : '') + (m.m ? '<span class="bd mem">Member</span>' : '');
       el.innerHTML = `${tag}<span class="who" style="color:${esc(m.c || '#e9edf1')}">${esc(m.n)}</span><span class="tx">${drawn(m.t)}</span>`;
     }
     box.append(el);
@@ -192,7 +211,7 @@ function add(list) {
 const bottom = () => { const m = $('#msgs'); m.scrollTop = m.scrollHeight };
 async function send(e) {
   e.preventDefault(); const i = $('#chatIn'), text = i.value.trim(); if (!text) return; i.value = '';
-  try { const r = await live('send', { text, name: myName() }); S.rxAt = Date.now(); add([r.msg]); bottom() } catch (x) { if (!i.value) i.value = text; toast(x.message, true) }
+  try { const r = await live('send', { text, name: myName() }); S.rxAt = Date.now(); learn(r.msg.w); add([r.msg]); bottom() } catch (x) { if (!i.value) i.value = text; toast(x.message, true) }
 }
 // a reaction goes straight out. The chat takes one message a second, so quick taps travel together; until they land they show faintly. Beside words, it joins them
 function react(k) {
@@ -200,7 +219,7 @@ function react(k) {
   if (S.rx.length > 11) return; S.rx.push(k); let p = $('#msgs .pend'); if (!p) { p = document.createElement('div'); p.className = 'msg rxo mine pend'; $('#msgs').append(p) } p.innerHTML = `<span class="tx">${drawn(S.rx.map(x => `:${x}:`).join(''))}</span>`; bottom();
   if (!S.rxT) S.rxT = setTimeout(async () => {
     const L = S.rx; S.rx = []; S.rxT = 0; S.rxAt = Date.now(); const gone = () => { const x = $('#msgs .pend'); if (x && !S.rx.length) x.remove() };
-    try { const r = await live('send', { text: L.map(x => `:${x}:`).join(''), name: myName() }); gone(); add([r.msg]); bottom() } catch (x) { gone(); if (x.status !== 429) toast(x.message, true) }
+    try { const r = await live('send', { text: L.map(x => `:${x}:`).join(''), name: myName() }); gone(); learn(r.msg.w); add([r.msg]); bottom() } catch (x) { gone(); if (x.status !== 429) toast(x.message, true) }
   }, Math.max(650, S.rxAt + 1100 - Date.now()));
 }
 function nameSheet() {

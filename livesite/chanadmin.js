@@ -26,7 +26,7 @@ export async function channelsPage({ app, token, nav, A }) {
         ${d.crew ? `<button type="button" class="ln" data-go="#artists/${esc(d.id)}">${ic('mic')}<span class="g"><b>Their artists</b><small>Everyone on the channel, and their private links</small></span>${ic('up', 'go')}</button>` : ''}
         <button type="button" class="ln" data-go="#money">${ic('tip')}<span class="g"><b>${k ? `${esc(k.name)}, keeps ${+(100 - (k.own != null ? k.own : k.usual)).toFixed(1)}% of tickets` : 'Their level and share'}</b><small>${k && k.own != null ? 'Their own deal. ' : ''}Change it on Money</small></span>${ic('up', 'go')}</button></div>
       <div data-tip></div><div data-music></div>
-      <div class="acts2"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank" rel="noopener">${ic('eye')}See their page</a><a class="btn sm" href="mailto:${esc(d.email)}">${ic('mail')}Email them</a><button type="button" class="btn sm" data-reset="${esc(d.id)}">${ic('lock')}New password link</button><button type="button" class="btn sm quiet" data-set="suspended" data-dj="${esc(d.id)}">Pause this channel</button></div></div></details>` };
+      <div class="acts2"><a class="btn sm" href="/artist/${esc(d.handle)}" target="_blank" rel="noopener">${ic('eye')}See their page</a><a class="btn sm" href="mailto:${esc(d.email)}">${ic('mail')}Email them</a><button type="button" class="btn sm" data-reset="${esc(d.id)}">${ic('lock')}New password link</button><button type="button" class="btn sm" data-key="${esc(d.id)}">${ic('repeat')}New stream key</button><button type="button" class="btn sm quiet" data-set="suspended" data-dj="${esc(d.id)}">Pause this channel</button></div></div></details>` };
   const box = $('#dv'); if (!box) return; box.replaceWith(box.cloneNode(false));   // a fresh box every time: the last one still had its taps wired, so each answer after the first went through twice, then four times, then eight
   $('#dv').innerHTML = `${pend.length ? `<section><h2 class="up1">Waiting for your yes</h2>${pend.map(wait).join('')}</section>` : ''}
     <section class="${pend.length ? 'sec' : ''}"><h2 class="up1">Every channel</h2>${ok.map(row).join('') || '<p class="sub">None yet. Send people the link below to start theirs.</p>'}</section>
@@ -40,8 +40,12 @@ export async function channelsPage({ app, token, nav, A }) {
   $('[data-invite]', app).onclick = () => import('./djinvites.js').then(m => m.inviteForm()).catch(() => toast('That didn’t load. Check your connection.', true));
   $('#dv').addEventListener('toggle', e => { const x = e.target.closest('.chx'); if (!x || !x.open || x.dataset.on) return; x.dataset.on = 1; const d = find(x.dataset.ch); tipForm($('[data-tip]', x), d, keep); musicForm($('[data-music]', x), d) }, true);
   $('#dv').addEventListener('click', async e => {
-    const b = e.target.closest('[data-set],[data-reset],[data-c]'); if (!b) return; if (b.dataset.c) return copy(b.dataset.c, 'Link copied');
+    const b = e.target.closest('[data-set],[data-reset],[data-key],[data-c]'); if (!b) return; if (b.dataset.c) return copy(b.dataset.c, 'Link copied');
     if (b.dataset.reset) { try { const x = await A('djreset', { dj: b.dataset.reset }); copy(location.origin + x.link, `Password link for ${x.name} copied. Text it to them; it works once, for 3 days.`) } catch (err) { toast(err.message, true) } return }
+    if (b.dataset.key) {
+      const n = find(b.dataset.key).name; if (!(await ask({ title: `A new stream key for ${n}?`, text: 'The old one stops working right away. They set up Moblin, Larix or OBS again from Setup in their Studio, so tell them before their next show.', yes: 'Make a new key', no: 'Keep the old one' }))) return;
+      busy(b, true); try { await api('/api/studio', { a: 'newkey', dj: b.dataset.key }, { headers: { authorization: 'Bearer ' + token } }); toast(`${n} has a new stream key. It’s under Setup in their Studio.`) } catch (err) { toast(err.message, true) } busy(b, false); return
+    }
     const st = b.dataset.set, d = find(b.dataset.dj);
     if (st === 'suspended' && !(await ask({ title: `Pause ${d.name}?`, text: 'They and their team are signed out, and their coming shows are hidden. You can turn it back on any time.', yes: 'Pause it', no: 'Leave it on', kind: 'quiet' }))) return;
     if (st === 'rejected' && !(await ask({ title: `Decline ${d.name}?`, text: 'Their channel stays closed. They don’t get an email, so tell them if you want them to know.', yes: 'Decline', kind: 'quiet' }))) return;

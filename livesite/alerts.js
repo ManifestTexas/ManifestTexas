@@ -4,7 +4,7 @@ import { api, store, toast } from './common.js';
 import { ic } from './icons.js';
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // an iPad says it's a Mac
 const native = () => typeof window.mtlNative === 'function'; // the Manifest Live iPhone app (Apple push instead of web push)
 export const pushReady = () => native() || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 export const needsApp = () => !native() && ios() && !standalone();

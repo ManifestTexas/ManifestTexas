@@ -1,6 +1,6 @@
 // The booking form at /book: the list of packages, a live price estimate, and sending the request to /api/booking.
 // Prices match lib/bookings.js on the server, which has the final say. Change both together.
-import { $, $$, api, esc, toast } from '/assets/common.js';
+import { $, $$, api, esc, toast, slip } from '/assets/common.js';
 
 const P = {
   now: { name: 'Stream Now', price: 400, fee: 20, gear: 'venue' },
@@ -30,7 +30,7 @@ function estimate(pkg, nights, addons) {
     const amt = a.price * (a.perNight ? n : 1);
     lines.push({ label: a.name + (a.perNight && n > 1 ? ' x ' + n : ''), amt }); total += amt;
   }
-  const plus = p.share ? `${p.share}% of online ticket sales, ${money(p.min)} minimum` : `${p.fee}% of online ticket sales`;
+  const plus = p.share ? `${p.share}% of online ticket sales, ${money(p.min)} minimum (${money(p.min * 2)} for a Big Room)` : `${p.fee}% of online ticket sales`;
   return { total, from: !!p.from, lines, plus };
 }
 
@@ -53,7 +53,7 @@ function render() {
   $('#estLines').innerHTML = linesHtml(e, pkg);
   $('#estTotal').textContent = money(e.total) + (e.from ? '+' : '');
   $('#estPlus').textContent = (e.total ? 'plus ' : '') + e.plus;
-  $('#estTravel').hidden = !f.far.checked;
+  $('#estTravel').hidden = !f.far.checked; $('#estDep').hidden = !p.price;
 }
 
 /* ---------- start: today's date in Texas as the earliest pick, ?pkg= and ?date= from links ---------- */
@@ -69,16 +69,18 @@ render();
 
 /* ---------- send ---------- */
 const err = $('#err'), send = $('#send');
+// what's missing is said under its own box, and goes away as they type
+const note = (el, msg) => { const m = document.createElement('small'); m.className = 'bk-no'; m.style.cssText = 'display:block;color:var(--bad);font-size:14px;line-height:1.45'; m.textContent = msg; el.after(m); el.style.borderColor = 'var(--bad)'; el.setAttribute('aria-invalid', 'true') };
+const fine = el => { const m = el.nextElementSibling; if (m && m.className === 'bk-no') m.remove(); el.style.borderColor = ''; el.removeAttribute('aria-invalid') };
+f.addEventListener('input', e => { err.textContent = ''; fine(e.target) });
 f.addEventListener('submit', async ev => {
   ev.preventDefault();
   err.textContent = '';
   for (const el of [f.date, f.venue, f.name, f.email]) el.value = el.value.trim();
-  if (!f.checkValidity()) {
-    const bad = $$('input, select, textarea', f).find(x => !x.checkValidity());
-    if (bad) { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => bad.reportValidity(), 350) }
-    err.textContent = bad && bad.name === 'email' ? 'Add an email we can reply to.' : 'Fill in the show date, venue, your name and email.';
-    return;
-  }
+  const say = { date: ['Pick the date of the show.', 'Pick a date that’s still to come.'], venue: ['Add the venue.'], name: ['Add your name.'], email: ['Add an email we can reply to.', 'That doesn’t look like an email address. Check it.'] }, bad = $$('input, select, textarea', f).filter(x => !x.checkValidity());
+  for (const el of [f.date, f.venue, f.name, f.email]) fine(el);
+  if (bad.length) { for (const x of bad) { const s = say[x.name] || ['Check this one.'], fold = x.closest('details'); if (fold) fold.open = true; note(x, x.value && s[1] || s[0]) } bad[0].focus({ preventScroll: true }); return bad[0].closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+  if (slip(f.email)) return;
   const d = Object.fromEntries(new FormData(f));
   const body = { a: 'request', ...d, addons: addonsNow(), has: $$('input[name=has]:checked', f).map(x => x.value), far: f.far.checked };
   const label = send.textContent;

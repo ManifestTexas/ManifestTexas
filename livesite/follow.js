@@ -4,7 +4,7 @@
 //   followBtn(h, name, 'q')      an outline, where something else on the page is the gold button
 //   followBtn(h, name, 'mini')   a small + in the corner of a photo
 //   document hears 'mtl:follow' ({ h, on, n }) each time this phone follows or unfollows someone
-import { api, esc, store, toast, modal, busy, deviceId } from './common.js';
+import { api, esc, store, toast, modal, busy, deviceId, slip } from './common.js';
 import { ic } from './icons.js';
 import { alertsOn, chanAlertsOff, alertState, pushReady, needsApp } from './alerts.js';
 import { fill, remember } from './whoami.js';
@@ -46,7 +46,7 @@ function ask(h, name) {
     <button class="btn primary block">Follow</button><p class="err" role="alert"></p>
     <p class="fine">By following you agree to get emails from Manifest. ${esc(name)} sees your first name, not your email. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p></form>`, {
     onOpen: (sh, close) => { fill(sh.querySelector('#folf')); sh.querySelector('#folf').addEventListener('submit', async e => {
-      e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true); f.querySelector('.err').textContent = '';
+      e.preventDefault(); const f = e.target, b = f.querySelector('.btn'); if (slip(f.email)) return; busy(b, true); f.querySelector('.err').textContent = '';
       try { const r = await api('/api/channels', { a: 'follow', handle: h, email: f.email.value, name: f.name.value, hp: f.hp.value, dev: deviceId(), src: src() }); remember(f); keep(h, true, { ...r, name: f.name.value }); close(); after(h, name) }
       catch (x) { f.querySelector('.err').textContent = x.message; busy(b, false) }
     }) }
@@ -68,7 +68,7 @@ function wireAlert(sh, close, h, name) {
 }
 // already following: alerts, or unfollow
 function manage(h, name) {
-  modal(`<h3>Following ${esc(name)}</h3><div id="folal"><p class="steel">Checking your alerts…</p></div><button type="button" class="btn block" data-un>Unfollow</button>`, {
+  modal(`<h3>Following ${esc(name)}</h3><div id="folal"><p class="steel">Checking your alerts…</p></div><button type="button" class="btn block" data-un style="margin-top:10px">Unfollow</button>`, {
     onOpen: async (sh, close) => {
       sh.querySelector('[data-un]').addEventListener('click', async e => {
         const b = e.currentTarget; busy(b, true);

@@ -86,11 +86,11 @@ function mark() {
 (() => {
   if (!slug) return;
   const S = { busy: false, file: null, url: '', show: null, kind: '' };
-  const FONT = "'Manifest Serif', Didot, Georgia, serif", BODY = "Archivo, 'Helvetica Neue', Arial, sans-serif";
+  const FONT = "'Manifest Display', Didot, Georgia, serif", BODY = "'Manifest Sans', 'Helvetica Neue', Arial, sans-serif";
   const link = via => { const u = new URL('/watch/' + encodeURIComponent(slug), location.origin); if (via) u.searchParams.set('via', via); return u.toString() };
   const who = () => (S.show && (billing(S.show)[0])) || 'This show';
   // whoever gets the picture or the message can be on any clock: the show's own time, with its zone spelled out (time.js)
-  const when = iso => shareTime(iso) || 'soon', whenTag = iso => when(iso).split(' (')[0].toUpperCase();
+  const when = iso => shareTime(iso) || 'soon', whenTag = iso => when(iso).split(' (')[0];
   const status = () => (S.show && S.show.status) || 'scheduled';
   const line = () => status() === 'live' ? `${who()} is live right now on Manifest Live. Come watch with me:`
     : status() === 'ended' ? `Watch ${who()} on Manifest Live:` : `${who()} goes live ${when(S.show && S.show.startsAt)} on Manifest Live. Come watch with me:`;
@@ -119,7 +119,7 @@ function mark() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
     const x = c.getContext('2d'), s = S.show || {}, st = status(), live = st === 'live';
     try { await Promise.race([Promise.all([document.fonts.load(`400 120px ${FONT}`), document.fonts.load(`700 40px ${BODY}`)]), new Promise(r => setTimeout(r, 1500))]) } catch { }
-    const [lg, po] = await Promise.all([img('/assets/vr-logo.webp'), withPoster ? img(s.poster) : null]);
+    const [lg, po] = await Promise.all([img('/assets/manifest-gold.png'), withPoster ? img(s.poster) : null]);
     x.fillStyle = '#060608'; x.fillRect(0, 0, 1080, 1920);
     if (po) {
       // a soft, dark copy of the poster fills the background (drawn tiny and stretched, so it blurs on every phone), and the whole poster sits in a card
@@ -140,17 +140,17 @@ function mark() {
       for (let i = 0; i < 26; i++) { const a = 72 + i * 36; x.moveTo(a + 1.5, y + 30); x.lineTo(a + 1.5, y + 1.5); x.lineTo(a + 28.5, y + 1.5); x.lineTo(a + 28.5, y + 19.5); x.lineTo(a + 19.5, y + 19.5); x.lineTo(a + 19.5, y + 10.5); x.lineTo(a + 10.5, y + 10.5); x.lineTo(a + 10.5, y + 28.5); x.lineTo(a + 37.5, y + 28.5) }
       x.stroke(); x.lineWidth = 2; x.globalAlpha = .5; for (const r of [y - 14, y + 44]) { x.beginPath(); x.moveTo(72, r); x.lineTo(1008, r); x.stroke() } x.globalAlpha = 1 };
     band(64); band(1822);
-    if (lg) x.drawImage(lg, 280, 140, 520, 520 * lg.naturalHeight / lg.naturalWidth);
-    const tag = live ? '●  LIVE NOW' : st === 'ended' ? 'WATCH THE REPLAY' : whenTag(s.startsAt);
-    x.font = `600 36px ${BODY}`; try { x.letterSpacing = '6px' } catch { } const tw = x.measureText(tag).width + 70, ty = 438;
+    if (lg) x.drawImage(lg, 400, 190, 280, 280 * lg.naturalHeight / lg.naturalWidth);
+    const tag = live ? 'Live now' : st === 'ended' ? 'Watch the replay' : whenTag(s.startsAt);
+    x.font = `600 38px ${BODY}`; const tw = x.measureText(tag).width + 70, ty = 438;
     x.fillStyle = live ? '#df2949' : '#d9b978'; x.beginPath(); x.roundRect ? x.roundRect((1080 - tw) / 2, ty - 50, tw, 76, 6) : x.rect((1080 - tw) / 2, ty - 50, tw, 76); x.fill();
-    x.fillStyle = live ? '#fff' : '#0b0c0f'; x.fillText(tag, 543, ty - 1); try { x.letterSpacing = '0px' } catch { }
-    const title = who().toUpperCase(); let z = po ? 140 : 190;
+    x.fillStyle = live ? '#fff' : '#0b0c0f'; x.fillText(tag, 540, ty + 1);
+    const title = who(); let z = po ? 128 : 170;
     do { x.font = `400 ${z}px ${FONT}`; z -= 4 } while (x.measureText(title).width > 960 && z > 40);
     const ny = po ? 1428 : 1060; const foil = x.createLinearGradient(0, ny - z * .82, 0, ny); foil.addColorStop(0, '#f8ebc6'); foil.addColorStop(.45, '#dfc286'); foil.addColorStop(.52, '#eed9a6'); foil.addColorStop(1, '#b18b4c'); x.fillStyle = foil; x.fillText(title, 540, ny);
-    const sub = S.kind === 'session' ? 'RECORDING SESSION · UNRELEASED MUSIC' : [billing(s)[1], s.venue && s.venue !== 'VR' ? s.venue : '', s.city].filter(Boolean).join(' · ');
+    const sub = S.kind === 'session' ? 'A recording session, music nobody has heard yet' : [/\bpresents?\b/i.test(billing(s)[1]) ? '' : billing(s)[1], s.venue && s.venue !== 'VR' ? s.venue : '', s.city].filter(Boolean).join(', ');
     if (sub) { x.font = `500 42px ${BODY}`; x.fillStyle = 'rgba(243,239,231,.9)'; x.fillText(sub, 540, ny + 80, 960) }
-    if (live && s.watching > 0) { x.font = `600 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(`${Number(s.watching).toLocaleString()} watching right now`, 540, ny + (sub ? 156 : 90)) }
+    if (live && s.watching >= 10) { x.font = `600 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(`${Number(s.watching).toLocaleString('en-US')} people are in the room`, 540, ny + (sub ? 156 : 90)) }
     x.font = `600 44px ${BODY}`; x.fillStyle = '#f3efe7'; x.fillText(live ? 'Watch live on your phone' : st === 'ended' ? 'Watch it on your phone' : 'Watch from anywhere', 540, 1670);
     x.font = `500 38px ${BODY}`; x.fillStyle = '#dfc286'; x.fillText(location.host.replace(/^www\./, ''), 540, 1730);
     let b = null;

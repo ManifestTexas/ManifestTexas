@@ -2,10 +2,10 @@
 // button that changes with the night: Bring your people (the calendar is by the date), then Walk in, then Watch now. Under them: finding a ticket by email, go-live alerts (alerts.js puts its row in #app), getting the app,
 // what's coming up, and the calendar (/app#calendar). Tickets are the ones the show page saves on this phone.
 // Opens at once from the last list it saw (even offline), then refreshes quietly. Every time is the fan's own (time.js).
-import { $, $$, api, esc, money, toast, modal, store, every, billing, priceOf, inIos, toCome, VIP } from './common.js';
+import { $, $$, api, esc, money, toast, modal, store, every, copy, billing, priceOf, inIos, toCome, VIP } from './common.js';
 import { showTime, day, clock, both, setTimes } from './time.js';
 import { ic } from './icons.js';
-import { isApp, isIOS, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from './app-mode.js';
+import { isApp, isIOS, inApp, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from './app-mode.js';
 import { calendar } from './ticket.js';
 
 const CACHE = 'mtl:app:shows', SEEN_LIVE = 'mtl:app:live', DOORS = 36e5;   // the last hour before a show, the ticket's button walks you into its room
@@ -17,12 +17,12 @@ const nameOf = (s, slug) => s ? billing(s)[0] : slug.replace(/-/g, ' ').replace(
 const native = () => typeof window.mtlNative === 'function';
 
 /* ---------- a ticket, and where its night is ---------- */
-const phase = s => !s ? 'kept' : s.status === 'live' ? 'live' : s.status === 'ended' ? s.replay ? 'replay' : 'over' : ms(s) - Date.now() < DOORS ? 'door' : 'soon';
+const phase = s => !s ? 'kept' : s.status === 'live' ? 'live' : s.status === 'ended' ? s.replay ? 'replay' : 'over' : !toCome(s) ? 'over' : ms(s) - Date.now() < DOORS ? 'door' : 'soon';
 const seal = s => { const t = s && showTime(s.startsAt).tile; return t ? `<b>${esc(t.big)}</b><span>${esc(t.top.split(/,?\s+/).pop())}</span>` : ic('ticket') };
 const wait = s => { const t = showTime(s.startsAt), h = t.home; return t.soon + (h ? `. That’s ${h}` : '') };
 function ticket(t, s, gold) {
   const p = phase(s), href = p === 'door' ? room(t.slug) : url(t.slug), first = String(t.name || '').trim().split(/\s+/)[0], vip = VIP && t.tier === 'vip', b = `btn${gold ? ' primary' : ''}`;
-  const L = p === 'live' ? ['<span class="pill live">Live</span>On right now'] : p === 'kept' ? [fresh ? 'Saved on this phone' : '&nbsp;'] : p === 'replay' ? ['The replay is up', '<span data-kp></span>'] : [esc(at(s.startsAt)), `<span data-wait="${esc(s.slug)}">${esc(wait(s))}</span>`];
+  const L = p === 'live' ? ['<span class="pill live">Live</span>On right now'] : p === 'kept' ? [fresh ? 'Saved on this phone' : '&nbsp;'] : p === 'replay' ? [`${esc(day(s.startsAt))}, the replay`, '<span data-kp></span>'] : [esc(at(s.startsAt)), `<span data-wait="${esc(s.slug)}">${esc(wait(s))}</span>`];
   L.push(`${first ? `${esc(first)}<em class="tk2-pl"></em>, ` : ''}${first ? '' : '<em class="tk2-pl"></em>'}${vip ? 'VIP' : first ? 'virtual ticket' : 'Virtual ticket'}`); const near = p === 'soon' || p === 'door' || p === 'live';
   const act = `${near ? '<button type="button" class="tk2-w" data-who hidden></button>' : ''}<div class="tk2-a">${p === 'soon' ? `<button type="button" class="${b}" data-bring>Bring your people</button>` : `<a class="${b}" href="${href}">${{ live: 'Watch now', door: 'Walk in', replay: 'Watch the replay', kept: 'Open the show' }[p]}</a>${near ? `<button type="button" class="btn sq" data-bring aria-label="Bring your people">${ic('invite')}</button>` : ''}`}</div>`;
   return `<article class="tk2${vip ? ' vip' : ''}${p === 'live' ? ' live' : ''}" data-tk="${esc(t.slug)}"><div class="tk2-seal" aria-hidden="true">${seal(s)}</div><div class="tk2-body"><h3><a href="${url(t.slug)}">${esc(nameOf(s, t.slug))}</a></h3>${p === 'soon' ? `<button type="button" class="tk2-cal" data-cal="${esc(t.slug)}" aria-label="Add to calendar">${ic('calendar')}</button>` : ''}${L.map(x => `<p>${x}</p>`).join('')}${act}</div></article>`;
@@ -33,7 +33,7 @@ function renderTickets() {
   $('#tix').innerHTML = now.length ? now.map((x, i) => ticket(x.t, x.s, !i && (x.p === 'live' || x.p === 'door'))).join('')
     : `<article class="tk2 nil"><div class="tk2-seal" aria-hidden="true"></div><div class="tk2-body"><h3>No tickets here yet</h3><p>When you get one, it’s kept here.</p><button type="button" class="btn primary" data-find>Find my ticket</button></div></article>`;
   $('#findRow').hidden = !now.length; const old = $('#pastTix'); if (old) old.remove();
-  if (past.length) $('#tickets').insertAdjacentHTML('beforeend', `<div class="i-folds" id="pastTix"><details><summary>Past tickets</summary><div class="lrows">${past.map(x => `<a href="${url(x.t.slug)}"><b>${esc(nameOf(x.s, x.t.slug))}</b><span>${esc(day(x.s.startsAt))}</span></a>`).join('')}</div></details></div>`);
+  if (past.length) $('#tickets').insertAdjacentHTML('beforeend', `<div class="i-folds" id="pastTix"><details><summary>Past tickets</summary><div class="lrows">${past.map(x => `<a href="${url(x.t.slug)}"><b>${esc(nameOf(x.s, x.t.slug))}</b><span>${esc(day(x.s.startsAt))}${x.s.status === 'scheduled' ? '. It didn’t stream' : ''}</span></a>`).join('')}</div></details></div>`);
 }
 
 /* ---------- your people at each show (list.js): who's going, and a plus by your name for everyone who came with your link ---------- */
@@ -46,7 +46,13 @@ function paintGo() {
 }
 async function going(force) {
   const map = bySlug(), items = passes().filter(t => ['soon', 'door', 'live'].includes(phase(map[t.slug]))).map(t => ({ slug: t.slug, pass: t.pass })).slice(0, 12); if (!items.length) return; if (!LL) LL = await import('./list.js').catch(() => null); if (!LL) return; paintGo();
-  if (!force && Date.now() - goAt < 9e4) return; goAt = Date.now(); try { goMap = (await LL.ask('tickets', { items })).shows || {}; store.set(GO, goMap) } catch { goAt = 0 } paintGo();
+  if (!force && Date.now() - goAt < 9e4) return; goAt = Date.now(); try { const r = await LL.ask('tickets', { items }); goMap = r.shows || {}; store.set(GO, goMap); goneOff(r.off || {}) } catch { goAt = 0 } paintGo();
+}
+
+// tickets that don't open their show anymore: refunded, or given to a friend. They come off the phone, and it says so once
+function goneOff(off) {
+  const L = passes().filter(p => off[p.slug]); if (!L.length) return; const map = bySlug(); for (const p of L) store.del('mtl:pass:' + p.slug); mirrorTickets(); renderAll(true);
+  toast(L.length > 1 ? `${L.length} tickets came off this phone: they were refunded, or given to a friend.` : `Your ticket to ${nameOf(map[L[0].slug], L[0].slug)} was ${off[L[0].slug] === 'given' ? 'given to a friend' : 'refunded'}, so it came off this phone.`);
 }
 
 /* ---------- Keep the show: which tickets are kept, and when free replays end ---------- */
@@ -106,7 +112,7 @@ function renderCreator() {
     if (m) for (const [id, v] of Object.entries(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m.slice(8)), c => c.charCodeAt(0)))))) if (!out[id] && v && v.k) { out[id] = v; store.set('mtl:creator:' + id, v) }
   } catch { }
   const L = Object.values(out).sort((a, b) => String(a.startsAt || '').localeCompare(String(b.startsAt || ''))); $('#camSec').hidden = !L.length;
-  $('#camSec').innerHTML = L.map(v => `<article class="tk2"><div class="tk2-seal" aria-hidden="true">${ic('live')}</div><div class="tk2-body"><h3>${esc(v.artist || 'Show')}</h3>${v.startsAt ? `<p>${esc(at(v.startsAt))}</p>` : ''}<p>You’re filming this one</p><a class="btn" href="/creator?k=${encodeURIComponent(v.k)}">Open my cam</a></div></article>`).join('');
+  $('#camSec').innerHTML = L.map(v => `<article class="tk2"><div class="tk2-seal" aria-hidden="true">${ic('live')}</div><div class="tk2-body"><h3>${esc(v.artist || 'Show')}</h3>${v.startsAt ? `<p>${esc(at(v.startsAt))}</p>` : ''}<p>${v.booth ? 'You’re playing this one' : 'You’re filming this one'}</p><a class="btn" href="/creator?k=${encodeURIComponent(v.k)}">${v.booth ? 'Open my booth' : 'Open my cam'}</a></div></article>`).join('');
 }
 
 /* ---------- the people who run things: the owner, an artist, someone with an invite to finish ---------- */
@@ -121,6 +127,7 @@ function renderDesk() {
 const install = () => promptInstall().then(ok => { if (ok) $('#install').hidden = true });
 function getApp(e) {
   if (e && canPrompt()) return install();   // a tap can open the phone's own prompt; arriving at /app#install can't, so that opens the sheet
+  const host = inApp(); if (host) return modal(`<h3>Get the app</h3><p class="steel">${host} opened this page in a browser of its own, and that one has no home screen. Copy the address, paste it in ${isIOS() ? 'Safari' : 'Chrome'}, and tap Get the app there.</p><button type="button" class="btn primary block" data-cp>Copy the address</button>`, { onOpen: (m, close) => $('[data-cp]', m).addEventListener('click', () => { close(); copy(location.origin + '/app#install', `Copied. Paste it in ${isIOS() ? 'Safari' : 'Chrome'}.`) }) });
   const safari = isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent); mirrorTickets();
   modal(`<h3>Get the app</h3><p class="steel">It’s this site on your home screen, full screen. Your tickets come with you.</p><div data-how>${isIOS()
     ? `<ol class="f-steps"><li>Tap Share ${ic('share', 'alone')}${safari ? ' in Safari. On some iPhones it’s under the ••• button.' : ' by the address.'}</li><li>Scroll down, tap Add to Home Screen, then Add.</li><li>Open Manifest Live from your home screen.</li></ol>`
@@ -132,10 +139,11 @@ $('#install').hidden = isApp() || native(); $('#instBtn').addEventListener('clic
 addEventListener('appinstalled', () => { $('#install').hidden = true; toast('It’s on your home screen. Open Manifest Live from there.') });
 
 /* ---------- find my ticket, by email (findticket.js: a ticket that cost money takes the code we email, or the card that paid) ---------- */
-const finder = () => import('./findticket.js'), keep = T => { for (const t of T) store.set('mtl:pass:' + t.slug, { pass: t.pass, tier: t.tier, name: t.name || '' }) };
+const finder = () => import('./findticket.js'), keep = T => { for (const t of T) { store.set('mtl:pass:' + t.slug, { pass: t.pass, tier: t.tier, name: t.name || '' }); if (t.gifts) store.set('mtl:gifts:' + t.slug, [...new Set([...(store.get('mtl:gifts:' + t.slug, []) || []), ...t.gifts])]) } };
 async function got(r) {
   const T = r.tickets || []; if (!fresh) await load(); if (!T.length) return shows.some(s => s.status !== 'ended' || s.replay) ? 'No ticket under that email. Try the one you used when you got it.' : 'There are no shows on right now.';
-  keep(T); toast(T.length === 1 ? 'Here’s your ticket' : `Here are your ${T.length} tickets`); mirrorTickets(); renderAll(true); scrollTo({ top: 0, behavior: 'smooth' });
+  keep(T); if (!passes().length) return void (location.href = `${url(T[0].slug)}#ticket=${T[0].pass}`);   // a browser that keeps nothing: straight into the show, with the ticket in the address
+  toast(T.length === 1 ? 'Here’s your ticket' : `Here are your ${T.length} tickets`); mirrorTickets(); renderAll(true); scrollTo({ top: 0, behavior: 'smooth' });
 }
 const find = async o => (await finder()).findTicket({ got, ...o });
 // a button in the code's email opened this page, or they're back from Mail with the code and the phone had let the page go

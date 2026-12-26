@@ -1,9 +1,10 @@
 // The ticket itself. Right after someone gets in: "You're in", the ticket, and the ways back to the show (their calendar, a reminder, a friend); then it steps
 // aside for the room, which has been opening behind it. "Your ticket" in the room opens the same screen again. Nothing here changes a ticket.
-import { esc, toast, modal, busy, store, over, billing } from './common.js';
+import { esc, money, toast, modal, busy, store, over, copy, billing } from './common.js';
 import { showTime, setTimes } from './time.js';
 import { ic } from './icons.js';
 import { alertsOn, pushReady, needsApp } from './alerts.js';
+import { inApp } from './app-mode.js';
 import { textRow } from './textme.js';
 import { nameBox, going, sign, bring, link as myLink, send, me, GOLD } from './list.js';
 
@@ -17,7 +18,10 @@ function google(s) {
   const st = Date.parse(s.startsAt || ''), sets = setTimes(s.startsAt, s.lineup || []).filter(x => x.b), end = sets.length ? Math.max(st + 9e5, ...sets.map(x => x.b)) : st + 72e5, z = ms => new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${billing(s)[0]}, live on Manifest`, dates: `${z(st)}/${z(end)}`, details: `Your ticket is saved on your phone. Watch here: ${link(s)}`, location: link(s) });
 }
+const real = () => iphone() ? 'Safari' : 'your browser';
 export function calendar(s) {
+  if (inApp()) return modal(`<h3>Add to calendar</h3><p class="steel">${inApp()} opened this page in a browser of its own, and that one can’t reach your calendar. Open the show in ${real()} for that, or use Google Calendar.</p><div class="yn"><button type="button" class="btn block" data-cp>Copy the show’s link</button><a class="btn block" href="${esc(google(s))}" target="_blank" rel="noopener" data-close>Google Calendar</a></div>`,
+    { onOpen: (m, close) => m.querySelector('[data-cp]').addEventListener('click', () => { close(); copy(link(s), `Copied. Paste it in ${real()}.`) }) });
   if (iphone() && !native()) { location.href = ics(s); return }
   modal(`<h3>Add to calendar</h3><p class="steel">${esc(showTime(s.startsAt).line)}. Apple and Outlook remind you an hour before, and again ten minutes before. Google Calendar uses your own reminder setting.</p><div class="yn">
     <a class="btn block" href="${esc(google(s))}" target="_blank" rel="noopener" data-close>Google Calendar</a><a class="btn block" href="${esc(ics(s))}" data-close>Apple or Outlook</a></div>`);
@@ -63,14 +67,16 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
   if (shown) shown(true);
   const s = W.show, live = s.status === 'live', ended = s.status === 'ended', t = showTime(s.startsAt), quick = fresh && live, el = document.createElement('div'), hands = matchMedia('(pointer: coarse)').matches, plain = needsApp() || !pushReady();
   el.className = 'tkt' + (fresh ? ' new' : '') + (live || ended ? ' now' : ''); for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-labelledby', 'tktH']]) el.setAttribute(k, v);
-  let paid = false; try { paid = JSON.parse(atob(W.ticket.pass.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).k === 'paid' } catch { }   // a ticket somebody bought: it was emailed to them as well
+  const o = W.pass ? W.pass() : {}, paid = o.k === 'paid', dev = hands ? 'phone' : 'computer', app2 = inApp();   // paid: a ticket somebody bought, so it was emailed to them as well
+  // whose ticket it is, and where it went: somebody who typed their address wrong sees it here
+  const own = o.e ? `<p class="tkt-own">${paid ? `We emailed it to <b>${esc(o.e)}</b>.${(W.ticket || {}).paid ? ` You paid ${esc(money(W.ticket.paid))}.` : ''} <a href="/how-to-buy#refund" target="_blank" rel="noopener">Wrong address?</a>` : `It’s under <b>${esc(o.e)}</b>.`}${W.loose && W.loose() ? ` Your browser isn’t letting this site keep anything, so keep this page open${paid ? ', or open the ticket from your email' : ''}.` : ''}</p>` : '';
   const go = 'Go to the room', rem = () => reminded(s.slug) ? ic('check') + 'Reminder is set' : ic('bell') + 'Remind me';
-  el.innerHTML = `<button type="button" class="tkt-x" aria-label="Close" data-go>${ic('close', 'alone')}</button><div class="tkt-i"><h1 id="tktH" tabindex="-1">${up ? 'You’re VIP' : fresh ? 'You’re in' : 'Your ticket'}</h1>${ticketHtml(W)}
+  el.innerHTML = `<button type="button" class="tkt-x" aria-label="Close" data-go>${ic('close', 'alone')}</button><div class="tkt-i"><h1 id="tktH" tabindex="-1">${up ? 'You’re VIP' : fresh ? 'You’re in' : 'Your ticket'}</h1>${ticketHtml(W)}${own}
     <div class="tkt-d">${live || ended ? `<button type="button" class="btn primary block" data-go>${live ? 'Watch now' : go}</button>` : `<button type="button" class="btn primary block" data-story>${ic('share')}Share that you’re going</button>
       <div class="tkt-2"><button type="button" class="btn" data-cal>${ic('calendar')}${plain ? 'Add to calendar' : 'Calendar'}</button>${plain ? '' : `<button type="button" class="btn" data-rem>${rem()}</button>`}</div>${plain ? '<p class="fine">Your calendar reminds you an hour before, and again ten minutes before.</p>' : ''}<div class="tm" data-tm></div>
       <section class="tkt-n"><h2>Who’s going</h2><div id="tkWho"></div><div data-sg></div></section>
       <section class="tkt-n"><h2>Bring your people</h2><div class="brg" data-br><p>One moment.</p></div>${me() ? `<button type="button" class="btn block" data-inv>${ic('users')}Invite friends on Social</button>` : W.gift && !s.free ? '<button type="button" class="btn block" data-gift2>Buy tickets for friends</button>' : ''}</section>
-      <section class="tkt-n"><h2>What happens next</h2><p>The show plays on this page, ${esc(when(t))}. The room is open already, so come in and say hi.</p><p>${paid ? 'Your ticket comes to your email too. Open it from there on any phone or computer, or tap “Already have a ticket?” on this page.' : `Your ticket stays on this ${hands ? 'phone' : 'computer'}. Anywhere else, open this page, tap “Already have a ticket?” and ${s.free ? 'use the same email' : 'we email you a code'}.`}</p>${hands && !app() ? '<p><a href="/app#install">Get the app</a>, and your tickets are one tap away.</p>' : ''}</section>
+      <section class="tkt-n"><h2>What happens next</h2><p>The show plays on this page, ${esc(when(t))}. The room is open already, so come in and say hi.${s.replay ? ' The replay is yours for 48 hours after the show.' : ''}</p><p>${app2 ? `${app2} opened this in a browser of its own, and your ticket is kept there. ${paid ? `To have it in ${real()}, open it from your email.` : `To have it in ${real()} too, take its link along.`}` : paid ? 'Open it from your email on any phone or computer, or tap “Already have a ticket?” on this page.' : `Your ticket is saved on this ${dev}. If it isn’t here when you come back, or you’re on another one, open this page, tap “Already have a ticket?” and ${s.free ? 'use the same email' : 'we email you a code'}.`}</p>${app2 && !paid || W.loose && W.loose() ? '<button type="button" class="btn block" data-mv>Copy my ticket’s link</button>' : ''}${hands && !app() && !app2 ? '<p><a href="/app#install">Get the app</a>, and your tickets are one tap away.</p>' : ''}</section>
       <button type="button" class="btn block" data-go>${go}</button>`}</div></div>`;
   let done = () => { }, timer = 0;
   const close = now => {
@@ -80,6 +86,7 @@ export function ticketScreen(W, { fresh = false, up = false } = {}) {
   el.addEventListener('click', async e => {
     if (quick || e.target.closest('[data-go]')) return close(); const st = e.target.closest('[data-story]'); if (st) { if (st.disabled) return; st.disabled = true; return import('./storycard.js').then(m => m.storySheet(W)).catch(x => toast(x.message, true)).finally(() => setTimeout(() => { st.disabled = false }, 400)) } if (e.target.closest('[data-gift2]')) { close(); return W.gift() }
     const sg = e.target.closest('[data-sign]'); if (sg) { busy(sg, true); try { const f = el.querySelector('[data-sg] input'); if (f && !f.value.trim()) { busy(sg, false); return f.focus() } await sign(W, sg.dataset.sign === '1', f ? f.value.trim() : '') } catch (x) { busy(sg, false); toast(x.message, true) } return } if (e.target.closest('[data-cal]')) return calendar(s); if (e.target.closest('[data-inv]')) return invite(W);
+    if (e.target.closest('[data-mv]')) return copy(`${link(s)}#ticket=${W.ticket.pass}`, `Copied. Paste it in ${real()}, and keep it to yourself.`);
     const r = e.target.closest('[data-rem]'); if (r && await remind(W, r)) r.innerHTML = rem();
   });
   // who's going, whether they're on it, and how many came with their link: three make this ticket gold

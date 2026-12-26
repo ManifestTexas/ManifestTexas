@@ -2,7 +2,8 @@
 import { $, api, esc, toast, busy, every, billing, soon, toCome, priceOf, store, net } from './common.js';
 import { ic } from './icons.js';
 import { fans, isFollowing } from './follow.js';
-import { day, clock, both } from './time.js';
+import { day, clock, both, showTime } from './time.js';
+import { fill, remember } from './whoami.js';
 import { light, put } from './bigscreen.js';
 
 const watchUrl = s => '/watch/' + encodeURIComponent(s.slug), have = s => !!store.get('mtl:pass:' + s.slug), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,10 +41,14 @@ function draw() {
   const key = JSON.stringify([shows, comps, inPerson.length, shows.filter(have).length]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
   if (first) now(first, mine); else light('Manifest');
   const L = [...live, ...up].map(stream).concat(inPerson).sort((a, b) => !!b.live - !!a.live || a.at - b.at);
-  $('#upShows').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">Nothing on the calendar yet. <a href="#follow">Get alerts</a> and you’ll hear first.</div>';
+  $('#upShows').innerHTML = L.length ? L.map(card).join('') : none('Nothing on the calendar yet.', '<a class="btn" href="/channels">See who plays here</a>');
   $('#compSec').hidden = !others.length; $('#compShows').innerHTML = others.map(c => `<a href="/compete/${encodeURIComponent(c.slug)}"><b>${esc(c.title)}</b><span>${esc(`${day(c.startsAt)}, ${clock(c.startsAt)}. ${c.open ? `Apply by ${day(c.deadline + "T12:00:00")}` : "Sign-up is closed"}`)}</span></a>`).join('');
   $('#pastSec').hidden = !past.length; $('#pastShows').innerHTML = past.map(s => card({ ...stream(s), when: day(s.startsAt), where: 'Replay' })).join(''); paintGo(); going();
+  if (!first) quiet();
 }
+// nothing coming up: the big screen doesn't point at an empty list
+function none(t, b) { return `<div class="empty hm-none"><p>${t}</p>${b}</div>` }
+function quiet() { $('#nWhen').textContent = 'Live shows, wherever you are'; $('#nSub').textContent = 'The next one isn’t on the calendar yet. We’ll email you when it is.'; $('#nAct').innerHTML = '<a class="btn primary" href="#follow">Tell me first</a><a class="btn" href="/vr">Walk in</a>'; $('#nDj').innerHTML = ''; $('#nGo').hidden = true }
 // who's going (list.js), only when somebody is: under the show on the big screen, and on each show's card. Last time's answer shows at once
 let G = store.get('mtl:going', {}) || {}, LL = null, goAt = 0;
 function paintGo() { if (LL) for (const el of document.querySelectorAll('[data-go]')) { const d = G[el.dataset.go], h = d && LL.total(d) ? `${LL.faces(d.list, el.id ? 5 : 4, el.id ? 30 : 26)}<span>${LL.say(d)}</span>` : ''; if (el._h !== h) { el._h = h; el.innerHTML = h; el.hidden = !h } } }
@@ -51,7 +56,7 @@ async function going() {
   const any = () => Object.keys(G).length, get = async () => { if (!LL && any()) LL = await import('./list.js').catch(() => null); paintGo() }; await get(); if (Date.now() - goAt < 12e4) return; goAt = Date.now();
   try { const t = store.get('mtl:me'), r = t && t.tok ? await api('/api/list', { a: 'home' }, { headers: { authorization: 'Bearer ' + t.tok } }) : await api('/api/list?a=home'); G = r.shows || {}; store.set('mtl:going', G) } catch { } get();
 }
-async function load() { try { shows = (await api('/api/public?a=shows')).shows || []; store.set('mtl:shows', shows.slice(0, 6)); draw() } catch (e) { if (!drawn) { light('Manifest'); $('#upShows').innerHTML = `<div class="empty">${esc(e.message)}</div>` } } }
+async function load() { try { shows = (await api('/api/public?a=shows')).shows || []; store.set('mtl:shows', shows.slice(0, 6)); draw() } catch (e) { if (!drawn) { light('Manifest'); $('#upShows').innerHTML = none(esc(e.message), '<button type="button" class="btn">Try again</button>'); $('#upShows button').addEventListener('click', ev => { busy(ev.currentTarget, true); load() }) } } }
 async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (drawn) draw() } catch { } }
 
 /* ---------- the rooms: the venue's own names and pictures ---------- */
@@ -60,9 +65,10 @@ const ROOMS = [['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', '
 $('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
 
 /* ---------- channels, alerts, and shows in person ---------- */
+fill($('#followForm'));
 $('#followForm').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, btn = f.querySelector('button'); busy(btn, true);
-  try { await api('/api/public', { a: 'follow', email: f.email.value, name: f.name.value }); f.reset(); toast('You’re on the list. We’ll tell you when we go live.') } catch (err) { toast(err.message, true) }
+  try { await api('/api/public', { a: 'follow', email: f.email.value, name: f.name.value, website: f.website.value }); remember(f); f.reset(); toast('You’re on the list. We’ll email you about new shows.') } catch (err) { toast(err.message, true) }
   busy(btn, false);
 });
 // live now first, then the ones you follow, then the most followed. The rest are on /channels
@@ -79,7 +85,7 @@ async function loadTexas() {
     const r = await fetch('https://manifesttexas.com/public-snapshot.json', { cache: 'no-cache' }); if (!r.ok) return;
     const j = await r.json(), d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, V = Object.fromEntries((j.venues || []).map(v => [v.id, v])), abs = u => /^https:\/\//.test(u || '') ? u : u ? 'https://manifesttexas.com' + u : '';
     inPerson = (j.events || []).filter(e => e.date >= today && ['announced', 'on-sale', 'sold-out'].includes(e.status) && e.venue !== 'mtlive').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8).map(e => { const v = V[e.venue] || {};
-      return { at: Date.parse(e.date + 'T20:00:00-06:00'), out: 1, href: /^https:\/\//.test(e.extUrl || '') ? e.extUrl : `https://manifesttexas.com/#show-${encodeURIComponent(e.id)}`, img: abs(e.thumb || e.flyer), name: e.artist, when: new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), where: e.status === 'sold-out' ? 'Sold out' : `In person, ${[v.name, v.city && !(v.name || '').includes(v.city) ? v.city : ''].filter(Boolean).join(', ')}` } });
+      return { at: Date.parse(e.date + 'T20:00:00-06:00'), out: 1, href: /^https:\/\//.test(e.extUrl || '') ? e.extUrl : `https://manifesttexas.com/#show-${encodeURIComponent(e.id)}`, img: abs(e.thumb || e.flyer), name: e.artist, when: showTime(e.date + 'T12:00:00Z', { tz: 'UTC' }).day, where: e.status === 'sold-out' ? 'Sold out' : `In person, ${[v.name, v.city && !(v.name || '').includes(v.city) ? v.city : ''].filter(Boolean).join(', ')}` } });
     if (drawn) draw();
   } catch { }
 }

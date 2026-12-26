@@ -13,9 +13,12 @@ async function main() {
     <div class="yn"><a class="btn ${live ? 'live' : 'primary'} block" href="/watch/${encodeURIComponent(s.slug)}">${live ? 'Watch it live' : up ? 'Get a ticket' : 'See the show'}</a><div class="two"><button type="button" class="btn" id="sh">Share</button><a class="btn" href="/friends#clip/${id}">Post on Social</a></div></div>`;
   $('#sh').addEventListener('click', () => share(`${who} on Manifest`, location.href));
   if (!r.play) { box.innerHTML = '<p>This clip is still being made. It’ll be here in a minute.</p>'; setTimeout(async () => { const x = await api('/api/fan?a=clip&id=' + id).catch(() => null); if (x && x.play) location.reload() }, 20000); return }
-  await customElements.whenDefined('mux-player').catch(() => { }); const p = document.createElement('mux-player');
+  const sorry = t => { box.innerHTML = `<p>${t}<button type="button" class="btn">Try again</button></p>`; $('button', box).addEventListener('click', () => location.reload()) };
+  if (!await Promise.race([customElements.whenDefined('mux-player').then(() => 1), new Promise(r => setTimeout(r, 15000))])) return sorry('The video player didn’t load. Check your signal.'); const p = document.createElement('mux-player');
   for (const [k, v] of Object.entries({ 'playback-id': r.play.playbackId, 'stream-type': 'on-demand', 'accent-color': '#d9b978', 'metadata-video-title': `${who} clip`, playsinline: '', autoplay: 'any', loop: '' })) p.setAttribute(k, v);
   p.setAttribute('poster', '');   // it plays at once, and the stream's own still is of another moment
   if (r.play.token) p.setAttribute('playback-token', r.play.token); else p.setAttribute('extra-source-params', r.play.params); box.replaceChildren(p);
+  // it can't play (the show was taken down, or the signal went): said in our words, on black
+  p.addEventListener('error', () => { if (p.isConnected) sorry('This clip isn’t playing right now.') });
 }
 main();

@@ -9,7 +9,7 @@ const key = new URLSearchParams(location.search).get('k') || '', root = $('#up')
 const AUDIO = 'audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac', SOUND = /\.(wav|mp3|m4a|aac|aif|aiff|flac|ogg|opus|wma)$/i;
 let info = null, sending = false, pct = 0, file = null, long = 0, dropped = 0, timer = null, sent = 0;
 const mmss = s => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` };
-const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(.1, n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
+const mb = n => !n ? 'Empty' : n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(.1, n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
 const U = body => api('/api/lesson', { slug, k: key, ...body }), maxMB = () => (info && info.max) || 500;
 const have = e => e.ok || e.next === 'here', name = e => e.title && e.title !== 'Mix' ? `“${e.title}”` : 'Your mix', at = ms => showTime(ms).at;
 const oops = (h, p, again) => { root.innerHTML = `<div class='pt'><h1>${esc(h)}</h1><p>${esc(p)}</p>${again ? `<div class='cpgo'><button type='button' class='btn primary' id='upagain'>Try again</button></div>` : ''}</div>`; const b = $('#upagain'); if (b) b.addEventListener('click', load) };
@@ -58,12 +58,20 @@ function paint() {
       <label class='upfile'><input type='file' name='file' accept='${AUDIO}'><b></b><small></small></label>
       <label class='check'><input type='checkbox' name='rights'><span>I have the rights to play this mix, and it’s OK to play it live here.</span></label>
       <p class='err' role='alert'></p><button class='btn ${have(e) ? '' : 'primary'} block' type='submit'></button></form>`}</div>
-    <aside><div class='lrows'>${info.note ? `<div><b>The rules</b><span>${esc(info.note)}</span></div>` : ''}<div><b>On a computer?</b><span>Open this same link there. <button type='button' class='linkish' id='uplink'>Copy the link</button></span></div><div><b>Keep it to yourself</b><span>This link is your key. Anyone who has it can replace your mix.</span></div><div><b>The competition</b><span><a href='/compete/${encodeURIComponent(slug)}'>Dates, rules and how it’s judged</a></span></div></div></aside></div>`;
+    <aside><div class='lrows'>${info.note ? `<div><b>The rules</b><span>${esc(info.note)}</span></div>` : ''}<div><b>On a computer?</b><span>Open this same link there. <button type='button' class='linkish' id='uplink' style='min-height:44px'>Copy the link</button></span></div><div><b>Keep it to yourself</b><span>This link is your key. Anyone who has it can replace your mix.</span></div><div><b>The competition</b><span><a href='/compete/${encodeURIComponent(slug)}'>Dates, rules and how it’s judged</a></span></div></div></aside></div>`;
+  if (info.closed && !sending) return done(c, e, t);
   const f = $('#upf'); if (f) {
     f.rights.checked = ok; f.file.addEventListener('change', () => { const x = f.file.files && f.file.files[0]; if (!x) return; clear(f); file = x; dropped = 0; pick(); measure(x) });
     f.addEventListener('submit', send); f.addEventListener('change', () => clear(f)); pick(); go();
   }
   $('#uplink').addEventListener('click', () => copy(location.href, 'Copied. Open it on the computer that has your mix.'));
+}
+// their mix has played, or the show is over: nothing left to send, and their link leads to how they did
+function done(c, e, t) {
+  const over = /over/.test(info.closed); clearInterval(timer);
+  document.title = `${c.title || 'The competition'} · Manifest Live`;
+  root.innerHTML = `<div class='pt'><h1>${e.ok ? 'Thanks for playing' : 'Send your mix'}</h1><p>${esc([e.n, c.title || 'the competition'].filter(Boolean).join(', '))}${t.ok ? `<br>${esc(t.line)}` : ''}</p></div>
+    <div class='cpst'><p>${e.ok ? over ? 'The show is over.' : `${esc(name(e))} has played. Once the winner is named, how you did is on the competition’s page.` : esc(`${info.closed} No mix came in.`)}</p><div class='cpgo'><a class='btn ${over ? 'primary' : ''}' href='/compete/${encodeURIComponent(slug)}#k=${encodeURIComponent(key)}'>${over ? 'See how it came out' : 'The competition’s page'}</a></div></div>`;
 }
 function go() { const f = $('#upf'); if (!f) return; for (const x of f.querySelectorAll('input')) x.disabled = sending; const b = f.querySelector('[type=submit]'); b.disabled = sending; b.textContent = sending ? 'Sending…' : have(info.entry) ? 'Replace my mix' : 'Send my mix' }
 const clear = f => { $('.err', f).textContent = ''; for (const m of f.querySelectorAll('.fx-msg')) m.remove(); for (const m of f.querySelectorAll('.fx-bad')) m.classList.remove('fx-bad') };
@@ -72,7 +80,7 @@ const show = () => { const s = $('.cpst'); if (s) s.outerHTML = top(); go() };
 
 async function send(ev) {
   if (ev) ev.preventDefault(); if (sending) return; const f = $('#upf'); clear(f);
-  const bad = !file ? 'Choose the file first.' : !/^audio\//.test(file.type) && !SOUND.test(file.name) ? 'That isn’t a sound file. Pick an MP3, WAV, M4A, AIFF or FLAC.' : file.size > maxMB() * 1048576 ? `That file is ${mb(file.size)}, and the most is ${maxMB()} MB. Save it as an MP3 and it will fit.` : '';
+  const bad = !file ? 'Choose the file first.' : !file.size ? 'That file is empty. Pick another one, or save the mix again as an MP3.' : !/^audio\//.test(file.type) && !SOUND.test(file.name) ? 'That isn’t a sound file. Pick an MP3, WAV, M4A, AIFF or FLAC.' : file.size > maxMB() * 1048576 ? `That file is ${mb(file.size)}, and the most is ${maxMB()} MB. Save it as an MP3 and it will fit.` : '';
   if (bad) mark($('.upfile'), bad); if (!f.rights.checked) mark(f.rights.closest('.check'), 'Tick this box to send it.');
   if (bad || !f.rights.checked) return $('.fx-msg').scrollIntoView({ block: 'center', behavior: 'smooth' });
   clearInterval(timer); sending = true; pct = 0; dropped = 0; show(); $('.cpst').scrollIntoView({ block: 'center', behavior: 'smooth' });

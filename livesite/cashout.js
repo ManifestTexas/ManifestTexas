@@ -13,7 +13,7 @@ export function mountCash(el, { load, cash, dash }) {
     if (!w) { el.innerHTML = '<div class="empty ld" style="min-height:150px"></div>'; return }
     if (w.error) { el.innerHTML = `<h2>Ready to cash out</h2><p class="err">${esc(w.error)}</p><button type="button" class="btn sm" data-cre>Try again</button>`; return }
     const opt = w.options.find(o => o.dest === pick) || w.options[0], ready = opt && opt.net >= w.min, recent = (w.payouts || []).slice(0, 6); if (opt) pick = opt.dest;
-    el.innerHTML = `<p class="lbl">${ready ? 'Ready to cash out' : 'Nothing to cash out yet'}</p><b class="big${ready ? '' : ' dn'}">${esc(m0(ready ? opt.net : w.available))}</b>
+    el.innerHTML = `<p class="lbl">${ready ? 'Ready to cash out' : w.available > 0 ? 'On its way to your bank' : 'Nothing to cash out yet'}</p><b class="big${ready ? '' : ' dn'}">${esc(m0(ready ? opt.net : w.available))}</b>
       ${ready ? `<p class="sub">To ${esc(card(opt.label))}, usually within 30 minutes.${opt.fee ? ` The instant fee of ${esc(money(opt.fee))} is already off.` : ''}</p>
         ${w.options.length > 1 ? `<div class="pays" role="radiogroup" aria-label="Send it to">${w.options.map(o => `<label class="check rd"><input type="radio" name="cdest" value="${esc(o.dest)}" ${o.dest === pick ? 'checked' : ''}> <span>${esc(card(o.label))}<small>${esc(money(o.net))}</small></span></label>`).join('')}</div>` : ''}
         <button type="button" class="btn primary block" data-cgo>Cash out ${esc(money(opt.net))}</button>`

@@ -1,7 +1,7 @@
 // "I'm going": a tall picture for someone's story, made on their phone from the show's own flyer, with their name on the ticket under it. Nothing is uploaded.
 // The site's own pieces: the gold ring and the key band (css), the logo, Manifest Display. drawStory gives back the canvas; storySheet shows it with the ways to share it
 import { $, billing, esc, modal, busy, store, toast, copy } from './common.js';
-import { showTime } from './time.js';
+import { showTime, shareTime, HOME } from './time.js';
 import { mood } from './mood.js';
 import { ic } from './icons.js';
 import { me, link, send, words } from './list.js';
@@ -30,7 +30,7 @@ function inGold(im, w, h, tile) { const [c, x] = sheetOf(w, h); if (tile) for (l
 function fit(x, t, max, size, least, font) { let s = size; for (; s > least; s -= 2) { x.font = font(s); if (x.measureText(t).width <= max) break } x.font = font(s); if (x.measureText(t).width > max) { while (t.length > 3 && x.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…' } return [t, s] }
 
 export async function drawStory(s, name, face) {
-  const [c, x] = sheetOf(W, H), serif = n => `400 ${n}px 'Manifest Display'`, sans = (n, w = 500) => `${w} ${n}px 'Manifest Sans'`, t = showTime(s.startsAt), [who] = billing(s);
+  const [c, x] = sheetOf(W, H), serif = n => `400 ${n}px 'Manifest Display'`, sans = (n, w = 500) => `${w} ${n}px 'Manifest Sans'`, t = showTime(s.startsAt, { tz: HOME, lang: 'en-US' }), [who] = billing(s);   // whoever sees it can be on any clock: the show's own day, with its zone said
   const [fly, ring, key, logo, me2, tone] = await Promise.all([s.poster ? flyer(s.poster) : null, soon(cssPic('--ring', 620, 620), 2500), soon(cssPic('--key', 36, 30), 2500), soon(logoPic(), 4000), face ? soon(pic(face), 4000) : null, soon(mood(s.poster), 4000), fonts()]);
   x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
   if (fly) { const [b, y] = sheetOf(18, 32), k = Math.max(18 / fly.width, 32 / fly.height); y.drawImage(fly, (18 - fly.width * k) / 2, (32 - fly.height * k) / 2, fly.width * k, fly.height * k); x.globalAlpha = .62; x.drawImage(b, -60, -60, W + 120, H + 120); x.globalAlpha = 1 }   // the flyer, far out of focus: drawn tiny, then large
@@ -47,7 +47,7 @@ export async function drawStory(s, name, face) {
   const cx = tx + cut / 2, cy = ty + th / 2, d = 246; if (me2) { x.save(); x.beginPath(); x.arc(cx, cy, d * .36, 0, 7); x.clip(); const q = d * .72, k = Math.max(q / me2.width, q / me2.height); x.drawImage(me2, cx - me2.width * k / 2, cy - me2.height * k / 2, me2.width * k, me2.height * k); x.restore() }
   if (ring) x.drawImage(inGold(ring, d, d), cx - d / 2, cy - d / 2); x.textAlign = 'center'; x.fillStyle = '#f1e1b4';
   if (!me2) { const tl = t.tile || { big: '', top: '' }; x.font = serif(84); x.fillText(tl.big, cx, cy + 20); x.font = sans(31, 550); x.fillText(tl.top.split(/,?\s+/).pop(), cx, cy + 60) }
-  x.textAlign = 'left'; const lx = tx + cut + 46, lw = tw - cut - 84, say = name ? `${name} is going` : 'I’m going'; let [a, z] = fit(x, say, lw, 82, 46, serif); { const g = x.createLinearGradient(0, ty + 50, 0, ty + 140); G.slice(0, 3).forEach((c, i) => g.addColorStop([0, .6, 1][i], c)); x.fillStyle = g } x.fillText(a, lx, ty + 122); [a, z] = fit(x, who, lw, 44, 30, n => sans(n, 600)); x.fillStyle = '#f6f1e6'; x.fillText(a, lx, ty + 194); [a] = fit(x, s.status === 'live' ? 'Live right now' : t.short, lw, 36, 26, sans); x.fillStyle = '#c9c1b2'; x.fillText(a, lx, ty + 250);
+  x.textAlign = 'left'; const lx = tx + cut + 46, lw = tw - cut - 84, say = name ? `${name} is going` : 'I’m going'; let [a, z] = fit(x, say, lw, 82, 46, serif); { const g = x.createLinearGradient(0, ty + 50, 0, ty + 140); G.slice(0, 3).forEach((c, i) => g.addColorStop([0, .6, 1][i], c)); x.fillStyle = g } x.fillText(a, lx, ty + 122); [a, z] = fit(x, who, lw, 44, 30, n => sans(n, 600)); x.fillStyle = '#f6f1e6'; x.fillText(a, lx, ty + 194); [a] = fit(x, s.status === 'live' ? 'Live right now' : shareTime(s.startsAt).split(' (')[0], lw, 36, 26, sans); x.fillStyle = '#c9c1b2'; x.fillText(a, lx, ty + 250);
   if (key) for (const y of [24, H - 60]) { const h = 30, w = 1008; x.globalAlpha = .85; x.drawImage(inGold(key, w, h, 36), (W - w) / 2, y); x.globalAlpha = 1 }
   x.textAlign = 'center'; x.font = sans(33, 550); x.fillStyle = '#e8d09a'; x.fillText('manifesttexaslive.com', W / 2, 1792); return c;
 }

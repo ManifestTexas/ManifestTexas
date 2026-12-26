@@ -22,9 +22,10 @@ function lines() {
   if (ctl.unpaid) out.push([false, 'Payouts', 'Nobody can buy a ticket until you turn them on', '#me', true]);
   if (ctl.sc && Date.parse(ctl.sc) > Date.now() - 9e5) out.push([false, 'Soundcheck', `${when(ctl.sc)}. ${DJ ? 'Start your video 5 minutes early and wait for Video is coming in. Manifest checks your sound and picture.' : 'Preview the stream with headphones on: the level, the picture, and sound in time with it.'}`, 'card:cStream', true]);
   if (contest) {
-    const wl = (les.su && les.su.wl) || [], apps = wl.filter(w => w.ap).length, es = les.data.flips || [], js = les.data.judges || [], mixes = es.filter(e => !e.live), todo = mixes.filter(e => !e.ok), booths = es.filter(e => e.live), quiet = booths.filter(e => !(e.booth && e.booth.ready));
+    const wl = (les.su && les.su.wl) || [], apps = wl.filter(w => w.ap && !w.hp).length, es = les.data.flips || [], js = les.data.judges || [], mixes = es.filter(e => !e.live), todo = mixes.filter(e => !e.ok), booths = es.filter(e => e.live), quiet = booths.filter(e => e.booth && !e.booth.ready && !e.booth.tested);
     if (su && su.ok !== false && (su.on || apps)) out.push([!apps, 'Applications', apps ? `${plural(apps, 'DJ')} waiting for your yes` : 'All answered', 'sub:signups', apps > 0]);
     if (su) out.push([su.on, 'Sign-ups', su.on ? `Open${L.deadline ? ' through ' + day(L.deadline) : ''}, with ${plural(Math.max(0, su.live - su.taken.live), 'live spot')} and ${plural(Math.max(0, su.mix - su.taken.mix), 'mix spot')} left` : 'Closed. Open them to get the sign-up page and its QR code', 'sub:signups']);
+    const old = (su && su.moved) || []; if (old.length) out.push([false, 'The date moved', `${plural(old.length, 'DJ')} heard the old one: ${some(old.map(x => x.n))}. Tell them, then tap They know`, 'sub:signups', true]);
     out.push([js.length > 0, 'Judges', js.length ? some(js.map(j => j.n)) : 'Add at least one, then send them their link', 'sub:judges']);
     if (es.length) out.push([!todo.length, 'Entries', [`${plural(es.length, 'DJ')} in`, mixes.length ? (todo.length ? `${plural(todo.length, 'mix', 'mixes')} still to come` : 'every mix is in') : '', booths.length && quiet.length ? `${plural(quiet.length, 'booth')} not tested yet` : ''].filter(Boolean).join(', '), 'sub:entries']);
   }

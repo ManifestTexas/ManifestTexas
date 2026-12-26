@@ -8,7 +8,7 @@ const fail = (h, msg, again) => { app.innerHTML = `<div class='pt'><h1>Practice<
 async function start() {
   if (!k) return fail('This link is missing a piece', 'Open it again from the message you got.');
   let s; try { s = await api('/api/public?a=practice&k=' + encodeURIComponent(k)) } catch (e) { return fail(e.status && e.status < 500 ? 'This practice isn’t running' : 'We couldn’t open it', e.message, !e.status || e.status >= 500) }
-  document.title = `${s.title}, practice · Manifest Live`;
+  document.title = `Practice: ${s.title.replace(/ · practice session$/i, '') || s.artist} · Manifest Live`;
   app.innerHTML = `<div class='pt'><h1>Practice</h1><p>A private stream for trying everything before a real show: picture and sound, chat, the crowd and the cameras. Only people with this link can join, and nothing is for sale.</p></div>
     <form id='pf' class='cf prform' novalidate><h2>${esc(s.title.replace(/ · practice session$/i, '') || s.artist)}</h2>
       <label class='field'><span>Your name</span><input type='text' name='name' maxlength='40' autocomplete='name' enterkeyhint='go' value='${esc(store.get('mtl:pname') || '')}'><small>It shows in the crowd and in chat.</small></label>

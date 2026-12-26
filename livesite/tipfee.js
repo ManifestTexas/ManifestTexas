@@ -20,6 +20,6 @@ export function tipForm(box, d, keep) {
   f.addEventListener('change', () => { box.querySelector('[data-n]').textContent = note(f.fee.value === '' ? usual : +f.fee.value) });
   f.addEventListener('submit', async e => {
     e.preventDefault(); const b = f.querySelector('button'); busy(b, true);
-    try { const r = await api('/api/admin', { a: 'settipfee', dj: d.id, fee: f.fee.value }, auth()); if (r.own == null) delete keep.fees[r.dj]; else keep.fees[r.dj] = r.own; toast(r.own == null ? `${r.name}’s tips are back to ${r.tip}%, the same as tickets` : `You keep ${r.tip}% of ${r.name}’s tips from now on`); tipForm(box, d, keep) } catch (err) { toast(err.message, true); busy(b, false) }
+    try { const r = await api('/api/pay', { a: 'settip', ch: d.id, fee: f.fee.value }, auth()); if (r.own == null) delete keep.fees[r.dj]; else keep.fees[r.dj] = r.own; toast(r.day ? `Saved. ${r.name} got an email, and it starts ${r.day}.` : r.own == null ? `${r.name}’s tips are back to ${r.tip}%, the same as tickets` : `You keep ${r.tip}% of ${r.name}’s tips from now on`); tipForm(box, d, keep) } catch (err) { toast(err.message, true); busy(b, false) }
   });
 }

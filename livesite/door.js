@@ -1,20 +1,21 @@
 // Getting in. The control room's password; and for artists: logging in, starting a channel, picking a new password, and the wait for Manifest's yes.
 // djjoin.js (invites) fills in these forms and opens the right one, so their ids and field names stay as they are.
-import { $, $$, api, esc, toast, busy } from './common.js';
+import { $, $$, api, esc, toast, busy, slip } from './common.js';
 import { icon } from './sheets.js';
 
 export const KINDS = ['Rapper', 'Singer', 'DJ / producer', 'Band', 'Comedian', 'Collective', 'Venue', 'Promoter', 'Podcast or talk show', 'Content creator', 'Other'];   // Collective: a crew or label, one channel with everyone's own page on it (roster.js)
 export const kindSelect = (v = '') => `<label class="field"><span>What kind of channel</span><select name="kind"><option value="">Pick one</option>${KINDS.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${k === 'Collective' ? 'Collective or label' : k}</option>`).join('')}</select></label>`;
-const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+const slug = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 24).replace(/-+$/, '');
 export const HELP = 'anthonyjones@manifesttexas.com';   // the address already on the site
 const mail = (subject, body) => `mailto:${HELP}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const send = (f, go) => f.addEventListener('submit', async e => { e.preventDefault(); const b = f.querySelector('button.primary'), err = f.querySelector('.err'); err.textContent = ''; busy(b, true); try { await go(f) } catch (x) { err.textContent = x.message; busy(b, false) } });
 
+import { store } from './common.js';
 export function door({ app, DJ, signIn }) {
   if (!DJ) {
     app.innerHTML = `<div class="enter"><h1>Control room</h1><p class="lead">Your shows, the crowd, the money and your email list.</p>
       <form id="lf"><label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required></label><button class="btn primary block">Log in</button><p class="err" role="alert"></p></form></div>`;
-    return send($('#lf'), async f => signIn((await api('/api/admin', { a: 'login', password: f.pw.value })).token));
+    return send($('#lf'), async f => { const r = await api('/api/admin', { a: 'login', password: f.pw.value, door: store.get('mtl:door') || '' }); if (r.door) store.set('mtl:door', r.door); signIn(r.token, location.hash) });   // door: the site knows this phone next time (lib/guard.js). The page the link was for opens after
   }
   app.innerHTML = `<div class="enter"><h1 data-dt></h1><p class="lead" data-dl></p>
     <div class="seg"><button type="button" data-m="login" class="on">Log in</button><button type="button" data-m="apply">Start a channel</button></div>
@@ -43,7 +44,7 @@ function applyForm(signIn) {
   $('#dm').innerHTML = `<form id="af">
     ${kindSelect()}
     <div class="grid2" style="align-items:start"><label class="field"><span>Channel name</span><input type="text" name="name" maxlength="40" required></label>
-    <label class="field"><span>Handle</span><input type="text" name="handle" maxlength="24" placeholder="yourname" autocapitalize="none" autocorrect="off" spellcheck="false" required></label></div>
+    <label class="field"><span>Handle</span><input type="text" name="handle" maxlength="24" placeholder="yourname" autocapitalize="none" autocorrect="off" spellcheck="false" required><small data-hn></small></label></div>
     <p class="fine at">Your page: ${esc(location.host)}/artist/<b id="hp">handle</b></p>
     <div class="grid2 st"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
     <label class="field"><span>Password</span><input type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters</small></label></div>
@@ -61,11 +62,12 @@ function applyForm(signIn) {
     <button class="btn primary block">Start a channel</button><p class="err" role="alert"></p></form>`;
   const f = $('#af');
   api('/api/studio?a=terms').then(({ fee, open }) => { $('[data-fee]').textContent = fee + '%'; if (open) $('[data-mixs]').textContent = 'Optional.' }).catch(() => { });
-  let touched = false; const at = () => { $('#hp').textContent = slug(f.handle.value) || 'handle' };
+  let touched = false; const at = () => { const h = slug(f.handle.value), odd = !h && (f.handle.value.trim() || f.name.value.trim()); $('#hp').textContent = h || 'handle'; $('[data-hn]').textContent = odd ? 'The address of your page needs letters from a to z or numbers. Type one here.' : '' };
   f.handle.addEventListener('input', () => { touched = !!f.handle.value; at() });
   // the handle fills itself in from the name; 'change' lets the form's own notes notice it isn't empty any more
   f.name.addEventListener('input', () => { if (touched) return; f.handle.value = slug(f.name.value); at(); f.handle.dispatchEvent(new Event('change', { bubbles: true })) });
   send(f, async () => {
+    if (slip(f.email)) return busy(f.querySelector('button.primary'), false);
     const body = { a: 'apply', agree: f.agree.checked };
     for (const k of ['name', 'handle', 'kind', 'email', 'password', 'city', 'genres', 'instagram', 'spotify', 'soundcloud', 'mix', 'bio', 'hp']) body[k] = f[k].value;
     signIn((await api('/api/studio', body)).token);
@@ -73,6 +75,11 @@ function applyForm(signIn) {
 }
 
 export function resetView({ app, signIn, t }) {
+  let o = {}; try { o = JSON.parse(atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))) } catch { }
+  if (o.typ === 'djmail') {   // the link to a new login email (profile.js asked for it). It only does something when they tap
+    app.innerHTML = `<div class="enter"><h1>Your new email</h1><p class="lead">From now on you log in to the Studio with <b>${esc(o.e)}</b>. Your password stays the same.</p><form id="rf"><button class="btn primary block">Yes, use this address</button><p class="err" role="alert"></p></form></div>`;
+    return send($('#rf'), async () => { const r = await api('/api/studio', { a: 'setmail', token: t }); toast(`Done. You log in with ${r.email} now.`); location.replace('/studio#me/profile'); setTimeout(() => location.reload(), 900) });
+  }
   app.innerHTML = `<div class="enter"><h1>New password</h1><p class="lead">Pick a new password for your Studio.</p>
     <form id="rf"><label class="field"><span>New password</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required><small>At least 8 characters</small></label><button class="btn primary block">Save and log in</button><p class="err" role="alert"></p></form></div>`;
   send($('#rf'), async f => { const r = await api('/api/studio', { a: 'reset', token: t, password: f.pw.value }); toast('Password saved'); signIn(r.token) });
