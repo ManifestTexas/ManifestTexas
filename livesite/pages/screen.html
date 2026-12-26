@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang='en' data-b='bff14e00'>
+<html lang='en' data-b='352dd107'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
@@ -7,7 +7,7 @@
 <title>Venue screen · Manifest Live</title>
 <meta name='robots' content='noindex'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
-<script type='importmap'>{"imports":{"/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/reactions.js":"/assets/reactions.js?v=e3c3d2069f","/assets/screen.js":"/assets/screen.js?v=ca6df2a0ec","/assets/screen2.js":"/assets/screen2.js?v=954d66410d","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script type='importmap'>{"imports":{"/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/qr.js":"/assets/qr.js?v=e8978df1fa","/assets/reactions.js":"/assets/reactions.js?v=e3c3d2069f","/assets/screen.js":"/assets/screen.js?v=4650f4af2d","/assets/screen2.js":"/assets/screen2.js?v=954d66410d","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
 <script>(() => {
 const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
 // Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
@@ -18,7 +18,7 @@ addEventListener('error', e => { const s = e.target, ours = s && s.tagName === '
 addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
 <link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
 <link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
-<link rel='stylesheet' href='/assets/app.css?v=bd5367e6a5'>
+<link rel='stylesheet' href='/assets/app.css?v=af0880db5e'>
 <link rel='stylesheet' href='/assets/show.css?v=f65bbf56e8'>
 <link rel='modulepreload' href='/assets/common.js?v=9d389524fa'>
 <link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
@@ -45,15 +45,18 @@ html, body { height: 100%; overflow: hidden; background: #000; } body { --edge: 
 #spot.idle { display: flex; align-items: center; gap: 5vh; } #spot.idle .qr { flex: none; width: 33vh; } #spot.idle .qr svg { display: block; width: 100%; } #spot.idle b { display: block; color: var(--gold2); font: 400 6vh/1.1 var(--display); } #spot.idle p { margin: 1.6vh 0 0; color: var(--chrome); font-size: 3vh; line-height: 1.45; } #spot.idle p + p { color: var(--steel); }
 #evs { flex: none; margin: 2vh 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line2); } #evs:empty { display: none; } #evs li { display: flex; align-items: center; gap: 1.8vh; padding: 1.35vh 0; border-top: 1px solid var(--line2); font-size: 2.9vh; line-height: 1.3; animation: vsin .5s; } #evs li > .i { width: 3.4vh; height: 3.4vh; margin: 0; color: var(--gold); } #evs li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #evs b { font: 400 3.3vh/1.2 var(--display); color: var(--gold2); }
 #ticker { grid-column: 1 / -1; display: flex; gap: 6vh; min-height: 7.4vh; align-items: center; padding: 0 var(--edge); overflow: hidden; border-top: 1px solid var(--line2); color: var(--chrome); font-size: 3vh; white-space: nowrap; } #ticker b { margin-right: 1.2vh; color: var(--gold2); font-weight: 600; } #ticker .rx .i { width: 4vh; height: 4vh; }
-.fsbtn { position: fixed; right: 18px; bottom: 58px; z-index: 5; cursor: pointer; background: #000; }
+.fsbtn { position: fixed; right: var(--edge); bottom: calc(3.4vh + 3.7vh); z-index: 5; min-height: 0; height: min(44px, 6.4vh); margin: 0; transform: translateY(50%); cursor: pointer; background: #000; }
 .vsno { display: grid; place-content: center; height: 100vh; padding: 6vh; text-align: center; } .vsno h1 { font-size: 6vh; } .vsno p { color: var(--steel); font-size: 2.6vh; }
 /* the see-through layer for a DJ's own stream (OBS, ?overlay=1): a count in the corner, and one line at a time at the bottom */
 html.over, html.over body { background: transparent; }
 #oc { position: fixed; top: 4vh; left: 4vh; display: flex; align-items: center; gap: 1.4vh; padding: 1.1vh 1.8vh; background: rgba(0,0,0,.72); color: #fff; font-size: 2.6vh; line-height: 1; } #oc i { padding: .55vh .9vh .4vh; border-radius: 2px; background: var(--live); font-size: 2vh; font-weight: 700; font-style: normal; letter-spacing: .06em; } #oc b { font: 400 3.8vh/1 var(--display); color: var(--gold2); }
 #oa { position: fixed; left: 4vh; bottom: 7vh; display: flex; align-items: center; gap: 2.6vh; max-width: 74vw; padding: 2vh 3vh 2vh 2vh; border-left: .4vh solid var(--gold); background: rgba(0,0,0,.84); color: #fff; opacity: 0; transform: translateY(3vh); transition: transform .5s var(--ease), opacity .5s; } #oa.show { opacity: 1; transform: none; }
 #oa img { flex: none; width: 15vh; height: 15vh; object-fit: cover; object-position: 50% 25%; } #oa .i { width: 6vh; height: 6vh; margin: 0; color: var(--gold); stroke-width: 1.2; } #oa .rx .i { width: 4.4vh; height: 4.4vh; } #oa b { display: block; font: 400 4.8vh/1.12 var(--display); color: var(--gold2); } #oa q { display: block; margin-top: .8vh; font-size: 3vh; line-height: 1.3; quotes: none; }
-@media (max-aspect-ratio: 1/1) { .vs { grid-template: auto auto minmax(0, .8fr) minmax(0, 1fr) auto auto / minmax(0, 1fr); } .vs-crowd, .vs-feed { padding: 0 var(--edge) 2vh; } .vs h1 { font-size: 5vh; } .vs-n b { font-size: 10vh; } .vs-n span { font-size: 2.6vh; } #ticker { font-size: 2.2vh; } #evs li { font-size: 2.1vh; } #evs b { font-size: 2.4vh; } #spot .w b { font-size: 4.4vh; } #spot.idle .qr { width: 20vh; } #spot.idle b { font-size: 3.6vh; } #spot.idle p { font-size: 2.1vh; } }
-@media (prefers-reduced-motion: reduce) { #spot, #evs li { animation: none; } }
+#spot .vsc > b { font-size: 6vh; } .vsc ul { display: flex; flex-wrap: wrap; gap: 1.2vh; margin: 2.6vh 0 0; padding: 0; list-style: none; } .vsc li { flex: 0 0 auto; width: 10.5vh; text-align: center; animation: vsup .5s var(--ease) calc(var(--i) * .7s) both; } .vsc li i { display: grid; place-items: center; height: 11vh; background: #f3ecdd; color: #14100a; font: 400 7vh/1 var(--display); font-style: normal; } #spot .vsc li span { margin: .9vh 0 0; overflow: hidden; color: var(--steel); font-size: 2.2vh; text-overflow: ellipsis; white-space: nowrap; }
+.vsc.many li { width: 7vh; } .vsc.many li i { height: 7vh; font-size: 4.4vh; } #spot .vsc.many li span { font-size: 1.7vh; } .vsc p { display: flex; align-items: center; gap: 3vh; margin: 3vh 0 0; animation: vsup .6s var(--ease) calc(var(--i) * .7s + .4s) both; } .vsc em { flex: none; padding: 1.2vh 3vh 1.6vh; background: var(--foil-b); color: var(--vip-ink); font: 400 13vh/1 var(--display); font-style: normal; letter-spacing: -.02em; } #spot .vsc p span { margin: 0; font-size: 2.8vh; } @keyframes vsup { from { opacity: 0; transform: translateY(1.4vh); } }
+body:has(#fs) #ticker { margin-right: calc(var(--edge) + 140px); }
+@media (max-aspect-ratio: 1/1) { .vs { grid-template: auto auto minmax(0, .8fr) minmax(0, 1fr) auto auto / minmax(0, 1fr); } .vs-crowd, .vs-feed { padding: 0 var(--edge) 2vh; } .vs h1 { font-size: 5vh; } .vs-n b { font-size: 10vh; } .vs-n span { font-size: 2.6vh; } #ticker { font-size: 2.2vh; } #evs li { font-size: 2.1vh; } #evs b { font-size: 2.4vh; } #spot .w b { font-size: 4.4vh; } #spot .vsc > b { font-size: 3.4vh; } .vsc ul { gap: 1vw; margin-top: 1.2vh; } .vsc li, .vsc.many li { width: 13vw; } .vsc li i, .vsc.many li i { height: 4.6vh; font-size: 3vh; } .vsc.many li { width: 12vw; } #spot .vsc li span, #spot .vsc.many li span { margin-top: .4vh; font-size: 1.35vh; } .vsc p { gap: 2vh; margin-top: 1.4vh; } .vsc em { padding: .8vh 1.8vh 1vh; font-size: 6vh; } #spot .vsc p span { font-size: 1.9vh; } #spot.idle .qr { width: 20vh; } #spot.idle b { font-size: 3.6vh; } #spot.idle p { font-size: 2.1vh; } }
+@media (prefers-reduced-motion: reduce) { #spot, #evs li, .vsc li, .vsc p { animation: none; } }
 </style>
 </head>
 <body>
@@ -66,7 +69,7 @@ html.over, html.over body { background: transparent; }
   <i class='key' aria-hidden='true'></i>
 </div>
 <button type='button' class='btn fsbtn' id='fs'>Full screen</button>
-<script type='module' src='/assets/screen.js?v=ca6df2a0ec'></script>
+<script type='module' src='/assets/screen.js?v=4650f4af2d'></script>
 <script type='module' src='/assets/screen2.js?v=954d66410d'></script>
 </body>
 </html>

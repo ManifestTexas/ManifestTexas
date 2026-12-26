@@ -27,20 +27,23 @@ function count(to) {
 }
 
 /* ---------- what happened, in words ---------- */
-const scores = ev => [...(ev.js || []).map(j => `${j.n} ${j.v == null ? 'no score' : j.v}`), `crowd ${ev.crowd}`].join(', ') + `. Total ${ev.total}${ev.rank ? `, number ${ev.rank}${ev.of ? ` of ${ev.of}` : ''}` : ''}`, b = t => `<b>${esc(t)}</b>`, from = ev => ev.city ? ` in ${esc(ev.city)}` : '';
+const two = v => (+v || 0).toFixed(2), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), rank = ev => !ev.rank ? '' : ev.of > 1 ? `${ev.tie ? 'Tied for ' : ''}${nth(ev.rank)} of ${ev.of} so far` : 'The first score of the night';
+const b = t => `<b>${esc(t)}</b>`, from = ev => ev.city ? ` in ${esc(ev.city)}` : '';
 const LINE = {   // one row under the big picture: an icon and a sentence
   tip: ev => ['tip', `${b(ev.name)} tipped ${b(money(ev.amount))}${ev.msg ? `: ${drawn(ev.msg)}` : ''}`], live: () => ['live', 'We’re live, and home is watching'], 
   shout: ev => ['megaphone', `Hello to ${b(ev.name || 'you')}${from(ev)}`], wave: ev => ['hand', `${b(ev.name)} waved${ev.city ? ` from ${esc(ev.city)}` : ''}`], ask: ev => ['hand', `${b(ev.name)}${from(ev)} asks${ev.msg ? `: ${esc(ev.msg)}` : ''}`],
-  flip: ev => ['headphones', ev.live ? `On now, ${b(ev.name)}` : `Playing now, ${b(ev.msg)} by ${esc(ev.name)}`], win: ev => ['trophy', ev.c ? `${b(ev.name)} wins ${esc(ev.c)}` : `${b(ev.msg)} by ${esc(ev.name)} wins flip night`], stage: ev => ['stage', ev.main ? 'Back to the main stage' : `On stage, ${b(ev.name)}`],
-  reveal: ev => ['hidden', `${esc(ev.n)} was ${b(ev.name)}`], scores: ev => ['chart', `${b(ev.name)}: ${esc(scores(ev))}`], pyro: ev => ['flame', `The crowd filled the energy meter${ev.name ? ` for ${b(ev.name)}` : ''}`],
+  flip: ev => ['headphones', ev.live ? `On now, ${b(ev.name)}` : ev.msg ? `Playing now, ${b(ev.msg)} by ${esc(ev.name)}` : `Playing now, ${b(ev.name)}`], win: ev => ['trophy', ev.c ? `${b(ev.name)} wins ${esc(ev.c)}` : `${b(ev.msg)} by ${esc(ev.name)} wins flip night`], stage: ev => ['stage', ev.main ? 'Back to the main stage' : `On stage, ${b(ev.name)}`],
+  reveal: ev => ['hidden', `${esc(ev.n)} was ${b(ev.name)}`], scores: ev => ['chart', `${b(ev.name)}, ${two(ev.total)}. ${rank(ev)}`], pyro: ev => ['flame', `The crowd filled the energy meter${ev.name ? ` for ${b(ev.name)}` : ''}`],
   baton: ev => ['music', ev.track ? `The baton is ${b(ev.track)}${ev.name ? `. ${esc(ev.name)} lands on it` : ''}${ev.next ? `, ${esc(ev.next)} opens with it` : ''}` : `Pick the baton: ${b((ev.opts || []).join(', '))}`]
 };
 const line = ev => LINE[ev.type] ? LINE[ev.type](ev) : null;
 // the ones that take the big spot: [what's said first, who, the words, from whom]
-const BIG = { shout: ev => ['', ev.msg, `To ${ev.name || 'you'}${ev.city ? ` in ${ev.city}` : ''}, from ${ev.from || 'the stage'}`], ask: ev => ['', ev.msg || 'has a question', `${ev.name}${ev.city ? ` in ${ev.city}` : ''} asks`], win: ev => [ev.c ? ev.name : ev.msg, '', ev.c ? `wins ${ev.c}` : `by ${ev.name}, the winner of flip night`], reveal: ev => [ev.name, '', `was ${ev.n}`], scores: ev => [ev.name, '', scores(ev)] };
+const BIG = { shout: ev => ['', ev.msg, `To ${ev.name || 'you'}${ev.city ? ` in ${ev.city}` : ''}, from ${ev.from || 'the stage'}`], ask: ev => ['', ev.msg || 'has a question', `${ev.name}${ev.city ? ` in ${ev.city}` : ''} asks`], win: ev => [ev.c ? ev.name : ev.msg, '', ev.c ? `wins ${ev.c}` : `by ${ev.name}, the winner of flip night`], reveal: ev => [ev.name, '', `was ${ev.n}`], scores: ev => [ev.name, '', ''] };
 let until = 0, waves = [], turn = 0, shown = '';
 function spot(ev) {
   const el = $('#spot'), id = ev.seq || ev.type; if (id === shown) return; shown = id; const pic = ev.type === 'wave' && ev.photo, [who, words, small] = ev.type === 'wave' ? [ev.name, ev.msg, ev.city ? `waving from ${ev.city}` : 'waving from home'] : BIG[ev.type](ev), n = el.cloneNode(false); n.className = pic ? '' : 't';
+  // the scores: each judge's number, then the total as big as the screen lets it be
+  if (ev.type === 'scores') { const js = ev.js || [], many = js.length > 6; n.innerHTML = `<div class="w vsc${many ? ' many' : ''}"><b>${esc(ev.name)}</b>${js.length ? `<ul>${js.map((j, i) => `<li style="--i:${i}"><i>${j.v == null ? '–' : j.v}</i><span>${esc(String(j.n).split(' ')[0])}</span></li>`).join('')}</ul>` : ''}<p style="--i:${js.length}"><em>${two(ev.total)}</em><span>${rank(ev)}${ev.h ? `<br>${ev.v} of ${ev.h} at home voted for it` : ''}</span></p></div>`; return el.replaceWith(n) }
   n.innerHTML = `${pic ? `<div class="p" style="--im:url('${photo(ev.wave)}')"><img src="${photo(ev.wave)}" alt=""></div>` : ''}<div class="w">${who ? `<b>${esc(who)}</b>` : ''}${ev.type === 'wave' ? `<span>${esc(small)}</span>` : ''}${words ? `<q>${drawn(plain(words))}</q>` : ''}${ev.type === 'wave' ? '' : `<span>${esc(small)}</span>`}</div>`; el.replaceWith(n);
   const im = $('img', n); if (im) im.addEventListener('load', () => n.classList.toggle('l', im.naturalWidth > im.naturalHeight));   // a wide photo stands over the words, a tall one beside them
 }
@@ -51,26 +54,27 @@ async function idle(s) {
 }
 
 const items = [];
+const soon = (ev, fn) => { const w = ev.when && ev.at ? ev.when - ev.at - 1500 : 0; w > 400 ? setTimeout(fn, w) : fn() };   // a switch that was still counting down is said when it happens
+const list = () => { $('#evs').innerHTML = items.slice(0, 12).map(line).filter(Boolean).slice(0, 3).map(([i, h]) => `<li>${ic(i)}<span>${h}</span></li>`).join('') };
 async function tick() {
   try {
     const r = await load(since), s = r.show, n = r.crowd.count, live = s.status === 'live', sl = $('#sl'), c = r.crowd.cityCount; $('#st').textContent = billing(s)[0]; sl.className = live ? 'on' : ''; sl.textContent = live ? 'LIVE' : s.status === 'ended' ? '' : Date.parse(s.startsAt) - Date.now() < 36e5 ? 'Starting soon' : showTime(s.startsAt).main;
     count(n); $('.vs-n').hidden = n < FEW; $('#lbl').textContent = `people watching from home${c > 1 ? `, in ${c} cities` : ''}`; map(r.crowd);
-    for (const ev of r.events) { items.unshift(ev); if (ev.type === 'wave') waves.unshift(ev); if (!first && (BIG[ev.type] || ev.type === 'wave')) { spot(ev); until = Date.now() + 12000 } } waves = waves.slice(0, 8); since = r.last;
-    if (r.events.length) $('#evs').innerHTML = items.slice(0, 12).map(line).filter(Boolean).slice(0, 3).map(([i, h]) => `<li>${ic(i)}<span>${h}</span></li>`).join('');
+    const new1 = !first; for (const ev of r.events) soon(new1 ? ev : { ...ev, when: 0 }, () => { items.unshift(ev); if (ev.type === 'wave') { waves.unshift(ev); waves = waves.slice(0, 8) } if (new1 && (BIG[ev.type] || ev.type === 'wave')) { spot(ev); until = Date.now() + (ev.type === 'scores' ? 9000 + (ev.js || []).length * 700 : 12000) } list() }); since = r.last;
     if (Date.now() > until) { if (waves.length) { spot(waves[turn++ % waves.length]); until = Date.now() + 9000 } else idle(s) }
     $('#ticker').innerHTML = (r.chat || []).slice(-6).map(m => `<span><b>${esc(m.n)}</b>${m.b === 'tip' ? `tipped ${money(m.amt)} ` : ''}${drawn(m.t || '')}</span>`).join('') || '<span class="steel">What people at home write in the chat shows up here.</span>'; first = false;
-  } catch (e) { if (e.status === 403 || e.status === 404) { clearInterval(loop); document.body.innerHTML = `<div class="vsno"><h1>${e.status === 403 ? 'This link has expired' : 'No show here'}</h1><p>${esc(e.message)}</p></div>` } }
+  } catch (e) { if (e.status === 403 || e.status === 404) { clearInterval(loop); document.body.innerHTML = `<div class="vsno"><h1>${e.status === 403 ? 'This link doesn’t open the screen' : 'No show here'}</h1><p>${esc(e.message)}</p></div>` } }
 }
 
 /* ---------- the layer for OBS ---------- */
-const queue = []; let showing = false;
+const queue = [], full = {}; let showing = false;
 function next() {
-  if (showing || !queue.length) return; const ev = queue.shift(), l = line(ev); if (!l || ev.type === 'live' || ev.type === 'room' || (ev.type === 'stage' && ev.main)) return next(); showing = true;
-  const el = $('#oa'), big = { wave: `${b(ev.name)}${ev.msg ? `<q>${drawn(plain(ev.msg))}</q>` : ''}`, shout: `<b>${drawn(plain(ev.msg || ''))}</b><q>To ${esc(ev.name || 'you')}${from(ev)}</q>`, tip: `<b>${esc(ev.name)} tipped ${money(ev.amount)}</b>${ev.msg ? `<q>${drawn(ev.msg)}</q>` : ''}`, ask: `<b>${esc(ev.name)} asks</b>${ev.msg ? `<q>${esc(ev.msg)}</q>` : ''}` }[ev.type] || `<b>${l[1].replace(/<\/?b>/g, '')}</b>`;
+  if (showing || !queue.length) return; const ev = queue.shift(), l = line(ev); if (!l || ev.type === 'live' || ev.type === 'room' || (ev.type === 'stage' && ev.main) || (ev.type === 'pyro' && Date.now() - (full[ev.name] || 0) < 6e5)) return next(); showing = true; if (ev.type === 'pyro') full[ev.name] = Date.now();   // the energy meter: once for each set, or it's all the layer would say
+  const el = $('#oa'), big = { wave: `${b(ev.name)}${ev.msg ? `<q>${drawn(plain(ev.msg))}</q>` : ''}`, shout: `<b>${drawn(plain(ev.msg || ''))}</b><q>To ${esc(ev.name || 'you')}${from(ev)}</q>`, tip: `<b>${esc(ev.name)} tipped ${money(ev.amount)}</b>${ev.msg ? `<q>${drawn(ev.msg)}</q>` : ''}`, ask: `<b>${esc(ev.name)} asks</b>${ev.msg ? `<q>${esc(ev.msg)}</q>` : ''}`, scores: `<b>${esc(ev.name)}, ${two(ev.total)}</b><q>${rank(ev)}</q>` }[ev.type] || `<b>${l[1].replace(/<\/?b>/g, '')}</b>`;
   el.innerHTML = `${ev.type === 'wave' && ev.photo ? `<img src="${photo(ev.wave)}" alt="">` : ic(l[0])}<div>${big}</div>`; el.classList.add('show'); setTimeout(() => { el.classList.remove('show'); setTimeout(() => { showing = false; next() }, 700) }, 7000);
 }
 async function over() {
-  try { const r = await load(since), live = r.show.status === 'live', n = r.crowd.count; $('#oc').hidden = !live && n < FEW; $('#oc').innerHTML = `${live ? '<i>LIVE</i>' : ''}${n < FEW ? '' : `<b>${n}</b><span>watching</span>`}`; if (!first) queue.push(...r.events); since = r.last; first = false; next() }   // what happened before OBS opened it is skipped
+  try { const r = await load(since), live = r.show.status === 'live', n = r.crowd.count; $('#oc').hidden = !live && n < FEW; $('#oc').innerHTML = `${live ? '<i>LIVE</i>' : ''}${n < FEW ? '' : `<b>${n}</b><span>watching</span>`}`; if (!first) for (const ev of r.events) soon(ev, () => { queue.push(ev); next() }); since = r.last; first = false; next() }   // what happened before OBS opened it is skipped
   catch (e) { if (e.status === 403 || e.status === 404) { $('#oc').textContent = e.message; clearInterval(loop) } }
 }
 if (OVER) { document.documentElement.classList.add('over'); document.body.innerHTML = '<div id="oc"></div><div id="oa"></div>' }

@@ -35,7 +35,7 @@ const call = body => P.demo ? P.demo(body) : api('/api/panel', { slug: P.slug, k
 async function refresh() { if (P.at && P.at !== 'ready') return; try { see(await call({ a: 'jview' })) } catch { } }
 function see(r) {
   if (!r || !r.panel) return; if (r.taken && inIt()) return out('You’ve joined from another phone, so this one stepped out.');
-  P.view = r.panel; paint(); syncTiles();
+  const was = P.view && P.view.air; P.view = r.panel; if (was !== undefined && was !== r.panel.air) dispatchEvent(new CustomEvent('mtl:air')); paint(); syncTiles(); if (r.panel.fresh) renew();
 }
 
 /* ---------- drawing ---------- */
@@ -44,6 +44,7 @@ function airText() {
   const v = P.view || {}, on = v.air === 'on'; if (P.demo && inIt()) return on ? `${dot('on')}<span><b>You’re on air.</b> A pretend turn: nobody is watching. When this is red on the night, fans see and hear you.</span>` : v.air === 'soon' ? `${dot('soon')}<span><b>On air in ${Math.max(0, Math.ceil((v.at - Date.now()) / 1000))}</b></span>` : `${dot()}<span>You’re in, with two made-up judges. The host puts everyone on air when the sets are done.</span>`;
   if (P.at === 'ready' || P.at === 'go') return on ? `${dot('on')}<span><b>The panel is on air.</b> Fans see and hear you as soon as you go in.</span>` : `${dot()}<span>Only you can see this. Check your light and your sound, then go in.</span>`;
   if (P.down) return `${dot('soon')}<span><b>Your signal dropped.</b> Stay here, it comes back by itself.</span>`;
+  if (on && v.out) return `${dot()}<span>The host has taken you off the screens for now. The other judges still hear you.</span>`;
   if (on) return v.seat < 0 ? `${dot()}<span>The screens fit four judges, so fans can’t see or hear you right now. The panel still can.</span>` : `${dot('on')}<span><b>You’re on air${P.mic ? '' : ', on mute'}.</b> ${P.mic ? camOn() ? 'Fans see and hear you.' : 'Fans hear you and see your name.' : 'Unmute before you talk.'}</span>`;
   if (v.air === 'soon') return `${dot('soon')}<span><b>On air in ${Math.max(0, Math.ceil((v.at - (Date.now() + P.off())) / 1000))}</b></span>`;
   return `${dot()}<span>Not on air. Only the other judges can hear you.</span>`;
@@ -162,6 +163,13 @@ async function publish(whip) {
     const s = pc.connectionState, still = () => inIt() && P.pub === pub && pc.connectionState !== 'connected';
     if (s === 'connected') { P.bad = 0; if (P.down) { P.down = false; tick() } } else if (s === 'failed' || s === 'disconnected') setTimeout(() => { if (still()) rejoin() }, s === 'failed' ? 300 : 3500);
   });
+}
+// Off the air again. Every phone in the crowd had this camera's link while it was on, so it gets a new one, and the talk is private again. The new picture is up
+// before the old one goes, and the others follow to the new link by themselves
+async function renew() {
+  if (P.fresh || P.demo || !inIt() || P.down) return; P.fresh = true; const old = P.pub;
+  try { const r = await call({ a: 'jcam', fresh: true, ...me() }); P.pub = null; await publish(r.whip); if (old) setTimeout(() => { try { old.stop() } catch { } }, 1200); see(r) } catch { if (!P.pub) P.pub = old }
+  setTimeout(() => { P.fresh = false }, 8000);
 }
 // the signal dropped: send again on a fresh connection, slower each time it can't
 function rejoin() {

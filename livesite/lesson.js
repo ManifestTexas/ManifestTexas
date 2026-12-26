@@ -1,11 +1,13 @@
 // The show page's extra tab (/watch/SLUG), beside Chat and Crowd, for ticket holders. It's one of three things:
-//   - Contest (a mix competition): whose set it is, your vote, the crowd's energy, the baton, the scores and the winner. A mix plays on every phone at
-//     once, so while one is on and this phone is silent, a line under the picture says so, with the button, whatever tab is open.
-//     DJs apply on /compete. A mix can go in from here only where the host doesn't pick each DJ.
+//   - Contest (a mix competition, drawn by contest.js): whose set it is, your vote, the crowd's energy, the baton, the scores and the winner. What matters
+//     right now is also a line under the picture, whatever tab is open. A mix plays on every phone at once: while one is on and this phone is silent, a
+//     line says so, with the button. DJs apply on /compete. A mix can go in from here only where the host doesn't pick each DJ.
 //   - Lesson: the producer's stems on your own phone (follow their mix or make your own), a raised hand, the stem pack, and your flip.
 //   - Flip night: each flip plays on every phone at once, and you vote for the one playing.
 // Sits beside watch.js like cams.js and keep.js; the server side is api/lesson.js.
-import { $, $$, api, esc, toast, store, busy, modal, every } from './common.js';
+import { $, $$, api, esc, toast, store, busy, modal, every, deviceId } from './common.js';
+import { row, pane as contest, HOW } from './contest.js';
+import { guestSound } from './stage.js';
 import { deck, offsetFrom, mmss } from './lessonplay.js';
 import { showTime, endOfDay } from './time.js';
 
@@ -17,11 +19,10 @@ const asHost = () => !!hostTok() && !ticket();
 const LS = body => api('/api/lesson', { slug, pass: (ticket() || {}).pass, ...body }, asHost() ? { headers: { 'x-admin': hostTok() } } : {});
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let info = null, st = null, off = 0, tab = null, pane = null, on = false, mine = false, myMix = {}, duck = !IOS, ducked = null, voted = new Set();
-let taps = 0, boost = 0, sending = false, lastPx = 0, boomUntil = 0;
+let land = null, taps = 0, boost = 0, sending = false, lastPx = 0, boomUntil = 0;
 const bvPick = id => (store.get('mtl:bv:' + slug) || {})[id];
 const drawn = {};
 const flipsOnly = () => info && (info.night || info.kind === 'contest');   // one track at a time, played for everyone
-const SPLIT = w => w >= .95 ? 'The judges decide who wins.' : w <= .05 ? 'Your votes decide who wins.' : w === .5 ? 'The judges and your votes each count for half.' : `The judges count for ${Math.round(w * 100)}%, your votes for ${100 - Math.round(w * 100)}%.`;
 const lastDay = ymd => { const t = showTime(endOfDay(ymd)); return t.same ? t.day : `${t.day}, ${t.at}` };
 const part = (sel, html) => { const el = pane && pane.querySelector(sel); if (!el || drawn[sel] === html) return; drawn[sel] = html; el.innerHTML = html };
 const D = deck({ onPlaying: p => duckStream(p), onBlocked: () => { if (!on) return; on = false; D.stop(); paint() } });   // the phone won't play without a tap: the button comes back
@@ -29,34 +30,50 @@ const D = deck({ onPlaying: p => duckStream(p), onBlocked: () => { if (!on) retu
 let over = false; const still = r => over && r && flipsOnly() ? { ...r, m: '', p: 0, f: '', bv: null } : r;
 addEventListener('mtl:stage', e => { const v = (e.detail || {}).status === 'ended'; if (v === over) return; over = v; if (!info || !info.lesson) return; if (!v) return loadInfo(); st = still(st); follow(); paint() });
 
-/* ---------- the stream steps back while the stems play (not on iPhone: its video volume can't be changed) ---------- */
+/* ---------- the stream steps back while the stems or a mix play ---------- */
+// A phone's own buttons decide how loud a video is on an iPhone, so there the stream goes silent instead, and comes back after
 function duckStream(p) {
-  const pl = $('#player mux-player') || $('#player video');
+  const pl = $('#player mux-player') || $('#player video'), quiet = IOS ? info && info.kind === 'contest' : duck; document.documentElement.classList.toggle('mixon', !!p && flipsOnly());
   if (!pl) return;
-  if (p && duck && ducked === null) { ducked = pl.volume; try { pl.volume = Math.min(ducked, 0.25) } catch { } }
-  else if ((!p || !duck) && ducked !== null) { try { pl.volume = ducked } catch { } ducked = null }
+  if (p && quiet && ducked === null) { ducked = IOS ? !pl.muted : pl.volume; try { if (IOS) pl.muted = true; else pl.volume = Math.min(ducked, 0.25) } catch { } }
+  else if ((!p || !quiet) && ducked !== null) { try { if (!IOS) pl.volume = ducked; else if (ducked) { pl.muted = false; const q = pl.play(); if (q && q.catch) q.catch(() => { pl.muted = true; pl.play().catch(() => { }) }) } } catch { } ducked = null }
+}
+// one tap for all of it: the mix, and the stream it plays over
+function streamOn() {
+  const g = guestSound(), pl = $('#player mux-player') || $('#player video'); if (g) return g.on(); if (!pl || !pl.muted) return;
+  try { pl.muted = false; const q = pl.play(); if (q && q.catch) q.catch(() => { pl.muted = true; pl.play().catch(() => { }) }) } catch { }
 }
 
 /* ---------- data ---------- */
 async function loadInfo() {
   if (!ticket() && !asHost()) return;
-  try { const t0 = Date.now(), r = await LS({ a: 'info' }); off = offsetFrom(t0, r); info = r; if (r.lesson) { st = still(r.st); mount(); paint(); follow() } }
+  try { const t0 = Date.now(), r = await LS({ a: 'info' }); off = offsetFrom(t0, r); info = r; if (r.lesson) { for (const f of r.voted || []) voted.add(f); st = still(r.st); mount(); paint(); follow() } }
   catch (e) { if (e.status === 401) info = null }
 }
 async function poll() {
   if (!info || !info.lesson) return;
   const r = still(await fetch('/api/lesson?a=st&slug=' + encodeURIComponent(slug)).then(x => x.ok ? x.json() : null).catch(() => null));
   if (!r) return;
-  const was = st; st = r;
+  const was = st; st = r; if (r.nx) clearTimeout(land), land = setTimeout(poll, Math.max(300, r.nx.at - Date.now() - off + 250));   // a countdown: look again the moment it lands
   if (!was || was.r !== r.r) { follow(); paint(); if (r.m && r.p && (!was || !was.p || was.m !== r.m) && !on) nudge() }
   else { bell(); paintPos(); if (flipsOnly() && r.fv !== undefined) { const v = pane && pane.querySelector('[data-p=fv]'); if (v) v.textContent = r.fv } if (info.kind === 'contest') paintContest() }   // votes, energy and the baton count keep coming in
 }
 function nudge() {
-  if (tab && !tab.classList.contains('on') && !$('#lsSound')) toast(st.m === 'flip' ? (info.kind === 'contest' ? `${st.fn} is on. Vote in the Contest tab` : 'A flip is playing. Vote in the Flip night tab') : 'The producer is playing the stems. Open the Lesson tab to hear them on your phone');
+  if (tab && !tab.classList.contains('on') && !$('#lsSound') && info.kind !== 'contest') toast(st.m === 'flip' ? 'A flip is playing. Vote in the Flip night tab' : 'The producer is playing the stems. Open the Lesson tab to hear them on your phone');
+}
+// the competition's line under the picture (contest.js): who's on and your vote, the scores as they go up, the winner
+const X = () => ({ st, info, t: Date.now() + off, voted, title: info.title || 'The competition', over });
+function line() {
+  const tabs = $('.watch .tabs', app), r = tabs && info && info.kind === 'contest' ? row(X()) : null; let el = $('#ctRow'); document.documentElement.classList.toggle('ctnow', !!(r && st.m === 'flip' && st.f && st.live));
+  if (!r) { if (el) el.remove(); return }
+  if (!el) { el = document.createElement('div'); el.id = 'ctRow'; el.setAttribute('role', 'status'); el.addEventListener('click', e => { if (e.target.closest('[data-vote]')) onClick(e); else if (e.target.closest('[data-x=tab], .ctk, .ctn') && tab) tab.click() }) }
+  const [html, cls] = r; if (el.dataset.h !== html.replace(/data-ctcd>\d+/, '')) { el.dataset.h = html.replace(/data-ctcd>\d+/, ''); el.className = 'ctrow ' + cls; el.innerHTML = html } else { const c = el.querySelector('[data-ctcd]'), n = /data-ctcd>(\d+)/.exec(html); if (c && n) c.textContent = n[1] }
+  const at = $('#lsSound') || tabs; if (el.nextElementSibling !== at) at.before(el);
 }
 // something is playing on everyone's phone and this one is silent: said right under the picture, whatever tab is open
 function bell() {
-  const tabs = $('.watch .tabs', app), want = tabs && info && info.lesson && !on && st && st.p && (st.m === 'flip' ? !st.live && st.fu : st.m === 'stems' && stems().length); let el = $('#lsSound');
+  line();
+  const tabs = $('.watch .tabs', app), want = tabs && info && info.lesson && !on && st && st.p && (st.m === 'flip' ? !st.live && st.fu && !st.over : st.m === 'stems' && stems().length); let el = $('#lsSound');
   if (!want) { if (el) el.remove(); return }
   const html = `<p><b>${esc(st.m === 'flip' ? st.fn : 'The stems')}</b>${st.m === 'flip' ? 'is playing now' : 'are playing now'}</p><button type='button' class='btn primary'>Turn on the sound</button>`;
   if (!el) { el = document.createElement('div'); el.id = 'lsSound'; el.className = 'lsound'; el.setAttribute('role', 'status'); el.addEventListener('click', e => { if (e.target.closest('button')) soundOn(true) }) }
@@ -73,7 +90,7 @@ function follow() {
   if (st.m === 'stems') D.follow(st, off); else D.stop();
 }
 function soundOn(b) {
-  on = true;
+  on = true; if (info.kind === 'contest') streamOn();
   if (flipsOnly()) { if (st && st.m === 'flip' && st.fu) D.tracks([{ id: st.f, u: st.fu, d: st.fd }]) } else D.tracks(stems());
   D.unlock(); follow(); paint();
   if (b) toast(flipsOnly() ? 'Sound on, in step with everyone' : 'Stems on. Tap one to make your own mix');
@@ -91,7 +108,7 @@ function mount() {
   const word = info.kind === 'contest' ? 'Contest' : info.night ? 'Flip night' : 'Lesson'; if (tab.dataset.w !== word) { tab.dataset.w = word; tab.innerHTML = word + `<span class='lsdot' hidden></span>` }
   if (!pane || !pane.isConnected) {
     pane = document.createElement('div'); pane.className = 'pane hidden'; pane.id = 'pane-lesson';
-    pane.innerHTML = `<div class='crowdpane lsp'>${info.kind === 'contest' ? `<div data-p='win'></div><div data-p='rvl'></div><div data-p='sr'></div><div data-p='now'></div><div data-p='baton'></div><div data-p='energy'></div><div data-p='sound'></div><div data-p='flip'></div><div data-p='pack'></div><p class='lsp-how' data-p='how'></p>`
+    pane.innerHTML = `<div class='crowdpane lsp'>${info.kind === 'contest' ? `<div data-p='win'></div><div data-p='now'></div><div data-p='last'></div><div data-p='rvl'></div><div data-p='sr'></div><div data-p='baton'></div><div data-p='energy'></div><div data-p='sound'></div><div data-p='flip'></div><div data-p='pack'></div><p class='lsp-how' data-p='how'></p>`
       : info.night ? `<div data-p='win'></div><div data-p='now'></div><div data-p='sound'></div>`
       : `<h3>The stems</h3><div data-p='sound'></div><div data-p='deck'></div><h3>Ask the producer</h3><div data-p='hand'></div><div data-p='pack'></div><div data-p='flip'></div>`}</div>`;
     pane.addEventListener('click', onClick); pane.addEventListener('change', onChange); pane.addEventListener('input', onInput); pane.addEventListener('submit', onSubmit);
@@ -139,28 +156,22 @@ function paint() {
   paintPos();
 }
 function paintContest() {
-  const now = st && st.m === 'flip' && st.f, ct = info.title || 'The competition', f = info.flip, t = Date.now() + off;
-  // the blind round's reveal, and the judges' scores
-  part('[data-p=rvl]', st && st.rvl ? `<div class='lsp-win'><p class='lsp-k'>Mix #${st.rvl.num} was</p><h3>${esc(st.rvl.n)}</h3></div>` : '');
-  part('[data-p=sr]', st && st.sr ? `<div class='lsp-sr'><p class='lsp-k'>The scores for ${esc(st.sr.n)}</p><div class='pads'>${st.sr.js.map((j, i) => `<div style='animation-delay:${.2 + i * .7}s'><b>${j.v == null ? '–' : j.v}</b><span>${esc(j.n)}</span></div>`).join('')}</div>
-      <p class='tot' style='animation-delay:${.4 + st.sr.js.length * .7}s'><b>${st.sr.total}</b><span>out of 10. The crowd gave ${st.sr.crowd}. ${st.sr.of > 1 ? `That’s number ${st.sr.rank} of ${st.sr.of} so far.` : 'First on the board.'}</span></p></div>` : '');
-  part('[data-p=now]', now ? `<div class='lsp-now'><p class='lsp-k'>${st.live ? 'Playing live now' : 'Playing now'}</p><h3>${esc(st.fn)}</h3>${st.blind ? `<p class='lsp-t'>A blind round: you find out who made it after the judges score.</p>` : !st.live && st.ft ? `<p class='lsp-t'>“${esc(st.ft)}”</p>` : ''}<div class='lsp-act'>${vote(st.f, 'set')}${votes()}</div></div>`
-    : `<div class='lsp-now'><h3>${esc(ct)}</h3><p class='lsp-t'>${over || (st && st.w) ? 'That’s the night.' : 'When a DJ is on, they show here. Vote for every set you like.'}</p></div>`);
+  const now = st && st.m === 'flip' && st.f, f = info.flip, t = Date.now() + off, parts = contest(X()); line();
+  for (const k of ['win', 'now', 'last', 'rvl', 'sr']) part(`[data-p=${k}]`, parts[k]);
   // the energy meter: tap with the crowd. When it maxes out, the pyro goes off in the VR room
   if (st && st.px && st.px !== lastPx) { if (lastPx && t - st.px < 10000) boomUntil = Date.now() + 4000; lastPx = st.px }
-  part('[data-p=energy]', now ? `<div class='lsp-en'><div class='enrow'><span>Crowd energy</span><b data-p='enpct'>0%</b></div><div class='enbar'><i data-p='enbar'></i></div><button type='button' class='btn block hype' data-x='hype'>Tap to raise it</button><p class='boom' data-p='boom' role='status'>Full. The pyro is going off in the VR room.</p></div>` : '');
+  part('[data-p=energy]', now && !st.over && !st.w ? `<div class='lsp-en'><div class='enrow'><span>Crowd energy</span><b data-p='enpct'>0%</b></div><div class='enbar'><i data-p='enbar'></i></div><button type='button' class='btn block hype' data-x='hype'>Tap to raise it</button><p class='boom' data-p='boom' role='status'>Full. The pyro is going off in the VR room.</p></div>` : '');
   paintEnergy();
   // the baton vote
   const bv = st && st.bv, pick = bv ? bvPick(bv.id) : undefined, total = bv ? bv.counts.reduce((a, b) => a + b, 0) : 0;
-  part('[data-p=baton]', !bv ? '' : bv.done ? (bv.win ? `<div class='lsp-bv'><p class='lsp-k'>The baton track</p><h3>${esc(bv.win)}</h3><p class='lsp-t'>The DJ on stage lands on it, and the next one opens with it.</p></div>` : '')
+  part('[data-p=baton]', !bv || (bv.done && !(now && [bv.f, bv.nf].includes(now))) ? '' : bv.done ? (bv.win ? `<div class='lsp-bv'><p class='lsp-k'>The baton track</p><h3>${esc(bv.win)}</h3><p class='lsp-t'>${bv.f === now ? `${esc(st.fn)} lands on it${bv.nf ? ', and the next DJ opens with it' : ''}.` : `${esc(st.fn)} opened with it.`}</p></div>` : '')
     : `<div class='lsp-bv'><h3>Pick the baton track</h3><p class='lsp-t'>The DJ on stage has to land on it, and the next one opens with it. <span data-p='bvleft'>${Math.max(0, Math.ceil((bv.end - t) / 1000))}</span> seconds left.</p>
       <div class='lsp-opts'>${bv.opts.map((o, i) => `<button type='button' data-bv='${i}' class='${pick === i ? 'mine' : ''}' ${pick !== undefined ? 'disabled' : ''}><span>${esc(o)}</span><span>${pick === i ? 'Your pick, ' : ''}${total ? Math.round(bv.counts[i] / total * 100) + '%' : ''}</span></button>`).join('')}</div></div>`);
-  part('[data-p=win]', st && st.w ? `<div class='lsp-win'><p class='lsp-k'>The winner of ${esc(st.w.c || ct)}</p><h3>${esc(st.w.n)}</h3>${st.w.live ? '' : `<p class='lsp-t'>With “${esc(st.w.t)}”</p>`}</div>` : '');
-  part('[data-p=sound]', over ? '' : now && st.live ? `<p class='lsp-snd'>This one is live on the stream above.</p>` : soundHtml('mix'));
+  part('[data-p=sound]', over || (st && st.w) ? '' : now && st.live ? `<p class='lsp-snd'>This one is live on the stream above.</p>` : soundHtml('mix'));
   part('[data-p=pack]', info.pack ? `<h3>The contest pack</h3><a class='btn' href='${esc(info.pack)}' target='_blank' rel='noopener'>Download it</a>` : '');
   part('[data-p=flip]', info.apply ? `${sentLine(f)}${info.apply.open ? `<h3>Are you a DJ?</h3><p class='lsp-t'>The host picks the DJs for this one${info.deadline ? `. You can apply until ${esc(lastDay(info.deadline))}` : ''}.</p><a class='btn' href='${esc(info.apply.url)}'>Apply for a spot</a>` : ''}`
     : !info.open && !f ? '' : `<h3>Send in your mix</h3>${sentLine(f)}${info.open ? `<p class='lsp-t'>It plays for the crowd and the judges.${info.deadline ? ` The last day is ${esc(lastDay(info.deadline))}.` : ''}</p>${sendForm(true, f)}` : `<p class='lsp-t'>Mixes are closed.</p>`}`);
-  part('[data-p=how]', SPLIT(info.weight == null ? .5 : info.weight));
+  part('[data-p=how]', HOW(info.weight == null ? .5 : info.weight));
 }
 function paintPos() {
   const el = pane && pane.querySelector('[data-p=pos]'); if (!el) return;
@@ -198,7 +209,7 @@ async function onClick(e) {
   }
   if (d.vote) {
     busy(b, true);
-    try { const r = await LS({ a: 'vote', fid: d.vote }); voted.add(d.vote); if (st) st.fv = r.v; for (const k of Object.keys(drawn)) delete drawn[k]; paint(); toast('Voted') }
+    try { const r = await LS({ a: 'vote', fid: d.vote, d: deviceId() }); voted.add(d.vote); if (st && st.f === d.vote) st.fv = r.v; for (const k of Object.keys(drawn)) delete drawn[k]; paint(); if (r.held) toast('Your vote is in. A lot of votes came from this connection, so the host looks at these first'); else if (info.kind !== 'contest') toast('Voted') }
     catch (x) { toast(x.message, true); busy(b, false) }
   }
 }
@@ -217,6 +228,7 @@ async function sendTaps() {
   try { const r = await LS({ a: 'energy', n }); if (r && typeof r.en === 'number' && st) { st.en = r.en; if (r.px) { boomUntil = Date.now() + 4000 } } } catch { }
   finally { sending = false }
 }
+setInterval(() => { if (info && info.kind === 'contest' && st && (st.nx || st.last || st.sr)) { line(); const c = pane && pane.querySelector('[data-p=lcleft]'); if (c && st.last) c.textContent = Math.max(0, Math.ceil((st.last.until - Date.now() - off) / 1000)) } }, 500);
 setInterval(() => { if (boost > 0) { boost = Math.max(0, boost - 0.01); paintEnergy() } const l = pane && pane.querySelector('[data-p=bvleft]'); if (l && st && st.bv) l.textContent = Math.max(0, Math.ceil((st.bv.end - Date.now() - off) / 1000)) }, 150);
 setInterval(sendTaps, 1200);
 function onInput(e) { if (e.target.matches('[data-p=seek]')) { const p = +e.target.value || 0; if (D.playing()) D.playFrom(p, myMix); else { D.playFrom(p, myMix); D.pause() } paintPos() } }
