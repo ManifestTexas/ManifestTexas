@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang='en' data-b='97fd3458'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<title>Vote from the crowd, a sample night · Manifest Live</title>
+<meta name='description' content='Vote in a DJ competition the way a fan does, on your own phone. A sample night with made-up people, about two minutes.'>
+<meta name='theme-color' content='#000000'>
+<meta name='robots' content='noindex'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=d5201c27c3","/assets/bigname.js":"/assets/bigname.js?v=eb94e3255d","/assets/common.js":"/assets/common.js?v=9f7f814180","/assets/contest.js":"/assets/contest.js?v=ff43af9824","/assets/democrowd.js":"/assets/democrowd.js?v=4f2ae073eb","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=43598ca63c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/lessonplay.js":"/assets/lessonplay.js?v=9b918b6356","/assets/shell.js":"/assets/shell.js?v=d9f4384f7d","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
+<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=ecfa17b228'>
+<link rel='modulepreload' href='/assets/bigname.js?v=eb94e3255d'>
+<link rel='modulepreload' href='/assets/common.js?v=9f7f814180'>
+<link rel='modulepreload' href='/assets/contest.js?v=ff43af9824'>
+<link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
+<link rel='modulepreload' href='/assets/fresh.js?v=43598ca63c'>
+<link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
+<link rel='modulepreload' href='/assets/lessonplay.js?v=9b918b6356'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
+<style>@view-transition { navigation: auto; }</style>
+<style>
+.dd-b { display: inline-flex; align-items: center; min-height: 44px; margin: 14px 0 0; color: var(--gold2); font-size: 15px; font-weight: 550; text-decoration: none; } .dd-b:hover { text-decoration: underline; text-underline-offset: 5px; }
+/* the picture everybody sees: it stays in view, as on the show page */
+.dn-s { position: sticky; top: var(--top); z-index: 20; container-type: inline-size; aspect-ratio: 1600/760; margin: 0 calc(-1 * var(--edge)) 14px; overflow: hidden; background: #000; } .dn-s > img { position: absolute; left: -13%; top: -13%; width: 126%; max-width: none; height: auto; } .dn-s > small { position: absolute; left: var(--edge); bottom: 7px; color: rgba(255,255,255,.72); font-size: 12.5px; text-shadow: 0 1px 4px #000; }
+.dn-c { position: absolute; left: 27%; right: 27%; top: 21%; height: 42%; display: grid; place-items: center; container-type: size; text-align: center; } .dn-c b { font: 400 20cqw/1.02 var(--display); letter-spacing: -.018em; white-space: nowrap; } .dn-c b span { display: block; background: linear-gradient(180deg, #fffaf0 4%, #f3dfae 46%, #dcb974 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dn-k { display: grid; justify-items: center; align-content: center; gap: 4cqh; width: 100%; } .dn-k p { margin: 0; color: var(--gold2); font: 400 9cqw/1.1 var(--display); } .dn-k div { display: flex; justify-content: center; gap: 1.6cqw; } .dn-k span { display: grid; place-items: center; width: 15cqw; height: 20cqw; border: 1px solid #a8823f; background: linear-gradient(#1c150b, #0b0906); color: #f3dfae; font: 400 10.5cqw/1 var(--display); animation: dnk .5s calc(var(--i) * .35s) var(--ease) both; } .dn-k span.t { width: 23cqw; background: var(--foil-b); color: var(--vip-ink); }
+@keyframes dnk { from { opacity: 0; transform: perspective(300px) rotateY(90deg); } } @media (prefers-reduced-motion: reduce) { .dn-k span { animation: none; } }
+.dn-e { margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--gold3); } .dn-e p { margin: 8px 0 0; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .dn-e h2 { font-size: 26px; }
+.dc { max-width: 640px; margin: 0 auto; } .dc-top { position: sticky; top: var(--top); z-index: 20; margin: 0 calc(-1 * var(--edge)); background: #000; } .dc-top .dn-s { position: relative; top: 0; margin: 0; max-width: none; }  .dn-k small { color: var(--gold2); font: 500 max(12px, 6cqw)/1.2 var(--body); }
+#dcRow:not(:empty) { min-height: 62px; } #dcDoor .tag { display: inline-block; margin: 0 0 10px; padding: 3px 8px 4px; border: 1px solid var(--gold3); border-radius: 2px; color: var(--gold2); font: 600 13px/1.3 var(--body); } #dcDoor h1 { font-size: 34px; } #dcDoor p { margin: 9px 0 20px; color: var(--steel); font-size: 16px; line-height: 1.55; } #dcDoor .btn { min-height: 54px; } #dcDoor .fine { margin: 14px 0 0; font-size: 14px; text-align: center; }
+.dc .tabs { margin: 0 calc(-1 * var(--edge)); padding: 0 calc(var(--edge) - 10px); } .dc .tabs button { min-height: 48px; } .dc [data-pane] { padding: 20px 0 0; } .dc .lsp > div:empty { display: none; } .dc .lsp > div { margin: 0 0 8px; } #dcDoor { padding: 20px 0 0; } .dc .lsp .lsp-en { margin-top: 14px; padding-top: 16px; }
+.dc-ch { height: 270px; overflow-y: auto; overscroll-behavior: contain; } .dc-m { display: flex; align-items: flex-start; gap: 11px; padding: 7px 0; animation: dcm .3s var(--ease) both; } .dc-m img, .dc-m i { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #1c150b; } .dc-m i { display: grid; place-items: center; border: 1px solid var(--gold3); color: var(--gold2); font: 400 16px/1 var(--display); font-style: normal; } .dc-m p { margin: 0; font-size: 15.5px; line-height: 1.4; color: var(--chrome); overflow-wrap: anywhere; } .dc-m b { display: block; color: var(--gold2); font-weight: 600; font-size: 13.5px; }
+.dc-f { display: flex; gap: 8px; margin: 12px 0 0; } .dc-f input { flex: 1; min-width: 0; min-height: 48px; font-size: 16px; } .dc-f .btn { flex: none; min-height: 48px; } .dc-sk { position: absolute; right: 0; bottom: 0; min-height: 44px; padding: 0 var(--edge); border: 0; background: none; color: #f3dfae; font: 550 14px/1 var(--body); text-shadow: 0 1px 4px #000; cursor: pointer; } .dc-sk[hidden] { display: none; }
+.dc .lsp { display: block; } .dc #app { min-height: calc(100svh - var(--top)); }
+@media (max-height: 500px) { .dc-top { display: flex; align-items: center; } .dc-top .dn-s { flex: 0 0 57%; } #dcRow { flex: 1; } }
+@media (min-width: 900px) and (min-height: 501px) { .dc-top { position: relative; top: 0; } } @media (min-width: 900px) { .dc-top { margin: 0; } .dc .tabs { margin: 0; padding: 0; } }
+@keyframes dcm { from { opacity: 0; transform: translateY(6px); } } @media (prefers-reduced-motion: reduce) { .dc-m { animation: none; } }
+</style>
+</head>
+<body>
+<!--shell at=demo dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a><a href='/app'>Tickets</a><a class='hw' href='/demo' aria-current='page'>How it works</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='wrap dc' id='page'><a class='dd-b' href='/demo#compete'>Back to See how it works</a><div id='app'><div class='empty ld' style='min-height:420px' data-boot><p></p></div></div></main>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/demo'>See how it works</a><a href='/#shows'>Shows</a><a href='/app'>Tickets</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/how-to-buy'>How tickets work</a><a href='/how-to-buy#ask'>Ask us</a><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js?v=d9f4384f7d'></script><!--/dock-->
+<script type='module' src='/assets/democrowd.js?v=4f2ae073eb'></script>
+</body>
+</html>

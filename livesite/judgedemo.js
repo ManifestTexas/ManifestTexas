@@ -40,7 +40,7 @@ export function room() {
   if (D.step === 'scores') return { cards: `<p>${esc(s.n)}</p><div class='jcs'>${[card(D.mine[s.id] || '–', 'You', 0), ...s.js.map((v, i) => card(v, `Judge ${i + 2}`, i + 1)), card(s.crowd, 'Crowd', 3), card(total(s).toFixed(1), 'Total', 4.4, true)].join('')}</div>`, key: s.id,
     when: `${total(s).toFixed(1)} for ${s.n}`, sub: `${s.blind ? `It was made by ${s.who}, who is made up. ` : ''}Everyone watching sees this at the same moment, on the show and in the VR room.`, act: last ? `<button type='button' class='btn primary' data-x='d-win'>Crown the winner</button>` : `<button type='button' class='btn primary' data-x='d-next'>Next set</button>` };
   const w = winner(); return { big: name(w), when: 'The winner', sub: `${total(w).toFixed(1)} out of 10, half from the judges and half from the crowd. ${D.from ? 'On the night, your own page works just like this.' : 'That’s a night in the judge’s chair.'}`,
-    act: `${D.from ? `<a class='btn primary' href='${esc(D.from)}'>Back to your page</a>` : `<a class='btn primary' href='/vr?stage=judges'>See the chamber in 3D</a>`}<button type='button' class='btn' data-x='d-again'>Again</button>` };
+    act: `${D.from ? `<a class='btn primary' href='${esc(D.from)}'>Back to your page</a>` : `<a class='btn primary' href='/vr?stage=judges'>See the chamber in 3D</a><a class='btn' href='/demo/crowd'>See it from the crowd</a>`}<button type='button' class='btn' data-x='d-again'>Again</button>` };
 }
 
 /* ---------- the panel: your own camera and mic for real (they never leave the phone), two made-up judges, and a turn on air ---------- */
