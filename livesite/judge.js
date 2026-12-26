@@ -114,6 +114,7 @@ root.addEventListener('click', async ev => {
   }
 });
 addEventListener('scroll', () => { if (!$('#jRoom').hidden) document.documentElement.classList.toggle('stuck', scrollY > innerHeight * .4) }, { passive: true });
+if (J && new URLSearchParams(location.search).has('look')) { const o = document.createElement('p'); o.className = 'fine'; o.style.cssText = 'white-space:pre-line;margin:18px 0 0;overflow-wrap:anywhere'; $('#jMain').append(o); every(500, () => { o.textContent = `Safari ${(/Version\/([\d.]+)/.exec(navigator.userAgent) || [])[1] || '?'}\n${D.look()}` }) }
 let beats = false; addEventListener('mtl:air', () => { if (!J) load() });   // the panel went on or off the air: the stage changed
 async function start() { const r = await load(); if (!r || beats) return; beats = true; every(2000, poll); every(15000, () => load(), 2); for (const f in want) send(f) }
 if (!J && (!slug || !key)) stop('This link is missing its key', 'Open the link the host sent you.'); else start();
