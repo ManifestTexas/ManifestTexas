@@ -10,7 +10,7 @@
 <meta name='theme-color' content='#000000'>
 <link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
-<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/bigscreen.js":"/assets/bigscreen.js?v=a6321f6f04","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/judge.js":"/assets/judge.js?v=8748377173","/assets/judgepanel.js":"/assets/judgepanel.js?v=7d2779aea3","/assets/lessonplay.js":"/assets/lessonplay.js?v=50c37f7ebf","/assets/player.js":"/assets/player.js?v=27432bfed8","/assets/shell.js":"/assets/shell.js?v=dd7d90c508","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/whep.js":"/assets/whep.js?v=7beb88005b"}}</script>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=818817d3e8","/assets/bigscreen.js":"/assets/bigscreen.js?v=a6321f6f04","/assets/common.js":"/assets/common.js?v=9d389524fa","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=f336ee630c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/judge.js":"/assets/judge.js?v=f818ea838d","/assets/judgedemo.js":"/assets/judgedemo.js?v=a072ae9ded","/assets/judgepanel.js":"/assets/judgepanel.js?v=560d83c40f","/assets/lessonplay.js":"/assets/lessonplay.js?v=8fb4b1c940","/assets/player.js":"/assets/player.js?v=27432bfed8","/assets/shell.js":"/assets/shell.js?v=dd7d90c508","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/whep.js":"/assets/whep.js?v=e319aa7a43"}}</script>
 <script>(() => {
 const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
 // Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
@@ -27,11 +27,11 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
 <link rel='modulepreload' href='/assets/fresh.js?v=f336ee630c'>
 <link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
-<link rel='modulepreload' href='/assets/judgepanel.js?v=7d2779aea3'>
-<link rel='modulepreload' href='/assets/lessonplay.js?v=50c37f7ebf'>
+<link rel='modulepreload' href='/assets/judgepanel.js?v=560d83c40f'>
+<link rel='modulepreload' href='/assets/lessonplay.js?v=8fb4b1c940'>
 <link rel='modulepreload' href='/assets/player.js?v=27432bfed8'>
 <link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
-<link rel='modulepreload' href='/assets/whep.js?v=7beb88005b'>
+<link rel='modulepreload' href='/assets/whep.js?v=e319aa7a43'>
 <style>@view-transition { navigation: auto; }</style>
 <style>
 #dTitle.off { opacity: 0; }   /* from the very first paint: the shared sheet comes a moment later and would fade it out in front of you */
@@ -48,13 +48,25 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 .brrow b { display: block; font: 400 23px/1.15 var(--display); overflow-wrap: anywhere; } .brrow span:not(.err) { display: block; margin: 3px 0 0; color: var(--steel); font-size: 14.5px; overflow-wrap: anywhere; } .bropen { grid-column: 1 / -1; } .bropen .brgrid { margin-top: 14px; }
 .brbadge { min-width: 56px; height: 48px; padding: 0 12px; border: 1px solid var(--line2); border-radius: var(--r); background: none; color: var(--gold2); font: 400 25px/1 var(--display); cursor: pointer; } .brbadge.none { color: var(--chrome); font: 600 14px/1 var(--body); } .brbadge[aria-expanded=true] { border-color: var(--gold); }
 #jList:not(:empty) + .jfirst { padding-top: 44px; } .brpanel { padding-top: 52px; }
+/* the rehearsal: the scores turn over on the chamber's big screen */
+.jdn { margin: 16px 0 0; } .jdn p { margin: 9px 0 0; color: var(--steel); font-size: 14.5px; }
+.jsc { display: grid; gap: 3.4cqw; width: 94cqw; justify-items: center; } .jsc[hidden], #dTitle[hidden] { display: none; } .jsc > p { margin: 0; color: var(--gold2); font: 400 7.4cqw/1.1 var(--display); letter-spacing: -.01em; } .jcs { display: grid; grid-template-columns: repeat(4, 1fr) 1.45fr; gap: 1.7cqw; width: 100%; align-items: end; }
+.jc { min-width: 0; text-align: center; } .jc > div { position: relative; aspect-ratio: 3/4; transform-style: preserve-3d; animation: jturn .7s cubic-bezier(.2,.75,.25,1) calc(.5s + var(--i) * .75s) both; } .jc :is(i, b) { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid #a8823f; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.jc i { transform: rotateY(180deg); background: repeating-linear-gradient(135deg, #1d160b 0 5px, #15100a 5px 10px); } .jc b { background: linear-gradient(#1c150b, #0b0906); color: #f3dfae; font: 400 11.5cqw/1 var(--display); letter-spacing: -.03em; } .jc span { display: block; overflow: hidden; margin: 1.3cqw 0 0; color: #cfc6b4; font: 550 max(11.5px, 3.9cqw)/1.2 var(--body); white-space: nowrap; } .jturning :is(.nwhen, .nsub) { animation: jin .5s 4.2s both; } @keyframes jin { from { opacity: 0; } }
+.jc.tot > div { aspect-ratio: 1.09; } .jc.tot b { background: var(--foil-b); border-color: #f3dfae; color: var(--vip-ink); font-size: 14cqw; } .jc.tot span { color: #f3dfae; } @keyframes jturn { from { transform: perspective(320px) rotateY(180deg); } to { transform: perspective(320px) rotateY(0); } } @media (prefers-reduced-motion: reduce) { .jc > div, .jturning :is(.nwhen, .nsub) { animation: none; } }
 /* the panel: a call with the other judges */
-.brpanel h3 { font-size: 22px; letter-spacing: -.018em; } .brpanel h3 .i { display: none; } .brpanel .sub { max-width: 520px; margin: 10px 0 16px; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .brpanel .btn { min-height: 48px; } .plite { margin: 12px 0 4px; } .pwho { margin: 6px 0 0; font-size: 14px; }
-.jpair { display: flex; align-items: center; gap: 9px; min-height: 24px; margin: 12px 0; color: var(--steel); font-size: 15px; } .jpair b { color: var(--chrome); font-weight: 600; } .pdot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); } .pdot.on { background: var(--live); } .pdot.soon { background: var(--gold); }
-.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; } .ptile { position: relative; aspect-ratio: 3/4; overflow: hidden; background: #0c0a08; } .ptile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .ptile.jme video { transform: scaleX(-1); }
-.ptile .pname { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font: 400 17px/1.1 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptile .pwait, .ptile .poff { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 10px; background: #0c0a08; color: var(--steel); font-size: 14px; text-align: center; } .ptile .poff { display: none; } .ptile.jme.dark .poff { display: grid; }
-.pctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; } .pctl .plite { margin: 0; }
+.brpanel { scroll-margin-top: calc(var(--top) - 34px); } .brpanel h3 { font-size: 22px; letter-spacing: -.018em; } .brpanel .sub { max-width: 520px; margin: 10px 0 0; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .brpanel .sub b { color: var(--chrome); font-weight: 600; } .pwho { margin: 14px 0 0; font-size: 14px; }
+.pgo { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; } .pgo[hidden] { display: none; } .pgo .btn { flex: 1 1 150px; min-height: 52px; } .perr { max-width: 520px; margin: 16px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--gold); color: var(--chrome); font-size: 15px; line-height: 1.5; }
+.jpair { display: flex; align-items: baseline; gap: 10px; min-height: 46px; margin: 10px 0 12px; color: var(--steel); font-size: 15px; line-height: 1.5; } .jpair b { color: var(--chrome); font-weight: 600; } .pdot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); } .pdot.on { background: var(--live); } .pdot.soon { background: var(--gold); }
+.pgrid { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; } .pgrid.air::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--live); pointer-events: none; }
+.ptile { position: relative; aspect-ratio: 3/4; overflow: hidden; background: #0c0a08; } .ptile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; } .ptile.jme video { transform: scaleX(-1); }
+[data-at=ready] .pgrid, [data-at=go] .pgrid, .pgrid[data-n='1'] { grid-template-columns: minmax(0, 1fr); } [data-at=ready] .ptile, [data-at=go] .ptile, .pgrid[data-n='1'] .ptile { aspect-ratio: 4/3; } [data-at=in] .pgrid[data-n='3'] .ptile:last-child { grid-column: 1 / -1; aspect-ratio: 3/2; }
+.ptile .pname { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font: 400 17px/1.15 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ptile .pname .i { width: 17px; height: 17px; margin: 0 6px 0 0; vertical-align: -3px; }
+.ptile .pwait { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: 6px; padding: 14px 12px 34px; background: radial-gradient(circle at 50% 42%, #1c150b, #0a0907 70%); text-align: center; } .ptile .pwait[hidden] { display: none; } .ptile .pwait:not([hidden]) + .pname { display: none; } .ptile .pwait b { color: var(--gold2); font: 400 22px/1.1 var(--display); overflow-wrap: anywhere; } .ptile .pwait small { color: var(--steel); font-size: 14px; line-height: 1.35; }
+.ptile::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 2px solid var(--gold); opacity: 0; transition: opacity .18s; pointer-events: none; } .ptile.talk::after { opacity: 1; }
+.pmeter { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; color: var(--steel); font-size: 14.5px; } .pmeter[hidden] { display: none; } .pmeter i { flex: 1; height: 4px; background: var(--line2); } .pmeter em { display: block; width: 0; height: 100%; background: var(--gold); transition: width .22s linear; }
+.pctl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 12px 0 0; } .pctl button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 68px; padding: 8px 2px; border: 1px solid var(--line2); border-radius: var(--r); background: #09090a; color: var(--chrome); font: 550 13px/1.15 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; } .pctl button[hidden] { display: none; } .pctl .i { width: 21px; height: 21px; margin: 0; } .pctl button[aria-pressed=true] { border-color: var(--gold3); color: var(--gold2); } .pctl button:active { transform: scale(.97); }
+@media (max-width: 899px) { .brpanel[data-at=ready], .brpanel[data-at=go], .brpanel[data-at=in] { min-height: calc(100dvh - 24px); } }   /* so the call can sit right under the bar */
 @media (min-width: 900px) {
   .brhd { padding-top: calc(var(--top) + 40px); } .brhd h1 { font-size: 30px; } .brnow h2 { font-size: 62px; } .brnow .brwait { font-size: 44px; } .brgrid { max-width: 720px; } .brgrid button { height: 76px; font-size: 34px; } .brhear p { flex: 0 1 auto; }
   .jcols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 80px; align-items: start; } .jcols .lrows > div { grid-template-columns: minmax(0, 1fr); padding: 17px 0 18px; } .brpanel { padding-top: 0; } .brpanel h3 { font-size: 30px; }
@@ -73,7 +85,7 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 <section class='dr chamber' id='jRoom' aria-labelledby='dTitle'>
   <div class='dr-room'>
     <picture><source media='(min-aspect-ratio: 1/1)' srcset='/assets/img/room/judges-w1.webp' type='image/webp'><img src='/assets/img/room/judges-v1.webp' alt='' width='720' height='1280' fetchpriority='high' decoding='async'></picture>
-    <div class='dr-scr'><h1 id='dTitle' class='off'>Judges</h1></div>
+    <div class='dr-scr'><h1 id='dTitle' class='off'>Judges</h1><div class='jsc' id='jCards' aria-live='polite' hidden></div></div>
   </div>
   <div class='dr-now'><p class='nwhen' id='jWhen'></p><p class='nsub' id='jSub'>Opening the Judges’ Chamber…</p><div class='nact' id='jAct'></div></div>
 </section>
@@ -84,6 +96,6 @@ addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(
 </main>
 <!--dock-->
 <script type='module' src='/assets/shell.js?v=dd7d90c508'></script><!--/dock-->
-<script type='module' src='/assets/judge.js?v=8748377173'></script>
+<script type='module' src='/assets/judge.js?v=f818ea838d'></script>
 </body>
 </html>

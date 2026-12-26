@@ -24,7 +24,7 @@ const flipsOnly = () => info && (info.night || info.kind === 'contest');   // on
 const SPLIT = w => w >= .95 ? 'The judges decide who wins.' : w <= .05 ? 'Your votes decide who wins.' : w === .5 ? 'The judges and your votes each count for half.' : `The judges count for ${Math.round(w * 100)}%, your votes for ${100 - Math.round(w * 100)}%.`;
 const lastDay = ymd => { const t = showTime(endOfDay(ymd)); return t.same ? t.day : `${t.day}, ${t.at}` };
 const part = (sel, html) => { const el = pane && pane.querySelector(sel); if (!el || drawn[sel] === html) return; drawn[sel] = html; el.innerHTML = html };
-const D = deck({ onPlaying: p => duckStream(p) });
+const D = deck({ onPlaying: p => duckStream(p), onBlocked: () => { if (!on) return; on = false; D.stop(); paint() } });   // the phone won't play without a tap: the button comes back
 // the show has ended: whoever was on at that moment isn't playing any more (the host may not have stopped them first). showroom.js says when
 let over = false; const still = r => over && r && flipsOnly() ? { ...r, m: '', p: 0, f: '', bv: null } : r;
 addEventListener('mtl:stage', e => { const v = (e.detail || {}).status === 'ended'; if (v === over) return; over = v; if (!info || !info.lesson) return; if (!v) return loadInfo(); st = still(st); follow(); paint() });

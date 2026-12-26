@@ -2,19 +2,25 @@
 // Each track that should be heard is an <audio> element; a muted track doesn't play at all (so it uses no data) and joins in
 // at the right spot when it's turned on. Twice a second each one is nudged a hair faster or slower, or jumped, to stay on
 // the shared clock: `at` is the server time (ms) of position 0, `offset` is how far the server clock is ahead of this one.
-export function deck({ onPlaying } = {}) {
-  const T = new Map();            // id -> { el, d }
+// An iPhone lets an <audio> make a sound by itself only once a tap has started that very one. So the ones a tap has started are kept (free), and the
+// next mix, minutes later, plays through one of them. onBlocked: the phone refused to play anyway, so the page can ask for a tap.
+const HUSH = () => 'data:audio/wav;base64,' + btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0' + '\x80'.repeat(400));   // a twentieth of a second of silence
+export function deck({ onPlaying, onBlocked } = {}) {
+  const T = new Map(), free = new Set(), spare = [];   // T: id -> { el, u, d }
   let run = null;                 // { at, offset, mix } while playing; null when stopped or paused
   let held = 0, loop = null, wasPlaying = false, unlocked = false;
   const make = (id, u, d) => {
     let t = T.get(id);
     if (t && t.u === u) { t.d = d; return t }
-    if (t) { t.el.pause(); t.el.removeAttribute('src'); t.el.load() }
-    const el = new Audio(); el.preload = 'none'; el.src = u; el.playsInline = true;
+    const el = t ? t.el : spare.pop() || new Audio(); if (!el.paused) el.pause();
+    el.preload = unlocked ? 'metadata' : 'none'; el.muted = false; el.src = u; el.playsInline = true;
     t = { el, u, d }; T.set(id, t); return t;
   };
+  const letGo = t => { t.el.pause(); t.el.playbackRate = 1; if (free.has(t.el)) spare.push(t.el) };
   const now = () => run ? (Date.now() + run.offset - run.at) / 1000 : held;
   const audible = id => !run || !run.mix || run.mix[id] !== 0;
+  // to the right spot, plus the time the last jump took to get going, so a slow signal lands on the beat instead of jumping for ever
+  const jump = (t, pos) => { t.sk = performance.now(); try { t.el.currentTime = Math.max(0, pos + (t.lag || 0)) } catch { } t.el.playbackRate = 1 };
   function tick() {
     let any = false;
     const pos = now();
@@ -24,12 +30,13 @@ export function deck({ onPlaying } = {}) {
       any = true;
       if (el.paused) {
         if (el.preload !== 'auto') el.preload = 'auto';
-        try { el.currentTime = Math.max(0, pos) } catch { }
-        const p = el.play(); if (p && p.catch) p.catch(() => { });
+        jump(t, pos);
+        const p = el.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && onBlocked && run) onBlocked() });
         continue;
       }
       const drift = el.currentTime - pos;
-      if (Math.abs(drift) > 0.3) { try { el.currentTime = pos } catch { } el.playbackRate = 1 }
+      if (el.seeking || el.readyState < 3) { if (performance.now() - t.sk > 8000) jump(t, pos); continue }   // still loading: let it
+      if (Math.abs(drift) > 0.3) { t.lag = Math.max(0, Math.min(2, (t.lag || 0) - drift)); jump(t, pos) }
       else if (Math.abs(drift) > 0.025) el.playbackRate = Math.max(0.96, Math.min(1.04, 1 - drift * 0.6));
       else el.playbackRate = 1;
     }
@@ -42,15 +49,14 @@ export function deck({ onPlaying } = {}) {
     // the tracks: [{ id, u (audio url), d (seconds) }]; tracks no longer listed are let go
     tracks(list) {
       const keep = new Set(list.map(t => t.id));
-      for (const [id, t] of T) if (!keep.has(id)) { t.el.pause(); T.delete(id) }
+      for (const [id, t] of T) if (!keep.has(id)) { letGo(t); T.delete(id) }
       for (const t of list) make(t.id, t.u, t.d);
-      if (unlocked) for (const t of T.values()) t.el.preload = 'metadata';
     },
-    // call from a tap: phones only let sound start from a tap, so every track plays (silently) for a moment
+    // call from a tap: phones only let sound start from a tap, so every track plays (silently) for a moment. With nothing on yet, one is made ready
     unlock() {
-      unlocked = true;
-      for (const t of T.values()) {
-        const el = t.el; el.preload = 'metadata';
+      unlocked = true; if (!T.size && !spare.length) spare.push(new Audio(HUSH()));
+      for (const el of [...[...T.values()].map(t => t.el), ...spare]) {
+        free.add(el); el.preload = 'metadata';
         if (!el.paused) continue;
         el.muted = true; const p = el.play();
         const back = () => { if (!wasPlaying || !run) el.pause(); el.muted = false };

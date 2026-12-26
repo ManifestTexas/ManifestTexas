@@ -2,16 +2,17 @@
 // back to the main stream after. During the host's countdown the next stream loads out of sight, so the switch itself is instant: it fades in over half a second
 // and the sound follows (if the fan had it on). The switch lands when the stream fans see reaches the moment the countdown ended (live video runs a few seconds
 // behind), so the last seconds of one set and the first of the next both make it. A row under the player says who's up next and who's on.
-// The judges' panel (kind "panel"): a grid of up to four judges, each their own WebRTC player, sound only to start on a weak signal.
+// The judges' panel (kind "panel"): a grid of up to four judges, each their own WebRTC player, sound only to start on a weak signal. A judge who joins,
+// leaves or turns their camera off changes their own tile and nobody else's.
 // showroom.js passes on the stage from its chat poll (api/live.js) as a 'mtl:stage' event, and asks guestSound() whether a guest is waiting for a tap for sound.
 import { $, esc, net } from './common.js';
 import { ic } from './icons.js';
-import { mount, mountWhep } from './whep.js';
+import { mount, mountWhep, loud } from './whep.js';
 
 const FADE = 450, DEF_LAT = { whep: 0.6, mux: 6 };
 const S = { stg: null, off: 0, status: '', live: null, next: null, mainOff: false, sound: null, bar: null, layer: null };
 const srv = () => Date.now() + S.off;
-const keyOf = src => src ? (src.kind === 'panel' ? 'panel:' + (src.tiles || []).map(t => t.url).join('|') : src.kind === 'whep' ? src.url : src.playbackId) : 'main';
+const keyOf = src => src ? (src.kind === 'panel' ? 'panel:' + (src.tiles || []).map(t => t.url + (t.off ? '-' : '')).join('|') : src.kind === 'whep' ? src.url : src.playbackId) : 'main';
 const css = document.createElement('style');
 css.textContent = `
 .stg-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity ${FADE}ms ease; background: #000; }
@@ -19,17 +20,22 @@ css.textContent = `
 .stg-slot { position: absolute; inset: 0; opacity: 0; transition: opacity ${FADE}ms ease; background: #000; }
 .stg-slot.on { opacity: 1; }
 .stg-slot > video, .stg-slot > mux-player { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; --media-object-fit: contain; }
+.stg-slot .stg-wait.low { inset: auto 0 0; padding: 26px 20px 14px; background: linear-gradient(transparent, rgba(0,0,0,.85)); color: #fff; }
 .stg-slot .stg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--steel, #a7adb5); font: 400 15px/1.3 var(--body, system-ui); text-align: center; padding: 20px; }
 .stg-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3px; padding: 3px; }
 .stg-panel.p1 > .stg-pt { grid-column: 1 / 5; grid-row: 1 / 3; }
 .stg-panel.p2 > .stg-pt { grid-column: span 2; grid-row: 1 / 3; }
 .stg-panel.p3 > .stg-pt, .stg-panel.p4 > .stg-pt { grid-column: span 2; }
-.stg-panel.p3 > .stg-pt:nth-child(3) { grid-column: 2 / 4; }
+.stg-panel.p3 > .stg-pt.lone { grid-column: 2 / 4; }
 .stg-pt { position: relative; overflow: hidden; background: #0b0c0f; min-height: 0; }
 .stg-pt > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .stg-pt .stg-pn { position: absolute; left: 0; bottom: 0; z-index: 2; max-width: 100%; padding: 5px 10px; background: rgba(0,0,0,.72); color: #fff; font: 550 12.5px/1.15 var(--body, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stg-pt .stg-pw { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--steel, #a7adb5); font: 400 14px/1.3 var(--body, system-ui); }
-.stg-pt.snd .stg-pw { color: #fff; font: 400 clamp(15px, 3.4vw, 24px)/1.1 var(--display, system-ui); }`;
+.stg-pt .stg-pw[hidden] { display: none; }
+.stg-pt.card .stg-pw { align-content: center; gap: 5px; background: radial-gradient(circle at 50% 45%, #1c150b, #0a0907 72%); color: var(--gold2, #f0d9a8); font: 400 clamp(15px, 3.4vw, 26px)/1.1 var(--display, system-ui); } .stg-pt.card .stg-pw small { color: var(--steel, #a7adb5); font: 400 clamp(11.5px, 1.6vw, 14px)/1.3 var(--body, system-ui); } .stg-pt.card .stg-pn { display: none; } .stg-panel.p1 .stg-pt.card .stg-pw { font-size: clamp(24px, 6.4vw, 44px); } .stg-panel.p1 .stg-pt.card .stg-pw small { font-size: 15px; }
+.player.guest > :is(mux-player, video, iframe) { visibility: hidden; }
+.stg-full { position: absolute; right: 0; bottom: 0; z-index: 6; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0,0,0,.9)); -webkit-tap-highlight-color: transparent; } .stg-full .i { width: 23px; height: 23px; margin: 0; } .stg-full[hidden] { display: none; }
+.stg-pt::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 2px solid var(--gold, #d9b978); opacity: 0; transition: opacity .18s; pointer-events: none; } .stg-pt.talk::after { opacity: 1; }`;
 document.head.appendChild(css);
 
 /* ---------- the main player (mounted by watch.js) ---------- */
@@ -60,11 +66,18 @@ function latOf(el, kind) {
 const soundOn = el => { try { return !!el && !el.muted && !el.paused } catch { return false } };
 
 /* ---------- guest players ---------- */
+// the whole screen: the picture with everyone on it, or on an iPhone (where only a single video can) the guest's own video
+const fullWay = () => { const b = mainBox(), v = S.live && !S.live.sync && S.live.box.querySelector('video'); return b && (b.requestFullscreen || b.webkitRequestFullscreen) ? b : v && v.webkitEnterFullscreen ? v : null };
+function full() {
+  const out = document.exitFullscreen || document.webkitExitFullscreen, el = fullWay(); if (document.fullscreenElement || document.webkitFullscreenElement) return out.call(document); if (!el) return;
+  try { const p = (el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen).call(el); if (p && p.catch) p.catch(() => { }) } catch { }
+}
 function layer() {
   const b = mainBox(); if (!b) return null;
   if (!S.layer || !S.layer.isConnected) {
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
     S.layer = document.createElement('div'); S.layer.className = 'stg-layer';
+    S.layer.innerHTML = `<button type='button' class='stg-full' aria-label='Full screen'>${ic('expand')}</button>`; S.layer.firstChild.addEventListener('click', full);
     b.appendChild(S.layer);
     if (S.live && S.live.box) S.layer.appendChild(S.live.box);   // watch.js redrew the player: put the guest back
     if (S.next && S.next.box) S.layer.appendChild(S.next.box);
@@ -79,7 +92,8 @@ function load(src, id, name) {
   box.innerHTML = `<div class='stg-wait'>Connecting to ${esc(name || 'the stage')}…</div>`;
   L.appendChild(box);
   const o = { id, key: keyOf(src), src, name, box, tear: null, el: null, ready: false, kind: src.kind === 'whep' ? 'whep' : 'mux', dead: false };
-  mount(box, src, { title: name || 'On stage' }).then(t => {
+  const lost = on => { let w = box.querySelector('.stg-wait'); if (on) { if (w) w.remove() } else if (!w) { w = document.createElement('div'); w.className = 'stg-wait low'; w.textContent = `${name || 'Their'}${name ? '’s' : ''} signal dropped. It comes back by itself.`; box.append(w) } };
+  mount(box, src, { title: name || 'On stage', next: true, onState: lost }).then(t => {
     if (o.dead) { try { t() } catch { } return }
     o.tear = t;
     o.el = box.querySelector('mux-player, video');
@@ -98,37 +112,50 @@ function load(src, id, name) {
 // (a few dozen kbps each instead of a few hundred), with a button to bring the video in.
 function loadPanel(src, id, name, video) {
   const L = layer(); if (!L) return null;
-  const tiles = (src.tiles || []).slice(0, 4), box = document.createElement('div');
-  box.className = `stg-slot stg-panel p${Math.max(1, tiles.length)}`;
+  const box = document.createElement('div'); box.className = 'stg-slot stg-panel';
   const o = { id, key: keyOf(src), src, name, box, tear: null, el: null, ready: false, kind: 'whep', dead: false, parts: [], lite: !video && net.lite };
   const vids = () => o.parts.map(p => p.v).filter(Boolean);
-  o.el = { get muted() { const v = vids(); return !v.length || v.every(x => x.muted) }, set muted(m) { o.mute = m; for (const x of vids()) x.muted = m },
+  o.el = { get muted() { const v = vids(); return !v.length || v.some(x => x.muted) }, set muted(m) { o.mute = m; for (const x of vids()) x.muted = m },
     get paused() { const v = vids(); return !v.length || v.every(x => x.paused) }, get readyState() { return o.ready ? 4 : 0 },
     play() { return Promise.all(vids().map(x => x.play())).then(() => { }) }, pause() { for (const x of vids()) { try { x.pause() } catch { } } }, addEventListener() { } };
   o.mute = true;
   const part = t => {
-    const el = document.createElement('div'); el.className = 'stg-pt' + (o.lite ? ' snd' : '');
-    el.innerHTML = `<div class='stg-pw'>${o.lite ? ic('sound') + esc(t.n) : 'Connecting…'}</div><span class='stg-pn'>${esc(t.n)}</span>`;
-    box.appendChild(el);
-    const p = { t, el, v: null, tear: null, tries: 0 };
+    const el = document.createElement('div'); el.className = 'stg-pt'; el.innerHTML = `<div class='stg-pw'></div><span class='stg-pn'>${esc(t.n)}</span>`; box.appendChild(el);
+    const p = { t, el, v: null, tear: null, tries: 0, dead: false, gone: false, hot: 0 };
     const go = () => {
-      if (o.dead) return;
-      mountWhep(el, { kind: 'whep', url: t.url }, { title: t.n, audioOnly: o.lite }).then(tear => {
-        if (o.dead) { try { tear() } catch { } return }
+      if (o.dead || p.dead) return;
+      mountWhep(el, { kind: 'whep', url: t.url }, { title: t.n, audioOnly: o.lite, onPc: pc => { p.pc = pc }, onState: on => { p.gone = !on; o.look() } }).then(tear => {
+        if (o.dead || p.dead) { try { tear() } catch { } return }
         p.tear = tear; p.v = el.querySelector('video'); p.tries = 0;
         if (p.v) {
           p.v.muted = o.mute;
-          const on = () => { o.ready = true; if (!o.lite) { const w = el.querySelector('.stg-pw'); if (w) w.remove() } };
+          const on = () => { o.ready = true; o.look() };
           p.v.addEventListener('playing', on, { once: true }); if (p.v.readyState >= 3 && !p.v.paused) on();
-          try { const q = p.v.play(); if (q && q.catch) q.catch(() => { }) } catch { }
+          try { const q = p.v.play(); if (q && q.catch) q.catch(() => { if (p.v.muted) return; p.v.muted = true; p.v.play().catch(() => { }) }) } catch { }   // wants a tap: they're on screen, and the row under the picture asks
         }
-      }).catch(() => { const w = el.querySelector('.stg-pw'); if (w) w.innerHTML = o.lite ? ic('sound') + esc(t.n) : 'Stepped out'; p.tries++; if (!o.dead) setTimeout(go, Math.min(15000, 2500 * p.tries)) });
+      }).catch(() => { p.tries++; setTimeout(go, Math.min(15000, 2500 * p.tries)); o.look() });
     };
     go(); o.parts.push(p);
   };
-  for (const t of tiles) part(t);
+  // what each tile shows: the judge, or a card with their name (camera off, sound only, their signal dropped), and a light on whoever is talking
+  o.look = () => {
+    for (const p of o.parts) {
+      const v = p.v, seen = v && v.videoWidth > 2 && v.readyState > 1, dark = p.t.off || (seen && v.videoWidth === v.videoHeight), why = p.gone ? 'Back in a moment' : o.lite ? 'Sound only' : !p.tear || !(seen || dark) ? p.tries > 1 ? 'Stepped out for a moment' : 'Connecting…' : dark ? 'Camera off' : '';
+      const w = p.el.querySelector('.stg-pw'), h = why && `<b>${esc(p.t.n)}</b><small>${why}</small>`; if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; w.hidden = !h; p.el.classList.toggle('card', !!h) }
+      if (p.pc && loud(p.pc) > .02) p.hot = Date.now(); p.el.classList.toggle('talk', o.parts.length > 1 && Date.now() - p.hot < 700);
+    }
+  };
+  // the board changed: only what changed is touched, so the others don't blink
+  o.sync = src => {
+    const T = (src.tiles || []).slice(0, 4); o.src = src; o.key = keyOf(src);
+    for (const p of [...o.parts]) if (!T.some(t => t.url === p.t.url)) { p.dead = true; try { if (p.tear) p.tear() } catch { } p.el.remove(); o.parts.splice(o.parts.indexOf(p), 1) }
+    for (const t of T) { const p = o.parts.find(p => p.t.url === t.url); if (p) p.t = t; else part(t) }
+    T.forEach((t, i) => { const el = o.parts.find(p => p.t.url === t.url).el; el.style.order = i; el.classList.toggle('lone', T.length === 3 && i === 2) });
+    box.className = box.className.replace(/ ?\bp\d\b/, '') + ' p' + Math.max(1, T.length); o.look();
+  };
+  o.sync(src); const eye = setInterval(() => { if (o.dead) return clearInterval(eye); o.look() }, 250);
   o.more = () => {   // the row under the picture asks: swap in the same panel with video, keeping the sound as it was
-    const n = loadPanel(src, id, name, true); if (!n) return; n.mute = o.mute;
+    const n = loadPanel(o.src, id, name, true); if (!n) return; n.mute = o.mute;
     if (S.live === o) { S.live = n; n.box.classList.add('on') } else if (S.next === o) S.next = n;
     drop(o);
   };
@@ -158,10 +185,11 @@ function showGuest(o) {   // a guest takes the stage
   const L = layer(); if (!L) return;
   o.box.classList.add('on'); L.classList.add('on');
   giveSound(o.el, fromEl);
-  setTimeout(() => { if (prev && prev !== S.live) drop(prev); if (S.live === o) mainRest(true) }, FADE + 60);
+  L.querySelector('.stg-full').hidden = !fullWay();
+  setTimeout(() => { if (prev && prev !== S.live) drop(prev); if (S.live === o) { mainRest(true); mainBox().classList.add('guest') } }, FADE + 60);   // the main player's own buttons go with it
 }
 function showMain() {   // back to the main stream
-  const prev = S.live; S.live = null; S.next = null;
+  const prev = S.live; S.live = null; S.next = null; const b = mainBox(); if (b) b.classList.remove('guest');
   mainRest(false);
   giveSound(mainMedia(), prev && prev.el);
   if (S.layer) S.layer.classList.remove('on');
@@ -173,12 +201,13 @@ function tick() {
   const st = S.stg;
   if (!st || S.status === 'ended' || blocked()) { if (S.live || S.next) { drop(S.next); S.next = null; if (S.live) showMain() } paintBar(); return }
   layer();
-  if (S.mainOff) { const m = mainMedia(); if (m && m !== S.restEl) { try { m.muted = true; m.pause() } catch { } S.restEl = m } }   // watch.js put up a new main player under the guest
+  if (S.mainOff) { mainBox().classList.toggle('guest', !!S.live); const m = mainMedia(); if (m && m !== S.restEl) { try { m.muted = true; m.pause() } catch { } S.restEl = m } }   // watch.js put up a new main player under the guest
   const t = srv(), n = st.next;
   const curId = S.live ? S.live.id : 'main';
   if (n) {
     // the countdown: load what comes next (or wake the main stream), then switch when the stream reaches the countdown's end
     if (n.id === 'main') { if (S.mainOff) mainRest(false) }
+    else if (n.id !== curId && S.next && S.next.sync && n.src && n.src.kind === 'panel') { if (S.next.key !== keyOf(n.src)) S.next.sync(n.src) }
     else if (n.id !== curId && (!S.next || S.next.key !== keyOf(n.src))) { drop(S.next); S.next = n.src ? load(n.src, n.id, n.name) : null }
     const outLat = latOf(S.live ? S.live.el : mainMedia(), S.live ? S.live.kind : 'mux');
     const inLat = n.id === 'main' ? latOf(mainMedia(), 'mux') : latOf(S.next && S.next.el, S.next ? S.next.kind : 'mux');
@@ -191,8 +220,10 @@ function tick() {
     // no countdown: be on what's on (a cut, a page opened mid-set, a short visit that ended)
     const want = st.until && t >= st.until ? 'main' : st.on;
     if (want === 'main' && curId !== 'main') showMain();
+    else if (want === curId && S.live && S.live.sync && st.src && st.src.kind === 'panel') { if (S.live.key !== keyOf(st.src)) S.live.sync(st.src) }
     else if (want !== 'main' && st.src && (curId !== want || S.live.key !== keyOf(st.src))) {
-      if (!S.next || S.next.key !== keyOf(st.src)) { drop(S.next); S.next = load(st.src, want, st.name) }
+      if (S.next && S.next.sync && st.src.kind === 'panel') { if (S.next.key !== keyOf(st.src)) S.next.sync(st.src) }
+      else if (!S.next || S.next.key !== keyOf(st.src)) { drop(S.next); S.next = load(st.src, want, st.name) }
       if (S.next && (S.next.ready || S.next.err || !S.live)) showGuest(S.next);
     }
   }
