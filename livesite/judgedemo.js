@@ -5,9 +5,9 @@
 import { esc } from './common.js';
 
 const SETS = [
-  { id: 's1', n: 'Mix #1', who: 'Glass Elevator', title: 'After Hours', blind: true, u: '/media/rehearsal-1.m4a', d: 26.6, js: [7, 8], crowd: 8.2 },
+  { id: 's1', n: 'Mix #1', who: 'Glass Elevator', title: 'After Hours', blind: true, u: '/media/rehearsal-1b.m4a', d: 26.6, js: [7, 8], crowd: 8.2 },
   { id: 's2', n: 'Nora Quill', live: true, js: [8, 6], crowd: 7.1 },
-  { id: 's3', n: 'Mix #2', who: 'Velvet Static', title: 'Ninth Street', blind: true, u: '/media/rehearsal-2.m4a', d: 17.1, js: [8, 9], crowd: 9.4 }
+  { id: 's3', n: 'Mix #2', who: 'Velvet Static', title: 'Ninth Street', blind: true, u: '/media/rehearsal-2b.m4a', d: 17.1, js: [8, 9], crowd: 9.4 }
 ];
 const D = { at: -1, step: 'door', mine: {}, since: 0, from: '' }, now = () => Date.now(), set = () => SETS[D.at], one = x => Math.round(x * 10) / 10;
 try { D.from = sessionStorage.getItem('mtl:board') || ''; sessionStorage.removeItem('mtl:board') } catch { }   // a judge who came from their own page gets a way back to it

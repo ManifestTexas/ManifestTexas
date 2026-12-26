@@ -24,6 +24,11 @@ export function deck({ onPlaying, onBlocked, calm = APPLE } = {}) {
     el.preload = unlocked ? 'metadata' : 'none'; el.muted = false; el.src = u; el.playsInline = true;
     t = { el, u, d }; T.set(id, t); return t;
   };
+  // it comes in over a second instead of all at once, where the browser lets a page set the volume (an iPhone doesn't)
+  let fades = null; const soft = el => {
+    if (fades === null) { const v = el.volume; try { el.volume = 0.5; fades = el.volume === 0.5; el.volume = v } catch { fades = false } } if (!fades) return;
+    clearInterval(el.fade); const t0 = performance.now(); el.volume = 0; el.fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 1100); el.volume = k * k; if (k === 1) clearInterval(el.fade) }, 40);
+  };
   const letGo = t => { t.el.pause(); if (!calm) t.el.playbackRate = 1; if (free.has(t.el)) spare.push(t.el) };
   const now = () => run ? (Date.now() + run.offset - run.at) / 1000 : held;
   const audible = id => !run || !run.mix || run.mix[id] !== 0;
@@ -59,8 +64,8 @@ export function deck({ onPlaying, onBlocked, calm = APPLE } = {}) {
     const pos = now(), alone = [...T.keys()].filter(audible).length < 2;
     for (const [id, t] of T) {
       const el = t.el, want = run && audible(id) && pos >= 0 && (!t.d || pos < t.d - 0.05);
-      if (!want) { if (calm) { if (!t.cold && !el.paused) el.pause(); if (!run || !audible(id)) t.cold = true; continue } if (!el.paused) el.pause(); el.playbackRate = 1; continue }
-      any = true;
+      if (!want) { t.on = false; if (calm) { if (!t.cold && !el.paused) el.pause(); if (!run || !audible(id)) t.cold = true; continue } if (!el.paused) el.pause(); el.playbackRate = 1; continue }
+      any = true; if (!t.on) { t.on = true; soft(el) }
       if (calm) { ease(t, pos, alone); continue }
       if (el.paused) {
         if (el.preload !== 'auto') el.preload = 'auto';

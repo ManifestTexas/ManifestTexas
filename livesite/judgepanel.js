@@ -19,6 +19,7 @@ const CAM = { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 },
 // at: '' (not in), 'ask' (waiting for the phone's permission), 'ready' (seeing themselves), 'go' (connecting), 'in'
 const P = { box: null, slug: '', key: '', off: () => 0, view: null, at: '', sid: Math.random().toString(36).slice(2, 12), mt: null, vt: null, pub: null, mic: true, cam: true, lite: false, down: false, why: '', bad: 0, retry: null, beat: null, tiles: new Map() };
 const inIt = () => P.at === 'in', camOn = () => P.cam && !P.lite && !!P.vt, me = () => ({ sid: P.sid, cam: camOn(), mic: P.mic });
+const mic = on => { if (P.open !== on) { P.open = on; dispatchEvent(new CustomEvent('mtl:mic', { detail: on })) } };   // an iPhone changes its whole sound over when a mic opens or closes: a mix that's playing cuts out and slams back in, so judge.js rests it
 const WAS = () => 'mtl:panel:' + P.slug, was = v => { try { if (v === undefined) return sessionStorage.getItem(WAS()); v ? sessionStorage.setItem(WAS(), '1') : sessionStorage.removeItem(WAS()) } catch { } };
 
 export function initPanel(box, { slug, key, offset, demo }) {   // demo: the rehearsal answers instead of the server, and nothing leaves this phone
@@ -81,7 +82,8 @@ function paint() {
 }
 function set(html) { if (drawn === html) return; drawn = html; P.box.innerHTML = html; if (P.box.dataset) P.box.dataset.at = P.at }
 const cover = (el, html) => { const w = el.querySelector('.pwait'); if (w.dataset.h !== html) { w.dataset.h = html; w.innerHTML = html; w.hidden = !html } };
-const mine = () => { const v = q('.jme video'); if (v) { v.srcObject = P.vt ? new MediaStream([P.vt]) : null; if (P.vt) v.play().catch(() => { }) } };
+// (a new picture gets a new <video>: an iPhone drew the second one shrunken inside the box of the first)
+const mine = () => { const o = q('.jme video'); if (!o) return; const v = o.cloneNode(false); v.muted = true; if (P.vt) v.srcObject = new MediaStream([P.vt]); o.srcObject = null; o.replaceWith(v); if (P.vt) v.play().catch(() => { }) };
 // four times a second: the line on top, the mic bar, a light on whoever is talking, and what each tile shows
 const hot = new Map(), lit = (el, id, n) => { if (n > .02) hot.set(id, Date.now()); el.classList.toggle('talk', Date.now() - (hot.get(id) || 0) < 700) };
 function tick() {
@@ -136,7 +138,7 @@ const says = e => {
   return n === 'NotFoundError' ? 'No microphone was found. Plug one in, or join from your phone.' : 'The microphone didn’t start. Close any other app that’s using it, then tap Join again.';
 };
 async function join(quiet) {
-  if (P.at) return; P.at = 'ask'; P.why = ''; P.lite = !!quiet || net.lite; P.mic = true; P.cam = !P.lite;
+  if (P.at) return; P.at = 'ask'; P.why = ''; P.lite = !!quiet || net.lite; P.mic = true; P.cam = !P.lite; mic(true);
   try { const C = window.AudioContext || window.webkitAudioContext; if (!P.ac) P.ac = new C(); P.ac.resume() } catch { }   // made in the tap, or the phone won't let it run
   paint();
   try {
@@ -191,7 +193,7 @@ async function heal() {
 }
 async function swap(kind, track) { const s = P.pub && P.pub.pc.getSenders().find(x => x.track && x.track.kind === kind); if (s) await s.replaceTrack(track) }
 function stopAll() {
-  clearInterval(P.beat); clearInterval(P.dt); clearTimeout(P.retry); P.beat = P.retry = null; stopPub(); stopT(P.mt); stopT(P.vt); stopT(P.dark); P.mt = P.vt = P.dark = P.an = null;
+  clearInterval(P.beat); clearInterval(P.dt); clearTimeout(P.retry); P.beat = P.retry = null; stopPub(); stopT(P.mt); stopT(P.vt); stopT(P.dark); P.mt = P.vt = P.dark = P.an = null; mic(false);
   for (const t of [...P.tiles.values()]) drop(t); if (P.ac) { try { P.ac.close() } catch { } P.ac = null } P.down = false; awake(false);
 }
 function out(why) { P.at = ''; P.why = why || ''; stopAll(); was(false); paint() }

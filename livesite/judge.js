@@ -69,8 +69,12 @@ async function picture() {
   if (!pic) { pic = true; try { W = await import('./judgewatch.js'); W.watchShow(box, { ask: async () => (await api('/api/lesson', { a: 'jinfo', slug, k: key, play: 1 })).watch, offset: () => off }) } catch { pic = false; box.hidden = true; return } }
   if (W && data) W.show({ stg: data.stg, status: c.status, test: !!st.test });
 }
+// While this phone's mic is open (the judges' panel) the mix rests: out of the speaker it would go into the mic, and an iPhone cuts it off and slams it back in.
+// With headphones a judge can play it anyway. It comes back by itself a moment after the mic closes
+let micOn = false, anyway = false;
+addEventListener('mtl:mic', e => { micOn = !!e.detail; anyway = false; if (micOn) { follow(); paint() } else setTimeout(() => { if (!micOn) { follow(); paint() } }, 900) });
 function follow() {
-  const st = data && data.st; if (W) W.mix(!!(sound && st && st.m === 'flip' && st.fu && !st.over)); if (!sound || !st || st.m !== 'flip' || !st.fu || (data.contest || {}).status === 'ended') return D.stop();
+  const st = data && data.st, on = sound && (!micOn || anyway); if (W) W.mix(!!(on && st && st.m === 'flip' && st.fu && !st.over)); if (!on || !st || st.m !== 'flip' || !st.fu || (data.contest || {}).status === 'ended') return D.stop();
   D.tracks([{ id: st.f, u: st.fu, d: st.fd }]); D.follow(st, off);
 }
 
@@ -90,7 +94,7 @@ function paint() {
     $('#jMain').classList.toggle('mixing', !!now && !now.live);   // a mix has nothing to see: the numbers come first, the show's picture after
     part('#jNow', now ? `<p class='brk'>${now.live ? 'Playing live now' : 'Playing now'}</p><h2>${esc(now.n)}</h2>${now.live ? '' : now.title ? `<p class='brt'>“${esc(now.title)}”</p>` : now.blind ? `<p class='brt'>A blind round: the name shows once the host reveals it.</p>` : ''}
       ${shut ? (mineOf(now) ? `<p class='brt'>Your score is ${mineOf(now)}.</p>` : '') : `${grid(now.id, mineOf(now))}<p class='brsaved' role='status'>${note[now.id] || (mineOf(now) ? `Your score is ${mineOf(now)}. Tap another number to change it.` : 'Tap a number to score it.')}</p>`}${nx && nx.f ? `<p class='brt'>${esc(nx.n)} is next. You can still change this score after.</p>` : ''}
-      ${now.live || (data.st || {}).over ? '' : `<div class='brhear'><button type='button' class='btn' data-x='${sound ? 'mute' : 'sound'}'>${sound ? 'Stop the sound here' : 'Hear it here'}</button><p>${sound ? 'It’s playing here, in step with the crowd.' : 'The mix plays on your phone, in step with everybody else’s.'}</p></div>`}${J ? J.next(now) : ''}`
+      ${now.live || (data.st || {}).over ? '' : `<div class='brhear'><button type='button' class='btn' data-x='${sound && (!micOn || anyway) ? 'mute' : 'sound'}'>${micOn && !anyway ? 'Play it anyway' : sound ? 'Stop the sound here' : 'Hear it here'}</button><p>${micOn && !anyway ? `Your mic is on, so the mix is quiet here.${sound ? ' It comes back when you leave the panel.' : ''} Play it if you have headphones on.` : sound ? 'It’s playing here, in step with the crowd.' : 'The mix plays on your phone, in step with everybody else’s.'}</p></div>`}${J ? J.next(now) : ''}`
       : `<h2 class='brwait'>${over ? 'That was the last one' : shut ? 'That’s the night' : es.length ? 'Nobody is on right now' : 'It’s about to start'}</h2><p class='brt'>${shut ? 'Thank you for judging.' : over ? 'You can still change a score below, until the winner is named.' : `${es.length ? 'The next set' : 'The first set'} shows here by itself, with your scorecard.`}</p>`);
     part('#jList', done.length ? `<div class='sech'><h2>Sets you’ve heard</h2></div><div class='brows'>${done.map(e => `<div class='brrow'><div><b>${esc(e.n)}</b><span>${e.live ? 'Played live' : e.blind ? 'A blind mix' : e.title ? `“${esc(e.title)}”` : 'A mix'}</span></div>
       <button type='button' class='brbadge${mineOf(e) ? '' : ' none'}' data-open='${esc(e.id)}' ${shut ? 'disabled' : ''} aria-expanded='${open === e.id}' aria-label='${esc(e.n)}: ${mineOf(e) ? `your score is ${mineOf(e)}, change it` : 'score it'}'>${mineOf(e) || (shut ? '–' : 'Score it')}</button>
@@ -106,7 +110,7 @@ root.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.closest('#jPanel')) return; const d = b.dataset;
   if (d.x === 'again') { b.disabled = true; return start() }
   if (J && /^d-/.test(d.x || '')) { J.tap(d.x); note = {}; open = ''; await load(); return scrollTo({ top: 0 }) }
-  if (d.x === 'sound') { sound = true; D.unlock(); follow(); return paint() } if (d.x === 'mute') { sound = false; follow(); return paint() }
+  if (d.x === 'sound') { sound = true; anyway = micOn; D.unlock(); follow(); return paint() } if (d.x === 'mute') { sound = anyway = false; follow(); return paint() }
   if (d.open) { open = open === d.open ? '' : d.open; return paint() }
   if (d.v || d.clear) {   // tapping the number that's already yours changes nothing: a double tap must never clear a score
     const fid = d.fid || d.clear, e = (data.entries || []).find(x => x.id === fid), v = d.clear ? null : +d.v; if (!e || (v && mineOf(e) === v)) return;
