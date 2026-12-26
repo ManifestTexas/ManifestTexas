@@ -1,6 +1,6 @@
 """Stamps the same top bar, dock and footer into every page of the live site, so the site moves like one app.
 usage: python3 shell.py PAGES_DIR        A page says what it wants in one comment near the top of <body>:
-  <!--shell dock=home-->  top=fan (the default), show or desk; dock=home|channels|vr|social|tickets, or at=compete with no dock; title='Studio' beside the logo; home=/studio     then <!--top--><!--/top--> <!--dock--><!--/dock--> <!--foot--><!--/foot--> hold the stamped parts"""
+  <!--shell dock=home-->  top=fan (the default), show or desk; dock=home|channels|vr|social|tickets, or at=compete with no dock; title='Studio' beside the logo; home=/studio; logo=m for the small M     then <!--top--><!--/top--> <!--dock--><!--/dock--> <!--foot--><!--/foot--> hold the stamped parts"""
 import re, sys, os
 I = {
   'home': "<path d='M4 10.6 12 4l8 6.600V20h-5.200v-5.500H9.200V20H4z'/>".replace('.600', '.6').replace('5.200', '5.2').replace('5.500', '5.5').replace('9.200', '9.2'),
@@ -11,12 +11,13 @@ I = {
 }
 svg = lambda k: f"<svg class='i' viewBox='0 0 24 24' aria-hidden='true'>{I[k]}</svg>"
 LOGO = "<img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'>"
-NAV = [('shows', '/#shows', 'Shows'), ('channels', '/channels', 'Channels'), ('vr', '/vr', 'VR rooms'), ('compete', '/compete', 'Competitions'), ('social', '/friends', 'Social')]
+LOGO_M = "<img src='/assets/manifest-m.png' width='25' height='40' alt='Manifest'>"   # logo=m, on Social
+NAV = [('shows', '/#shows', 'Shows'), ('channels', '/channels', 'Channels'), ('vr', '/vr', 'VR rooms'), ('compete', '/compete', 'Competitions'), ('social', '/friends', 'Social'), ('tickets', '/app', 'Tickets'), ('demo', '/demo', 'How it works')]   # How it works only where there's room (10-shell.css)
 DOCK = [('home', '/', 'Home', 'home'), ('channels', '/channels', 'Channels', 'chan'), ('vr', '/vr', 'VR', None), ('social', '/friends', 'Social', 'soc'), ('tickets', '/app', 'Tickets', 'tix')]
 def top(o):
     at = o.get('at', o.get('dock', '')); cur = lambda k: " aria-current='page'" if k == at else ''; label = f"<b>{o['title']}</b>" if o.get('title') else ''; kind = o.get('top', 'fan')
-    brand = f"<header class='top'>\n  <a class='brand' href='{o.get('home', '/')}'>{LOGO}{label}</a>"
-    nav = "\n  <nav aria-label='Site'>" + ''.join(f"<a href='{h}'{cur(k)}>{t}</a>" for k, h, t in NAV) + "</nav>"
+    brand = f"<header class='top'>\n  <a class='brand' href='{o.get('home', '/')}'>{LOGO_M if o.get('logo') == 'm' else LOGO}{label}</a>"
+    nav = "\n  <nav aria-label='Site'>" + ''.join(f"<a{' class=' + chr(39) + 'hw' + chr(39) if k == 'demo' else ''} href='{h}'{cur(k)}>{t}</a>" for k, h, t in NAV) + "</nav>"
     if kind == 'desk':   # the control room and the Studio: they have their own menu
         return f"{brand}\n  <a class='go' href='/guide'>Guide</a>\n  <button type='button' class='go hidden' id='logout'>Log out</button>\n</header>"
     if kind == 'show':   # a show's own page: how many are watching, Social over the video, and the door to its VR room (ids used by watch.js)
@@ -30,10 +31,10 @@ def dock(o):
         if ic is None: out.append(f"<a class='vrd' href='{h}'{c}><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a>")
         else: out.append(f"<a{' class=' + chr(39) + 'frd' + chr(39) if k == 'social' else ''} href='{h}'{c}>{svg(ic)}{t}</a>")
     return "<nav class='dock' aria-label='Manifest'>" + ''.join(out) + "</nav>"
-FOOT = [('Watch', [('/#shows', 'Shows'), ('/channels', 'Channels'), ('/vr', 'VR rooms'), ('/friends', 'Manifest Social'), ('/how-to-buy', 'How tickets work')]),
+FOOT = [('Watch', [('/demo', 'See how it works'), ('/#shows', 'Shows'), ('/app', 'Tickets'), ('/channels', 'Channels'), ('/vr', 'VR rooms'), ('/friends', 'Manifest Social')]),
         ('Perform', [('/start', 'Start a channel'), ('/compete', 'Competitions'), ('/artists', 'For artists'), ('/creators', 'For creators'), ('/earn', 'How you get paid'), ('/guide', 'Streaming guide')]),
         ('Venues', [('/book', 'Book a stream'), ('https://manifesttexas.com', 'Shows in person')]),
-        ('Help', [('/terms', 'Terms'), ('/privacy', 'Privacy'), ('/takedown', 'Take down a photo'), ('/delete-account', 'Delete my data')])]
+        ('Help', [('/how-to-buy', 'How tickets work'), ('/how-to-buy#ask', 'Ask us'), ('/terms', 'Terms'), ('/privacy', 'Privacy'), ('/takedown', 'Take down a photo'), ('/delete-account', 'Delete my data')])]
 def foot(o):
     cols = ''.join(f"<div><h2>{h}</h2>" + ''.join(f"<a href='{u}'>{t}</a>" for u, t in L) + "</div>" for h, L in FOOT)
     return f"<footer class='foot'><div class='wrap'><nav aria-label='More'>{cols}</nav><p>{LOGO}<span>© 2026 Manifest</span></p></div></footer>"

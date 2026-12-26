@@ -482,6 +482,7 @@ details.lsadd form { padding: 4px 0 14px; }
 }
 html.lite .empty.ld, html.lite .ring { animation: none !important; }
 html.lite .showcard .art[style]::before { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #09090a; }
+.chips button, button.linkish, .auth .tabs button { min-width: 44px; }
 html { -webkit-tap-highlight-color: rgba(217,185,120,.13); }   
 .top { gap: 4px; min-height: var(--top); padding: 5px var(--edge); background: rgba(0,0,0,.93); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); border-bottom: 1px solid rgba(243,227,184,.09); view-transition-name: top; }
 .top::after { content: none; }
@@ -942,4 +943,4 @@ small, .fine, .lrows span, .i-in, dd { text-wrap: pretty; }
   body .nact { flex-wrap: wrap; } body .nact .btn { flex: 1 1 100%; }
 }
 html body:has(.modal) .toast.toast { bottom: auto; }
-:root { --build: "908432f8"; }
+:root { --build: "9d23dc3e"; }
