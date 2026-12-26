@@ -484,7 +484,7 @@ html.lite .empty.ld, html.lite .ring { animation: none !important; }
 html.lite .showcard .art[style]::before { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #09090a; }
 .chips button, button.linkish, .auth .tabs button { min-width: 44px; }
 html { -webkit-tap-highlight-color: rgba(217,185,120,.13); }   
-.top { gap: 4px; min-height: var(--top); padding: 5px var(--edge); background: rgba(0,0,0,.93); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); border-bottom: 1px solid rgba(243,227,184,.09); view-transition-name: top; }
+.top { gap: 4px; min-height: var(--top); padding: 5px var(--edge); background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid rgba(243,227,184,.09); view-transition-name: top; }
 .top::after { content: none; }
 .top .brand { min-height: 44px; margin-right: auto; }
 .top .brand img { height: 27px; }
@@ -501,7 +501,7 @@ html { -webkit-tap-highlight-color: rgba(217,185,120,.13); }
 .top .ico:last-child { margin-right: -10px; }
 .top .ico .i { width: 22px; height: 22px; margin: 0; }
 .frb { margin: 0; color: var(--chrome); }
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--dock) + var(--safe-b)); padding: 0 max(6px, var(--sl)) var(--safe-b); background: rgba(0,0,0,.95); -webkit-backdrop-filter: saturate(1.5) blur(22px); backdrop-filter: saturate(1.5) blur(22px); border-top: 1px solid rgba(243,227,184,.12); view-transition-name: dock; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--dock) + var(--safe-b)); padding: 0 max(6px, var(--sl)) var(--safe-b); background: #000; border-top: 1px solid rgba(243,227,184,.12); view-transition-name: dock; }
 .dock a { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; height: var(--dock); color: var(--muted); font: 550 10.5px/1 var(--body); letter-spacing: .01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .18s; }
 .dock .i { width: 23px; height: 23px; margin: 0; stroke-width: 1.45; }
 .dock a[aria-current] { color: var(--gold2); }
@@ -943,4 +943,4 @@ small, .fine, .lrows span, .i-in, dd { text-wrap: pretty; }
   body .nact { flex-wrap: wrap; } body .nact .btn { flex: 1 1 100%; }
 }
 html body:has(.modal) .toast.toast { bottom: auto; }
-:root { --build: "9d23dc3e"; }
+:root { --build: "9087d61d"; }
