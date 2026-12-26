@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang='en' data-b='908432f8'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'>
+<link rel='canonical' href='https://manifesttexaslive.com/demo'>
+<meta property='og:type' content='website'>
+<meta property='og:site_name' content='Manifest Live'>
+<meta property='og:url' content='https://manifesttexaslive.com/demo'>
+<meta property='og:image' content='https://manifesttexas.com/assets/img/share/live-v4.jpg'>
+<meta property='og:image:width' content='1200'>
+<meta property='og:image:height' content='630'>
+<meta property='og:image:alt' content='Manifest Live'>
+<meta name='twitter:card' content='summary_large_image'><!--/head-->
+<title>See how it works · Manifest Live</title>
+<meta name='description' content='A short film of each part of Manifest, and a way to try it: a live show, the VR rooms, your avatar, Social, channels, DJ competitions, the judges and running a night.'>
+<meta name='theme-color' content='#000000'>
+<meta property='og:title' content='See how Manifest works'>
+<meta property='og:description' content='A short film of each part, and a way to try it. No account needed.'>
+<link rel='manifest' href='/manifest.webmanifest'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<script type='importmap'>{"imports":{"/assets/app-mode.js":"/assets/app-mode.js?v=d5201c27c3","/assets/common.js":"/assets/common.js?v=9f7f814180","/assets/demos.js":"/assets/demos.js?v=84d33d7d81","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/fresh.js":"/assets/fresh.js?v=43598ca63c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/shell.js":"/assets/shell.js?v=d9f4384f7d","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/time.js":"/assets/time.js?v=619f060c54"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
+<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=4760aa15ee'>
+<link rel='modulepreload' href='/assets/common.js?v=9f7f814180'>
+<link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
+<link rel='modulepreload' href='/assets/fresh.js?v=43598ca63c'>
+<link rel='modulepreload' href='/assets/icons.js?v=065e70f4ae'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
+<style>@view-transition { navigation: auto; }</style>
+<style>
+/* each part is a row: the film's still, its name, a sentence and the way to try it. The film opens over the page at full size (demos.js) */
+.hw { border-top: 1px solid var(--line); } .hw > article { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 18px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--top) + 8px); }
+.hw-p { position: relative; display: block; width: 100%; aspect-ratio: 9/16; padding: 0; border: 1px solid var(--line); overflow: hidden; background: #0c0a08; cursor: pointer; -webkit-tap-highlight-color: transparent; } .hw-p img { width: 100%; height: 100%; object-fit: cover; }
+.hw-p i { position: absolute; left: 50%; bottom: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(243,227,184,.55); border-radius: 50%; background: rgba(0,0,0,.62); color: var(--gold2); transform: translateX(-50%); } .hw-p i .i { width: 18px; height: 18px; margin: 0 0 0 2px; fill: currentColor; } .hw .nofilm .hw-p i { display: none; }
+@media (hover: hover) { .hw-p:hover { border-color: var(--gold3); } }
+.hw h3 { font-size: 23px; line-height: 1.15; } .hw p { margin: 7px 0 0; color: var(--steel); font-size: 15px; line-height: 1.5; } .hw .hw-go { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 6px 0 0; } .hw-go a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold2); font-size: 15px; font-weight: 600; text-underline-offset: 5px; text-decoration-color: var(--gold3); }
+.hw-tag { display: inline-block; margin: 0 0 8px; padding: 2px 7px 3px; border: 1px solid var(--gold3); border-radius: 2px; color: var(--gold2); font: 600 12.5px/1.3 var(--body); }
+@media (max-width: 359px) { .hw > article { grid-template-columns: 96px minmax(0, 1fr); gap: 0 14px; } }
+@media (max-width: 299px) { .hw > article { grid-template-columns: minmax(0, 1fr); gap: 14px; } .hw-p { width: 124px; } }
+@media (min-width: 900px) { .hw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 64px; } .hw > article { grid-template-columns: 204px minmax(0, 1fr); gap: 0 34px; padding: 34px 0; } .hw h3 { font-size: 29px; } .hw p { margin-top: 12px; font-size: 16.5px; } .hw .hw-go { margin-top: 10px; } .hw-go a { font-size: 16px; } }
+/* the film, over the page */
+.flm { position: fixed; inset: 0; z-index: 160; display: grid; place-items: center; background: #000; } .flm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; outline: 0; cursor: pointer; }
+.flm-b { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); display: flex; justify-content: space-between; max-width: calc(100vh * 9 / 16 + 8px); margin: 0 auto; padding: 6px 8px; } .flm-b button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; } .flm .i { width: 24px; height: 24px; margin: 0; }
+.flm .flm-l { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.16); } .flm-l i { display: block; width: 0; height: 100%; background: var(--gold); }
+.flm-w { position: relative; z-index: 1; margin: 0; pointer-events: none; color: var(--steel); font-size: 15px; } .flm-e { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; max-width: 420px; margin: 0 auto; padding: 70px var(--edge) calc(26px + var(--safe-b)); background: linear-gradient(transparent, rgba(0,0,0,.9) 40%); } .flm-e[hidden] { display: none; } .flm-e .btn { min-height: 52px; font-size: 16px; } .flm-e .btn:not(.primary) { background: #0c0a08; }
+@media (max-height: 480px) and (orientation: landscape) { .flm-e { left: auto; right: var(--edge); bottom: 50%; width: 240px; margin: 0; padding: 0; background: none; transform: translateY(50%); } }
+</style>
+</head>
+<body>
+<!--shell dock=none at=demo-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a><a href='/app'>Tickets</a><a class='hw' href='/demo' aria-current='page'>How it works</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main>
+  <div class='wrap'><div class='pt'><h1>See how it works</h1><p>Manifest puts live shows online, and a crowd around them. Here’s each part in a short film, with a way to try it. You don’t need an account.</p></div></div>
+  <section class='sx' id='fans'><div class='wrap'><div class='sech'><h2>For fans</h2></div><div class='hw'>
+    <article id='ticket' data-try='/sample'><button type='button' class='hw-p'><img src='/media/how/ticket.webp' data-or='/assets/img/room/club-v1.webp' alt='' width='540' height='960' decoding='async'></button><div><h3>A live show</h3><p>Get a ticket with your name and email. Then watch, talk, tip and wave from wherever you are.</p><div class='hw-go'><a href='/sample'>Watch a sample night</a></div></div></article>
+    <article id='rooms' data-try='/vr'><button type='button' class='hw-p'><img src='/media/how/rooms.webp' data-or='/assets/img/room/cyber.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>The VR rooms</h3><p>Every show plays on the big screen of a room you can walk around in. Your phone is enough, no headset.</p><div class='hw-go'><a href='/vr'>Walk into a room</a></div></div></article>
+    <article id='avatar' data-try='/vr?do=avatar'><button type='button' class='hw-p'><img src='/media/how/avatar.webp' data-or='/assets/img/social/n1.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>Your avatar and the photo booth</h3><p>Make yourself, from the hair to the shoes, and take a picture with your friends.</p><div class='hw-go'><a href='/vr?do=avatar'>Make your avatar</a></div></div></article>
+    <article id='social' data-try='/friends#demo'><button type='button' class='hw-p'><img src='/media/how/social.webp' data-or='/assets/img/social/m1.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>Manifest Social</h3><p>Photos, stories and chats with the people you meet at shows. The demo has six made-up friends in it.</p><div class='hw-go'><a href='/friends#demo'>Look around the demo</a></div></div></article>
+  </div></div></section>
+  <section class='sx' id='artists'><div class='wrap'><div class='sech'><h2>For DJs and artists</h2></div><div class='hw'>
+    <article id='channels' data-try='/demo/numbers'><button type='button' class='hw-p'><img src='/media/how/channels.webp' data-or='/assets/img/room/skyline.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>Channels</h3><p>Your own page, with your shows, tickets and tips. You see who came, from where, and what you earned.</p><div class='hw-go'><a href='/demo/numbers'>See sample numbers</a></div></div></article>
+    <article id='compete' data-try='/compete'><button type='button' class='hw-p'><img src='/media/how/compete.webp' data-or='/assets/img/room/bass.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>DJ competitions</h3><p>Play live from your own booth, or send a mix. The judges score it and the crowd votes.</p><div class='hw-go'><a href='/compete'>See the next one</a></div></div></article>
+    <article id='judges' data-try='/judge/demo'><button type='button' class='hw-p'><img src='/media/how/judges.webp' data-or='/assets/img/room/judges-v1.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>The Judges’ Chamber</h3><p>Judges score from their own phones, and the scores turn over on the big screen. Sit in for two minutes.</p><div class='hw-go'><a href='/judge/demo'>Take a judge’s seat</a></div></div></article>
+    <article id='lessons' data-try='/artists#sessions'><button type='button' class='hw-p'><img src='/media/how/lessons.webp' data-or='/assets/img/room/studio.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>Lessons and recording sessions</h3><p>Teach a track part by part, or sell seats in the studio while the music gets made.</p><div class='hw-go'><a href='/artists#sessions'>How a session works</a></div></div></article>
+  </div></div></section>
+  <section class='sx' id='venues'><div class='wrap'><div class='sech'><h2>For venues and hosts</h2></div><div class='hw'>
+    <article id='booking' data-try='/book'><button type='button' class='hw-p'><img src='/media/how/booking.webp' data-or='/assets/img/room/club.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>Bring a night to your venue</h3><p>Sell your show to a second crowd online, and put that crowd on your projector. The price adds up as you pick.</p><div class='hw-go'><a href='/book'>See what a night costs</a></div></div></article>
+    <article id='control' data-try='/demo/night'><button type='button' class='hw-p'><img src='/media/how/control.webp' data-or='/assets/img/room/neon.webp' alt='' width='540' height='960' loading='lazy' decoding='async'></button><div><h3>The control room</h3><p>One phone runs the whole night: who’s on, the scores, the judges and the winner.</p><div class='hw-go'><a href='/demo/night'>Run a sample night</a></div></div></article>
+  </div>
+  <p class='i-fine' style='margin-top:18px'>People, shows and numbers in the films and the samples are made up.</p>
+  <div class='i-go'><a class='btn primary' href='/#shows'>See what’s coming up</a><a class='btn' href='/start'>Start a channel</a></div></div></section>
+</main>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/demo'>See how it works</a><a href='/#shows'>Shows</a><a href='/app'>Tickets</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/how-to-buy'>How tickets work</a><a href='/how-to-buy#ask'>Ask us</a><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js?v=d9f4384f7d'></script><!--/dock-->
+<script type='module' src='/assets/demos.js?v=84d33d7d81'></script>
+<script type='module' src='/assets/app-mode.js?v=d5201c27c3'></script>
+</body>
+</html>

@@ -10,12 +10,13 @@ const watchUrl = s => '/watch/' + encodeURIComponent(s.slug), have = s => !!stor
 
 /* ---------- the big screen ---------- */
 const spots = c => c.live.left + c.mix.left;
+// what it is, in one line for somebody who has never been here: a competition and how it's decided, or a show and the two ways to watch it
+const said = (s, sub, c) => c ? `A live DJ competition. ${c.weight <= .05 ? 'The crowd votes for the winner.' : c.weight >= .95 ? 'The judges score every set.' : 'The judges score every set, the crowd votes.'}` : `${sub && !/\bpresents?\b/i.test(sub) ? `${sub}, live ${s.venue ? 'from ' + s.venue : 'online'}` : s.venue ? 'Live from ' + s.venue : 'A live show, online'}. Watch on your phone, or walk into the room in VR.`;
 function now(s, c) {
-  const live = s.status === 'live', [name, sub] = billing(s);
+  const live = s.status === 'live', [name, sub] = billing(s), far = soon(s.startsAt), home = both(s.startsAt), kind = known.find(x => x.slug === s.slug);
   put(name);
-  $('#nWhen').innerHTML = live ? `<span class="pill live">Live now</span>` : `${esc(day(s.startsAt))}, ${esc(clock(s.startsAt))}`;
-  const where = [sub && !/\bpresents?\b/i.test(sub) ? sub : '', s.venue].filter(Boolean).join(', '), far = soon(s.startsAt), home = both(s.startsAt);
-  $('#nSub').textContent = live ? `${s.watching > 1 ? `${s.watching} people are in the room. ` : ''}Watch on your phone, or walk in.` : `${far}${where ? ', ' + where : ''}. ${home ? `That’s ${home}. ` : ''}${have(s) ? 'You have a ticket.' : s.free ? 'Free to watch, from anywhere.' : `Watch from anywhere, ${priceOf(s).replace('From ', 'from ')}.`}`;
+  $('#nWhen').innerHTML = live ? `<span class="pill live">Live now</span>` : `${esc(far === 'Any minute' ? 'Any minute now' : `${/^(Tonight|Today|Tomorrow)$/.test(far) ? far : day(s.startsAt)}, ${clock(s.startsAt)}`)}`;
+  $('#nSub').textContent = `${live && s.watching > 1 ? `${s.watching} people are in the room. ` : ''}${live && !kind ? 'Watch on your phone, or walk into the room in VR.' : said(s, sub, kind)} ${home && !live ? `That’s ${home}. ` : ''}${live ? kind ? 'Watch, or walk in.' : '' : have(s) ? 'You have a ticket.' : s.free ? 'Free to watch.' : `${priceOf(s)}.`}`.trim();
   $('#nGo').dataset.go = s.slug; $('#nGo')._h = 0;
   $('#nAct').innerHTML = `<a class="btn primary" href="${watchUrl(s)}">${live ? 'Watch now' : have(s) ? 'Open the show' : s.free ? 'Get a free ticket' : 'Get a ticket'}</a><a class="btn" href="/vr/${encodeURIComponent(s.slug)}">Walk in</a>`;
   $('#nDj').innerHTML = c ? `<a class="ndj" href="/compete/${encodeURIComponent(c.slug)}">${spots(c) ? `DJs, ${spots(c)} ${spots(c) === 1 ? 'spot is' : 'spots are'} open` : 'DJs, the lineup is full'}<b>${spots(c) ? 'Apply' : 'Join the waitlist'}</b></a>` : '';
@@ -35,10 +36,10 @@ const card = x => `<a class="showcard ${x.live ? 'is-live' : ''}" href="${esc(x.
     <div class="art" ${x.img ? `data-bg="${esc(x.img)}"` : ''}>${x.img ? '' : `<div class="ph">${esc(x.name)}</div>`}${x.live ? '<div class="tags"><span class="pill live">Live</span></div>' : ''}</div>
     <div class="meta"><h3>${esc(x.name)}</h3><p>${esc(x.when)}</p><p>${esc(x.where)}</p>${x.go ? `<div class="cgo" data-go="${esc(x.go)}"></div>` : ''}</div></a>`;
 const stream = s => ({ go: s.status === 'ended' ? '' : s.slug, at: Date.parse(s.startsAt), live: s.status === 'live', href: watchUrl(s), img: s.poster, name: billing(s)[0], when: s.status === 'live' ? 'On right now' : `${day(s.startsAt)}, ${clock(s.startsAt)}`, where: have(s) ? 'You have a ticket' : `Online, ${priceOf(s).replace('Free', 'free').replace('From ', 'from ')}` });
-let shows = [], comps = [], inPerson = [], drawn = '';
+let shows = [], comps = [], known = [], inPerson = [], drawn = '';   // known: every competition there is, open or not (it says what the show on the screen is)
 function draw() {
   const live = shows.filter(s => s.status === 'live'), up = shows.filter(toCome), past = shows.filter(s => s.status === 'ended' && s.replay), first = live[0] || up[0], mine = first && comps.find(c => c.slug === first.slug), others = comps.filter(c => c !== mine);
-  const key = JSON.stringify([shows, comps, inPerson.length, shows.filter(have).length]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
+  const key = JSON.stringify([shows, comps, known.length, inPerson.length, shows.filter(have).length]); if (key === drawn) return; drawn = key;   // nothing new: leave the page (and where it's scrolled) alone
   if (first) now(first, mine); else light('Manifest');
   const L = [...live, ...up].map(stream).concat(inPerson).sort((a, b) => !!b.live - !!a.live || a.at - b.at);
   $('#upShows').innerHTML = L.length ? L.map(card).join('') : none('Nothing on the calendar yet.', '<a class="btn" href="/channels">See who plays here</a>');
@@ -57,7 +58,7 @@ async function going() {
   try { const t = store.get('mtl:me'), r = t && t.tok ? await api('/api/list', { a: 'home' }, { headers: { authorization: 'Bearer ' + t.tok } }) : await api('/api/list?a=home'); G = r.shows || {}; store.set('mtl:going', G) } catch { } get();
 }
 async function load() { try { shows = (await api('/api/public?a=shows')).shows || []; store.set('mtl:shows', shows.slice(0, 6)); draw() } catch (e) { if (!drawn) { light('Manifest'); $('#upShows').innerHTML = none(esc(e.message), '<button type="button" class="btn">Try again</button>'); $('#upShows button').addEventListener('click', ev => { busy(ev.currentTarget, true); load() }) } } }
-async function loadComps() { try { comps = ((await api('/api/compete?a=list')).comps || []).slice(0, 6); if (drawn) draw() } catch { } }
+async function loadComps() { try { const r = await api('/api/compete?a=list'); comps = (r.comps || []).slice(0, 6); known = [...(r.comps || []), ...(r.closed || [])]; if (drawn) draw() } catch { } }
 
 /* ---------- the rooms: the venue's own names and pictures ---------- */
 const ROOMS = [['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['neon', 'Starlight Carnival', 'Ferris wheel and a drone show'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],

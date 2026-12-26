@@ -15,8 +15,9 @@ const SPAN = [7, 28, 90], pct = (a, b) => b ? Math.round(a / b * 100) : 0, mins 
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fine(Math.abs(v)), column = m => m[0] === 'fol' ? 'New followers' : m[1];   // m: a line of METRIC()
 const tri = up => `<svg viewBox="0 0 10 8" aria-hidden="true"><path d="${up ? 'M5 0l5 8H0z' : 'M5 8 0 0h10z'}"/></svg>`;
 
-export async function analytics({ app, nav, token, DJ, me }) {
-  let days = SPAN.includes(store.get('mtl:andays')) ? store.get('mtl:andays') : 28, pick = 'uv', ch = DJ ? 'me' : 'all', sample = false, R = null, rec = null, chans = [], turn = 0; const open = new Set();
+// demo: the made-up numbers alone, for somebody with no channel (/demo/numbers)
+export async function analytics({ app, nav, token, DJ, me, demo }) {
+  let days = SPAN.includes(store.get('mtl:andays')) ? store.get('mtl:andays') : 28, pick = 'uv', ch = DJ ? 'me' : 'all', sample = !!demo, R = null, rec = null, chans = [], turn = 0; const open = new Set();
   const seen = new Map(), own = DJ, ask = b => api('/api/stats', b, { headers: { authorization: 'Bearer ' + token } });
   const here = () => app.querySelector('.an'), handle = () => DJ ? me && me.dj && me.dj.handle : (chans.find(c => c.id === ch) || {}).handle;
   app.innerHTML = `${nav}<div class="pagehead"><h1>Analytics</h1></div><div class="an">${DJ ? '' : `<section class="rc pick" id="anRc" aria-label="Turn the record to change whose numbers these are"><div class="rc-ring"></div><div class="rc-w"><button type="button" class="rc-b" data-by="-1" aria-label="Previous"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div class="rc-t" id="anWho" aria-live="polite"><h2>Everything on Manifest</h2><p>Every page, channel and show</p></div><button type="button" class="rc-b" data-by="1" aria-label="Next"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></div></section>`}
@@ -60,7 +61,7 @@ export async function analytics({ app, nav, token, DJ, me }) {
   /* ---------- drawing it ---------- */
   function draw() {
     const M = METRIC(), n = R.days.length; if (!M.some(m => m[0] === pick)) pick = 'uv'; const T = R.tot, came = R.src.reduce((t, x) => t + x[1], 0), soon = [], later = (h, t) => { soon.push([h, t]); return '' };   // a part with nothing in it yet is one line at the end, not a heading over nothing
-    body.innerHTML = `${sample ? `<div class="an-x"><b>Sample</b><span>These numbers are made up, to show what this page looks like with more people on it.</span><button type="button" class="btn" data-sample>Back to the real ones</button></div>` : ''}
+    body.innerHTML = `${sample ? `<div class="an-x"><b>Sample</b><span>${demo ? 'These numbers are made up. In the Studio, every channel sees its own here.' : 'These numbers are made up, to show what this page looks like with more people on it.'}</span>${demo ? '' : '<button type="button" class="btn" data-sample>Back to the real ones</button>'}</div>` : ''}
       ${words()}${R.hour ? `<p class="an-now"><i></i>${people(R.hour)} in the last hour</p>` : ''}
       <div class="an-k" role="group" aria-label="What the chart shows">${M.map(([k, name, sub, f, big]) => `<button type="button" data-m="${k}" aria-pressed="${k === pick}"><span>${name}</span><b>${big || f(T[k])}</b>${change(k, f)}<small>${esc(sub)}</small></button>`).join('')}</div>
       <section class="an-c"><h2 id="anH"></h2><div id="anP"></div><p class="an-g" id="anG"></p>
@@ -74,7 +75,7 @@ export async function analytics({ app, nav, token, DJ, me }) {
         ${R.dev.length ? sec('On what', bars(R.dev, k => DEV[k] || k), T.nw && T.uv >= 5 && R.since && R.since < R.days[0] ? `${pct(Math.min(T.nw, T.uv), T.uv)}% were here for the first time.` : '') : later('On what', 'Phone, computer, tablet or headset')}
         ${mt() ? '' : R.taps.length ? sec(all() ? 'What they tap on channels' : 'What they tap', bars(R.taps, k => all() ? TAPS[k] || k : own ? TAP[k] || k : (TAP[k] || k).replace('your', 'their'))) : later('What they tap', own ? 'Your music, your links, your share button' : 'Music, links and the share button')}</div>
       ${soon.length ? sec(R.tot.uv ? 'Still to come' : 'What fills in here', `<dl class="an-y">${soon.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join('')}</dl>`) : ''}
-      <p class="an-f">${R.since ? `Visits, minutes and stops are counted since ${date(R.since, { month: 'long', day: 'numeric', year: 'numeric' })}. Followers, tickets and money go back to the start. ` : 'Visits are counted from the first one on. '}Days are Central time. Only totals are kept, never who somebody is. ${DJ ? 'Your own visits to your page aren’t counted.' : 'Your own visits aren’t counted while you’re signed in here.'}</p>
+      <p class="an-f">${R.since ? `Visits, minutes and stops are counted since ${date(R.since, { month: 'long', day: 'numeric', year: 'numeric' })}. Followers, tickets and money go back to the start. ` : 'Visits are counted from the first one on. '}Days are Central time. Only totals are kept, never who somebody is. ${demo ? '' : DJ ? 'Your own visits to your page aren’t counted.' : 'Your own visits aren’t counted while you’re signed in here.'}</p>
       ${sample || !R.tot.uv ? '' : `<p class="an-see">${see}</p>`}`;
     chart(); const W = $('#anW', body); if (W) week(W, R.week, v => plural(v, 'visit')); body.querySelectorAll('canvas.an-r').forEach(c => { const s = R.shows.find(x => x.id === c.closest('[data-show]').dataset.show); disc(c, s.curve, { size: 64 }) });
   }
@@ -96,7 +97,7 @@ export async function analytics({ app, nav, token, DJ, me }) {
       ${full.length > 2 ? '<h4>People watching, minute by minute</h4><div class="an-m"></div>' : ''}
       ${F.length > 1 ? `<h4>From the page to the show</h4><ul class="an-b">${F.map(([t, v], i) => `<li><span>${t}</span><b>${fine(v)}${i ? `<i>${pct(v, F[i - 1][1])}% of them</i>` : ''}</b><div style="width:${Math.max(1.5, v / max * 100)}%"></div></li>`).join('')}</ul>` : ''}
       ${r.src.length ? `<h4>How they found the page</h4>${bars(r.src, k => SRC[k] || 'Elsewhere')}` : ''}${r.city.some(x => x[0]) ? `<h4>Where they are</h4>${bars(r.city, k => k)}` : ''}
-      <div class="yn">${full.length > 2 ? `<button type="button" class="btn primary block" data-pic>${ic('share')}Make a picture to post</button>` : ''}${s.gone ? '' : `<a class="btn block" href="/watch/${encodeURIComponent(r.slug)}">Open the show’s page</a>`}</div></div>`, {
+      <div class="yn">${full.length > 2 ? `<button type="button" class="btn primary block" data-pic>${ic('share')}Make a picture to post</button>` : ''}${sample || s.gone ? '' : `<a class="btn block" href="/watch/${encodeURIComponent(r.slug)}">Open the show’s page</a>`}</div></div>`, {
       onOpen: sh => {
         const cv = sh.querySelector('.an-big canvas'), m = sh.querySelector('.an-m'), N = full.length; if (cv) disc(cv, full, { size: Math.min(280, sh.querySelector('.an-1').clientWidth - 20), line: 3.4 });
         if (m) { const step = N > 240 ? 120 : N > 120 ? 60 : N > 60 ? 30 : N > 24 ? 15 : 5; trend(m, { n: N, now: full, was: null, from: 0, tick: Math.max(5, step / 2), minutes: true, label: 'People watching at each minute', say: i => ({ when: clock(i), now: people(full[i]), was: `${i} min in` }), marks: dense.filter(i => i % step === 0).map(i => [i, i ? `${i} min` : 'Start']) }) }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang='en' data-b='908432f8'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<!--head--><meta name='color-scheme' content='dark'><!--/head-->
+<title>Sample · Manifest Live</title>
+<meta name='description' content='A look behind the scenes at Manifest with made-up people and numbers.'>
+<meta name='theme-color' content='#000000'>
+<meta name='robots' content='noindex'>
+<link rel='icon' href='/assets/favicon-gold.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' sizes='180x180' href='https://manifesttexas.com/assets/img/manifest-app-180.png'>
+<script type='importmap'>{"imports":{"/assets/alerts.js":"/assets/alerts.js?v=174bc32ac3","/assets/app-mode.js":"/assets/app-mode.js?v=d5201c27c3","/assets/bigname.js":"/assets/bigname.js?v=f36901fec5","/assets/common.js":"/assets/common.js?v=9f7f814180","/assets/demodesk.js":"/assets/demodesk.js?v=0644bd850f","/assets/demonight.js":"/assets/demonight.js?v=9b0232df3e","/assets/dial.js":"/assets/dial.js?v=4e9d16b03e","/assets/flyer.js":"/assets/flyer.js?v=33eb4ff38f","/assets/follow.js":"/assets/follow.js?v=0e08e00fc1","/assets/fresh.js":"/assets/fresh.js?v=43598ca63c","/assets/icons.js":"/assets/icons.js?v=065e70f4ae","/assets/lessonplay.js":"/assets/lessonplay.js?v=8fb4b1c940","/assets/nighthost.js":"/assets/nighthost.js?v=b648341fec","/assets/numbers.js":"/assets/numbers.js?v=1d8d3e4eb2","/assets/plot.js":"/assets/plot.js?v=bfb5c70896","/assets/pressing.js":"/assets/pressing.js?v=f26bc38a58","/assets/record.js":"/assets/record.js?v=2b47f87014","/assets/sample2.js":"/assets/sample2.js?v=083a35754e","/assets/saveasks.js":"/assets/saveasks.js?v=088d1febdd","/assets/sheets.js":"/assets/sheets.js?v=89b4acda6b","/assets/shell.js":"/assets/shell.js?v=d9f4384f7d","/assets/tally.js":"/assets/tally.js?v=e8cb59e499","/assets/time.js":"/assets/time.js?v=619f060c54","/assets/whoami.js":"/assets/whoami.js?v=f6d80a7964"}}</script>
+<script>(() => {
+const d = document, box = () => d.querySelector('[data-boot]'), cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => { }); let done = 0;
+// Safari keeps a failed early request and hands the failure back after a reload: ask for each file afresh first, then load the page again
+const again = () => cap(self.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, 1500).then(() => cap(Promise.all([...d.querySelectorAll('link[rel=modulepreload],script[src^="/assets/"]')].map(l => fetch(l.href || l.src, { cache: 'reload' }).catch(() => 0))), 5000)).then(() => location.reload());
+const say = () => { const e = box(); if (!e) return; e.classList.add('slow'); const p = e.querySelector('p'); p.innerHTML = (navigator.onLine === false ? 'You’re offline.' : 'This is taking longer than it should.') + ' <button type="button" class="btn">Try again</button>'; const b = p.lastChild; b.onclick = () => { b.disabled = true; b.textContent = 'Loading…'; again() } };
+const lost = () => { if (done) return; done = 1; let t = 0; try { t = +sessionStorage.mtlboot || 0; sessionStorage.mtlboot = Date.now() } catch { t = Date.now() } if (Date.now() - t < 6e4 || navigator.onLine === false) return say(); again() };
+addEventListener('error', e => { const s = e.target, ours = s && s.tagName === 'SCRIPT' && s.src.startsWith(location.origin + '/assets/'); if (box() ? ours || s === window : ours && performance.now() < 15e3 && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) setTimeout(() => { if (ours || box()) lost() }, 400) }, true);
+addEventListener('unhandledrejection', () => setTimeout(say, 2500)); setTimeout(say, 9000) })()</script>
+<link rel='preload' href='/assets/fonts/manifest-sans.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='preload' href='/assets/fonts/manifest-display.woff2' as='font' type='font/woff2' crossorigin>
+<link rel='stylesheet' href='/assets/app.css?v=4760aa15ee'>
+<link rel='stylesheet' href='/assets/desk.css?v=76e3674d52'>
+<link rel='modulepreload' href='/assets/common.js?v=9f7f814180'>
+<link rel='modulepreload' href='/assets/flyer.js?v=33eb4ff38f'>
+<link rel='modulepreload' href='/assets/fresh.js?v=43598ca63c'>
+<link rel='modulepreload' href='/assets/time.js?v=619f060c54'>
+<style>@view-transition { navigation: auto; }</style>
+<style>
+.dd-b { display: inline-flex; align-items: center; min-height: 44px; margin: 14px 0 0; color: var(--gold2); font-size: 15px; font-weight: 550; text-decoration: none; } .dd-b:hover { text-decoration: underline; text-underline-offset: 5px; }
+.dd-t { margin: 0; padding: 4px 0 18px; } .dd-t h1 { font-size: 34px; } .dd-t p { max-width: 560px; margin: 9px 0 0; color: var(--steel); font-size: 16px; line-height: 1.55; } .dd-t .tag { display: inline-block; margin: 0 0 10px; padding: 3px 8px 4px; border: 1px solid var(--gold3); border-radius: 2px; color: var(--gold2); font: 600 13px/1.3 var(--body); }
+/* what everybody sees, over the host's own screen: it stays in view while they work */
+.dn-s { position: sticky; top: var(--top); z-index: 20; container-type: inline-size; aspect-ratio: 1600/760; margin: 0 calc(-1 * var(--edge)) 14px; overflow: hidden; background: #000; } .dn-s > img { position: absolute; left: -13%; top: -13%; width: 126%; max-width: none; height: auto; } .dn-s > small { position: absolute; left: var(--edge); bottom: 7px; color: rgba(255,255,255,.72); font-size: 12.5px; text-shadow: 0 1px 4px #000; }
+.dn-c { position: absolute; left: 27%; right: 27%; top: 21%; height: 42%; display: grid; place-items: center; container-type: size; text-align: center; } .dn-c b { font: 400 20cqw/1.02 var(--display); letter-spacing: -.018em; white-space: nowrap; } .dn-c b span { display: block; background: linear-gradient(180deg, #fffaf0 4%, #f3dfae 46%, #dcb974 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dn-k { display: grid; justify-items: center; align-content: center; gap: 4cqh; width: 100%; } .dn-k p { margin: 0; color: var(--gold2); font: 400 9cqw/1.1 var(--display); } .dn-k div { display: flex; justify-content: center; gap: 1.6cqw; } .dn-k span { display: grid; place-items: center; width: 15cqw; height: 20cqw; border: 1px solid #a8823f; background: linear-gradient(#1c150b, #0b0906); color: #f3dfae; font: 400 10.5cqw/1 var(--display); animation: dnk .5s calc(var(--i) * .35s) var(--ease) both; } .dn-k span.t { width: 23cqw; background: var(--foil-b); color: var(--vip-ink); }
+.dn-j { display: flex; gap: 3cqw; } .dn-j i { display: block; width: 28cqw; font: 550 max(11px, 6cqw)/1.3 var(--body); color: var(--gold2); font-style: normal; } .dn-j img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+@keyframes dnk { from { opacity: 0; transform: perspective(300px) rotateY(90deg); } } @media (prefers-reduced-motion: reduce) { .dn-k span { animation: none; } }
+.dn-e { margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--gold3); } .dn-e p { margin: 8px 0 0; color: var(--steel); font-size: 15.5px; line-height: 1.55; } .dn-e h2 { font-size: 26px; }
+@media (orientation: landscape) and (max-height: 500px) { .dn-s { position: relative; top: 0; max-width: 460px; margin-inline: 0; } }
+@media (min-width: 900px) { .dd-t h1 { font-size: 48px; } .dn-s { position: relative; top: 0; margin-inline: 0; } .dn-s > small { left: 14px; } }
+</style>
+</head>
+<body class='stu'>
+<!--shell at=demo dock=none-->
+<!--top--><header class='top'>
+  <a class='brand' href='/'><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'></a>
+  <nav aria-label='Site'><a href='/#shows'>Shows</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/compete'>Competitions</a><a href='/friends'>Social</a><a href='/app'>Tickets</a><a class='hw' href='/demo' aria-current='page'>How it works</a></nav>
+  <a class='go' href='/start'>Start a channel</a>
+  <a class='ico' href='/#follow' aria-label='Get alerts'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4'/></svg></a>
+</header><!--/top-->
+<main class='adm' id='page'><a class='dd-b' href='/demo'>Back to See how it works</a><div id='app'><div class='empty ld' style='min-height:420px' data-boot><p></p></div></div></main>
+<!--foot--><footer class='foot'><div class='wrap'><nav aria-label='More'><div><h2>Watch</h2><a href='/demo'>See how it works</a><a href='/#shows'>Shows</a><a href='/app'>Tickets</a><a href='/channels'>Channels</a><a href='/vr'>VR rooms</a><a href='/friends'>Manifest Social</a></div><div><h2>Perform</h2><a href='/start'>Start a channel</a><a href='/compete'>Competitions</a><a href='/artists'>For artists</a><a href='/creators'>For creators</a><a href='/earn'>How you get paid</a><a href='/guide'>Streaming guide</a></div><div><h2>Venues</h2><a href='/book'>Book a stream</a><a href='https://manifesttexas.com'>Shows in person</a></div><div><h2>Help</h2><a href='/how-to-buy'>How tickets work</a><a href='/how-to-buy#ask'>Ask us</a><a href='/terms'>Terms</a><a href='/privacy'>Privacy</a><a href='/takedown'>Take down a photo</a><a href='/delete-account'>Delete my data</a></div></nav><p><img src='/assets/manifest-gold.png' width='69' height='30' alt='Manifest'><span>© 2026 Manifest</span></p></div></footer><!--/foot-->
+<!--dock--><nav class='dock' aria-label='Manifest'><a href='/'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.6 12 4l8 6.6V20h-5.2v-5.5H9.2V20H4z'/></svg>Home</a><a href='/channels'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='2.6'/><path d='M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14'/></svg>Channels</a><a class='vrd' href='/vr'><i aria-hidden='true'>VR</i><span>Walk into the VR rooms</span></a><a class='frd' href='/friends'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.3' r='3.3'/><path d='M2.7 19.7a6.3 6.3 0 0 1 12.6 0M15.6 5.2a3.3 3.3 0 0 1 0 6.2M17.6 14a6.3 6.3 0 0 1 3.7 5.7'/></svg>Social</a><a href='/app'><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7h17v3.2a1.9 1.9 0 0 0 0 3.6V17h-17v-3.2a1.9 1.9 0 0 0 0-3.6zM14.5 7.5v2M14.5 11v2M14.5 14.5v2'/></svg>Tickets</a></nav>
+<script type='module' src='/assets/shell.js?v=d9f4384f7d'></script><!--/dock-->
+<script type='module' src='/assets/demodesk.js?v=0644bd850f'></script>
+</body>
+</html>

@@ -48,7 +48,7 @@ const sorry = t => { app.innerHTML = `<div class='enter'><h1>Backstage</h1><p cl
 async function load() {
   if (!k) return sorry('This page opens from the private link your channel sent you. It’s yours for every show.');
   try { const r = await B('me'); const h = JSON.stringify(r.shows); if (!d) { d = r; draw() } else { d.shows = r.shows; if (h !== drawn) { const e = app.querySelector('[data-p=shows]'); if (e) e.innerHTML = shows() } } drawn = h }
-  catch (e) { if (e.status === 404) store.del(K); if (!d) sorry(e.status === 404 ? 'That link doesn’t work any more. Ask your channel to send you a new one.' : e.message) }
+  catch (e) { if (e.status === 404) store.del(K); if (!d) sorry(e.status === 404 ? 'That link doesn’t work anymore. Ask your channel to send you a new one.' : e.message) }
 }
 app.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'cam') return testCam(app.querySelector('[data-p=cam]'), b); if (b.dataset.x === 'tell') { const s = d.shows.find(x => x.slug === b.dataset.s); share(`${s.title}, ${d.channel.name}`, `${location.origin}/watch/${encodeURIComponent(s.slug)}`) } });
 app.addEventListener('change', async e => { if (e.target.type !== 'file') return; try { photo = await small(e.target.files[0], 512); const a = app.querySelector('#bsF .avatar'); a.style.backgroundImage = `url('${photo}')`; a.textContent = '' } catch (x) { toast(x.message, true) } });

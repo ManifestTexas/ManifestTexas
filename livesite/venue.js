@@ -10,7 +10,7 @@ if (q.get('t') || back) history.replaceState(null, '', location.pathname);
 let token = store.get('mtl:venue');
 const V = body => api('/api/payouts', { a: 'venue', ...body }, { headers: { authorization: 'Bearer ' + token } }), STATUS = { live: 'live now', scheduled: 'coming up' };
 
-const noLink = msg => { app.innerHTML = `<div class="enter"><h1>Venue payouts</h1><p class="lead">${esc(msg || 'This page opens from the private link Manifest sent you. It keeps you signed in on this phone.')}</p><a class="btn" href="mailto:${HELP}?subject=${encodeURIComponent('My venue payouts link')}&body=${encodeURIComponent('Please send me the payouts link for my venue.\n\nVenue: ')}">Email us for your link</a><p class="fine" style="margin-top:16px">Or write to ${HELP}</p></div>` };
+const noLink = msg => { app.innerHTML = `<div class="enter"><h1>Venue payouts</h1><p class="lead">${esc(msg || 'This page opens from the private link Manifest sent you. It keeps you signed in on this phone.')}</p><a class="btn" href="mailto:${HELP}?subject=${encodeURIComponent('My venue payouts link')}&body=${encodeURIComponent('Please send me the payouts link for my venue.\n\nVenue: ')}">Email us for your link</a><p class="fine" style="margin-top:16px">Or write to ${HELP}</p></div><section class="sec"><div class="lrows"><a href="/book"><b>New here?</b><span>See what it costs to put a night at your venue online.</span></a><a href="/demo#venues"><b>See how it works</b><span>Each part of Manifest in a short film.</span></a></div></section>` };
 async function load() {
   if (!token) return noLink();
   try { render(await V({ do: 'me' })) } catch (e) {

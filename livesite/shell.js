@@ -22,5 +22,7 @@ addEventListener('click', e => {
 addEventListener('click', e => { const a = e.target.closest && e.target.closest("a[href^='/vr']"); if (a) try { const r = a.getBoundingClientRect(); sessionStorage.mtldoor = `${Math.round(r.left + r.width / 2)},${Math.round(r.top + r.height / 2)}` } catch { } }, true);
 addEventListener('pageshow', e => { if (e.persisted) for (const x of d.querySelectorAll('.art')) x.style.viewTransitionName = '' });   // came back to this page as it was: let go of the flyer
 if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = d.createElement('script'), no = ['/api/*', '/assets/*', '/media/*', '/admin*', '/studio*', '/vr*'].map(p => ({ not: { href_matches: p } })); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, ...no] }, eagerness: 'moderate' }] }); d.head.append(s) }
+// on paper every answer is open (css/98-every.css has the rest)
+let shut = []; addEventListener('beforeprint', () => { shut = [...d.querySelectorAll('details:not([open])')]; shut.forEach(x => { x.open = true }) }); addEventListener('afterprint', () => shut.splice(0).forEach(x => { x.open = false }));
 // opened from the home screen: the Back arrow and the rest of what the app adds, on every page
 if ((navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) && !d.querySelector("script[src*='app-mode']")) import('./app-mode.js').catch(() => { });
