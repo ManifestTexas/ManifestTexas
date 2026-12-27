@@ -3,7 +3,7 @@
 import asyncio, base64, io, os, sys
 from PIL import Image
 from playwright.async_api import async_playwright
-OUT = '/home/claude/evo/wt/livesite/img/social'; os.makedirs(OUT, exist_ok=True); S = '/tmp/shoot8/'; N = '/tmp/night/'
+OUT = '/home/claude/manifesttexas/livesite/img/social'; os.makedirs(OUT, exist_ok=True); S = '/tmp/shoot8/'; N = '/tmp/night/'
 LZ = Image.LANCZOS; tot = 0
 def cut(im, box=None, ar=None):
     im = im.convert('RGB'); W, H = im.size

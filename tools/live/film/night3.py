@@ -1,6 +1,6 @@
 """The sample photos' rooms, with today's crowd: python3 night3.py -> /tmp/night3/NAME.jpg (posts 864x1080) and /tmp/night2/ROOM.jpg (behind the portraits)"""
 import asyncio, os, shutil, sys
-sys.path.insert(0, '/home/claude/evo/films')
+sys.path.insert(0, '/home/claude/manifesttexas/tools/live/films')
 from vr import *
 V = open('/home/claude/soc/visual.js').read()
 P = {'a3': ('temple', 'keys', (0, 1.95, 7.5, 0, 5.2, -20, 1.2)), 'a4': ('crystal', 'gems', (3.2, 2.1, 9, -.4, 6, -20, 1.22)), 'b2': ('bass', 'pulse', (-1.4, 2.0, 5.6, .4, 4.2, -14, 1.15)), 'j2': ('canyon', 'sun', (0, 5.6, 11, 0, 4.4, -20, 1.12)), 'l2': ('neon', 'gems', (2.4, 2.05, 6.4, -.6, 7, -20, 1.18)), 'm2': ('cyber', 'grid', (-.6, 2.0, 5.4, 0, 5.2, -14, 1.2)), 'm3': ('cyber', 'grid', (-6, 6.4, 9, 0, 3.4, -14, 1.12)), 'n2': ('club', 'keys', (0, 5.4, 8, 0, 4.4, -14, 1.2)), 't1': ('sun', 'sun', (.5, 2.05, 5.2, 0, 4.4, -14, 1.15)), 't3': ('sun', 'sun', (0, 7.2, 11, 0, 3.2, -14, 1.08))}
