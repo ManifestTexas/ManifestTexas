@@ -7,7 +7,7 @@ import { pics } from './social.js';
 
 const M = 6e4, HR = 36e5, DAY = 864e5, SRC = '/assets/img/social/', SQ = new Set(['a1', 'a2']), size = i => /^s\d/.test(i) ? [720, 1280] : [864, SQ.has(i) ? 864 : 1080];
 const WHO = {   // fr: your friends when you walk in. op: an open page. here: in the venue right now. pal: who they know, fw: who follows them
-  ava: { n: 'Ava', c: 'Austin', mu: 'House and disco', b: 'I’m here for the photo booth. And the music, fine.', op: 1, fr: 1, pal: ['marcus', 'tess', 'jay', 'nia'], fw: ['leo', 'nia', 'tess'] },
+  ava: { n: 'Ava', c: 'Austin', mu: 'House and disco', b: 'First one in, last one out.', op: 1, fr: 1, pal: ['marcus', 'tess', 'jay', 'nia'], fw: ['leo', 'nia', 'tess'] },
   marcus: { n: 'Marcus', c: 'Houston', mu: 'Bass and rap', b: 'Front row or nothing.', fr: 1, here: 'cyber', pal: ['ava', 'tess', 'jay'] },
   tess: { n: 'Tess', c: 'Dallas', mu: 'Techno and trance', b: 'Sunset sets only.', op: 1, fr: 1, pal: ['ava', 'marcus', 'jay', 'nia'], fw: ['leo', 'nia'] },
   jay: { n: 'Jay', c: 'San Antonio', mu: 'Country and corridos', b: 'The hat stays on.', fr: 1, here: 'canyon', pal: ['ava', 'marcus', 'tess'] },
@@ -16,7 +16,7 @@ const WHO = {   // fr: your friends when you walk in. op: an open page. here: in
 };
 // [id, who, photos (or words only), what it says, hours ago, everyone?, who's in it, who likes it, comments [who, what]]
 const POSTS = [
-  ['d1', 'ava', ['a1', 'a2'], 'Photo booth before the doors. Swipe for the one we almost deleted.', 0.6, 0, ['nia', 'marcus'], ['nia', 'marcus', 'tess', 'jay'], [['nia', 'Framing the second one'], ['marcus', 'My good side, finally']]],
+  ['d1', 'ava', ['a1', 'a2'], 'Doors in ten. Swipe for the one we almost deleted.', 0.6, 0, ['nia', 'marcus'], ['nia', 'marcus', 'tess', 'jay'], [['nia', 'Framing the second one'], ['marcus', 'My good side, finally']]],
   ['d2', 'marcus', ['m1'], 'First row at the Cyber Dome. My voice is gone.', 2.2, 0, [], ['ava', 'jay', 'tess'], [['jay', 'Heard you from the Canyon']]],
   ['d3', 'tess', ['t1'], 'Golden Hour, right in the middle of it. Look at those hands.', 5, 1, [], ['ava', 'nia', 'marcus'], [['ava', 'Save me a spot @tess.demo']]],
   ['d4', 'ava', [], 'Two rooms, one night: the Crystal Palace or the Lost Temple?', 8, 0, [], ['jay', 'tess'], [['marcus', 'Temple. Those lights.'], ['tess', 'Crystal Palace, easy'], ['ava', '@you break the tie']]],
@@ -42,9 +42,9 @@ const LINK = 'Your link brings your friends here, and you’re friends the momen
 
 export function demo(F) {
   const { S, i, btn, sheet, at, first, say } = F, T0 = Date.now(), did = { st: 0, lk: 0, mk: 0 }, fr = new Set(Object.keys(WHO).filter(k => WHO[k].fr)), fo = new Set(), asks = new Set(['leo']), asked = new Set(), J = t => { throw Object.assign(new Error('Join first'), { join: t || ' ' }) };
-  for (const k of ['a1', 'a2', 'a3', 'a4', 'b1', 'b2', 'j1', 'j2', 'l1', 'l2', 'm1', 'm2', 'm3', 'n1', 'n2', 't1', 't2', 't3', 's1', 's2', 's3', 's4']) pics.set(k, [`${SRC}${k}.webp?5`, `${SRC}${k}s.webp?5`]);
+  for (const k of ['a1', 'a2', 'a3', 'a4', 'b1', 'b2', 'j1', 'j2', 'l1', 'l2', 'm1', 'm2', 'm3', 'n1', 'n2', 't1', 't2', 't3', 's1', 's2', 's3', 's4']) pics.set(k, [`${SRC}${k}.webp?6`, `${SRC}${k}s.webp?6`]);
   let me = { id: 'me', n: 'You', h: 'you', c: '', mu: '', b: '', w: '', see: 'friends', on: 1, find: 1, pic: 0, src: '', e: '' }, ac = 2, seq = 0, sample = 0, kept = 0; const id = p => p + (++seq), dim = new Map(), raw = new Map();
-  const who = (k, x) => k === 'me' ? { id: 'me', n: me.n, h: me.h, c: me.c, pic: me.pic, src: me.src, op: me.see === 'all' ? 1 : 0, ...x } : { id: k, n: WHO[k].n, h: k + '.demo', c: WHO[k].c, pic: 1, src: `${SRC}f_${k}.webp?5`, op: WHO[k].op || 0, fr: fr.has(k) ? 1 : 0, fo: fo.has(k) ? 1 : 0, ...x }, here = k => WHO[k] && WHO[k].here && fr.has(k) ? { w: 'vr', st: WHO[k].here } : null, by = h => h === me.h ? 'me' : Object.keys(WHO).find(k => k + '.demo' === h);
+  const who = (k, x) => k === 'me' ? { id: 'me', n: me.n, h: me.h, c: me.c, pic: me.pic, src: me.src, op: me.see === 'all' ? 1 : 0, ...x } : { id: k, n: WHO[k].n, h: k + '.demo', c: WHO[k].c, pic: 1, src: `${SRC}f_${k}.webp?6`, op: WHO[k].op || 0, fr: fr.has(k) ? 1 : 0, fo: fo.has(k) ? 1 : 0, ...x }, here = k => WHO[k] && WHO[k].here && fr.has(k) ? { w: 'vr', st: WHO[k].here } : null, by = h => h === me.h ? 'me' : Object.keys(WHO).find(k => k + '.demo' === h);
   const P = POSTS.map(([d, w, p, t, h, all, tg, lk, cm]) => ({ id: d, k: p.length ? 'pic' : 'txt', by: w, p, t, at: T0 - h * HR, see: all ? 'all' : 'friends', tg, lk: new Set(lk), sv: 0, s: null, cm: cm.map(([a, x], n) => ({ id: `${d}c${n}`, by: a, t: x, at: T0 - h * HR * (0.8 - n * 0.2), re: null })) }));
   const one = d => P.find(x => x.id === d) || (() => { throw new Error('That post is gone.') })(), pic = k => { const [w, h] = dim.get(k) || size(k); return { i: k, w, h } };
   const card = x => ({ id: x.id, k: x.k, by: who(x.by), p: x.p.map(pic), t: x.t, at: x.at, see: x.see, s: x.s, tg: x.tg.map(k => who(k)), lk: x.lk.size, i: x.lk.has('me'), cm: x.cm.length, lc: x.cm.slice(-2).map(c => ({ by: c.by, h: who(c.by).h, t: c.t })), sv: !!x.sv, mine: x.by === 'me', off: 0, ed: x.ed || 0 });

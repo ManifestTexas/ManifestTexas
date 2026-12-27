@@ -12,15 +12,16 @@ ease = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1., max(0., u))); c01 = lam
 SAY = [(0, 12, '', 'Manifest is a website\nyou can stream on.'),
        (12, 22, 'Go live', 'Open your channel\nand tap Go live.'), (22, 36, 'Go live', 'Your stream plays\non this screen.'), (36, 44, 'Go live', 'Fans watch from\nanywhere, and chat.'),
        (44, 56, 'Channels', 'Your own page. Fans follow\nand get an alert when you’re live.'), (56, 64, 'Channels', 'You see your numbers\nand what you earned.'),
-       (64, 72, 'Social', 'See what your friends\nare up to.'), (72, 80, 'Social', 'Share photos\nand stories.'),
-       (80, 88, 'Judges’ Chamber', 'This is where\nDJs compete.'), (88, 100, 'Judges’ Chamber', 'Judges hear each mix\nand tap a score.'), (100, 108, 'Judges’ Chamber', 'Fans vote\nfrom their phones.'),
-       (108, 120, 'Judges’ Chamber', 'The scores go up\non the big screen.'), (120, 128, 'Judges’ Chamber', 'Judges count for half.\nFans count for half.'), (128, 136, 'Judges’ Chamber', 'The highest score wins.'),
-       (136, 152, '', 'Put your stream here.\nIt’s free to start.')]
-END = 152
+       (64, 72, 'Social', 'See what your friends\nare up to.'), (72, 80, 'Social', 'Marcus is at a show.\nOne tap to join him.'), (80, 88, 'Social', 'Now you’re there\nwith him.'),
+       (88, 96, 'Judges’ Chamber', 'This is where\nDJs compete.'), (96, 108, 'Judges’ Chamber', 'Judges hear each mix\nand tap a score.'), (108, 116, 'Judges’ Chamber', 'Fans vote\nfrom their phones.'),
+       (116, 128, 'Judges’ Chamber', 'The scores go up\non the big screen.'), (128, 136, 'Judges’ Chamber', 'Judges count for half.\nFans count for half.'), (136, 144, 'Judges’ Chamber', 'The highest score wins.'),
+       (144, 160, '', 'Put your stream here.\nIt’s free to start.')]
+END = 160
 # ---- the pictures: ('room', clip) fills the frame. ('phone', clip, at, width, top, width later, top later, from, over) in seconds of the scene
 S = [(0, 12, 'room', 'open', 0.), (12, 22, 'phone', 'k_live', (760, 540), (940, -190, 1.6, 1.1)), (22, 36, 'both', 'flip', 'k_live'), (36, 44, 'phone', 'k_fan', (900, 540), None),
      (44, 50, 'phone', 'k_dial', (760, 540), None), (50, 56, 'phone', 'k_page', (760, 540), None), (56, 64, 'phone', 'k_num', (840, 540), None), (64, 72, 'phone', 'k_feed', (860, 540), None), (72, 80, 'phone', 'k_story', (700, 540), None),
-     (80, 88, 'room', 'jwide', 0.), (88, 100, 'phone', 'k_judge', (940, 540), None), (100, 108, 'phone', 'k_vote', (920, 540), None), (108, 136, 'room', 'jscore', 0.), (136, 152, 'end', 'open', 0.)]
+     (80, 88, 'room', 'in', 0.),
+     (88, 96, 'room', 'jwide', 0.), (96, 108, 'phone', 'k_judge', (940, 540), None), (108, 116, 'phone', 'k_vote', (920, 540), None), (116, 144, 'room', 'jscore', 0.), (144, 160, 'end', 'open', 0.)]
 VID = {'k_fan': (0, 55, 390, 219), 'k_vote': (0, 55, 390, 219), 'k_judge': (0, 546, 390, 219)}; START = {'k_dial': .55}; HOLD = {'k_live': (2.3, .55)}   # a pause in the clip, before the second tap
 FAD = .32
 # ----
@@ -46,7 +47,7 @@ def ramp(stops):   # a brightness for each row
     y = np.arange(H); return cv2.merge([np.repeat((np.interp(y, *zip(*stops)) * 255).astype(np.uint8)[:, None], W, 1)] * 3)
 TOP = ramp([(0, .16), (430, .2), (560, 1), (H, 1)]); TOP2 = ramp([(0, .1), (520, .1), (600, 1), (H, 1)]); SHADE = ramp([(0, 1), (1180, 1), (1330, .45), (H, .35)]); BOT = ramp([(0, .16), (430, .2), (560, 1), (1120, 1), (1260, .16), (H, .1)])
 def room(clip, t, grad=TOP):
-    F = files(f'{C}/shot/{clip}'); k = max(0, int(round(t * 30))); f = pic(F[min(len(F) - 1, k)])
+    F = files(f'{C}/shot/{clip}' if os.path.isdir(f'{C}/shot/{clip}') else f'{D}/shot/vr_{clip}'); k = max(0, int(round(t * 30))); f = pic(F[min(len(F) - 1, k)])
     if clip == 'open' and k > 168: G = files(f'{C}/shot/flip'); e = ease((k - 168) / 11); f = cv2.addWeighted(f, 1 - e, pic(G[min(58, k - 168)]), e, 0)
     return cv2.multiply(cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC), grad, scale=1 / 255.)
 @functools.lru_cache(None)
@@ -111,16 +112,16 @@ def frame(n):
         rise = 16 * (1 - ease((t - A) / .5))
         if ti: lay(f, block(ti, 84, 0), 196, GOLD, o(SAY[k - 1][2] != ti, k + 1 == len(SAY) or SAY[k + 1][2] != ti)); lay(f, block(se, 60, 0), 318 + rise, CREAM, o(True, True))
         else: lay(f, block(se, 82, 0), 222 + rise, CREAM, (1 if n < 1 else o(k > 0, k + 1 < len(SAY))))
-    d = t - 136 * b
+    d = t - 144 * b
     if d > 2.6:
         lay(f, block('manifesttexaslive.com', 78, 0), 1290 + 14 * (1 - ease((d - 2.9) / .5)), CREAM, ease((d - 2.9) / .45)); lay(f, block('Start your channel today', 54, 0), 1408, GOLD, ease((d - 3.3) / .45))
         lay(f, block('The shows and people in this video are samples.\nMusic: Feeling, by Lushreds', 28, 0, False, 1.45), 1545, SOFT, ease((d - 3.7) / .45))
     if t > END * b - .35: f = cv2.convertScaleAbs(f, alpha=max(0., (END * b - t) / .35))
     return f
-N = round(END * b * FPS); PARTS = [round(q * b * FPS) for q in (0, 22, 37, 109, 137, END)]
+N = round(END * b * FPS); PARTS = [round(q * b * FPS) for q in (0, 22, 37, 65, 89, 117, 145, END)]
 def sound(out):   # the song from its first beat, from the original file in full quality; a little lower under the busy parts, a soft end
     ph = float(np.load(f'{D}/song/ph.npy')); sr = 44100; n = int(N / FPS * sr); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}/song/src.mp3', '-ac', '2', '-ar', '44100', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)[int(ph * sr):][:n].copy(); t = np.arange(len(x)) / sr
-    g = np.interp(t, [0, .02, 79 * b, 80 * b, 135 * b, 136 * b, N / FPS - 3., N / FPS], [0, 1, 1, .74, .74, .8, .8, 0]) * 10 ** (-7.4 / 20); x *= g[:, None]; x.astype(np.float32).tofile(out + '.f32')
+    g = np.interp(t, [0, .02, 87 * b, 88 * b, 143 * b, 144 * b, N / FPS - 3., N / FPS], [0, 1, 1, .74, .74, .8, .8, 0]) * 10 ** (-7.4 / 20); x *= g[:, None]; x.astype(np.float32).tofile(out + '.f32')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', '44100', '-ac', '2', '-i', out + '.f32', '-af', 'alimiter=limit=0.56:attack=3:release=60:level=false', '-c:a', 'pcm_f32le', out], check=True)
 if __name__ == '__main__':
     m = sys.argv[1]

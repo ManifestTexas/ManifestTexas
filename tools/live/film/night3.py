@@ -12,7 +12,7 @@ async def one(n, st, vis, cam, size, out):
 async def main():
     os.makedirs('/tmp/night3', exist_ok=True); os.makedirs('/tmp/night2n', exist_ok=True)
     for n, (st, vis, cam) in P.items(): await one(n, st, vis, cam, (864, 1080), f'/tmp/night3/{n}.jpg')
-    for st, vis in R.items(): await one('bk_' + st, st, vis, (0, 2.5, 6.5, 0, 4.6, -14, 1.02), SZ, f'/tmp/night2n/{st}.jpg')
+    for st, vis in ([] if 'posts' in sys.argv else R.items()): await one('bk_' + st, st, vis, (0, 2.5, 6.5, 0, 4.6, -14, 1.02), SZ, f'/tmp/night2n/{st}.jpg')
 from PIL import Image
 SZ = Image.open('/tmp/night2/sun.jpg').size
 asyncio.run(main())
