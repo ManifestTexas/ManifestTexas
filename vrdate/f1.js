@@ -14,13 +14,13 @@ uniform vec3 uJ[15];uniform vec4 uQ[15];uniform vec3 uRt;uniform vec4 uF;uniform
 #ifdef FAR
 in vec4 iA,iB;in float iC;
 #endif
-out vec3 vV,vN,vHn,vTg;out vec4 vHk;out vec2 vT;out vec4 vQ,vH;out vec3 vC;flat out int vKd;out float vOc;flat out float vS;
+out vec3 vV,vN,vHn,vTg;out vec4 vHk;out vec2 vT;out vec4 vQ,vH;out vec3 vC;flat out int vKd;flat out float vMi;out float vOc;flat out float vS;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec4 qw(vec4 q,float w){return normalize(vec4(q.xyz*w,1.-w+q.w*w));}
 vec4 qm(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
 vec4 ax(vec3 a,float t){return vec4(a*sin(t*.5),cos(t*.5));}
 void main(){
- vec3 p=aP.xyz;vec4 R=vec4(0,0,0,1);vKd=int(aP.w+.5);vec4 Q[15];for(int i=0;i<15;i++)Q[i]=uQ[i];vec3 rt=uRt;vS=uSd;
+ vec3 p=aP.xyz;vec4 R=vec4(0,0,0,1);vKd=int(aP.w+.5);vMi=1.;if(vKd>31){vKd&=15;vMi=0.;}else if(vKd>15){vKd-=16;vMi=-1.;}vec4 Q[15];for(int i=0;i<15;i++)Q[i]=uQ[i];vec3 rt=uRt;vS=uSd;
 #ifdef FAR
  // the back of the room: a sway, a bounce, hands up on the drop
  vS=fract(iB.w*7.31);Q[0]=vec4(0,0,0,1);Q[1]=ax(vec3(0,0,1),iB.x);Q[2]=ax(vec3(1,0,0),iB.y);for(int i=3;i<15;i++)Q[i]=vec4(0,0,0,1);
@@ -69,7 +69,7 @@ void main(){
 }`;
 
 const FK_FS=`precision highp int;
-in vec3 vV,vN,vHn,vTg;in vec4 vHk;in vec2 vT;in vec4 vQ,vH;in vec3 vC;flat in int vKd;in float vOc;flat in float vS;
+in vec3 vV,vN,vHn,vTg;in vec4 vHk;in vec2 vT;in vec4 vQ,vH;in vec3 vC;flat in int vKd;flat in float vMi;in float vOc;flat in float vS;
 uniform sampler2D uAl,uNm;uniform float uNr,uT,uKeep;uniform vec4 uTop,uBot,uT1,uT2;uniform vec3 uRim,uAmb;uniform mat3 normalMatrix;
 #include <common>
 #include <lights_pars_begin>
@@ -102,7 +102,7 @@ void main(){
   t1=vec4(vC,step(.25,vS)*uTop.w);t2=vec4(vC*.6,step(.45,vS)*uBot.w);
 #endif
   if(K==3&&t1.a>.5)alb=min(alb*t1.rgb/max(uTop.rgb,vec3(.02)),vec3(.9));if(K==8&&t2.a>.5)alb=min(alb*t2.rgb/max(uBot.rgb,vec3(.02)),vec3(.9));
-  N=normalize(vN);if(uNr>.5&&vKd<11){vec3 m=texture(uNm,vT).xyz*2.-1.;hm=smoothstep(.92,.62,length(m));vec3 g=N;N=normalize(normalMatrix*qr(normalize(vQ),m));if(K!=0&&dot(N,g)<.25)N=g;if(dot(g,V)<0.&&K!=0)N=-N;}else if(dot(N,V)<0.&&K!=0)N=-N;
+  N=normalize(vN);if(uNr>.5&&vKd<11&&vMi!=0.){vec3 m=texture(uNm,vT).xyz*2.-1.;m.x*=vMi;hm=smoothstep(.92,.62,length(m));vec3 g=N;N=normalize(normalMatrix*qr(normalize(vQ),m));if(K!=0&&dot(N,g)<.25)N=g;if(dot(g,V)<0.&&K!=0)N=-N;}else if(dot(N,V)<0.&&K!=0)N=-N;
   if(K==0){rough=.46;wr=vec3(.32,.20,.14);sp=.028;gls=.8*inn*inn;if(hm>0.){rough=mix(rough,.62,hm);alb*=1.+.45*hm;gls*=1.-.80*hm;wr=mix(wr,vec3(.16),hm);}}else if(K==1){rough=.10;gls=.7;}else if(K==4){rough=.36;sp=.045;}else if(K==5){rough=.28;metal=.92;}else if(K==7){rough=.3;}
   else if(K==6){metal=.85;rough=.24;vec2 q=floor(vT*520.);float r1=hh(q),r2=hh(q+31.7),r3=hh(q+7.1);if(uNr>.5)N=normalize(N+(vec3(r1,r2,r3)-.5)*.9);float g=fract(r1*57.+dot(V,vec3(9.,13.,11.))+uT*.15);em=alb*step(.965,g)*2.2;}
   else if(K==10){rough=.40;sp=.05;sh=1.;}else{rough=.82;sh=.6;}}

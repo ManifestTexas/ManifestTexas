@@ -389,7 +389,7 @@ html,body,button,input,select,textarea{font-family:'Archivo','Helvetica Neue',Ar
 
 <script src='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'></script>
 <script>
-(()=>{const N=['g1','g2','g3','g4','g5','g6','f1','f2','p1','p2'],P=N.map(n=>fetch('/vr/date/'+n+'.js?v=10').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}));
+(()=>{const N=['g1','g2','g3','g4','g5','g6','f1','f2','p1','p2'],P=N.map(n=>fetch('/vr/date/'+n+'.js?v=11').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}));
  Promise.all(P).then(a=>{const base=a.slice(0,6).join(''),cut=base.lastIndexOf('/*DBG*/'),s=document.createElement('script');s.text=base.slice(0,cut)+a.slice(6).join('')+base.slice(cut);document.body.append(s)}).catch(()=>{const m=document.getElementById('ldmsg');if(m)m.textContent=`Couldn't load the venue. Check your connection and reload.`})})();
 </script>
 </body>
