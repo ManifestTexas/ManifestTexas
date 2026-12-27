@@ -106,7 +106,7 @@ let hold = 0, tickT = 0;
 function ticker(t) { const el = $('#vtick'); el.textContent = t; clearTimeout(tickT); tickT = setTimeout(() => { el.textContent = '' }, 7000) }
 function wave(n, city, msg) {
   const box = $('#vwave'), face = FACES[n]; box.classList.add('out');
-  setTimeout(() => { $('#vwAva').innerHTML = face ? `<img src="/assets/img/social/f_${face}.webp" alt="" width="176" height="176">` : esc(n === 'You' ? 'You' : n[0]); $('#vwName').textContent = n; $('#vwCity').textContent = city ? `Waving from ${city}` : 'Waving from home'; $('#vwMsg').textContent = msg; box.classList.remove('out') }, still ? 0 : 340);
+  setTimeout(() => { $('#vwAva').innerHTML = face ? `<img src="/assets/img/social/f_${face}.webp?5" alt="" width="176" height="176">` : esc(n === 'You' ? 'You' : n[0]); $('#vwName').textContent = n; $('#vwCity').textContent = city ? `Waving from ${city}` : 'Waving from home'; $('#vwMsg').textContent = msg; box.classList.remove('out') }, still ? 0 : 340);
 }
 
 /* ---------- the crowd: how many, where from, who just came in ---------- */
