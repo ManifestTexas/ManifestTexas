@@ -10,7 +10,7 @@ const GEAR={},crew={},PROD={ph:'',min:840,calls:[],carry:null,busy:false,miss:{i
 const WHO={rosa:{f:27,n:'Rosa',r:'Stage manager',c:'#d4af37'},kev:{f:40,n:'Kev',r:'DJ tech',c:'#29d3ff'},marco:{f:14,n:'Marco',r:'Lasers and SFX',c:'#ff7a1a'},tre:{f:26,n:'Tre',r:'Stagehand',c:'#7dff4a'},lou:{f:44,n:'Lou',r:'Truck loader',c:'#c9a26b'},fm:{f:23,n:'Inspector Reyes',r:'Fire marshal',c:'#ff4d5e'},dani:{f:13,n:'Dani',r:'Bar manager',c:'#b04bff'},ray:{f:4,n:'Ray',r:'Security',c:'#c9ccd3'}};
 const CREW={rosa:{look:{id:'grosa',gender:'f',skin:'#c98e62',hair:'bun',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'phones'},p:[-4.4,-12.2],yaw:Math.PI},
  kev:{look:{id:'gkev',gender:'m',skin:'#e8b896',hair:'curly',hairColor:'#8a5a2b',outfit:'tee',outfitColor:'#111114',acc:'none'},p:[2.3,-12.25],yaw:Math.PI},
- marco:{look:{id:'gmarco',gender:'m',skin:'#7a4a2c',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'hat'},p:[4.65,-12.2],yaw:Math.PI},
+ marco:{look:{id:'gmarco',gender:'m',skin:'#7a4a2c',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'hat'},p:[4.4,-10.4],yaw:Math.PI},
  tre:{look:{id:'gtre',gender:'m',skin:'#5a3a24',hair:'buzz',hairColor:'#151112',outfit:'tee',outfitColor:'#1d2a44',acc:'none'},p:[-8.4,-12.2],yaw:-Math.PI/2},
  lou:{look:{id:'glou',gender:'m',skin:'#d9a37a',hair:'short',hairColor:'#6b4a2b',outfit:'tee',outfitColor:'#3a3d45',acc:'hat'},p:[-11.75,-15.65],yaw:Math.PI/2},
  fm:{look:{id:'gfm',gender:'f',skin:'#a26a42',hair:'pony',hairColor:'#151112',outfit:'tee',outfitColor:'#c4222f',acc:'none'},p:[.6,14.6],yaw:Math.PI}};

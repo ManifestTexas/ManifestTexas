@@ -15,7 +15,7 @@ function txGet(k){if(TX[k])return TX[k];const n=512,S=256/255;let A,B;
   const hgt=(x,y)=>{const[r,c,u,v]=id(x,y),e=Math.min(u*2.9,(1-u)*2.9,v,1-v)*.8,q=TN(x/n,y/n,24,3);return[clamp((e-.05)*9+q*.6-.3,0,1),r,c,q]};
   A=txMake(n,(x,y)=>{const[h,r,c,q]=hgt(x,y),t=mod(Math.sin(r*12.7+c*41.3)*43758.5,1),b=lerp(105,150+t*70,h)*(.72+.5*q)+18*TN(x/n,y/n,5,3)-6;return[clamp(b*1.04,0,255),clamp(b*.98,0,255),clamp(b*.95,0,255)]});
   B=txMake(n,(x,y)=>{const[h,,,q]=hgt(x,y);return[40+h*170+q*40,205-h*70+q*40,0]})}
- else if(k==='concrete'){A=txMake(n,(x,y)=>{const a=TN(x/n,y/n,3,5),b=TN(x/n+.37,y/n+.11,14,4),f=TN(x/n,y/n,90,2),cr=Math.abs(TN(x/n+.2,y/n+.6,5,4)-.5)<.0045?.62:1,g=(150+90*(a-.5)+45*(b-.5)+26*(f-.5))*cr;return[g,g,g*1.02]});
+ else if(k==='concrete'){A=txMake(n,(x,y)=>{const a=TN(x/n,y/n,3,5),b=TN(x/n+.37,y/n+.11,14,4),f=TN(x/n,y/n,90,2),cr=a>.60&&Math.abs(TN(x/n+.2,y/n+.6,5,4)-.5)<.0022?.86:1,g=(150+90*(a-.5)+45*(b-.5)+26*(f-.5))*cr;return[g,g,g*1.02]});
   B=txMake(n,(x,y)=>{const a=TN(x/n+.4,y/n,4,5),b=TN(x/n,y/n+.7,22,3);return[128+60*(TN(x/n,y/n,60,2)-.5),clamp(70+190*Math.pow(a,1.7)+60*(b-.5),30,235),0]})}
  else if(k==='wood'){const N=6,g=(x,y)=>{const p=Math.floor(y/n*N),v=mod(y/n*N,1),w=TN(x/n+p*.31,(y/n)*1,2,3),gr=TN(x/n*1+p*.17,y/n,2,2),l=.5+.5*Math.sin((v*7+w*6+gr*4+p*2.1)*6.28);return[p,v,l,Math.min(v,1-v)]};
   A=txMake(n,(x,y)=>{const[p,v,l,e]=g(x,y),t=mod(Math.sin(p*78.2)*43.7,1),f=TN(x/n*1,y/n,128,1),b=(130+48*t+34*l*(.4+.6*TN(x/n,y/n,8,2))+24*(f-.5))*(e<.03?.4:1);return[b*1.08,b*.98,b*.86]});

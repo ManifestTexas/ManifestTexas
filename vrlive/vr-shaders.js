@@ -350,7 +350,7 @@ layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5)
 layout(location=7) in vec4 a0; layout(location=8) in vec4 a1; layout(location=9) in vec4 a2; layout(location=10) in vec4 aK;
 uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe, uEye; uniform vec3 uPal[64];
 uniform vec4 uMov[16]; uniform int uMovN; uniform vec3 uJ[8]; uniform float uHw, uPx; uniform vec4 uTop, uBot, uCam; uniform float uKeep; uniform vec3 uHairC[4]; flat out float vFade;
-out vec3 vW; out vec3 vN; out vec2 vT; out mat3 vR; out vec4 vH; out vec4 vTint; flat out int vKd; out float vOcc; flat out float vSd;
+out vec3 vW; out vec3 vN; out vec2 vT; out mat3 vR; out vec4 vH; out vec4 vHk; out vec4 vTint; flat out int vKd; out float vOcc; flat out float vSd;
 float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
 ${GPOSE}
 ${HFN}
@@ -370,7 +370,7 @@ if (a0.y > 0.002) { mat3 F = rZ(fo.z * a0.y) * rY(fo.y * a0.y) * rX(fo.x * a0.y)
 float rs = clamp((abs(up.y) - 1.2) * 0.8 + (up.x - 1.5) * 0.5, 0.0, 1.0);
 mat3 U = rZ(up.y * a0.x) * rX(up.x * a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x;
 }
-float wt = a1.x + a1.y;
+float wt = vKd == 2 ? 0.0 : a1.x + a1.y;
 if (wt > 0.002) {
 float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; vec3 hip = uJ[4] * vec3(s2, 1.0, 1.0) * sc, knee = uJ[5] * vec3(s2, 1.0, 1.0) * sc, ankle = uJ[6] * vec3(s2, 1.0, 1.0) * sc;
 float ha = hipA.x * wL + hipA.y * wR, ka = kneeA.x * kl + kneeA.y * kr;
@@ -385,9 +385,9 @@ p.y += jump - drop; p.x += hipShift; mat3 Ry = rY(iB.w); p = Ry * p; R = Ry * R;
 ${HROOM}
 if (!show) p = vec3(0.0, -50.0, 0.0);
 vFade = 1.0; if (uCam != vec4(0.0)) { vec2 ab = uCam.zw - uCam.xy; float k = clamp(dot(xz - uCam.xy, ab) / max(dot(ab, ab), 1e-4), 0.0, 0.86); vFade = smoothstep(0.40, 0.62, length(xz - uCam.xy - ab * k)); if (vFade < 0.02) { gl_Position = vec4(0.0, 0.0, -9.0, 1.0); return; } }
-vec3 wp = p + vec3(xz.x, iC.w, xz.y); vT = aT; vH = vec4(0.0);
+vec3 wp = p + vec3(xz.x, iC.w, xz.y); vT = aT; vH = vec4(0.0); vHk = vec4(0.0, 0.0, 0.0, aN.w);
 if (vKd == 2) {
-vec3 T = normalize(n), Vd = normalize(uEye - wp), Bn = normalize(cross(T, Vd) + vec3(1e-5)); float w = aN.w * uHw, px = length(uEye - wp) * uPx; wp += Bn * aT.x * max(w, px) * 0.5; vH = vec4(aT.x, a2.y > 0.5 ? aT.y * 0.74 : aT.y, a2.z, aK.w); vR = mat3(T, normalize(hn), Bn); n = normalize(hn);
+vec3 T = normalize(n), Vd = normalize(uEye - wp), Bn = normalize(cross(T, Vd) + vec3(1e-5)); float w = aN.w * (a1.w > 0.001 ? mix(0.03, uHw, 0.3) : uHw), px = length(uEye - wp) * uPx; vHk = vec4(vec3(a1.x, a1.y, a1.z * 0.25) * 255.0, min(1.0, w / px)); wp += Bn * aT.x * max(w, px) * 0.5; vH = vec4(aT.x, aT.y, a2.z, aK.w); vR = mat3(T, normalize(hn), Bn); n = normalize(hn);
 } else vR = R;
 float rc = h1(seed * 17.3), rd = h1(seed * 23.9); int st = int(iB.x + 0.5); vTint = vKd == 2 ? vec4(uHairC[int(a2.w * 255.0 + 0.5)], 0.0) : vec4(1.0, 1.0, 1.0, 0.0);
 if (uKeep < 0.5) {
@@ -397,7 +397,7 @@ if (vKd == 8) { if (uBot.w > 0.5 && rd > 0.4) vTint = vec4(pow(WEAR[int(rc * 6.9
 vW = wp; vN = n; gl_Position = uP * uV * vec4(wp, 1.0);
 }`,REAL_FS=`#version 300 es
 precision highp float; precision highp int;
-in vec3 vW; in vec3 vN; in vec2 vT; in mat3 vR; in vec4 vH; in vec4 vTint; flat in int vKd; in float vOcc; flat in float vSd; flat in float vFade;
+in vec3 vW; in vec3 vN; in vec2 vT; in mat3 vR; in vec4 vH; in vec4 vHk; in vec4 vTint; flat in int vKd; in float vOcc; flat in float vSd; flat in float vFade;
 uniform sampler2D uAl, uNm; uniform sampler2D uTex, uScr; uniform float uNear;
 uniform vec3 uEye, uLight, uFog; uniform vec2 uFogR; uniform float uDay, uTime, uFloorK, uScrOn;
 uniform vec3 uWC, uWX, uWY, uWCol; uniform vec3 uSpP[12], uSpD[12], uSpC[12]; uniform int uSpN; uniform vec2 uSpA; uniform vec3 uSkyA, uGndA, uSunD, uSunC;
@@ -409,6 +409,7 @@ float hh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); 
 float vn1(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
 float Dg(float NH, float a) { float a2 = a * a, d = NH * NH * (a2 - 1.0) + 1.0; return a2 / (PI * d * d); }
 float Vs(float NV, float NL, float a) { float k = a * 0.5; return 0.25 / ((NV * (1.0 - k) + k) * (NL * (1.0 - k) + k)); }
+const int HAIR = 0;
 vec3 N, V, Tg, dif, F0, wr; float a, NV, gls; bool hairy;
 vec3 lit(vec3 L, vec3 rad) {
 float nl = dot(N, L); if (hairy) { vec3 H = normalize(L + V); float th = dot(Tg, H), s = sqrt(max(1.0 - th * th, 0.0)), k = clamp((nl + 0.45) / 1.45, 0.0, 1.0); return rad * k * (dif / PI * 0.9 + vec3(0.045) * pow(s, 90.0) + (dif * 0.9 + 0.006) * pow(s, 14.0) * 0.42); }
@@ -418,15 +419,14 @@ return rad * c;
 }
 void main(){
 float cov = 1.0; if (uSoft > 0.5) cov = vFade; else if (vFade < 0.99) { vec2 g = mod(floor(gl_FragCoord.xy), 4.0); float th = mod(g.x * 5.0 + g.y * 9.0 + floor(g.x * 0.5) * 3.0, 16.0) / 16.0; if (vFade <= th + 0.03) discard; }
-V = normalize(uEye - vW); hairy = vKd == 2; int K = vKd == 11 ? 0 : vKd; vec3 alb; float rough = 0.75, metal = 0.0, ao = 1.0, sp = 0.04; gls = 1.0; wr = vec3(0.16); vec3 em = vec3(0.0); float dist = length(vW - uEye), sheen = 0.0;
+V = normalize(uEye - vW); hairy = vKd == 2; int K = vKd == 11 ? 0 : vKd == 12 ? 5 : vKd == 13 ? 4 : vKd; vec3 alb; float rough = 0.75, metal = 0.0, ao = 1.0, sp = 0.04; gls = 1.0; wr = vec3(0.16); vec3 em = vec3(0.0); float dist = length(vW - uEye), sheen = 0.0;
 if (hairy) {
-float t = vH.y, u = vH.x, r = vH.z, st = vn1(vec2((u * 0.5 + 0.5) * 9.0 + r * 91.0, t * 0.8 + r * 17.0)) * 0.6 + vn1(vec2(u * 13.0 + r * 53.0, t * 1.4)) * 0.4, edge = (1.0 - u * u) * smoothstep(1.02, 0.72, t + 0.16 * (r - 0.5));
-float he = uNear > 0.5 ? edge * (0.62 + 0.85 * st) : edge + 0.1; if (uSoft > 0.5) { cov *= smoothstep(0.12, 0.46, he); if (cov < 0.06) discard; } else if (he < 0.30) discard;
-alb = vTint.rgb * (0.30 + 1.3 * st * st) * (0.82 + 0.4 * r) * mix(0.84, 1.06, smoothstep(0.0, 0.5, t)); ao = mix(0.25, 1.0, vH.w); Tg = normalize(vR[0]); N = normalize(vR[1] + vR[2] * u * 0.7); N = normalize(N - Tg * dot(N, Tg)); rough = 0.4;
+vec4 ha = hairAt(vH.x, vH.y, vH.z, vHk.xyz); ha.x *= mix(1.0, vHk.w, 0.75); if (uSoft > 0.5) { cov *= smoothstep(0.10, 0.62, ha.x); if (cov < 0.06) discard; } else if (ha.x < 0.36) discard;
+float ht = ha.y * (0.80 + 0.36 * vH.z); ht = mix(ht, 0.92, 0.58 * smoothstep(0.03, 0.26, dot(vTint.rgb, vec3(0.3, 0.6, 0.1)))); alb = vTint.rgb * ht * mix(0.80, 1.08, smoothstep(0.0, 0.5, vH.y)); ao = mix(0.25, 1.0, vH.w) * ha.z; Tg = normalize(vR[0]); N = normalize(vR[1] + vR[2] * ha.w); N = normalize(N - Tg * dot(N, Tg)); rough = 0.4;
 } else {
-vec4 tx = texture(uAl, vT); alb = pow(tx.rgb, vec3(2.2)); if (vTint.a > 0.5) { float l = clamp(dot(alb, vec3(0.3, 0.6, 0.1)) , 0.0, 1.0); alb = alb * vTint.rgb; alb = min(alb, vec3(0.9)); }
-N = normalize(vN); if (uNear > 0.5 && vKd != 11) { vec3 m = texture(uNm, vT).xyz * 2.0 - 1.0; N = normalize(vR * vec3(-m.x, m.y, -m.z)); vec3 g = normalize(vN); if (dot(g, V) < 0.0 && K != 0) N = -N; }
-if (K == 0) { rough = 0.46; wr = vec3(0.42, 0.22, 0.15); sp = 0.028; gls = 0.85; } else if (K == 1) { rough = 0.10; sp = 0.04; gls = 0.7; } else if (K == 4) { rough = 0.36; sp = 0.045; } else if (K == 5) { rough = 0.28; metal = 0.92; } else if (K == 7) { rough = 0.3; }
+vec4 tx = texture(uAl, vT); alb = pow(tx.rgb, vec3(2.2)); float inn = vKd != 0 && vKd != 11 ? 1.0 : !gl_FrontFacing && vKd == 0 && abs(vHk.w - 0.945) > 0.012 ? 0.05 : mix(0.12, 1.0, smoothstep(0.16, 0.42, vHk.w)); alb *= inn; if (vTint.a > 0.5) { float l = clamp(dot(alb, vec3(0.3, 0.6, 0.1)) , 0.0, 1.0); alb = alb * vTint.rgb; alb = min(alb, vec3(0.9)); }
+N = normalize(vN); float hm = 0.0; if (uNear > 0.5 && vKd < 11) { vec3 m = texture(uNm, vT).xyz * 2.0 - 1.0; hm = smoothstep(0.92, 0.62, length(m)); N = normalize(vR * vec3(-m.x, m.y, -m.z)); vec3 g = normalize(vN); if (K != 0 && dot(N, g) < 0.25) N = g; if (dot(g, V) < 0.0 && K != 0) N = -N; }
+if (K == 0) { rough = 0.46; wr = vec3(0.42, 0.22, 0.15); sp = 0.028; gls = 0.85 * inn * inn; if (hm > 0.0) { rough = mix(rough, 0.62, hm); alb *= 1.0 + 0.45 * hm; gls *= 1.0 - 0.80 * hm; wr = mix(wr, vec3(0.16), hm); } } else if (K == 1) { rough = 0.10; sp = 0.04; gls = 0.7; } else if (K == 4) { rough = 0.36; sp = 0.045; } else if (K == 5) { rough = 0.28; metal = 0.92; } else if (K == 7) { rough = 0.3; }
 else if (K == 6) { metal = 0.85; rough = 0.24; vec2 q = floor(vT * 520.0); float r1 = hh(q), r2 = hh(q + 31.7), r3 = hh(q + 7.1); if (uNear > 0.5) N = normalize(N + (vec3(r1, r2, r3) - 0.5) * 0.9); float g = fract(r1 * 57.0 + dot(V, vec3(9.0, 13.0, 11.0)) + uTime * 0.15); em = alb * step(0.965, g) * (uLight * 6.0 + uWCol * 0.25 + 0.05); }
 else if (K == 10) { rough = 0.40; sp = 0.05; sheen = 1.0; } else { rough = 0.82; sheen = 0.6; }
 }

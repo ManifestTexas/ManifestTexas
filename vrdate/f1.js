@@ -14,7 +14,7 @@ uniform vec3 uJ[15];uniform vec4 uQ[15];uniform vec3 uRt;uniform vec4 uF;uniform
 #ifdef FAR
 in vec4 iA,iB;in float iC;
 #endif
-out vec3 vV,vN,vHn,vTg;out vec2 vT;out vec4 vQ,vH;out vec3 vC;flat out int vKd;out float vOc;flat out float vS;
+out vec3 vV,vN,vHn,vTg;out vec4 vHk;out vec2 vT;out vec4 vQ,vH;out vec3 vC;flat out int vKd;out float vOc;flat out float vS;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec4 qw(vec4 q,float w){return normalize(vec4(q.xyz*w,1.-w+q.w*w));}
 vec4 qm(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
@@ -41,7 +41,7 @@ void main(){
   s=iB.z;
 #endif
   p=uJ[b]+qr(q,p-uJ[b]);R=qm(q,R);p+=vec3(aP.x<0.?.018:-.018,.045,0)*s*a0.x;}
- float wt=a1.x+a1.y;
+ float wt=vKd==2?0.:a1.x+a1.y;
  if(wt>.002){vec4 g=vec4(0,0,0,1);
   if(a2.y>.002){int b=aP.x<0.?9:12;vec4 q=qw(Q[b+2],a2.y);p=uJ[b+2]+qr(q,p-uJ[b+2]);g=q;}
   if(a1.z>.002){vec4 q=qw(Q[10],a1.z);p=uJ[10]+qr(q,p-uJ[10]);g=qm(q,g);}
@@ -57,9 +57,9 @@ void main(){
  {vec4 y=ax(vec3(0,1,0),iA.w);p=qr(y,p*vec3(1.,iA.z,1.))+vec3(iA.x,max(iA.y,0.),iC);R=qm(y,R);}
 #endif
  vec3 n=qr(R,aN.xyz);
- vec4 mv=M*vec4(p,1.);vT=aT;vH=vec4(0);vC=vec3(1);vQ=R;vHn=vec3(0);vTg=vec3(0);
- if(vKd==2){vec3 Tn=normalize(Nm*n),Vd=normalize(-mv.xyz),Bn=normalize(cross(Tn,Vd)+vec3(1e-5));mv.xyz+=Bn*aT.x*max(aN.w*uHw*sk,length(mv.xyz)*uPx)*.5;
-  vH=vec4(aT.x,a2.y>.5?aT.y*.74:aT.y,a2.z,aK.w);vHn=normalize(Nm*qr(R,aK.xyz));vTg=Tn;vN=vHn;vC=uHC[int(a2.w*255.+.5)];}
+ vec4 mv=M*vec4(p,1.);vT=aT;vH=vec4(0);vHk=vec4(0,0,0,aN.w);vC=vec3(1);vQ=R;vHn=vec3(0);vTg=vec3(0);
+ if(vKd==2){vec3 Tn=normalize(Nm*n),Vd=normalize(-mv.xyz),Bn=normalize(cross(Tn,Vd)+vec3(1e-5));float w=aN.w*(a1.w>.001?mix(.03,uHw,.3):uHw)*sk,px=length(mv.xyz)*uPx;vHk=vec4(vec3(a1.x,a1.y,a1.z*.25)*255.,min(1.,w/px));mv.xyz+=Bn*aT.x*max(w,px)*.5;
+  vH=vec4(aT.x,aT.y,a2.z,aK.w);vHn=normalize(Nm*qr(R,aK.xyz));vTg=Tn;vN=vHn;vC=uHC[int(a2.w*255.+.5)];}
  else{vN=normalize(Nm*n);
 #ifdef FAR
   {float r=fract(sin((vS+(vKd==8?.37:0.))*91.7)*43758.5);const vec3 W[8]=vec3[8](vec3(.85,.83,.78),vec3(.003),vec3(.23,.008,.013),vec3(.015,.03,.14),vec3(.02,.07,.04),vec3(.44,.27,.11),vec3(.11,.11,.13),vec3(.15,.05,.21));vC=W[int(r*7.99)];}
@@ -69,7 +69,7 @@ void main(){
 }`;
 
 const FK_FS=`precision highp int;
-in vec3 vV,vN,vHn,vTg;in vec2 vT;in vec4 vQ,vH;in vec3 vC;flat in int vKd;in float vOc;flat in float vS;
+in vec3 vV,vN,vHn,vTg;in vec4 vHk;in vec2 vT;in vec4 vQ,vH;in vec3 vC;flat in int vKd;in float vOc;flat in float vS;
 uniform sampler2D uAl,uNm;uniform float uNr,uT,uKeep;uniform vec4 uTop,uBot,uT1,uT2;uniform vec3 uRim,uAmb;uniform mat3 normalMatrix;
 #include <common>
 #include <lights_pars_begin>
@@ -81,29 +81,29 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 float Dg(float NH,float a){float a2=a*a,d=NH*NH*(a2-1.)+1.;return a2/(3.14159*d*d);}
 float Vs(float NV,float NL,float a){float k=a*.5;return .25/((NV*(1.-k)+k)*(NL*(1.-k)+k));}
 vec3 N,V,Tg,dif,F0,wr;float a,NV,gls;bool hy;
+//HAIR
 vec3 lit(vec3 L,vec3 rad){float nl=dot(N,L);
  if(hy){vec3 H=normalize(L+V);float th=dot(Tg,H),s=sqrt(max(1.-th*th,0.)),k=clamp((nl+.45)/1.45,0.,1.);return rad*k*(dif/3.14159*.9+vec3(.045)*pow(s,90.)*.5+(dif*.9+.006)*pow(s,14.)*.30);}
  vec3 w=clamp((vec3(nl)+wr)/(1.+wr),0.,1.),c=dif/3.14159*w*(1.-F0);
  if(nl>0.){vec3 H=normalize(L+V);float NH=max(dot(N,H),0.),VH=max(dot(V,H),0.);vec3 F=F0+(1.-F0)*pow(1.-VH,5.);c+=F*min(Dg(NH,a)*Vs(NV,max(nl,1e-3),a),30.)*nl*gls;}
  return rad*c;}
 void main(){
- float cov=1.;V=normalize(-vV);hy=vKd==2;int K=vKd==11?0:vKd;vec3 alb;float rough=.75,metal=0.,ao=1.,sp=.04,sh=0.;gls=1.;wr=vec3(.16);vec3 em=vec3(0);
- if(hy){float t=vH.y,u=vH.x,r=vH.z,st=vn1(vec2((u*.5+.5)*9.+r*91.,t*.8+r*17.))*.6+vn1(vec2(u*13.+r*53.,t*1.4))*.4,edge=(1.-u*u)*smoothstep(1.02,.72,t+.16*(r-.5));
-  float he=uNr>.5?edge*(.62+.85*st):edge+.1;
+ float cov=1.;V=normalize(-vV);hy=vKd==2;int K=vKd==11?0:vKd==12?5:vKd==13?4:vKd;float hm=0.;vec3 alb;float rough=.75,metal=0.,ao=1.,sp=.04,sh=0.;gls=1.;wr=vec3(.16);vec3 em=vec3(0);
+ if(hy){vec4 ha=hairAt(vH.x,vH.y,vH.z,vHk.xyz);ha.x*=mix(1.,vHk.w,.75);
 #ifdef SOFT
-  cov=smoothstep(.12,.46,he);if(cov<.06)discard;
+  cov=smoothstep(.10,.62,ha.x);if(cov<.06)discard;
 #else
-  if(he<.30)discard;
+  if(ha.x<.36)discard;
 #endif
-  alb=vC*(.30+1.3*st*st)*(.82+.4*r)*mix(.84,1.06,smoothstep(0.,.5,t));ao=mix(.25,1.,vH.w);Tg=normalize(vTg);vec3 B=normalize(cross(Tg,vHn)+vec3(1e-5));N=normalize(vHn+B*u*.7);N=normalize(N-Tg*dot(N,Tg));rough=.4;
+  float ht=ha.y*(.80+.36*vH.z);ht=mix(ht,.92,.58*smoothstep(.03,.26,dot(vC,vec3(.3,.6,.1))));alb=vC*ht*mix(.80,1.08,smoothstep(0.,.5,vH.y));ao=mix(.25,1.,vH.w)*ha.z;Tg=normalize(vTg);vec3 B=normalize(cross(Tg,vHn)+vec3(1e-5));N=normalize(vHn+B*ha.w);N=normalize(N-Tg*dot(N,Tg));rough=.4;
  }else{
-  alb=pow(texture(uAl,vT).rgb,vec3(2.2));vec4 t1=uT1,t2=uT2;
+  alb=pow(texture(uAl,vT).rgb,vec3(2.2));float inn=vKd!=0&&vKd!=11?1.:!gl_FrontFacing&&vKd==0&&abs(vHk.w-.945)>.012?.05:mix(.12,1.,smoothstep(.16,.42,vHk.w));alb*=inn;vec4 t1=uT1,t2=uT2;
 #ifdef FAR
   t1=vec4(vC,step(.25,vS)*uTop.w);t2=vec4(vC*.6,step(.45,vS)*uBot.w);
 #endif
   if(K==3&&t1.a>.5)alb=min(alb*t1.rgb/max(uTop.rgb,vec3(.02)),vec3(.9));if(K==8&&t2.a>.5)alb=min(alb*t2.rgb/max(uBot.rgb,vec3(.02)),vec3(.9));
-  N=normalize(vN);if(uNr>.5&&vKd!=11){vec3 m=texture(uNm,vT).xyz*2.-1.;vec3 g=N;N=normalize(normalMatrix*qr(normalize(vQ),m));if(dot(g,V)<0.&&K!=0)N=-N;}else if(dot(N,V)<0.&&K!=0)N=-N;
-  if(K==0){rough=.46;wr=vec3(.32,.20,.14);sp=.028;gls=.8;}else if(K==1){rough=.10;gls=.7;}else if(K==4){rough=.36;sp=.045;}else if(K==5){rough=.28;metal=.92;}else if(K==7){rough=.3;}
+  N=normalize(vN);if(uNr>.5&&vKd<11){vec3 m=texture(uNm,vT).xyz*2.-1.;hm=smoothstep(.92,.62,length(m));vec3 g=N;N=normalize(normalMatrix*qr(normalize(vQ),m));if(K!=0&&dot(N,g)<.25)N=g;if(dot(g,V)<0.&&K!=0)N=-N;}else if(dot(N,V)<0.&&K!=0)N=-N;
+  if(K==0){rough=.46;wr=vec3(.32,.20,.14);sp=.028;gls=.8*inn*inn;if(hm>0.){rough=mix(rough,.62,hm);alb*=1.+.45*hm;gls*=1.-.80*hm;wr=mix(wr,vec3(.16),hm);}}else if(K==1){rough=.10;gls=.7;}else if(K==4){rough=.36;sp=.045;}else if(K==5){rough=.28;metal=.92;}else if(K==7){rough=.3;}
   else if(K==6){metal=.85;rough=.24;vec2 q=floor(vT*520.);float r1=hh(q),r2=hh(q+31.7),r3=hh(q+7.1);if(uNr>.5)N=normalize(N+(vec3(r1,r2,r3)-.5)*.9);float g=fract(r1*57.+dot(V,vec3(9.,13.,11.))+uT*.15);em=alb*step(.965,g)*2.2;}
   else if(K==10){rough=.40;sp=.05;sh=1.;}else{rough=.82;sh=.6;}}
  if(dot(N,V)<.02)N=normalize(N+V*(.02-dot(N,V))*1.02);
@@ -127,7 +127,7 @@ void main(){
  o=linearToOutputTexel(o);
 }`;
 const FKQ=()=>new T.Vector4(0,0,0,1),fkRim=new T.Color(.1,.09,.12),fkAmb=new T.Color(1,1,1),fkTime={value:0},fkPx={value:.001};
-function fkMat(b,far){const m=new T.ShaderMaterial({glslVersion:T.GLSL3,lights:true,side:T.DoubleSide,alphaToCoverage:!!FK.msaa,defines:Object.assign({},far?{FAR:1}:{},FK.msaa?{SOFT:1}:{}),vertexShader:FK_VS,fragmentShader:FK_FS,
+function fkMat(b,far){const m=new T.ShaderMaterial({glslVersion:T.GLSL3,lights:true,side:T.DoubleSide,alphaToCoverage:!!FK.msaa,defines:Object.assign({},far?{FAR:1}:{},FK.msaa?{SOFT:1}:{}),vertexShader:FK_VS,fragmentShader:FK_FS.replace('//HAIR',FK.B.HAIR),
   uniforms:T.UniformsUtils.merge([T.UniformsLib.lights,T.UniformsLib.fog,{}])});
  Object.assign(m.uniforms,{uJ:{value:b.J},uQ:{value:Array.from({length:15},FKQ)},uRt:{value:new T.Vector3()},uF:{value:new T.Vector4(0,0,0,0)},uFc:{value:b.fc},uHw:{value:.03},uPx:fkPx,uK:{value:1},uT:fkTime,uSd:{value:Math.random()},uHC:{value:b.hc},uShr:{value:new T.Vector2()},
   uAl:{value:b.al},uNm:{value:b.nm||b.al},uNr:{value:1},uTop:{value:b.top},uBot:{value:b.bot},uT1:{value:new T.Vector4(0,0,0,0)},uT2:{value:new T.Vector4(0,0,0,0)},uRim:{value:fkRim},uAmb:{value:fkAmb}});m.fog=false;return m}
