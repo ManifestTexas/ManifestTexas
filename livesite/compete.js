@@ -52,7 +52,7 @@ function how(c) {
     ${step('Get your link', c.approve ? `${esc(who(c))} picks every DJ. If you’re in, your own private link comes by email. It’s your key, so there’s no login.` : 'Your own private link comes by email. It’s your key, so there’s no login.')}
     ${step('Play the night', `${both ? 'Go live from your own booth, or send a mix and it plays on the night.' : only === 'live' ? 'Go live from your own booth.' : 'Send your mix, and it plays on the night.'} ${score(c)}`)}</ol>`);
 }
-const tile = (img, b, s, href) => `<${href ? `a href='${esc(href)}'` : 'div'} class='i-rm'><img src='/assets/img/room/${img}.webp' alt='' width='800' height='1000' loading='lazy' decoding='async'><span><b>${esc(b)}</b><small>${esc(s)}</small></span></${href ? 'a' : 'div'}>`;
+const tile = (img, b, s, href) => `<${href ? `a href='${esc(href)}'` : 'div'} class='i-rm'><img src='/assets/img/room/${img}.webp?2' alt='' width='800' height='1000' loading='lazy' decoding='async'><span><b>${esc(b)}</b><small>${esc(s)}</small></span></${href ? 'a' : 'div'}>`;
 function gets(c) {
   const prize = c.prize || (c.by ? '' : 'The winner plays a live show at a Manifest partner venue.');
   return sec('gets', 'What DJs get', `<div class='${prize ? 'cpgr' : ''}'>${prize ? `<p class='cpprize'>${esc(prize)}</p>` : ''}<div class='slide cpgets'>${J1(c) ? tile('judges', 'A board of judges', 'Each one scores your set from 1 to 10. Sit in their seat and try it.', '/judge/demo') : ''}${tile('club', 'The big screen in VR', 'Your set fills it, and your friends can walk in.', c.vr)}</div></div>`);

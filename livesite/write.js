@@ -90,7 +90,7 @@ export const BACKS = [
   { n: 'Violet', c: 0, f: 9, d(g, w, h) { g.fillStyle = '#2a0e63'; g.fillRect(0, 0, w, h); glow(g, w, h, 0.9, 0.08, 0.6, '#c98cff'); glow(g, w, h, 0.1, 0.9, 0.55, '#ff5fb0') } },
   { n: 'Aurora', c: 0, f: 7, d(g, w, h) { g.fillStyle = '#04100f'; g.fillRect(0, 0, w, h); glow(g, w, h, 0.2, 0.3, 0.42, '#12c08a'); glow(g, w, h, 0.85, 0.46, 0.4, '#1a7fd6'); glow(g, w, h, 0.45, 0.72, 0.36, '#6a35c9') } },
   { n: 'Ember', c: 1, f: 8, d(g, w, h) { g.fillStyle = '#0c0402'; g.fillRect(0, 0, w, h); glow(g, w, h, 0.5, 1.02, 0.62, '#ff5a12'); glow(g, w, h, 0.18, 0.86, 0.3, '#ffb02e') } },
-  ...[['Cyber Dome', 'cyber'], ['The Canyon', 'canyon'], ['Crystal Palace', 'crystal'], ['Lost Temple', 'temple'], ['Neon Skyline', 'skyline']].map(([n, k]) => ({ n, c: 0, f: 1, src: `/assets/img/room/${k}.webp` }))
+  ...[['Cyber Dome', 'cyber'], ['The Canyon', 'canyon'], ['Crystal Palace', 'crystal'], ['Lost Temple', 'temple'], ['Neon Skyline', 'skyline']].map(([n, k]) => ({ n, c: 0, f: 1, src: `/assets/img/room/${k}.webp?2` }))
 ];
 const pics = new Map(), pic = src => { if (!pics.has(src)) pics.set(src, (async () => { const i = new Image(); i.src = src; await i.decode(); return i })().catch(e => { pics.delete(src); throw e })); return pics.get(src) };
 export async function back(g, w, h, k, low) {   // low: something stands in the middle, so nothing up there

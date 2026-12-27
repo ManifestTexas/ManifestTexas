@@ -7,13 +7,13 @@
 
 // ---- Crew ----
 const GEAR={},crew={},PROD={ph:'',min:840,calls:[],carry:null,busy:false,miss:{in:0,out:0,check:0},tips:[],checks:{sound:false,marshal:false},mq:0,late:0,show:false,lights:false,items:{},dock:0,dockT:0,pick:[],lzTest:0,job:null};
-const WHO={rosa:{n:'Rosa',r:'Stage manager',c:'#d4af37'},kev:{n:'Kev',r:'DJ tech',c:'#29d3ff'},marco:{n:'Marco',r:'Lasers and SFX',c:'#ff7a1a'},tre:{n:'Tre',r:'Stagehand',c:'#7dff4a'},lou:{n:'Lou',r:'Truck loader',c:'#c9a26b'},fm:{n:'Inspector Reyes',r:'Fire marshal',c:'#ff4d5e'},dani:{n:'Dani',r:'Bar manager',c:'#b04bff'},ray:{n:'Ray',r:'Security',c:'#c9ccd3'}};
-const CREW={rosa:{look:{gender:'f',skin:'#c98e62',hair:'bun',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'phones'},p:[-4.4,-12.2],yaw:Math.PI},
- kev:{look:{gender:'m',skin:'#e8b896',hair:'curly',hairColor:'#8a5a2b',outfit:'tee',outfitColor:'#111114',acc:'none'},p:[2.3,-12.25],yaw:Math.PI},
- marco:{look:{gender:'m',skin:'#7a4a2c',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'hat'},p:[4.65,-12.2],yaw:Math.PI},
- tre:{look:{gender:'m',skin:'#5a3a24',hair:'buzz',hairColor:'#151112',outfit:'tee',outfitColor:'#1d2a44',acc:'none'},p:[-8.4,-12.2],yaw:-Math.PI/2},
- lou:{look:{gender:'m',skin:'#d9a37a',hair:'short',hairColor:'#6b4a2b',outfit:'tee',outfitColor:'#3a3d45',acc:'hat'},p:[-11.75,-15.65],yaw:Math.PI/2},
- fm:{look:{gender:'f',skin:'#a26a42',hair:'pony',hairColor:'#151112',outfit:'tee',outfitColor:'#c4222f',acc:'none'},p:[.6,14.6],yaw:Math.PI}};
+const WHO={rosa:{f:27,n:'Rosa',r:'Stage manager',c:'#d4af37'},kev:{f:40,n:'Kev',r:'DJ tech',c:'#29d3ff'},marco:{f:14,n:'Marco',r:'Lasers and SFX',c:'#ff7a1a'},tre:{f:26,n:'Tre',r:'Stagehand',c:'#7dff4a'},lou:{f:44,n:'Lou',r:'Truck loader',c:'#c9a26b'},fm:{f:23,n:'Inspector Reyes',r:'Fire marshal',c:'#ff4d5e'},dani:{f:13,n:'Dani',r:'Bar manager',c:'#b04bff'},ray:{f:4,n:'Ray',r:'Security',c:'#c9ccd3'}};
+const CREW={rosa:{look:{id:'grosa',gender:'f',skin:'#c98e62',hair:'bun',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'phones'},p:[-4.4,-12.2],yaw:Math.PI},
+ kev:{look:{id:'gkev',gender:'m',skin:'#e8b896',hair:'curly',hairColor:'#8a5a2b',outfit:'tee',outfitColor:'#111114',acc:'none'},p:[2.3,-12.25],yaw:Math.PI},
+ marco:{look:{id:'gmarco',gender:'m',skin:'#7a4a2c',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'hat'},p:[4.65,-12.2],yaw:Math.PI},
+ tre:{look:{id:'gtre',gender:'m',skin:'#5a3a24',hair:'buzz',hairColor:'#151112',outfit:'tee',outfitColor:'#1d2a44',acc:'none'},p:[-8.4,-12.2],yaw:-Math.PI/2},
+ lou:{look:{id:'glou',gender:'m',skin:'#d9a37a',hair:'short',hairColor:'#6b4a2b',outfit:'tee',outfitColor:'#3a3d45',acc:'hat'},p:[-11.75,-15.65],yaw:Math.PI/2},
+ fm:{look:{id:'gfm',gender:'f',skin:'#a26a42',hair:'pony',hairColor:'#151112',outfit:'tee',outfitColor:'#c4222f',acc:'none'},p:[.6,14.6],yaw:Math.PI}};
 
 // ---- Speeds and layout ----
 // Walking and rolling speeds in m/s; k scales animation time.
@@ -137,12 +137,13 @@ const rumble=s=>{if(audioOK)nz(actx.currentTime+.01,s,{type:'lowpass',f:240,v:.0
 function tapeTex(lbl,c,w=256,h=256){const[cv,x]=cnv(w,h);x.strokeStyle=c;x.lineWidth=14;x.setLineDash([46,18]);x.strokeRect(14,14,w-28,h-28);x.setLineDash([]);x.font=`${Math.round(h*.34)}px Anton, Impact, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.fillText(lbl,w/2,h/2+4,w-40);return tex(cv)}
 function stenTex(t,bg='#141318'){const[cv,x]=cnv(256,128);x.fillStyle=bg;x.fillRect(0,0,256,128);x.strokeStyle='#b9bcc4';x.lineWidth=6;x.strokeRect(4,4,248,120);x.font='46px Anton, Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f3f3f6';x.fillText(t,128,68,232);return tex(cv)}
 // A case on casters. Subs ride on a dolly under a padded cover; everything else is a road case with metal edges.
-function makeCase(id){const it=IT[id],[w,h,d]=it.sz,g=new T.Group(),sub=!!it.gear&&it.gear.startsWith('pa'),lab=new T.MeshLambertMaterial({map:stenTex(it.sten,sub?'#2a2b31':'#141318')}),dark=lam(0x141318);
+function makeCase(id){const it=IT[id],[w,h,d]=it.sz,g=new T.Group(),sub=!!it.gear&&it.gear.startsWith('pa'),lab=new T.MeshStandardMaterial({roughness:.5,envMapIntensity:.7,map:stenTex(it.sten,sub?'#2a2b31':'#141318')}),dark=lam(0x141318);
  const b=new T.Mesh(box(w,h,d),[lab,lab,lab,dark,lab,lab]);b.position.y=h/2+.06;g.add(b);
  const dl=new T.Group();g.add(dl);
  if(sub)mesh(box(w+.04,.035,d+.04),lam(0x3a2a1e),0,.045,0,dl);
  for(const sx of[-1,1])for(const sz of[-1,1])mesh(gg('cw',()=>new T.CylinderGeometry(.04,.04,.05,10)),lam(0x55555e),sx*(w/2-.08),.04,sz*(d/2-.08),dl).rotation.z=Math.PI/2;
  if(!sub)for(const y of[.06,.06+h])mesh(box(w+.012,.025,d+.012),lam(0xb9bcc4),0,y,0,g);
+ for(const sx of[-1,1])for(const sz of[-1,1]){for(const y of[.09,.03+h])mesh(gg('cnr',()=>new T.SphereGeometry(.032,10,8)),lam(0xc9ccd3),sx*w/2,y,sz*d/2,g);if(!sub)mesh(gg('edg'+h,()=>box(.022,h,.022)),lam(0xb9bcc4),sx*w/2,.06+h/2,sz*d/2,g)}
  g.userData.pk={t:'case',id};g.visible=false;scene.add(g);return{g,dl}}
 function makeArray(s){const g=new T.Group();g.position.set(8*s,6.95,-11.3);g.rotation.y=-.12*s;scene.add(g);
  mesh(box(1.05,.06,.62),lam(0x55555e),0,0,0,g);let y=-.05,z=0;
@@ -158,13 +159,13 @@ function splitStacks(){for(const[s,lo,hi]of[[1,'paL','paL2'],[-1,'paR','paR2']])
 function buildProd(){
  // The loading dock: the left wall gets a roll-up door onto a backstage wing at deck height, and a ramp down to the floor.
  for(const o of kids())if(o.isMesh&&near(o,-12.15,4,0)&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.depth>30)scene.remove(o);
- const wm=lam(0x1d1824);mesh(box(.3,8,1.2),wm,-12.15,4,-15.7);mesh(box(.3,1.1,3.1),wm,-12.15,.55,-13.55);mesh(box(.3,3.7,3.1),wm,-12.15,6.15,-13.55);mesh(box(.3,8,28.3),wm,-12.15,4,2.15);
+ const wm=surf('brick',.7,4.4,0x3a3344,{rough:.95,bump:2.2}),wm2=surf('brick',1.7,2,0x3a3344,{rough:.95,bump:2.2}),wm3=surf('brick',16,4.4,0x3a3344,{rough:.95,bump:2.2});mesh(box(.3,8,1.2),wm,-12.15,4,-15.7);mesh(box(.3,1.1,3.1),wm2,-12.15,.55,-13.55);mesh(box(.3,3.7,3.1),wm2,-12.15,6.15,-13.55);mesh(box(.3,8,28.3),wm3,-12.15,4,2.15);
  sign(neon(['LOADING DOCK'],'#ffb300',{w:512,h:110}),2.2,.48,-11.98,4.75,-13.55,Math.PI/2);
  PROD.door=mesh(box(.05,3.2,3.08),lam(0x3a3d45),-12.34,2.7,-13.55);
- mesh(box(5,DECK,4.5),lam(0x121116),-9.5,.55,-13.75);for(const d of FAR.d)if(d.x>-11.95&&d.x<-9.4&&d.z>-11.7&&d.z<-7.9)d.x=-60;mesh(box(.6,.04,2.8),lam(0x6b6e76),-12.35,DECK,-13.55);
- const rp=mesh(box(2.1,.08,3.574),lam(0x2b2b31),-10.7,.51,-9.8);rp.rotation.x=.3132;mesh(box(2.1,.02,.08),bas(0xd4af37),-10.7,.03,-8.15);
- mesh(new T.PlaneGeometry(15,20),lam(0x1c1b20),-19.8,.003,-12).rotation.x=-Math.PI/2;
- const tk=new T.Group();scene.add(tk);const ply=lam(0x4a3a2a),wh=lam(0xd9dbe0),dk=lam(0x18181c);
+ mesh(box(5,DECK,4.5),surf('concrete',1.4,1.2,0x5a5962,{bump:.6}),-9.5,.55,-13.75);for(const d of FAR.d)if(d.x>-11.95&&d.x<-9.4&&d.z>-11.7&&d.z<-7.9)d.x=-60;mesh(box(.6,.04,2.8),lam(0x6b6e76),-12.35,DECK,-13.55);
+ const rp=mesh(box(2.1,.08,3.574),surf('deck',1,2,0x55555e,{rough:.8,bump:2}),-10.7,.51,-9.8);rp.rotation.x=.3132;mesh(box(2.1,.02,.08),bas(0xd4af37),-10.7,.03,-8.15);
+ mesh(new T.PlaneGeometry(15,20),surf('street',5,7,0x3a3940,{bump:1}),-19.8,.003,-12).rotation.x=-Math.PI/2;
+ const tk=new T.Group();scene.add(tk);const ply=surf('wood',2.4,1.2,0xa27a4e,{rough:.85}),wh=lam(0xd9dbe0,{roughness:.4}),dk=lam(0x18181c);
  mesh(box(7.7,.14,2.9),lam(0x55575e),-16.3,1.03,-13.55,tk);mesh(box(7.7,2.7,.08),ply,-16.3,2.45,-15.0,tk);mesh(box(7.7,2.7,.08),ply,-16.3,2.45,-12.1,tk);
  mesh(box(.08,2.7,2.9),ply,-20.15,2.45,-13.55,tk);mesh(box(7.7,.08,2.9),wh,-16.3,3.84,-13.55,tk);mesh(box(7.7,.7,2.4),dk,-16.3,.6,-13.55,tk);
  for(const x of[-13.5,-14.7,-19.2])for(const z of[-14.75,-12.35])mesh(gg('whl',()=>new T.CylinderGeometry(.48,.48,.3,18)),dk,x,.48,z,tk).rotation.x=Math.PI/2;
@@ -338,10 +339,12 @@ async function strike(id){const it=IT[id],S=PROD.items[id],G=it.gear?GEAR[it.gea
 // ---- Turning the venue between a working room (house lights, no crowd, no show) and a show ----
 const SET=['riser','decks','paL','paL2','paR','paR2','sfx','lz','foh'];
 function gearAll(on){for(const k of SET){GEAR[k].visible=on;GEAR[k].position.y=0;GEAR[k].scale.set(1,1,1)}for(const k of['arrL','arrR']){const A=GEAR[k];A.g.visible=A.ch.visible=on;A.y=on?6.95:1.95;A.g.scale.set(1,1,1)}}
-function prodShowState(on){for(const c of crowd)c.g.visible=on;for(const k of['body','head','arm','glow'])if(FAR[k])FAR[k].visible=on;if(PPH)PPH.o.visible=on;dj.g.visible=on;
+function prodShowState(on){for(const c of crowd)c.g.visible=on;for(const k of FAR.fk?['glow']:['body','head','arm','glow'])if(FAR[k])FAR[k].visible=on;if(FAR.fk)for(const f of FAR.fk)f.m.visible=on;FAR.off=!on;if(PPH)PPH.o.visible=on;dj.g.visible=on;
  for(const s of spinners){s.baseY=on?1.1:-30;setPoiVis(s,on)}
  for(const n of npcs){if(on){place(n,NPCS[n.i].pos,0);faceTo(n,-7.6,21.1);n.yaw=n.yawT}else{stopSmoke(n);place(n,[-60,60])}n.g.visible=on}
- PROD.lights=!on;SHOW.manual=!on;if(PROD.hemi)PROD.hemi.intensity=on?1.35:2.1;if(LZ.im)LZ.im.visible=on}
+ PROD.lights=!on;SHOW.manual=!on;if(PROD.hemi){PROD.hemi.intensity=on?1.35:2.9;PROD.hemi.color.setHex(on?0x8c8cff:0xfff3e2);PROD.hemi.groundColor.setHex(on?0x221418:0x5a5048)}if(LZ.im)LZ.im.visible=on;workLights(!on)}
+// the house lights: long fixtures up in the ceiling, only on while there's work to do
+function workLights(on){if(!PROD.wl){const g=PROD.wl=new T.Group();scene.add(g);const m=new T.MeshBasicMaterial({color:new T.Color(3.2,3.1,2.9),fog:false});for(const z of[-9,-3,3,9])for(const x of[-7.5,0,7.5]){const f=mesh(box(3,.05,.16),m,x,7.55,z,g);f.userData.mir=1;f.layers.enable(1);mesh(box(3.05,.09,.24),lam(0x24242a),x,7.63,z,g)}for(const x of[-14.2,-18.4])mesh(box(1.4,.04,.14),m,x,3.76,-13.55,g)}if(PROD.wl.visible!==on||PROD.wlE===undefined){PROD.wl.visible=on;PROD.wlE=1;scene.fog.density=on?.009:.027;envShot()}}
 function crewHome(){for(const k in crew){const h=crew[k],C=CREW[k];letGo(h);h.baseY=prodY(...C.p);place(h,C.p,C.yaw);h.state='idle';h.g.visible=k!=='fm'}barT.nick='Dani';bouncer.nick='Ray'}
 function prodReset(){Object.assign(PROD,{ph:'',min:840,calls:[],carry:null,busy:false,miss:{in:0,out:0,check:0},tips:[],checks:{sound:false,marshal:false},mq:0,late:0,show:false,doors:null,fmHere:false,ready:false,strapped:false,noPyro:false,lzTest:0,late8:false,job:null,lou:null});
  for(const id in IT){const it=IT[id],S=PROD.items[id];S.st='truck';S.c.visible=true;S.vis=true;S.c.scale.set(1,1,1);S.dl.visible=true;S.dl.position.set(0,0,0);setCase(id,it.slot[0],it.slot[1])}

@@ -43,8 +43,8 @@ const FAVB={ranch:'teq',marg:'teq',sour:'whiskey',lager:'champ',water:'cider',vm
 const VIBES={chill:{n:'Chill',s:'Easy',k:.65},party:{n:'Party animal',s:'Normal',k:1},high:{n:'High maintenance',s:'Hard',k:1.45}};
 const NAMES={m:['Marcus','Diego','Jalen','Cody','Andre','Mateo','Tyler','Isaiah'],f:['Sofia','Jasmine','Brianna','Lexi','Camila','Raven','Maya','Destiny']};
 const DEF={m:{hair:'short',outfit:'tee',outfitColor:'#111114'},f:{hair:'long',outfit:'dress',outfitColor:'#d4af37'}};
-const cfg={gender:'f',name:'Sofia',skin:'#c98e62',hair:'long',hairColor:'#151112',outfit:'dress',outfitColor:'#d4af37',acc:'none',drink:'ranch',smoke:'none',vibe:'party'};
-let myLook={gender:'m',skin:'#a26a42',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'chain'};
+const cfg={id:'13',L:'',fit:'own',gender:'f',name:'Sofia',skin:'#c98e62',hair:'long',hairColor:'#151112',outfit:'dress',outfitColor:'#d4af37',acc:'none',drink:'ranch',smoke:'none',vibe:'party'};
+let myLook={id:'10',L:'',gender:'m',skin:'#a26a42',hair:'short',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'chain'};
 const drinkOf=id=>DRINKS.find(d=>d.id===id)||DRINKS[0],bottleOf=id=>BOTTLES.find(b=>b.id===id)||BOTTLES[0];
 const pron=()=>cfg.gender==='m'?{s:'he',o:'him'}:{s:'she',o:'her'};
 const itemName=i=>i==='cigar'?'cigar':'cigarette';
@@ -63,10 +63,10 @@ const LINES={
  short:{thirst:'No drinks.',bladder:'No restroom run.',fun:'No dancing.',drink:'A drink to the face.',cup:'A cup to the head.'}
 };
 const NPCS=[
- {nick:'Jess',look:{gender:'f',skin:'#e8b896',hair:'curly',hairColor:'#4a2c1a',outfit:'festival',outfitColor:'#ff5fa2',acc:'glow'},pos:[-7.6,19.6],smokes:'cig',lines:["Okay, who else drove in from San Marcos for this?","That last drop had me screaming.","Anybody got a lighter?"]},
- {nick:'Big Mike',look:{gender:'m',skin:'#7a4a2c',hair:'buzz',hairColor:'#151112',outfit:'western',outfitColor:'#2346c9',acc:'hat'},pos:[-8.6,20.9],smokes:'cigar',lines:["Been coming to Manifest shows for years. Never miss one.","Cigar weather tonight.","Y'all good? Stay hydrated out there."]},
- {nick:'Lupe',look:{gender:'f',skin:'#c98e62',hair:'long',hairColor:'#151112',outfit:'tee',outfitColor:'#c4222f',acc:'shades'},pos:[-7.9,22.1],smokes:'cig',lines:["The bass in there is unreal.","Came for the opener, staying all night.","Love your fit, by the way."]},
- {nick:'Tre',look:{gender:'m',skin:'#4e2f1c',hair:'braids',hairColor:'#151112',outfit:'tee',outfitColor:'#f2f2f2',acc:'chain'},pos:[-6.4,22.3],smokes:'none',lines:["I don't smoke, I'm out here for the conversation.","Who's on after this?","Austin always shows up."]}
+ {nick:'Jess',look:{id:'21',gender:'f',skin:'#e8b896',hair:'curly',hairColor:'#4a2c1a',outfit:'festival',outfitColor:'#ff5fa2',acc:'glow'},pos:[-7.6,19.6],smokes:'cig',lines:["Okay, who else drove in from San Marcos for this?","That last drop had me screaming.","Anybody got a lighter?"]},
+ {nick:'Big Mike',look:{id:'gmike',gender:'m',skin:'#7a4a2c',hair:'buzz',hairColor:'#151112',outfit:'western',outfitColor:'#2346c9',acc:'hat'},pos:[-8.6,20.9],smokes:'cigar',lines:["Been coming to Manifest shows for years. Never miss one.","Cigar weather tonight.","Y'all good? Stay hydrated out there."]},
+ {nick:'Lupe',look:{id:'19',gender:'f',skin:'#c98e62',hair:'long',hairColor:'#151112',outfit:'tee',outfitColor:'#c4222f',acc:'shades'},pos:[-7.9,22.1],smokes:'cig',lines:["The bass in there is unreal.","Came for the opener, staying all night.","Love your fit, by the way."]},
+ {nick:'Tre',look:{id:'32',gender:'m',skin:'#4e2f1c',hair:'braids',hairColor:'#151112',outfit:'tee',outfitColor:'#f2f2f2',acc:'chain'},pos:[-6.4,22.3],smokes:'none',lines:["I don't smoke, I'm out here for the conversation.","Who's on after this?","Austin always shows up."]}
 ];
 const GAMES=[{id:'poi',name:'LED poi',sub:'Trace the light to the beat',c:'#29d3ff'},{id:'hanky',name:'Spinning hanky',sub:'Spin it, toss it, catch it',c:'#ff2e88'},{id:'show',name:'Run the show',sub:'CO2, pyro and lasers on cue',c:'#ff7a1a'},{id:'kandi',name:'Kandi trade',sub:'Peace, love, unity, respect',c:'#7dff4a'}];
 const PADS=[['co2','CO2','#c9e8ff'],['confetti','Confetti','#f4d97c'],['pyro','Pyro','#ff7a1a'],['lasers','Lasers','#2bff6a'],['sparks','Sparks','#fff1b0'],['blind','Blinders','#ffffff']];
@@ -74,15 +74,15 @@ const QUICK=['Hey, what\'s up?','Where y\'all from?','This show is crazy','Who\'
 
 /* ===== 2. Renderer and materials ===== */
 const canvas=$('#c'),coarse=matchMedia('(pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const renderer=new T.WebGLRenderer({canvas,antialias:!coarse,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));
+const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight,false);
 const scene=new T.Scene();scene.background=new T.Color(0x050407);scene.fog=new T.FogExp2(0x07050b,.027);
 const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.03,140);
 const rig=new T.Group();rig.add(camera);scene.add(rig);
-const mc=new Map();
-const lam=(c,o)=>{const k='L'+c+(o?JSON.stringify(o):'');if(!mc.has(k))mc.set(k,new T.MeshLambertMaterial(Object.assign({color:c},o)));return mc.get(k)};
-const bas=(c,o)=>{const k='B'+c+(o?JSON.stringify(o):'');if(!mc.has(k))mc.set(k,new T.MeshBasicMaterial(Object.assign({color:c},o)));return mc.get(k)};
+const mc=new Map(),METAL=new Set([0xc9ccd3,0xb9bcc4,0x777780,0x55555e,0xd4af37,0x9a9ca4,0x45474f]);
+const lam=(c,o)=>{const k='L'+c+(o?JSON.stringify(o):'');if(!mc.has(k))mc.set(k,new T.MeshStandardMaterial(Object.assign({color:c,roughness:METAL.has(c)?.26:.62,metalness:METAL.has(c)?.9:0,envMapIntensity:METAL.has(c)?1.1:.55},o)));return mc.get(k)};
+const bas=(c,o)=>{const k='B'+c+(o?JSON.stringify(o):'');if(!mc.has(k)){const m=new T.MeshBasicMaterial(Object.assign({color:c},o));if(c===0xd4af37)m.color.setRGB(2.3,1.35,.42);mc.set(k,m)}return mc.get(k)};   // (the gold lines are light strips)
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
 function mesh(g,m,x=0,y=0,z=0,p=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
 const glowMat=new T.MeshBasicMaterial({color:0x29d3ff}),emberMat=new T.MeshBasicMaterial({color:0xff7a1a});
@@ -91,7 +91,7 @@ function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;
 function tex(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 function neon(lines,glow,o={}){const w=o.w||512,h=o.h||160,[c,x]=cnv(w,h);x.textAlign='center';x.textBaseline='middle';const n=lines.length;
  lines.forEach((ln,i)=>{const fs=(o.fs&&o.fs[i])||h/n*.7;x.font=`${fs}px Anton, Impact, sans-serif`;const y=h*(i+.5)/n;x.shadowColor=glow;x.shadowBlur=fs*.4;x.fillStyle=glow;for(let k=0;k<3;k++)x.fillText(ln,w/2,y,w-20);x.shadowBlur=0;x.fillStyle=(o.core&&o.core[i])||'#fff';x.fillText(ln,w/2,y,w-20)});return tex(c)}
-function sign(t,w,h,x,y,z,ry=0){const m=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}),x,y,z);m.rotation.y=ry;return m}
+function sign(t,w,h,x,y,z,ry=0){const m=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,color:new T.Color(1.35,1.35,1.35),transparent:true,depthWrite:false,fog:false}),x,y,z);m.rotation.y=ry;return m}
 
 /*MATH*/
 /* ===== 3. Math: plain-array vectors and quaternions, two-bone IK ===== */
@@ -164,6 +164,8 @@ function propPoint(h,i,obj,local=[0,0,0]){return V.add(handWorld(h,i),V.mul(V.ro
 function pointFor(h,i,D,obj,local,dest){return V.sub(dest,V.mul(V.rotY(Q.rot(D,V.add(obj.off,local)),h.yaw),h.sc))}
 /*MATH-END*/
 
+// a real bottle: base, shoulder, neck
+function bottleGeo(r=.041,h=.30,sh=.62,nk=.0145){const P=[[0,0],[r*.9,0],[r,.008],[r,h*sh],[r*.86,h*(sh+.07)],[nk*1.5,h*(sh+.17)],[nk,h*(sh+.22)],[nk,h*.965],[nk*1.25,h*.968],[nk*1.25,h],[0,h]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(P,16);g.translate(0,-.12,0);return g}
 /* ===== 4. Characters: rig, poses and animation ===== */
 const G={
  pelvis:new T.CapsuleGeometry(.1,.14,4,10),torso:new T.CapsuleGeometry(.16,.36,4,12),
@@ -175,7 +177,7 @@ const G={
  brim:new T.CylinderGeometry(.27,.27,.016,22),crown:new T.CylinderGeometry(.115,.14,.15,16),shades:box(.215,.048,.02),ring:new T.TorusGeometry(.115,.012,6,24),buckle:box(.075,.05,.02),
  phones:new T.TorusGeometry(.155,.02,6,16,Math.PI),ear:new T.CylinderGeometry(.045,.045,.04,10),
  cig:new T.CylinderGeometry(.006,.006,.085,6),cigar:new T.CylinderGeometry(.013,.015,.13,8),tip:new T.SphereGeometry(.011,6,4),
- bBody:new T.CylinderGeometry(.05,.055,.24,12),bNeck:new T.CylinderGeometry(.016,.024,.1,8),lime:new T.CylinderGeometry(.022,.022,.006,10,1,false,0,Math.PI),
+ bBody:bottleGeo(),bNeck:new T.CylinderGeometry(.0165,.0165,.045,12),lime:new T.CylinderGeometry(.022,.022,.006,10,1,false,0,Math.PI),
  ice:box(.02,.02,.02),straw:new T.CylinderGeometry(.003,.003,.2,6)
 };
 function hair(head,st,m){
@@ -230,7 +232,7 @@ function makeHuman(o){
  if(o.acc==='glow'){const r=mesh(G.ring,glowMat,0,.6,0,spine);r.rotation.x=Math.PI/2+.25;r.scale.set(1,1.15,1)}
  if(o.acc==='chain'){const r=mesh(G.ring,lam(0xd4af37,{emissive:0x4a3500}),0,.57,.03,spine);r.rotation.x=Math.PI/2+.45;r.scale.set(.95,1.25,1)}
  if(o.acc==='phones'){const pm=lam(0x18181c);mesh(G.phones,pm,0,0,0,head);mesh(G.ear,pm,.148,0,0,head).rotation.z=Math.PI/2;mesh(G.ear,pm,-.148,0,0,head).rotation.z=Math.PI/2}
- return h;
+ folk(h,o);return h;
 }
 function setFace(h,f){if(!h.browA||h.face===f)return;h.face=f;const r=f==='mad'?.45:f==='meh'?-.18:0,y=f==='mad'?.058:f==='meh'?.066:.072;h.browA.rotation.z=r;h.browB.rotation.z=-r;h.browA.position.y=h.browB.position.y=y;h.mouthS=f==='mad'?[.8,.7]:f==='meh'?[1,1]:[1.45,1.7]}
 const gyAt=(x,z)=>(x>8&&x<11.8&&z>-10.4&&z<-4)?.35:(x>9.1&&x<10.7&&z>=-4&&z<-3.5)?.17:0;
@@ -246,7 +248,7 @@ function place(h,p,yaw){h.pos.x=p[0];h.pos.z=p[1];h.path=[];h.onArrive=null;if(h
 function faceTo(h,x,z){h.yawT=Math.atan2(x-h.pos.x,z-h.pos.z)}
 
 // Hand targets live in spine space (x to the character's left, y up from the hip joint, z forward).
-const REST=sd=>[sd*.23,-.065,.05],REST_P=sd=>[sd*.3,0,-1];
+const REST=sd=>[sd*.245,-.035,.085],REST_P=sd=>[sd*.3,0,-1];
 const HOLD=[-.13,.30,.25],HOLD_P=[-.3,-1,-.6],SIP=[-.05,.70,.19],SIP_P=[-.6,-1,.3];
 const SMOKE_LOW=[.16,.2,.23],SMOKE_LOW_P=[.3,-1,-.5],SMOKE_DRAG=[.05,.71,.15],SMOKE_DRAG_P=[.4,-1,.1];
 const CROSS=[[-.1,.31,.24],[.1,.27,.22]],CROSS_P=[[1,-1,.4],[-1,-1,.4]];
@@ -279,6 +281,10 @@ function targetPose(h,ms,dt){
   case 'watch':case 'idle':case 'wait':{
    const w=st==='watch'?1:.4;T.headRX=-.1*pu*e*w;T.hipsY=-.012*pu*e*w;T.hipsRZ=Math.sin(t*.45+h.t0b)*.03;T.spineRZ=-T.hipsRZ*.7;
    T.foot[0][2]+=Math.max(0,-T.hipsRZ)*1.5;T.foot[1][2]+=Math.max(0,T.hipsRZ)*1.5;
+   // nobody stands like a statue: weight on one leg, a hand on the hip, hands together, arms folded for a while, a look around
+   if(st==='idle'&&!h.held&&!h.smoking&&!h.ov.hand[0]&&!h.ov.hand[1]){const v=(Math.floor((t+h.t0b*7)/12)+Math.floor(h.t0b*2.3))%4,b=Math.sin(t*.9)*.01;
+    if(v===1){arm(0,HIP(1),HIP_P(1));T.hipsRZ+=.05;T.spineRZ-=.04}else if(v===2){arm(0,[.06,.02+b,.2],[1,-.4,-.6]);arm(1,[-.05,.03+b,.215],[-1,-.4,-.6])}else if(v===3&&h!==date&&h!==player){arm(0,CROSS[0],CROSS_P[0]);arm(1,CROSS[1],CROSS_P[1])}
+    T.headRY=Math.sin(t*.23+h.t0b)*.3*Math.max(0,Math.sin(t*.11+h.t0b*2));T.headRX+=.03*Math.sin(t*.31+h.t0b)}
    if(st==='watch'&&ms.sec==='drop'&&ms.b32<1)h.hop=.14*Math.sin(Math.PI*ph);break}
   case 'dance':{
    const k=h.danceK,s=Math.sin(gb*Math.PI),s2=Math.sin(gb*Math.PI*.5),b=Math.floor(gb);
@@ -309,6 +315,9 @@ function targetPose(h,ms,dt){
    T.rate=14;break;
   case 'crowd':
    T.hipsY=-.04*e*h.k*(.5+.5*Math.cos(ph*TAU));T.headRX=-.15*pu*e;T.spineRZ=Math.sin(gb*Math.PI+h.t0)*.05*e;T.spineRY=Math.sin(gb*Math.PI*.5+h.t0)*.06*e;
+   // the groove: side to side on the beat, elbows loose, hands keeping time a little behind
+   {const sd=-Math.cos(Math.PI*(gb+h.t0*.05)),w=Math.sign(sd)*Math.pow(Math.abs(sd),.6),g=(.35+e)*h.k,v=Math.floor(h.t0*1.7)%3;T.hipsRZ=w*.045*g;T.spineRZ=-w*.05*g;T.foot[0]=[.12,.065+Math.max(0,-w)*.02*g,.02];T.foot[1]=[-.12,.065+Math.max(0,w)*.02*g,.02];
+    for(let i=0;i<2;i++){const s=i?-1:1,bp=Math.cos((ph-.12)*TAU);if(v===0||(v===1&&i===0))arm(i,[s*.21+w*.03,.13+.035*bp*g,.27],[s,-.5,-.5]);else arm(i,[s*.26,-.02+.02*bp*g,.11-s*w*.05*g],REST_P(s))}}
    if(ms.sec==='drop'){if(h.hands){arm(0,[.25+.05*Math.sin(t*3+h.t0),.98,.1],UP_P(1));arm(1,[-.25,.98,.1],UP_P(-1))}else if(h.pump)arm(1,[-.13,.72+.3*pu,.22+.1*pu],[-1,-.3,-.3]);
     if(ms.b32<1)h.hop=.2*h.k*Math.sin(Math.PI*ph)}                       // everybody jumps on the drop
    else if(ms.sec==='build'&&ms.barInSec>=3){T.hipsY=-.2*h.k;T.spineRX=.3;T.headRX=.15}  // ...after getting low
@@ -361,6 +370,7 @@ function applyPose(h){
  for(let i=0;i<2;i++){const l=h.legs[i],f=P.foot[i];
   const[qT,qK]=ik2(l.hp,Q.rot(iH,[f[0],f[1]-h.hipsY,f[2]]),[l.sd*.15,0,1],L_TH,L_SH);l.T.quaternion.set(...qT);l.K.quaternion.set(...qK);
   if(l.shoe){l.shoe.position.set(f[0],f[1]+l.shoeY,f[2]+.045);l.shoe.rotation.x=-P.fpitch[i]}}
+ if(h.fk)fkPose(h);
 }
 function updateHabits(h,dt){
  const calm=CALM.has(h.state)&&!h.ov.hand[1]&&h.state!=='walk';

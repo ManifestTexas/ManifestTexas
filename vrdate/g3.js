@@ -100,6 +100,7 @@ function buildFarCrowd(){const pts=[];
  for(let x=-11.2;x<=-7.25;x+=.72)for(let z=-10.9;z<=-1.4;z+=.78)pts.push([x+rnd(-.18,.18),z+rnd(-.18,.18)]);
  for(let x=-6.4;x<=-1.2;x+=.78)for(const z of[-1.5,-.7])pts.push([x+rnd(-.14,.14),z+rnd(-.12,.12)]);
  for(let z=-10.6;z<=-4.7;z+=.85)pts.push([7.25+rnd(-.1,.1),z+rnd(-.1,.1)]);
+ for(let x=-6.3;x<=-.4;x+=.74)for(const z of[-3.1,-2.35])pts.push([x+rnd(-.16,.16),z+rnd(-.14,.14)]);
  const n=FAR.n=pts.length,L=()=>new T.MeshLambertMaterial({color:0xffffff});
  const body=new T.InstancedMesh(new T.CapsuleGeometry(.165,.92,3,8),L(),n),head=new T.InstancedMesh(new T.SphereGeometry(.115,10,8),L(),n),
   arm=new T.InstancedMesh(new T.CapsuleGeometry(.042,.46,2,6),L(),n*2),glow=new T.InstancedMesh(new T.CylinderGeometry(.017,.017,.2,6),new T.MeshBasicMaterial({color:0xffffff,fog:false}),n*2);
@@ -107,19 +108,20 @@ function buildFarCrowd(){const pts=[];
  pts.forEach(([x,z],i)=>{const sk=hex(pick(SKIN)),gc=pick(GC);FAR.d.push({x,z,ph:Math.random()*6,k:.6+Math.random()*.8,up:Math.random()<.5,gl:Math.random()<.35,phone:Math.random()<.4,yaw:Math.atan2(-x,-14-z)});
   body.setColorAt(i,tc.setHex(hex(pick(CROWDC))).multiplyScalar(.75));head.setColorAt(i,tc.setHex(sk));
   for(const j of[0,1]){arm.setColorAt(i*2+j,tc.setHex(sk));glow.setColorAt(i*2+j,tc.setHex(gc))}});
- for(const m of[body,head,arm,glow]){m.frustumCulled=false;scene.add(m)}Object.assign(FAR,{body,head,arm,glow})}
+ for(const m of[body,head,arm,glow]){m.frustumCulled=false;scene.add(m)}Object.assign(FAR,{body,head,arm,glow});if(!FK.bad){body.visible=head.visible=arm.visible=false;fkFar().catch(()=>{}).then(()=>{if(!FAR.fk)body.visible=head.visible=arm.visible=!FAR.off})}}
 function updFar(ms){if(!FAR.n)return;const e=ms.energy,gb=ms.gbeat,ph=ms.phase,drop=ms.sec==='drop',low=ms.sec==='build'&&ms.barInSec>=3,brk=ms.sec==='break';
  for(let i=0;i<FAR.n;i++){const d=FAR.d[i],c=Math.cos(d.yaw),s=Math.sin(d.yaw);
   let y=-.035*e*d.k*(.5+.5*Math.cos(ph*TAU));if(drop&&ms.b32<1)y+=.18*d.k*Math.sin(Math.PI*ph);if(low)y-=.22;
   const sw=Math.sin(gb*Math.PI+d.ph)*.05*e,hx=-Math.sin(sw)*.77;
+  if(FAR.fk)fkFarSet(i,y,-sw,.05+.16*e*(1-ph)*(1-ph),(drop&&d.up)||(brk&&d.phone)?1:0);else{
   _e.set(0,d.yaw,sw);_q.setFromEuler(_e);FAR.body.setMatrixAt(i,mtx.compose(_p.set(d.x,.78+y,d.z),_q,one));
-  FAR.head.setMatrixAt(i,mtx.compose(_p.set(d.x+hx*c,1.55+y,d.z-hx*s),_q,one));
+  FAR.head.setMatrixAt(i,mtx.compose(_p.set(d.x+hx*c,1.55+y,d.z-hx*s),_q,one));}
   for(let j=0;j<2;j++){const sd=j?-1:1,kk=i*2+j,on=(drop&&d.up)||(brk&&d.phone&&j===1);
    if(!on){hide(FAR.arm,kk);hide(FAR.glow,kk);continue}
    const tl=.22+.14*Math.sin(gb*Math.PI+d.ph+j),sn=Math.sin(tl),cs=Math.cos(tl);_e.set(0,d.yaw,-sd*tl);_q.setFromEuler(_e);
    let lx=sd*(.19+.27*sn);FAR.arm.setMatrixAt(kk,mtx.compose(_p.set(d.x+lx*c,1.3+y+.27*cs,d.z-lx*s),_q,one));
    if(d.gl&&!brk){lx=sd*(.19+.56*sn);FAR.glow.setMatrixAt(kk,mtx.compose(_p.set(d.x+lx*c,1.3+y+.56*cs,d.z-lx*s),_q,one))}else hide(FAR.glow,kk)}}
- for(const m of[FAR.body,FAR.head,FAR.arm,FAR.glow])m.instanceMatrix.needsUpdate=true}
+ if(FAR.fk)fkFarPush();for(const m of FAR.fk?[FAR.glow]:[FAR.body,FAR.head,FAR.arm,FAR.glow])m.instanceMatrix.needsUpdate=true}
 // Phone flashlights come up in the breakdown.
 function buildPhones(){const list=[];FAR.d.forEach((d,i)=>{if(d.phone)list.push({far:i})});for(const c of crowd)if(c.phone)list.push({h:c});
  const n=list.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),g=new T.BufferGeometry();for(let i=0;i<n;i++)pos[i*3+1]=-30;
@@ -135,7 +137,7 @@ function updPhones(ms,dt){if(!PPH)return;const want=ms.sec==='break'?1:ms.sec===
 
 /* Crowd props: totems, spinning hankies, glow sticks, phone holders. */
 function makeTotem(label,color){const g=new T.Group();mesh(gg('tp',()=>new T.CylinderGeometry(.012,.012,1.5,6)),lam(0x9a9ca4),0,.45,0,g);
- const pl=new T.Mesh(new T.PlaneGeometry(.62,.31),new T.MeshBasicMaterial({map:neon([label],color,{w:256,h:128}),transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}));pl.position.y=1.3;pl.rotation.y=Math.PI;g.add(pl);
+ const pl=new T.Mesh(new T.PlaneGeometry(.62,.31),new T.MeshBasicMaterial({map:neon([label],color,{w:256,h:128}),transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}));pl.material.side=T.FrontSide;pl.position.y=1.3;pl.rotation.y=Math.PI;g.add(pl);{const p2=pl.clone();p2.rotation.y=0;g.add(p2)}
  return{g,kind:'totem',gy:0,grab:.03,wp:[0,0,0],holder:null}}
 function bandanaTex(c1,c2){const[c,x]=cnv(128,128);x.fillStyle=c1;x.fillRect(0,0,128,128);x.strokeStyle=c2;x.lineWidth=6;x.beginPath();
  for(let i=0;i<8;i++){const a=i/8*TAU+Math.PI/8;x.lineTo(64+Math.cos(a)*54,64+Math.sin(a)*54)}x.closePath();x.stroke();
@@ -155,7 +157,7 @@ function crowdProps(){const cr=crowd.filter(c=>c.base==='crowd');if(!cr.length)r
  cr.forEach((h,i)=>{if(!h.totem&&!h.hk&&i%3===1)h.phone=1})}
 
 /* Fire spinners on the stage deck. */
-function makeSpinners(){const looks=[{gender:'f',skin:'#c98e62',hair:'braids',hairColor:'#151112',outfit:'festival',outfitColor:'#111114',acc:'none'},{gender:'m',skin:'#7a4a2c',hair:'buzz',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'none'}];
+function makeSpinners(){const looks=[{id:'gogo',gender:'f',skin:'#c98e62',hair:'braids',hairColor:'#151112',outfit:'festival',outfitColor:'#111114',acc:'none'},{id:'30',gender:'m',skin:'#7a4a2c',hair:'buzz',hairColor:'#151112',outfit:'tee',outfitColor:'#111114',acc:'none'}];
  [-4.3,4.3].forEach((x,k)=>{const h=makeHuman(looks[k]);h.baseY=1.1;scene.add(h.g);place(h,[x,-13.05],0);h.state='spin';h.pa=[0,Math.PI];h.th=k*1.3;h.ppat=0;h.i=k;h.fireK=1;poiHeads(h,'fire');spinners.push(h)})}
 function poiHeads(h,kind){if(h.heads)return h.heads;
  h.heads=[0,1].map(()=>{const hd=mesh(gg('ph',()=>new T.SphereGeometry(.034,8,6)),kind==='fire'?lam(0x1a1a1a):new T.MeshBasicMaterial({color:0xffffff,fog:false}),0,-30,0);

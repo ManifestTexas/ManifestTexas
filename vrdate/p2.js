@@ -28,7 +28,7 @@ function nextCalls(){if(PROD.ph!=='in'&&PROD.ph!=='out')return;const order=PROD.
 function speak(w,text){const h=w==='dani'?barT:w==='ray'?bouncer:crew[w];if(!h)return;if(h!==barT&&h!==bouncer&&h.state!=='walk'&&!h.ov.hand[0]&&!h.ov.hand[1])faceTo(h,player.pos.x,player.pos.z);say(h,text,Math.min(6.5,2.4+text.length/24))}
 function renderCalls(){const L=$('#pCalls');L.textContent='';
  for(const c of PROD.calls){const W=WHO[c.who],it=IT[c.id],li=document.createElement('li'),i=document.createElement('i'),d=document.createElement('div'),sm=document.createElement('small'),q=document.createElement('q'),sp=document.createElement('span'),mine=PROD.carry===c.id;
-  i.textContent=W.n[0];i.style.setProperty('--c',W.c);sm.textContent=`${W.n} · ${W.r}`;q.textContent=c.text;
+  if(W.f){i.className='pf';i.style.backgroundPosition=facePos(W.f)}else i.textContent=W.n[0];i.style.setProperty('--c',W.c);sm.textContent=`${W.n} · ${W.r}`;q.textContent=c.text;
   sp.textContent=PROD.ph==='out'?(mine?'At the dock. Which part of the truck?':'Strike it, case it, roll it to the dock.'):(mine?'Off the truck. Where does it go?':it.w==='heavy'?`Heavy: walk ${it.sten} out with Tre.`:`Ask Lou for the case stenciled ${it.sten}.`);
   li.classList.toggle('go',mine);d.append(sm,q,sp);li.append(i,d);L.append(li)}
  if(!PROD.calls.length){const li=document.createElement('li');
@@ -207,7 +207,7 @@ let pClockT=0,audT=0;
 function updProd(dt){
  PROD.dock=lerp(PROD.dock,PROD.dockT,1-Math.exp(-dt*2.2));if(PROD.door)PROD.door.position.y=2.7+3.1*PROD.dock;
  for(const k of['arrL','arrR']){const A=GEAR[k];if(!A)continue;A.g.position.y=A.y;A.ch.position.y=(8+A.y)/2;A.ch.scale.y=Math.max(.01,8-A.y)}
- if(PROD.lights){for(const l of stageLights){l.color.setHex(0xfff2dc);l.intensity=90}for(const b of beams)b.m.opacity=0;for(const o of lasers)o.l.visible=false;
+ if(PROD.lights){for(const l of stageLights){l.color.setHex(0xfff2dc);l.intensity=105}for(const b of beams)b.m.opacity=0;for(const o of lasers)o.l.visible=false;
   for(let i=0;i<48;i++)tiles.setColorAt(i,tc.setHex(0x0d0d10));tiles.instanceColor.needsUpdate=true;if(SHOW.pyroL)SHOW.pyroL.intensity=0;if(LZ.im)LZ.im.visible=PROD.lzTest>gt;
   ledMsg={a:PROD.ph==='out'||PROD.ph==='done'?'THANK YOU, AUSTIN':PROD.ph==='check'?'SOUND CHECK':'LOAD-IN',b:PROD.ph==='out'||PROD.ph==='done'?'SEE YOU NEXT SHOW':'DOORS 8:00 PM',until:gt+1}}
  if(PROD.show&&mode!=='solo'&&mode!=='free'&&mode!=='end'&&mode!=='cine'){prodRestore()}

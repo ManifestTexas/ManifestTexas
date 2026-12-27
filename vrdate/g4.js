@@ -21,7 +21,7 @@ function setUI(){const m=mode,ig=inGame();
  $('#end').hidden=m!=='end';
  $('#needs').hidden=$('#moodM').hidden=m!=='play';
  $('#soloRow').hidden=!(m==='solo'||m==='free');
- actBtn.rest.hidden=m==='solo';$('#face').style.display=m==='solo'?'none':'';
+ actBtn.rest.hidden=m==='solo';$('#face').style.display=m==='solo'?'none':'';$('#face i').style.backgroundPosition=facePos(cfg.id);
  $('#dname').textContent=m==='solo'?'Just you':cfg.name;
  if(m==='solo')$('#dstat').textContent=soloStart?'Flying solo tonight':'Enjoying the show alone';
  $('#backVR').hidden=!(onLive&&m==='select');$('#bLeave').hidden=!onLive;if(m==='free')$('#dstat').textContent='Encore mode, no timer';
@@ -34,7 +34,7 @@ function say(h,text,dur=3.4){bub={text,until:gt+dur,h};$('#btext').textContent=t
 const bubEl=$('#bubble');
 function updBubble(){const h=bub.h,on=h&&gt<bub.until&&h.g.visible&&!vrOn&&mode!=='select'&&mode!=='end'&&!(mode==='cine'&&capState.txt);
  if(!on){bubEl.classList.remove('on');return}tv.set(h.pos.x,h.rootY+2.05*h.sc,h.pos.z).project(camera);
- if(tv.z>1||Math.abs(tv.x)>1.2){bubEl.classList.remove('on');return}bubEl.style.left=clamp((tv.x+1)/2*innerWidth,90,innerWidth-90)+'px';bubEl.style.top=Math.max(150,(1-tv.y)/2*innerHeight)+'px';bubEl.classList.add('on')}
+ if(tv.z>1||Math.abs(tv.x)>1.2){bubEl.classList.remove('on');return}const bw=bubEl.offsetWidth/2+8;bubEl.style.left=clamp((tv.x+1)/2*innerWidth,bw,innerWidth-bw)+'px';bubEl.style.top=Math.max(150,(1-tv.y)/2*innerHeight)+'px';bubEl.classList.add('on')}
 let toastT=0;function toast(m,ms=2600){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms)}
 let fadeV=1;function fade(v,s=.35){const el=$('#fade');el.style.transitionDuration=s+'s';el.style.opacity=v;fadeV=v;return sleep(s)}
 function flash(){if(vrOn||reduce)return;const f=$('#flash');f.style.transition='none';f.style.opacity=.5;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0}))}
@@ -49,7 +49,7 @@ function hud(){if(!inGame())return;const over=mode==='play'&&showT>=SHOW_LEN;
  for(const k in needEl){needEl[k].i.style.width=N[k].toFixed(1)+'%';needEl[k].d.classList.toggle('low',N[k]<35)}
  actBtn.drink.classList.toggle('need',N.thirst<35);actBtn.rest.classList.toggle('need',N.bladder<35);actBtn.dance.classList.toggle('need',N.fun<35);
  $('#dstat').textContent=dateAway?'In the restroom':mood>72?'Having the best time':mood>48?'Vibing':mood>25?'Getting annoyed':'About to leave';
- $('#mouth').setAttribute('d',mood>60?'M12 24 Q20 31 28 24':mood>30?'M12 26 L28 26':'M12 29 Q20 22 28 29')}
+ $('#face').style.setProperty('--mood',mood>60?'#d9b978':mood>30?'#ff9a3d':'#ff4d5e')}
 let menuRes=null,menuItems=[];
 function openMenu(title,items){return new Promise(res=>{menuRes=res;$('#mtitle').textContent=title;const l=$('#mlist');l.textContent='';
  for(const it of items){if(it.head){const p=document.createElement('p');p.className='mh';p.textContent=it.head;l.append(p);continue}
@@ -61,30 +61,62 @@ function closeMenu(){menuRes=null;$('#menu').hidden=true;if(inGame()&&$('#chat')
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chooseMenu(b.dataset.v)});
 const drinkItems=none=>[{head:'Cocktails and beer'},...DRINKS.filter(d=>d.alc).map(d=>({id:d.id,name:d.name,c:d.c,sub:'$'+d.price})),{head:'Zero-proof'},...DRINKS.filter(d=>!d.alc).map(d=>({id:d.id,name:d.name,c:d.c,sub:'$'+d.price})),...(none?[{head:' '},{id:'none',name:'Nothing for me',c:'#2a2a30'}]:[])];
 
-/* ===== 12. Picker ===== */
-const ROWS=[{k:'gender',label:'Your date',opts:[['m','Him'],['f','Her']]},{k:'name',label:'Name',type:'name'},{k:'skin',label:'Skin tone',type:'sw',opts:SKIN},
- {k:'hair',label:'Hair',opts:HAIR},{k:'hairColor',label:'Hair color',type:'sw',opts:HAIRC},{k:'outfit',label:'Outfit',opts:OUTFIT},{k:'outfitColor',label:'Outfit color',type:'sw',opts:OUTC},
- {k:'acc',label:'Extra',opts:ACC},{k:'drink',label:'Favorite drink',opts:DRINKS.map(d=>[d.id,d.name,d.alc?'':'Zero-proof'])},{k:'smoke',label:'Smoke break',opts:SMOKE},{k:'vibe',label:'Vibe',opts:Object.entries(VIBES).map(([k,v])=>[k,v.n,v.s])}];
-function renderSel(){const b=$('#selBody'),st=b.scrollTop;
- b.innerHTML=ROWS.map(r=>`<div class="row"><p class="lbl">${r.label}</p>${r.type==='name'?`<div class="namebox"><input id="nameIn" maxlength="14" autocomplete="off" aria-label="Your date's name"><button class="chip" id="bName">New name</button></div>`:
-  r.type==='sw'?`<div class="chips">${r.opts.map((v,i)=>`<button class="sw" style="--c:${v}" data-k="${r.k}" data-v="${v}" aria-label="${r.label} ${i+1}" aria-pressed="${cfg[r.k]===v}"></button>`).join('')}</div>`:
-  `<div class="chips">${r.opts.map(([v,l,s])=>`<button class="chip" data-k="${r.k}" data-v="${v}" aria-pressed="${cfg[r.k]===v}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}</div>`).join('');
- $('#nameIn').value=cfg.name;b.scrollTop=st}
+/* ===== 12. Picker =====
+   Two tabs: who you're bringing, and who you are. Everyone is a ready-made person from the avatar maker; an outfit other than their own is put on here, on the phone. */
+let selTab='date';const FACE_N={m:FK_M0(),f:FK_W0()};
+function FK_M0(){return['02','04','06','08','10','12','14','16','18','20','22','24','26','30','32','34','36','38','40','42','44','46','48']}
+function FK_W0(){return['01','03','05','07','09','11','13','15','17','19','21','23','25','27','29','31','33','35','37','39','41','43','45']}
+const FITS=[['own','Their own'],['dress','Going out'],['tee','Tee and jeans'],['western','Western'],['festival','Festival']];
+const ROWS=[{k:'gender',label:'Your date',opts:[['m','Him'],['f','Her']]},{k:'id',label:'Who',type:'faces'},{k:'name',label:'Name',type:'name'},{k:'fit',label:'Outfit',opts:FITS},{k:'outfitColor',label:'Outfit color',type:'sw',opts:OUTC},
+ {k:'drink',label:'Favorite drink',opts:DRINKS.map(d=>[d.id,d.name,d.alc?'':'Zero-proof'])},{k:'smoke',label:'Smoke break',opts:SMOKE},{k:'vibe',label:'Vibe',opts:Object.entries(VIBES).map(([k,v])=>[k,v.n,v.s])}];
+const facePos=id=>{const n=+id-1;return`${n%8/7*100}% ${Math.floor(n/8)/5*100}%`};
+const faceStrip=(ids,on,k)=>`<div class="faces" role="group">${ids.map(id=>`<button class="fc" data-k="${k}" data-v="${id}" aria-label="Person ${+id}" aria-pressed="${on===id}"><i style="background-position:${facePos(id)}"></i></button>`).join('')}</div>`;
+const chipRow=(r,v0)=>`<div class="chips">${r.opts.map(([v,l,s])=>`<button class="chip" data-k="${r.k}" data-v="${v}" aria-pressed="${v0===v}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
+function renderSel(){const b=$('#selBody'),st=b.scrollTop,sx=[...b.querySelectorAll('.faces')].map(f=>f.dataset.s?f.scrollLeft:null);
+ const date_=()=>ROWS.filter(r=>r.k!=='outfitColor'||cfg.fit!=='own').map(r=>`<div class="row"><p class="lbl">${r.label}${r.k==='fit'?'<em id="fitMsg" role="status"></em>':''}</p>${r.type==='name'?`<div class="namebox"><input id="nameIn" maxlength="14" autocomplete="off" aria-label="Your date's name"><button class="chip" id="bName">New name</button></div>`:
+  r.type==='faces'?faceStrip(FACE_N[cfg.gender],cfg.id,'id'):r.type==='sw'?`<div class="chips">${r.opts.map((v,i)=>`<button class="sw" style="--c:${v}" data-k="${r.k}" data-v="${v}" aria-label="${r.label} ${i+1}" aria-pressed="${cfg[r.k]===v}"></button>`).join('')}</div>`:chipRow(r,cfg[r.k])}</div>`).join('');
+ const you_=()=>`<div class="row"><p class="lbl">Your avatar<em id="fitMsg" role="status"></em></p>${YOUA.L?`<div class="youa"><button class="chip" data-k="mine" data-v="1" aria-pressed="${!!myLook.L}">Use my avatar</button><a class="chip" href="/vr?do=avatar">Change it</a></div>`:`<p class="youp">Make your own avatar and it walks in here with you.</p><a class="chip" href="/vr?do=avatar">Make my avatar</a>`}</div>
+  <div class="row"><p class="lbl">${YOUA.L?'Or go':'For now, go'} as someone else</p>${faceStrip(FACE_N.m,myLook.L?'':myLook.id,'me')}${faceStrip(FACE_N.f,myLook.L?'':myLook.id,'me')}</div>`;
+ b.innerHTML=`<div class="tabs" role="tablist"><button role="tab" data-t="date" aria-selected="${selTab==='date'}">Your date</button><button role="tab" data-t="you" aria-selected="${selTab==='you'}">You</button></div>`+(selTab==='you'?you_():date_());
+ if($('#nameIn'))$('#nameIn').value=cfg.name;b.scrollTop=st;const F=[...b.querySelectorAll('.faces')];F.forEach((f,i)=>{if(sx[i]!=null&&F.length===sx.length)f.scrollLeft=sx[i];else{const o=f.querySelector('[aria-pressed=true]');if(o)f.scrollLeft=o.offsetLeft-f.offsetLeft-f.clientWidth/2+o.offsetWidth/2}if(f.clientWidth)f.dataset.s=1});selMsg()}
+const selMsg=()=>{const m=$('#fitMsg'),b=!!(selTab==='you'?player:date)?.fkBusy;if(m)m.textContent=b?'Getting dressed':'';document.querySelectorAll('#selBody .fc').forEach(x=>x.classList.toggle('busy',b&&x.getAttribute('aria-pressed')==='true'))};
+const saveSel=()=>{try{localStorage.setItem('mtl:date',JSON.stringify({c:cfg,me:myLook.L?'':myLook.id}))}catch(e){}};
+function pressSel(k,v){document.querySelectorAll(`#selBody [data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+// what someone wears when it isn't their own: a look for the avatar maker's bodies
+const FITW={dress:(w,c,d)=>w?{top:6,topF:25,topC:c,shoes:7,shoeC:d,hoops:1}:{top:7,topF:25,topC:c,bottom:4,bottomC:'1c1c1f',shoes:3,shoeC:'121114',chain:1},tee:(w,c)=>({top:w?22:0,topC:c,bottom:w?0:1,botF:1,bottomC:'3d5f94',shoes:0,shoeC:'f1ede4'}),
+ western:(w,c)=>({top:13,topF:22,topC:c,top2C:'f1ede4',accC:'f1ede4',bottom:w?0:8,botF:1,bottomC:'27466e',shoes:4,shoeC:w?'f1ede4':'6a4a30',hat:4,hatC:'121114',waist:2}),
+ festival:(w,c)=>w?{top:8,topF:9,topC:c,bottom:10,botF:1,bottomC:'8fa7c4',shoes:5,shoeC:'f1ede4',legs:2,accC:c,arms:1,gem:1,chain:5}:{top:23,topC:c,bottom:9,botF:1,bottomC:'5f7fa8',shoes:8,shoeC:'f1ede4',hat:5,hatC:c,arms:1,specs:3}};
+let fitN=0;async function dressDate(){const n=++fitN;if(cfg.fit==='own'){cfg.L='';rebuildDate();return selMsg()}
+ try{date.fkBusy=true;selMsg();if(!await FK.ready)return;const Y=await import(A_+'vr-you.js');if(n!==fitN)return;const L=Y.dec(FK.by[cfg.id].look),plain=Object.fromEntries(Y.WEAR.map(k=>[k,Y.BASE[k]])),c=cfg.outfitColor.slice(1),dk=['111114','c9ccd3','f2f2f2'].includes(c)?'121114':c;
+  cfg.L=Y.enc({...L,...plain,...(L.specs===1||L.specs===2?{specs:L.specs}:{}),...FITW[cfg.fit](cfg.gender==='f',c,dk)});rebuildDate()}catch(e){console.warn('outfit',e);cfg.fit='own';cfg.L='';rebuildDate();renderSel()}selMsg()}
+// your own avatar, if you've made one on this phone
+const YOUA={L:'',g:'m',ready:null};
+YOUA.ready=(async()=>{await 0;if(!await FK.ready)return;const Y=await import(A_+'vr-you.js');if(!Y.YOU.look)return;const F=(await import(A_+'vr-faces.js')).FACES,f=F[Y.YOU.look.who-1];YOUA.g=f&&f.g==='w'?'f':'m';YOUA.L=Y.enc(Y.YOU.look)})().catch(e=>console.warn('you',e));
+function setMe(o){myLook={...myLook,...o};if(player){rebuildPlayer();player.g.visible=mode!=='select'||selTab==='you'}saveSel();selMsg()}
+// the camera in the picker looks at whoever's tab is open
+function selShow(){if(mode!=='select')return;const y=selTab==='you';if(player&&date){place(y?player:date,[0,22.6],0);player.state=date.state='idle';player.g.visible=y;date.g.visible=!y}$('#select').setAttribute('aria-label',y?'You':'Pick your date')}
+{const sv=(()=>{try{return JSON.parse(localStorage.getItem('mtl:date')||'null')}catch(e){return null}})(),c=sv&&sv.c;
+ if(c&&typeof c==='object'){const ok=(k,l)=>{if(l.includes(c[k]))cfg[k]=c[k]};ok('gender',['m','f']);if(FACE_N[cfg.gender].includes(c.id))cfg.id=c.id;else cfg.id=cfg.gender==='f'?'13':'24';ok('drink',DRINKS.map(d=>d.id));ok('smoke',SMOKE.map(d=>d[0]));ok('vibe',Object.keys(VIBES));ok('fit',FITS.map(f=>f[0]));ok('outfitColor',OUTC);if(typeof c.name==='string'&&c.name.trim())cfg.name=c.name.trim().slice(0,14)}
+ if(sv&&/^\d\d$/.test(sv.me||'')){myLook.id=sv.me;myLook.gender=FACE_N.f.includes(sv.me)?'f':'m';YOUA.other=true}}
 $('#selBody').addEventListener('click',e=>{initAudio();const bt=e.target.closest('button');if(!bt)return;
- if(bt.id==='bName'){cfg.name=pick(NAMES[cfg.gender].filter(n=>n!==cfg.name));$('#nameIn').value=cfg.name;sfx('click');return}
- const k=bt.dataset.k,v=bt.dataset.v;if(!k||cfg[k]===v)return;cfg[k]=v;sfx('click');
- if(k==='gender'){Object.assign(cfg,DEF[v]);if(NAMES.m.includes(cfg.name)||NAMES.f.includes(cfg.name))cfg.name=pick(NAMES[v]);renderSel()}
- else document.querySelectorAll(`#selBody [data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
- if(k!=='drink'&&k!=='vibe'&&k!=='smoke')rebuildDate()});
-$('#selBody').addEventListener('input',e=>{if(e.target.id==='nameIn')cfg.name=e.target.value.trim().slice(0,14)||NAMES[cfg.gender][0]});
-$('#bShuffle').onclick=()=>{initAudio();sfx('click');cfg.gender=pick(['m','f']);cfg.skin=pick(SKIN);cfg.hair=pick(HAIR)[0];cfg.hairColor=pick(HAIRC);cfg.outfit=pick(OUTFIT)[0];cfg.outfitColor=pick(OUTC);cfg.acc=pick(ACC)[0];cfg.drink=pick(DRINKS).id;cfg.smoke=pick(SMOKE)[0];cfg.name=pick(NAMES[cfg.gender]);renderSel();rebuildDate()};
+ if(bt.dataset.t){if(selTab===bt.dataset.t)return;selTab=bt.dataset.t;sfx('click');$('#selBody').scrollTop=0;renderSel();selShow();return}
+ if(bt.id==='bName'){cfg.name=pick(NAMES[cfg.gender].filter(n=>n!==cfg.name));$('#nameIn').value=cfg.name;sfx('click');saveSel();return}
+ const k=bt.dataset.k,v=bt.dataset.v;if(!k)return;
+ if(k==='mine'){sfx('click');YOUA.other=false;setMe({L:YOUA.L,gender:YOUA.g});renderSel();return}
+ if(k==='me'){if(!myLook.L&&myLook.id===v)return;sfx('click');YOUA.other=true;setMe({L:'',id:v,gender:FACE_N.f.includes(v)?'f':'m'});document.querySelectorAll('#selBody .fc,#selBody [data-k=mine]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='me'&&x.dataset.v===v));return}
+ if(cfg[k]===v)return;cfg[k]=v;sfx('click');
+ if(k==='gender'){Object.assign(cfg,DEF[v]);cfg.id=v==='f'?'13':'24';if(NAMES.m.includes(cfg.name)||NAMES.f.includes(cfg.name))cfg.name=pick(NAMES[v]);renderSel()}else if(k==='fit')renderSel();else pressSel(k,v);
+ if(['gender','id','fit','outfitColor'].includes(k))dressDate();saveSel()});
+$('#selBody').addEventListener('input',e=>{if(e.target.id==='nameIn'){cfg.name=e.target.value.trim().slice(0,14)||NAMES[cfg.gender][0];saveSel()}});
+$('#bShuffle').onclick=()=>{initAudio();sfx('click');if(selTab==='you'){const g=pick(['m','f']);YOUA.other=true;setMe({L:'',gender:g,id:pick(FACE_N[g])});renderSel();return}
+ cfg.gender=pick(['m','f']);cfg.id=pick(FACE_N[cfg.gender]);cfg.fit='own';cfg.outfitColor=pick(OUTC);cfg.drink=pick(DRINKS).id;cfg.smoke=pick(SMOKE)[0];cfg.name=pick(NAMES[cfg.gender]);renderSel();dressDate();saveSel()};
 $('#bSelect').onclick=()=>startNight(false);$('#bSolo').onclick=()=>{initAudio();sfx('click');fade(1,.35).then(()=>soft(soloIntro()))};$('#bSelectVR').onclick=()=>startNight(true);
-async function startNight(vr){initAudio();sfx('click');soloStart=false;if(vr)await enterVR();await fade(1,.35);soft(intro())}
+async function startNight(vr){selTab='date';initAudio();sfx('click');soloStart=false;if(vr)await enterVR();await fade(1,.35);soft(intro())}
 
 /* ===== 13. Camera ===== */
 let camYaw=.3,camPitch=.22,camDist=3.8,lastDrag=0,snapCam=true,selDist=6,mcs=null;const camP=[0,2,5],camL=[0,1,0];const cine={shot:null,t:0};
 function resizeView(){const W=innerWidth,H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.fov=W/H<.8?66:56;
- if(mode==='select'){const r=$('#select').getBoundingClientRect();if(W>=900){camera.setViewOffset(W,H,r.width/2,0,W,H);selDist=4.8}else{const side=W>H&&H<520,top=side?6:Math.max(0,$('#selTitle').getBoundingClientRect().height-34),vis=Math.max(.2,(H-r.height-top)/H);camera.setViewOffset(W,H,side?-W*.2:0,(r.height-top)/2,W,H);selDist=clamp(2.08/(2*Math.tan(camera.fov*Math.PI/360)*vis),3.5,11)}}
+ if(mode==='select'){const r=$('#select').getBoundingClientRect();if(W>=900){camera.setViewOffset(W,H,r.width/2,0,W,H);selDist=4.8}else{const side=W>H&&H<520,top=side?6:Math.max(0,$('#selTitle').getBoundingClientRect().height-34),vis=Math.max(.2,(H-r.height-top)/H);camera.setViewOffset(W,H,side?-W*.2:0,(r.height-top)/2,W,H);selDist=clamp(1.96/(2*Math.tan(camera.fov*Math.PI/360)*vis),3.5,11)}}
  else camera.clearViewOffset();camera.updateProjectionMatrix()}
 function shot(s){cine.shot=s;cine.t=0;if(vrOn)vrShot(s)}
 function shotPose(s,t){const k=clamp(t/s.dur,0,1),e=s.ease===false?k:ease(k);const p=s.pos?s.pos():s.to?L3(s.from,s.to,e):s.from;const l=s.lookF?s.lookF():s.lookTo?L3(s.look,s.lookTo,e):s.look;return[p,l]}
@@ -114,7 +146,7 @@ function freeHand(h,i){h.ov.hand[i]=null;h.ov.tilt[i]=null}
 async function tween(dur,fn,id){const t0=gt;for(;;){const k=clamp((gt-t0)/dur,0,1);fn(k);if(k>=1)return;await sleep(0);guard(id)}}
 async function walkTo(h,p,yaw,id,speed=2){await walk(h,[p],'idle',speed);guard(id);h.yawT=yaw;await sleep(.18);guard(id)}
 const shelfSlot=z=>clamp(Math.round((z+.6)/.48),0,15);
-function showShelf(i,on){mtx.compose(new T.Vector3(11.72,1.53,-.6+i*.48),new T.Quaternion(),on?one:zero);shelf.setMatrixAt(i,mtx);shelf.instanceMatrix.needsUpdate=true}
+function showShelf(i,on){mtx.compose(new T.Vector3(11.72,1.53,-.6+i*.48),new T.Quaternion(),on?one:zero);shelf.setMatrixAt(i,mtx);shelf.instanceMatrix.needsUpdate=true;const l=shelfLab[i];if(l){shelfLab.m.setMatrixAt(l[0],on?l[1]:mtx);shelfLab.m.instanceMatrix.needsUpdate=true}}
 async function fetchBottle(color,id){
  const b=barT,z=BAR.zw+.35,slot=shelfSlot(z),bz=-.6+slot*.48;
  await walkTo(b,[BAR.shelfX,z],Math.PI/2,id);                 // turn to the back bar

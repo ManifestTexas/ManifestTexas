@@ -37,7 +37,7 @@ function soloMode(){run.id++;mode='solo';confettiOff();cine.shot=null;date.g.vis
 function freeMode(){run.id++;mode='free';confettiOff();cine.shot=null;heart.visible=false;busy=false;player.state=date.state='watch';faceTo(player,...SPOT.floor.f);faceTo(date,...SPOT.floor.f);snapCam=true;setUI();pushPresence()}
 function runBack(){fade(1,.3).then(()=>soft(soloStart?soloIntro():intro()))}
 function newDate(){fade(1,.3).then(goSelect)}
-function goSelect(){run.id++;soloStart=false;mode='select';cine.shot=null;resetNight();place(date,[0,22.6],0);date.g.visible=true;player.g.visible=false;date.state='idle';where='outside';renderSel();setUI();audioTo('outside');fade(0,.4);pushPresence()}
+function goSelect(){run.id++;soloStart=false;mode='select';cine.shot=null;resetNight();place(date,[0,22.6],0);date.g.visible=true;selTab='date';player.g.visible=false;date.state='idle';where='outside';renderSel();setUI();audioTo('outside');fade(0,.4);pushPresence()}
 $('#skip').onclick=()=>{if(mode==='cine'&&skipFn){sfx('click');skipFn()}};
 
 /* ===== 19. Patio, chat and the live room ===== */
@@ -45,7 +45,7 @@ let room=null,myPeer=null,peersAll=[],chatSel=null,lastSend=-9,sayN=0,offerN=0,m
 const seenSay={},seenOffer={},peerAv=new Map(),chatLines=[];
 let nick='Fan '+(1000+Math.floor(Math.random()*9000));$('#nickIn').value=nick;
 const okv=(v,arr,d)=>arr.includes(v)?v:d;
-function cleanLook(l){l=l&&typeof l==='object'?l:{};return{gender:okv(l.gender,['m','f'],'m'),skin:okv(l.skin,SKIN,SKIN[2]),hair:okv(l.hair,HAIR.map(h=>h[0]),'short'),hairColor:okv(l.hairColor,HAIRC,HAIRC[0]),outfit:okv(l.outfit,OUTFIT.map(o=>o[0]),'tee'),outfitColor:okv(l.outfitColor,OUTC,OUTC[0]),acc:okv(l.acc,['none','hat','shades','glow','chain'],'none')}}
+function cleanLook(l){l=l&&typeof l==='object'?l:{};return{id:okv(l.id,[...FACE_N.m,...FACE_N.f],''),L:/^3[A-Za-z0-9_-]{40,160}$/.test(l.L||'')?l.L:'',gender:okv(l.gender,['m','f'],'m'),skin:okv(l.skin,SKIN,SKIN[2]),hair:okv(l.hair,HAIR.map(h=>h[0]),'short'),hairColor:okv(l.hairColor,HAIRC,HAIRC[0]),outfit:okv(l.outfit,OUTFIT.map(o=>o[0]),'tee'),outfitColor:okv(l.outfitColor,OUTC,OUTC[0]),acc:okv(l.acc,['none','hat','shades','glow','chain'],'none')}}
 const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18)||'Guest';
 function pushPresence(extra){if(!room||!player)return;const p={v:1,name:nick,look:myLook,at:where,st:dancing||gaming?'dance':'idle',smoke:player.smoking?player.smokeItem:null};if(extra)Object.assign(p,extra);room.presence(p).catch(()=>{})}
 function logChat(who,text,kind){const li=document.createElement('li');li.className=kind;if(kind==='npc'||kind==='live'){const e=document.createElement('em');e.textContent=kind==='npc'?'NPC':'live';li.append(e)}
@@ -67,7 +67,7 @@ $('#chQuick').innerHTML=QUICK.map((q,i)=>`<button class="ghost" data-q="${i}">${
 $('#chQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendChat(QUICK[+b.dataset.q])});
 $('#chForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chIn').value.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,140);if(!v)return;$('#chIn').value='';sendChat(v)});
 $('#nickIn').addEventListener('change',e=>{nick=cleanName(e.target.value);e.target.value=nick;pushPresence()});
-$('#bLook').onclick=()=>{sfx('click');myLook={gender:pick(['m','f']),skin:pick(SKIN),hair:pick(HAIR)[0],hairColor:pick(HAIRC),outfit:pick(OUTFIT)[0],outfitColor:pick(OUTC),acc:pick(['none','hat','shades','glow','chain'])};rebuildPlayer();player.g.visible=!vrOn&&mode!=='select';pushPresence()};
+$('#bLook').onclick=()=>{sfx('click');{const g=pick(['m','f']);YOUA.other=true;setMe({L:'',gender:g,id:pick(FACE_N[g])})}player.g.visible=!vrOn&&mode!=='select';pushPresence()};
 function sendChat(v){if(gt-lastSend<1.2){toast('Easy, one message at a time.');return}lastSend=gt;logChat(nick,v,'me');pushPresence({say:{t:v,n:++sayN,ts:Date.now()}});if(where==='patio')npcReply(v)}
 function npcReply(v){const s=v.toLowerCase(),named=npcs.find(n=>s.includes(n.nick.toLowerCase().split(' ').pop()));const n=named||pick(npcs);
  let r;if(/\b(hi|hey|hello|yo|sup|what's up|whats up)\b/.test(s))r=pick(['Hey! Welcome to the patio.','What up! Pull up.','Hey hey. Good to see a new face.']);
@@ -103,12 +103,12 @@ const SLOT={patio:[[-9.8,19.4],[-10,22.6],[-5,22.9],[-4.2,21.4],[-8.9,23.4],[-3.
 function nameTag(name){const[c,x]=cnv(256,64);x.fillStyle='rgba(10,9,14,.75)';x.beginPath();x.roundRect?x.roundRect(4,8,248,48,24):x.rect(4,8,248,48);x.fill();x.font='600 30px Barlow, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f4d97c';x.fillText(name,128,33,236);const s=new T.Sprite(new T.SpriteMaterial({map:tex(c),depthWrite:false,fog:false}));s.scale.set(.8,.2,1);s.renderOrder=9;return s}
 function syncPeerAvatars(){const live=livePeers().slice(0,14),seen=new Set(),used={patio:0,vip:0,floor:0};
  for(const p of live){const pr=p.presence||{},look=cleanLook(pr.look),key=JSON.stringify(look),nm=cleanName(pr.name);seen.add(p.peer);let a=peerAv.get(p.peer);
-  if(!a||a.key!==key){if(a){scene.remove(a.h.g);scene.remove(a.tag)}const h=makeHuman(look);scene.add(h.g);a={h,key,tag:null,nm:''};peerAv.set(p.peer,a)}
+  if(!a||a.key!==key){if(a){scene.remove(a.h.g);fkGone(a.h);scene.remove(a.tag)}const h=makeHuman(look);scene.add(h.g);a={h,key,tag:null,nm:''};peerAv.set(p.peer,a)}
   if(a.nm!==nm){if(a.tag)scene.remove(a.tag);a.tag=nameTag(nm);scene.add(a.tag);a.nm=nm}
   const z=pr.at==='patio'?'patio':pr.at==='vip'?'vip':'floor',sl=SLOT[z][used[z]++%SLOT[z].length];place(a.h,sl);
   faceTo(a.h,...(z==='patio'?[-7,21]:z==='vip'?[3,-13]:[0,-14]));a.h.yaw=a.h.yawT;a.h.state=pr.st==='dance'?'dance':'watch';
   if((pr.smoke==='cig'||pr.smoke==='cigar')&&!a.h.smoking)startSmoke(a.h,pr.smoke,20);if(!pr.smoke&&a.h.smoking)stopSmoke(a.h)}
- for(const[k,a]of peerAv)if(!seen.has(k)){scene.remove(a.h.g);scene.remove(a.tag);peerAv.delete(k)}}
+ for(const[k,a]of peerAv)if(!seen.has(k)){scene.remove(a.h.g);fkGone(a.h);scene.remove(a.tag);peerAv.delete(k)}}
 function updPatio(dt){for(const n of npcs){if(n.smokes!=='none'&&!n.smoking&&Math.random()<dt*.02)startSmoke(n,n.smokes,40)}
  if(where==='patio'&&inGame()&&gt>npcNext){npcNext=gt+rnd(10,17);const n=pick(npcs),l=pick(n.lines);logChat(n.nick,l,'npc');say(n,l,3.2)}
  for(const[,a]of peerAv)a.tag.position.set(a.h.pos.x,a.h.rootY+2.15*a.h.sc,a.h.pos.z)}
@@ -185,7 +185,7 @@ let last=performance.now(),hudT=0,errs=0;
 function tick(dt){seqTick();for(let i=timers.length-1;i>=0;i--)if(timers[i].at<=gt){const r=timers[i].r;timers.splice(i,1);r()}
  const ms=musicState();if(ms.sec!==lastSec){if(ms.sec==='drop'&&lastSec==='build')flash();lastSec=ms.sec}
  updVenue(dt,ms);
- if(mode==='select'){if(performance.now()-lastDrag>1400)spin+=dt*.5;date.yaw=date.yawT=spin}
+ if(mode==='select'){if(performance.now()-lastDrag>1400)spin=lerpA(spin,Math.sin(gt*.42)*.62,1-Math.exp(-dt*1.4));const h=selTab==='you'?player:date;h.yaw=h.yawT=spin}
  for(const h of[player,date,dj,barT,bouncer,server,...npcs,...crowd,...spinners]){moveHuman(h,dt);animate(h,dt,ms)}
  if(bouncer.nod>0){bouncer.nod-=dt;bouncer.head.rotation.x=Math.sin((1.2-bouncer.nod)*7)*.22}
  for(const[,a]of peerAv){moveHuman(a.h,dt);animate(a.h,dt,ms)}
@@ -193,16 +193,17 @@ function tick(dt){seqTick();for(let i=timers.length-1;i>=0;i--)if(timers[i].at<=
  const ex=doors.exit;let near=false;for(const h of[player,date,bouncer])if((h===player||h.g.visible)&&Math.abs(h.pos.x)<2.2&&Math.abs(h.pos.z-16)<1.9)near=true;
  const tg=near?ex.open:0;if(tg!==ex.target){ex.target=tg;sfx('door')}
  for(const d of[ex,...doors.r]){d.a=lerp(d.a,d.target,1-Math.exp(-dt*6));d.p.rotation.y=d.a}
- updPlay(dt);updDance();updGame(dt);updPatio(dt);updCam(dt);camera.updateMatrixWorld();
+ updPlay(dt);updDance();updGame(dt);updPatio(dt);updCam(dt);camera.updateMatrixWorld();fkFrame();
  camera.getWorldPosition(tv);fill.position.set(tv.x+1,tv.y+3,tv.z+1);fill.target.position.set(player.pos.x,1,player.pos.z);
  updFx(dt);updBubble();if((hudT-=dt)<=0){hudT=.1;hud()}if(vrOn)updVR(dt)}
 function loop(){const n=performance.now(),dt=Math.min(.1,(n-last)/1000)||.016;last=n;gt+=dt;
- try{tick(dt)}catch(e){if(errs++<3)console.error(e)}renderer.render(scene,camera)}
+ try{tick(dt)}catch(e){if(errs++<3)console.error(e)}lookFrame();draw3d(dt)}
 async function boot(){
  try{await Promise.race([Promise.all([document.fonts.load('60px Anton'),document.fonts.load('600 20px Barlow')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
- buildVenue();people();buildFx();buildShow();initVRObjects();
- if(onLive){const l=document.createElement('link');l.rel='icon';l.href='/assets/favicon-gold.svg';document.head.append(l)}seqStart(16);renderSel();
- mode='select';place(date,[0,22.6],0);player.g.visible=false;setUI();renderer.setAnimationLoop(loop);
+ buildVenue();people();buildFx();buildShow();initVRObjects();pxInit();envShot();
+ if(onLive){const l=document.createElement('link');l.rel='icon';l.href='/assets/favicon-gold.svg';document.head.append(l)}seqStart(16);YOUA.ready.then(()=>{if(YOUA.L&&!YOUA.other)setMe({L:YOUA.L,gender:YOUA.g});if(mode==='select')renderSel()});if(cfg.fit!=='own')dressDate();renderSel();
+ mode='select';place(date,[0,22.6],0);player.g.visible=false;setUI();renderSel();renderer.setAnimationLoop(loop);
+ await Promise.race([Promise.all([fkGet(cfg.id,'main'),fkGet('door','mid')]).catch(()=>{}),new Promise(r=>setTimeout(r,3500))]);
  $('#loading').classList.add('out');fade(0,.6);checkVR();setTimeout(initRoom,0)}
 boot().catch(e=>{console.error(e);$('#ldmsg').textContent='Something went wrong loading the venue. Reload to try again.'});
 /*DBG*/

@@ -50,20 +50,10 @@ return h + n * 0.05 + vec3(0.0, toss, 0.0);
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT;
 uniform mat4 uP, uV, uM;
 out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
-void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vT = aT; vC = vec3(1.0); vK = 0.0; gl_Position = uP * uV * w; }`,HUMAN_VS=`#version 300 es
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT;
-layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; layout(location=6) in vec4 iD;
-uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe; uniform vec3 uPal[64];
-uniform vec3 uBott, uCan, uCupB, uPad;
-uniform vec4 uMov[16]; uniform int uMovN;
-out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
-float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
-${GPOSE}
+void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vT = aT; vC = vec3(1.0); vK = 0.0; gl_Position = uP * uV * w; }`,HFN=`
 bool bit(float f, float b) { return mod(floor(f / b), 2.0) > 0.5; }
-float hitc(float x) { return max(exp(-x * 5.0), smoothstep(0.78, 1.0, x)); }
-void main(){
-int bone = int(aT.x + 0.5), part = int(aT.y + 0.5);
-float seed = iA.z, fl = iD.w, H = iD.y, Wd = iD.z;
+// a dancer's bounce over one beat: down hard on the kick, a slow ride back up, then a lean into the next one
+float hitc(float x) { return max(exp(-x * 5.0), smoothstep(0.78, 1.0, x)); }`,HPOSE=`float seed = iA.z, fl = iD.w, H = iD.y, Wd = iD.z;
 int mode = int(iC.z + 0.0001); float ph = fract(iC.z + 0.0001);
 bool dj = bit(fl, 16.0), phone = bit(fl, 2.0), dance = mode == 0 || mode == 3, walk = mode == 1 || mode == 2 || mode == 11 || mode == 23 || mode == 44;
 bool smoke = bit(fl, 1024.0); float sx = mod(uTime + seed * 10.0, 7.0), drag = smoke ? smoothstep(0.15, 0.5, sx) * smoothstep(1.5, 1.15, sx) : 0.0;
@@ -293,7 +283,27 @@ if (!dance && !walk && mode != 10) lean += 0.012 * sin(uTime * 1.55 + seed * 5.0
 if (walk && mode != 23) twist = -0.07 * sin(w);
 if ((dance || mode == 14) && !dj) { vec2 tm = uMe.xz - iA.xy; float dm = length(tm);
 if (abs(iC.w - uMe.y) < 0.5 && dm < 3.4 && dm > 0.05) { float rel = atan(-tm.x, -tm.y) - iB.w; rel = atan(sin(rel), cos(rel));
-float kk = smoothstep(3.4, 1.8, dm) * (1.0 - smoothstep(1.6, 2.2, abs(rel))); look = mix(look, clamp(rel, -1.0, 1.0), kk); } }
+float kk = smoothstep(3.4, 1.8, dm) * (1.0 - smoothstep(1.6, 2.2, abs(rel))); look = mix(look, clamp(rel, -1.0, 1.0), kk); } }`,HROOM=`
+  // make room for you, and for anyone walking through or scuffling nearby
+  vec2 xz = iA.xy;
+  if (dance && !dj) {
+    for (int k = 0; k < 16; k++) { if (k >= uMovN) break; vec4 mv = uMov[k]; vec2 d = xz - mv.xy; float dl = length(d);
+      if (abs(iC.w - mv.z) < 0.5 && dl < mv.w && dl > 0.02) xz = mv.xy + d / dl * mix(dl, mv.w, 0.85); }
+    vec2 d = xz - uMe.xz; float dl = length(d);
+    if (abs(iC.w - uMe.y) < 0.5 && dl < 0.5) xz = uMe.xz + (dl > 0.001 ? d / dl : vec2(1.0, 0.0)) * 0.5;
+  }`,HUMAN_VS=`#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT;
+layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; layout(location=6) in vec4 iD;
+uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe; uniform vec3 uPal[64];
+uniform vec3 uBott, uCan, uCupB, uPad;
+uniform vec4 uMov[16]; uniform int uMovN;
+out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
+float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
+${GPOSE}
+${HFN}
+void main(){
+int bone = int(aT.x + 0.5), part = int(aT.y + 0.5);
+${HPOSE}
 vec3 sc = vec3(Wd, H, mix(1.0, Wd, 0.6));
 vec3 p = aP * sc, n = normalize(aN / sc);
 if (bone >= 7) {
@@ -317,13 +327,7 @@ mat3 S = rY(twist) * rZ(sway) * rX(-lean); p = waist + S * (p - waist); n = S * 
 }
 p.y += jump - drop; p.x += hipShift;
 mat3 Ry = rY(iB.w); p = Ry * p; n = Ry * n;
-vec2 xz = iA.xy;
-if (dance && !dj) {
-for (int k = 0; k < 16; k++) { if (k >= uMovN) break; vec4 mv = uMov[k]; vec2 d = xz - mv.xy; float dl = length(d);
-if (abs(iC.w - mv.z) < 0.5 && dl < mv.w && dl > 0.02) xz = mv.xy + d / dl * mix(dl, mv.w, 0.85); }
-vec2 d = xz - uMe.xz; float dl = length(d);
-if (abs(iC.w - uMe.y) < 0.5 && dl < 0.5) xz = uMe.xz + (dl > 0.001 ? d / dl : vec2(1.0, 0.0)) * 0.5;
-}
+${HROOM}
 if (!show) p = vec3(0.0, -50.0, 0.0);
 vec3 wp = p + vec3(xz.x, iC.w, xz.y);
 vW = wp; vN = n; vT = vec2(0.0);
@@ -339,6 +343,112 @@ vK = part == 2 ? 1.0 : (part == 3 || part == 9) ? 2.0 : part == 4 ? 3.0 : part =
 float occ = mix(0.42, 1.0, smoothstep(0.05, 1.45, p.y - jump + drop));
 vC = col * ((part == 6 || part == 7 || part >= 11) ? 1.0 : (0.55 + 0.45 * smoothstep(0.0, 1.0, aP.y)) * occ);
 gl_Position = uP * uV * vec4(wp, 1.0);
+}`,REAL_VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aT;
+layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5) in vec4 iC; layout(location=6) in vec4 iD;
+layout(location=7) in vec4 a0; layout(location=8) in vec4 a1; layout(location=9) in vec4 a2; layout(location=10) in vec4 aK;
+uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe, uEye; uniform vec3 uPal[64];
+uniform vec4 uMov[16]; uniform int uMovN; uniform vec3 uJ[8]; uniform float uHw, uPx; uniform vec4 uTop, uBot, uCam; uniform float uKeep; uniform vec3 uHairC[4]; flat out float vFade;
+out vec3 vW; out vec3 vN; out vec2 vT; out mat3 vR; out vec4 vH; out vec4 vTint; flat out int vKd; out float vOcc; flat out float vSd;
+float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
+${GPOSE}
+${HFN}
+const vec3 WEAR[14] = vec3[14](vec3(.93, .92, .88), vec3(.05, .05, .055), vec3(.52, .10, .12), vec3(.13, .20, .42), vec3(.17, .29, .21), vec3(.70, .56, .36), vec3(.36, .37, .40), vec3(.60, .30, .16), vec3(.42, .26, .50), vec3(.74, .46, .50), vec3(.16, .42, .46), vec3(.80, .70, .52), vec3(.30, .20, .13), vec3(.56, .60, .66));
+void main(){
+int part = 0;
+${HPOSE}
+if (mode == 10) { gl_Position = vec4(0.0, 0.0, -9.0, 1.0); return; }
+float kd = aP.w; vKd = int(kd + 0.5); vSd = seed;
+vec3 sc = vec3(Wd, H, mix(1.0, Wd, 0.6)), p = aP.xyz * sc, n = aN.xyz, hn = aK.xyz; float side = aP.x < 0.0 ? -1.0 : 1.0; mat3 R = mat3(1.0); vec3 mr = vec3(side, 1.0, 1.0) * sc;
+if (vKd != 2) { float bt = fract(uTime * 0.23 + h1(seed * 3.3)), bl = smoothstep(0.0, 0.012, bt) * smoothstep(0.045, 0.022, bt); if (mode == 22) bl = 1.0; p += aK.xyz * 0.02 * bl; }
+else { float sw = aT.y * aT.y * smoothstep(1.62, 1.3, aP.y); p.x += sw * (0.05 * sin(b * 0.5 + seed * 3.0 - 0.7) * (dance ? 0.4 + uHype : 0.12) - twist * 0.04); p.z -= sw * lean * 0.05; }
+if (a0.x > 0.002) {
+bool left = side < 0.0; vec2 up = left ? uL : uR; vec3 fo = left ? fL : fR, sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr;
+if (a0.z > 0.002) { float hv = 0.16 + 0.10 * sin(uTime * 1.3 + seed * 7.0 + side); mat3 K = rX(a0.z * (dance ? hv * 1.6 : hv) + (part == 0 && left ? 0.0 : wr * a0.z)); p = wp0 + K * (p - wp0); R = K * R; }
+if (a0.y > 0.002) { mat3 F = rZ(fo.z * a0.y) * rY(fo.y * a0.y) * rX(fo.x * a0.y); p = el + F * (p - el); R = F * R; }
+float rs = clamp((abs(up.y) - 1.2) * 0.8 + (up.x - 1.5) * 0.5, 0.0, 1.0);
+mat3 U = rZ(up.y * a0.x) * rX(up.x * a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x;
+}
+float wt = a1.x + a1.y;
+if (wt > 0.002) {
+float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; vec3 hip = uJ[4] * vec3(s2, 1.0, 1.0) * sc, knee = uJ[5] * vec3(s2, 1.0, 1.0) * sc, ankle = uJ[6] * vec3(s2, 1.0, 1.0) * sc;
+float ha = hipA.x * wL + hipA.y * wR, ka = kneeA.x * kl + kneeA.y * kr;
+if (a2.y > 0.002) { mat3 A = rX(-((s2 < 0.0 ? hipA.x : hipA.y) + (s2 < 0.0 ? kneeA.x : kneeA.y)) * a2.y); p = ankle + A * (p - ankle); R = A * R; }
+if (kr + kl > 0.002) { mat3 K = rX(ka); p = knee + K * (p - knee); R = K * R; }
+mat3 Tm = rZ((s2 * 0.03 - hipShift / (2.0 * L)) * wt) * rX(ha + (dance ? 0.04 * s2 * sin(b * 0.5 + seed) * wt : 0.0)); vec3 hp = vec3(wR > 0.0 && wL > 0.0 ? hip.x * abs(wR - wL) : hip.x, hip.yz); p = hp + Tm * (p - hp); R = Tm * R;
+}
+if (a2.x > 0.002) { vec3 neck = uJ[0] * sc; mat3 K = rY((-twist * 0.6 + look) * a2.x) * rX(-nod * a2.x) * rZ(0.05 * sin(uTime * 0.37 + seed * 5.0) * a2.x); p = neck + K * (p - neck); R = K * R; }
+if (a0.w > 0.002) { vec3 waist = uJ[7] * sc; mat3 S = rY(twist * a0.w) * rZ(sway * a0.w) * rX(-lean * a0.w); p = waist + S * (p - waist); R = S * R; }
+vOcc = mix(0.5, 1.0, smoothstep(0.0, 1.3, p.y));
+p.y += jump - drop; p.x += hipShift; mat3 Ry = rY(iB.w); p = Ry * p; R = Ry * R; n = R * n; hn = R * hn;
+${HROOM}
+if (!show) p = vec3(0.0, -50.0, 0.0);
+vFade = 1.0; if (uCam != vec4(0.0)) { vec2 ab = uCam.zw - uCam.xy; float k = clamp(dot(xz - uCam.xy, ab) / max(dot(ab, ab), 1e-4), 0.0, 0.86); vFade = smoothstep(0.40, 0.62, length(xz - uCam.xy - ab * k)); if (vFade < 0.02) { gl_Position = vec4(0.0, 0.0, -9.0, 1.0); return; } }
+vec3 wp = p + vec3(xz.x, iC.w, xz.y); vT = aT; vH = vec4(0.0);
+if (vKd == 2) {
+vec3 T = normalize(n), Vd = normalize(uEye - wp), Bn = normalize(cross(T, Vd) + vec3(1e-5)); float w = aN.w * uHw, px = length(uEye - wp) * uPx; wp += Bn * aT.x * max(w, px) * 0.5; vH = vec4(aT.x, a2.y > 0.5 ? aT.y * 0.74 : aT.y, a2.z, aK.w); vR = mat3(T, normalize(hn), Bn); n = normalize(hn);
+} else vR = R;
+float rc = h1(seed * 17.3), rd = h1(seed * 23.9); int st = int(iB.x + 0.5); vTint = vKd == 2 ? vec4(uHairC[int(a2.w * 255.0 + 0.5)], 0.0) : vec4(1.0, 1.0, 1.0, 0.0);
+if (uKeep < 0.5) {
+if (vKd == 3) { if (st > 45) vTint = vec4(pow(uPal[st], vec3(1.5)), 1.0); else if (uTop.w > 0.5 && rc > 0.22) vTint = vec4(pow(WEAR[int(rd * 13.99)], vec3(2.2)), 1.0); vTint.rgb /= max(uTop.rgb, vec3(0.02)); }
+if (vKd == 8) { if (uBot.w > 0.5 && rd > 0.4) vTint = vec4(pow(WEAR[int(rc * 6.99)], vec3(2.2)) * 0.8, 1.0); vTint.rgb /= max(uBot.rgb, vec3(0.02)); }
+}
+vW = wp; vN = n; gl_Position = uP * uV * vec4(wp, 1.0);
+}`,REAL_FS=`#version 300 es
+precision highp float; precision highp int;
+in vec3 vW; in vec3 vN; in vec2 vT; in mat3 vR; in vec4 vH; in vec4 vTint; flat in int vKd; in float vOcc; flat in float vSd; flat in float vFade;
+uniform sampler2D uAl, uNm; uniform sampler2D uTex, uScr; uniform float uNear;
+uniform vec3 uEye, uLight, uFog; uniform vec2 uFogR; uniform float uDay, uTime, uFloorK, uScrOn;
+uniform vec3 uWC, uWX, uWY, uWCol; uniform vec3 uSpP[12], uSpD[12], uSpC[12]; uniform int uSpN; uniform vec2 uSpA; uniform vec3 uSkyA, uGndA, uSunD, uSunC;
+uniform vec3 uPtP[8], uPtC[8]; uniform int uPtN; uniform vec4 uSunH; uniform vec3 uSunHC, uSunHF; uniform float uFace, uSoft; uniform vec3 uKeyC, uBackC;
+out vec4 o;
+${GOUT}
+const float PI = 3.14159265;
+float hh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float vn1(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
+float Dg(float NH, float a) { float a2 = a * a, d = NH * NH * (a2 - 1.0) + 1.0; return a2 / (PI * d * d); }
+float Vs(float NV, float NL, float a) { float k = a * 0.5; return 0.25 / ((NV * (1.0 - k) + k) * (NL * (1.0 - k) + k)); }
+vec3 N, V, Tg, dif, F0, wr; float a, NV, gls; bool hairy;
+vec3 lit(vec3 L, vec3 rad) {
+float nl = dot(N, L); if (hairy) { vec3 H = normalize(L + V); float th = dot(Tg, H), s = sqrt(max(1.0 - th * th, 0.0)), k = clamp((nl + 0.45) / 1.45, 0.0, 1.0); return rad * k * (dif / PI * 0.9 + vec3(0.045) * pow(s, 90.0) + (dif * 0.9 + 0.006) * pow(s, 14.0) * 0.42); }
+vec3 w = clamp((vec3(nl) + wr) / (1.0 + wr), 0.0, 1.0); vec3 c = dif / PI * w * (1.0 - F0);
+if (nl > 0.0) { vec3 H = normalize(L + V); float NH = max(dot(N, H), 0.0), VH = max(dot(V, H), 0.0); vec3 F = F0 + (1.0 - F0) * pow(1.0 - VH, 5.0); c += F * min(Dg(NH, a) * Vs(NV, max(nl, 1e-3), a), 40.0) * nl * gls; }
+return rad * c;
+}
+void main(){
+float cov = 1.0; if (uSoft > 0.5) cov = vFade; else if (vFade < 0.99) { vec2 g = mod(floor(gl_FragCoord.xy), 4.0); float th = mod(g.x * 5.0 + g.y * 9.0 + floor(g.x * 0.5) * 3.0, 16.0) / 16.0; if (vFade <= th + 0.03) discard; }
+V = normalize(uEye - vW); hairy = vKd == 2; int K = vKd == 11 ? 0 : vKd; vec3 alb; float rough = 0.75, metal = 0.0, ao = 1.0, sp = 0.04; gls = 1.0; wr = vec3(0.16); vec3 em = vec3(0.0); float dist = length(vW - uEye), sheen = 0.0;
+if (hairy) {
+float t = vH.y, u = vH.x, r = vH.z, st = vn1(vec2((u * 0.5 + 0.5) * 9.0 + r * 91.0, t * 0.8 + r * 17.0)) * 0.6 + vn1(vec2(u * 13.0 + r * 53.0, t * 1.4)) * 0.4, edge = (1.0 - u * u) * smoothstep(1.02, 0.72, t + 0.16 * (r - 0.5));
+float he = uNear > 0.5 ? edge * (0.62 + 0.85 * st) : edge + 0.1; if (uSoft > 0.5) { cov *= smoothstep(0.12, 0.46, he); if (cov < 0.06) discard; } else if (he < 0.30) discard;
+alb = vTint.rgb * (0.30 + 1.3 * st * st) * (0.82 + 0.4 * r) * mix(0.84, 1.06, smoothstep(0.0, 0.5, t)); ao = mix(0.25, 1.0, vH.w); Tg = normalize(vR[0]); N = normalize(vR[1] + vR[2] * u * 0.7); N = normalize(N - Tg * dot(N, Tg)); rough = 0.4;
+} else {
+vec4 tx = texture(uAl, vT); alb = pow(tx.rgb, vec3(2.2)); if (vTint.a > 0.5) { float l = clamp(dot(alb, vec3(0.3, 0.6, 0.1)) , 0.0, 1.0); alb = alb * vTint.rgb; alb = min(alb, vec3(0.9)); }
+N = normalize(vN); if (uNear > 0.5 && vKd != 11) { vec3 m = texture(uNm, vT).xyz * 2.0 - 1.0; N = normalize(vR * vec3(-m.x, m.y, -m.z)); vec3 g = normalize(vN); if (dot(g, V) < 0.0 && K != 0) N = -N; }
+if (K == 0) { rough = 0.46; wr = vec3(0.42, 0.22, 0.15); sp = 0.028; gls = 0.85; } else if (K == 1) { rough = 0.10; sp = 0.04; gls = 0.7; } else if (K == 4) { rough = 0.36; sp = 0.045; } else if (K == 5) { rough = 0.28; metal = 0.92; } else if (K == 7) { rough = 0.3; }
+else if (K == 6) { metal = 0.85; rough = 0.24; vec2 q = floor(vT * 520.0); float r1 = hh(q), r2 = hh(q + 31.7), r3 = hh(q + 7.1); if (uNear > 0.5) N = normalize(N + (vec3(r1, r2, r3) - 0.5) * 0.9); float g = fract(r1 * 57.0 + dot(V, vec3(9.0, 13.0, 11.0)) + uTime * 0.15); em = alb * step(0.965, g) * (uLight * 6.0 + uWCol * 0.25 + 0.05); }
+else if (K == 10) { rough = 0.40; sp = 0.05; sheen = 1.0; } else { rough = 0.82; sheen = 0.6; }
+}
+if (dot(N, V) < 0.02) N = normalize(N + V * (0.02 - dot(N, V)) * 1.02);
+a = max(rough * rough, 0.004); F0 = mix(vec3(sp), alb, metal); dif = alb * (1.0 - metal); NV = max(dot(N, V), 1e-3);
+float up = N.y * 0.5 + 0.5; vec3 c = em, toC = uWC - vW; float dW = length(toC); vec3 Lc = toC / dW; float fc = clamp(dot(N, Lc) * 0.5 + 0.5, 0.0, 1.0), oc = vOcc * ao;
+vec3 am = mix(uGndA, uSkyA, up) * 0.9 + uLight * (0.35 + 0.4 * up) * (0.25 + 1.25 * fc * fc); am += uFace * (0.35 + 0.65 * NV) * vec3(1.0, 0.92, 0.84) / (1.0 + dist * dist * 0.10);
+c += (dif * am + F0 * mix(uGndA, uSkyA, up) * (1.0 - rough)) * oc;
+{ vec3 kp = normalize(uWC + vec3(0.0, 5.0, 2.0) - vW), bp = normalize(vec3(vW.x * -0.05, 0.75, 0.75)); c += lit(kp, uKeyC) * mix(0.35, 1.0, oc) + lit(bp, uBackC) * mix(0.35, 1.0, oc) + lit(normalize(vec3(-0.85, 0.35, 0.1)), uKeyC.bgr * 0.35) * oc + lit(normalize(vec3(0.85, 0.35, 0.1)), uBackC * 0.35) * oc; }
+vec3 Wn = normalize(cross(uWX, uWY)); float area = 4.0 * length(uWX) * length(uWY), face = max(dot(-Lc, Wn), 0.0), ww = area * face / (dW * dW + area * 0.5); vec3 w2 = clamp((vec3(dot(N, Lc)) + wr + 0.10) / (1.10 + wr), 0.0, 1.0);
+c += dif * uWCol * ww * w2 * 0.36 * mix(0.75, 1.0, oc);
+if (!hairy) { vec3 R = reflect(-V, N); float den = dot(R, Wn); vec3 hit = den < -1e-3 ? vW + R * (dot(uWC - vW, Wn) / den) : uWC, ex = normalize(uWX), ey = normalize(uWY), dd = hit - uWC, P = uWC + ex * clamp(dot(dd, ex), -length(uWX), length(uWX)) + ey * clamp(dot(dd, ey), -length(uWY), length(uWY)), Ls = P - vW; float dl = length(Ls); Ls /= dl; float aw = clamp(a + 0.6 * length(uWX) / dl, 0.0, 1.0); vec3 Hh = normalize(Ls + V); float nl = max(dot(N, Ls), 0.0);
+c += uWCol * (F0 + (1.0 - F0) * pow(1.0 - max(dot(V, Hh), 0.0), 5.0)) * Dg(max(dot(N, Hh), 0.0), aw) * Vs(NV, max(nl, 1e-3), aw) * nl * (a / aw) * (a / aw) * 6.0 * gls * oc; }
+else { vec3 H = normalize(Lc + V); float th = dot(Tg, H), s = sqrt(max(1.0 - th * th, 0.0)); c += uWCol * ww * 0.5 * clamp(dot(N, Lc) + 0.4, 0.0, 1.0) * (vec3(0.03) * pow(s, 60.0) + (dif + 0.004) * pow(s, 10.0) * 0.5) * oc; }
+for (int i = 0; i < 12; i++) { if (i >= uSpN) break; vec3 Lv = uSpP[i] - vW; float d2 = dot(Lv, Lv); vec3 L = Lv * inversesqrt(d2); float cone = smoothstep(uSpA.y, uSpA.x, dot(-L, uSpD[i])); if (cone > 0.0) c += lit(L, uSpC[i] * cone / d2) * mix(0.55, 1.0, oc); }
+for (int i = 0; i < 8; i++) { if (i >= uPtN) break; vec3 Lv = uPtP[i] - vW; float d2 = dot(Lv, Lv); if (d2 < 220.0) c += lit(Lv * inversesqrt(d2), uPtC[i] * (1.0 - d2 / 220.0) / (d2 + 0.6)) * mix(0.55, 1.0, oc); }
+if (uDay > 0.0) c += lit(uSunD, uSunC * uDay) * oc;
+vec3 vd = (vW - uEye) / dist, fogC = lin(uFog) * 1.6 + uWCol * 0.06 * pow(max(dot(vd, normalize(uWC - uEye)), 0.0), 6.0);
+if (uSunH.w > 0.0) { float sw = smoothstep(-0.5, 1.0, dot(normalize(vd.xz + vec2(1e-4)), normalize(uSunH.xz))); fogC = mix(fogC, uSunHF, sw * sw * uSunH.w); }
+float rm = pow(1.0 - NV, 3.0); c += (uWCol * 0.07 * rm * smoothstep(0.1, 1.0, dot(-V, Lc)) + (lin(uFog) * 1.6 + uLight * 0.35) * rm * 0.5 * (0.4 + 0.6 * up) * (0.35 + alb + sheen * 0.3)) * oc;
+c = mix(c, fogC, clamp(smoothstep(uFogR.x, uFogR.y, dist) * 0.95 + (1.0 - exp(-dist * 0.012)) * 0.25, 0.0, 1.0));
+if (any(isnan(c))) c = vec3(0.0); o = vec4(outc(min(c, vec3(6.0e4))), cov);
 }`,MAIN_FS=`#version 300 es
 precision highp float;
 in vec3 vW; in vec3 vN; in vec2 vT; in vec3 vC; in float vK;
@@ -872,4 +982,4 @@ cov /= 6.0;
 vec3 art = hsv(vHue + r * 0.9 + 0.06 * sin(a * 6.0));
 vec3 c = art * cov * 1.7 + hsv(vHue + 0.5) * smoothstep(0.07, 0.0, abs(r - 0.9)) * 5.0 + vec3(0.9) * smoothstep(0.08, 0.04, r) * 0.6;
 o = vec4(outc(c * vI), 1.0);
-}`;export{BEAM_FS,BEAM_VS,BLOB_FS,BLOB_VS,DOWN_FS,FINAL_FS,FLOW_FS,FLOW_VS,FULL_VS,FX_FS,FX_VS,HUMAN_VS,MAIN_FS,MAIN_VS,PT_FS,PT_VS,SHAFT_FS,SKY_FS,SKY_VS,STAR_FS,STAR_VS,UP_FS};
+}`;export{BEAM_FS,BEAM_VS,BLOB_FS,BLOB_VS,DOWN_FS,FINAL_FS,FLOW_FS,FLOW_VS,FULL_VS,FX_FS,FX_VS,HUMAN_VS,MAIN_FS,MAIN_VS,PT_FS,PT_VS,REAL_FS,REAL_VS,SHAFT_FS,SKY_FS,SKY_VS,STAR_FS,STAR_VS,UP_FS};
