@@ -204,11 +204,11 @@ function updShow(dt,ms){const B=Math.floor(ms.gbeat);if(B!==SHOW.lastB){if(SHOW.
  for(const d of SHOW.co2)if(d.until>gt){const n=rateN(d,110,dt);for(let k=0;k<n;k++)emit(PC,[d.p[0]+rnd(-.04,.04),d.p[1],d.p[2]+rnd(-.04,.04)],[rnd(-.35,.35),rnd(8,11.5),rnd(-.3,.5)],rnd(.9,1.4),[.3,.32,.36],[.03,.03,.04],.5,2.1,0)}
  let pyroOn=false;for(const d of SHOW.pyro)if(d.until>gt){pyroOn=true;const n=rateN(d,260,dt);for(let k=0;k<n;k++)emit(PF,[d.p[0]+rnd(-.07,.07),d.p[1],d.p[2]+rnd(-.07,.07)],[rnd(-.3,.3),rnd(6.5,9),rnd(-.3,.3)],rnd(.3,.55),[1,.86,.5],[.8,.12,0],2,1.6,0)}
  for(const d of SHOW.spark)if(d.until>gt){const n=rateN(d,230,dt);for(let k=0;k<n;k++)emit(PS,d.p,[rnd(-.45,.45),rnd(5.2,6.8),rnd(-.45,.45)],rnd(.8,1.2),[1,.95,.75],[1,.55,.1],-9.8,.4,1.1)}
- const L=SHOW.pyroL;L.intensity=lerp(L.intensity,pyroOn?220*(.8+.4*Math.random()):0,1-Math.exp(-dt*(pyroOn?20:6)));
+ const L=SHOW.pyroL;L.intensity=lerp(L.intensity,pyroOn?64*(.8+.4*Math.random()):0,1-Math.exp(-dt*(pyroOn?20:6)));
  // Blinders and the build strobe ride on top of the stage wash. One flash per beat, under 3 a second.
  const bl=gt-SHOW.blind,blv=bl<.6?1-bl/.6:0,strb=!reduce&&ms.sec==='build'&&ms.barInSec>=2&&ms.phase<.12?1:0;
  for(const m of SHOW.blinds)m.color.setRGB(.11+blv*.9,.086+blv*.75,.05+blv*.45);
- if(blv>0||strb)stageLights.forEach(l=>{l.color.setHex(0xfff1d6);l.intensity+=420*Math.max(blv,strb)});
+ if(blv>0||strb)stageLights.forEach(l=>{l.color.setHex(0xfff1d6);l.intensity+=150*Math.max(blv,strb)});
  if(SHOW.shake>0)SHOW.shake-=dt;
  for(const h of spinners){const r=ms.sec==='drop'?1:ms.sec==='groove'?.6:.35,dir=mod(Math.floor(ms.bar/8),2)?-1:1;h.th+=dt*TAU*r/SPB*dir;h.ppat=mod(Math.floor(ms.bar/8)+h.i,4);
   const th=h.th;h.pa=h.ppat===1?[th,th]:h.ppat===2?[th,Math.PI-th]:[th,th+Math.PI];h.fireK=ms.sec==='drop'?1.2:ms.sec==='break'?.6:.9;h.yawT=Math.sin(gt*.25+h.i*2)*.35;updPoi(h,dt,'fire')}

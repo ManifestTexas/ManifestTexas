@@ -116,7 +116,7 @@ void main(){
  for(int i=0;i<NUM_DIR_LIGHTS;i++)c+=lit(directionalLights[i].direction,directionalLights[i].color)*mix(.45,1.,oc);
 #endif
 #if NUM_POINT_LIGHTS>0
- for(int i=0;i<NUM_POINT_LIGHTS;i++){vec3 L=pointLights[i].position-vV;float d=length(L);if(pointLights[i].distance>0.&&d>pointLights[i].distance)continue;float at=1./max(pow(d,pointLights[i].decay),.01);if(pointLights[i].distance>0.){float q=clamp(1.-pow(d/pointLights[i].distance,4.),0.,1.);at*=q*q;}c+=lit(L/d,pointLights[i].color*at)*mix(.5,1.,oc);}
+ for(int i=0;i<NUM_POINT_LIGHTS;i++){vec3 L=pointLights[i].position-vV;float d=length(L);if(pointLights[i].distance>0.&&d>pointLights[i].distance)continue;float at=1./max(pow(d,pointLights[i].decay),.01);if(pointLights[i].distance>0.){float q=clamp(1.-pow(d/pointLights[i].distance,4.),0.,1.);at*=q*q;}vec3 pr=pointLights[i].color*at;pr*=min(1.,5./max(max(pr.r,max(pr.g,pr.b)),1e-3));c+=lit(L/d,pr)*mix(.5,1.,oc);}
 #endif
  float rm=pow(1.-NV,3.);c+=uRim*rm*(K==0?.22+alb*.5:.35+alb+sh*.3)*oc;
  float fd=length(vV),ff=1.-exp(-fogDensity*fogDensity*fd*fd);c=mix(c,fogColor,ff);
