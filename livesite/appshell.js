@@ -7,6 +7,7 @@ import { showTime, day, clock, both, setTimes } from './time.js';
 import { ic } from './icons.js';
 import { isApp, isIOS, inApp, passes, bringTickets, mirrorTickets, canPrompt, promptInstall } from './app-mode.js';
 import { calendar } from './ticket.js';
+import { addSteps } from './homestep.js';
 
 const CACHE = 'mtl:app:shows', SEEN_LIVE = 'mtl:app:live', DOORS = 36e5;   // the last hour before a show, the ticket's button walks you into its room
 let shows = store.get(CACHE, []) || [], fresh = false, sig = '';
@@ -128,11 +129,11 @@ const install = () => promptInstall().then(ok => { if (ok) $('#install').hidden 
 function getApp(e) {
   if (e && canPrompt()) return install();   // a tap can open the phone's own prompt; arriving at /app#install can't, so that opens the sheet
   const host = inApp(); if (host) return modal(`<h3>Get the app</h3><p class="steel">${host} opened this page in a browser of its own, and that one has no home screen. Copy the address, paste it in ${isIOS() ? 'Safari' : 'Chrome'}, and tap Get the app there.</p><button type="button" class="btn primary block" data-cp>Copy the address</button>`, { onOpen: (m, close) => $('[data-cp]', m).addEventListener('click', () => { close(); copy(location.origin + '/app#install', `Copied. Paste it in ${isIOS() ? 'Safari' : 'Chrome'}.`) }) });
-  const safari = isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent); mirrorTickets();
-  modal(`<h3>Get the app</h3><p class="steel">It’s this site on your home screen, full screen. Your tickets come with you.</p><div data-how>${isIOS()
-    ? `<ol class="f-steps"><li>Tap Share ${ic('share', 'alone')}${safari ? ' in Safari. On some iPhones it’s under the ••• button.' : ' by the address.'}</li><li>Scroll down, tap Add to Home Screen, then Add.</li><li>Open Manifest Live from your home screen.</li></ol>`
-    : '<ol class="f-steps"><li>Open your browser’s menu.</li><li>Tap Install app, or Add to Home screen.</li><li>Open Manifest Live from there.</li></ol>'}</div><button type="button" class="btn block" data-close>Done</button>`, {
-    onOpen: (sh, close) => { const how = sh.querySelector('[data-how]'), ready = () => { if (canPrompt() && how.isConnected) { how.innerHTML = '<div class="yn"><button type="button" class="btn primary block">Install</button></div>'; how.querySelector('button').addEventListener('click', () => { close(); install() }) } }; ready(); document.addEventListener('mtl:caninstall', ready) }
+  mirrorTickets();
+  modal(`<h3>Get the app</h3><p class="steel">It’s this site on your home screen, full screen. Your tickets come with you.</p><div data-how><ol class="f-steps">${(isIOS()
+    ? [...addSteps(ic('share', 'alone')), 'Open Manifest Live from your home screen.']
+    : ['Tap the three dots by the address.', 'Tap Install and create shortcut, then Install. On some phones it says Install app, or Add to Home screen.', 'Open Manifest Live from there.']).map(x => `<li>${x}</li>`).join('')}</ol></div><div class="yn"><button type="button" class="btn block" data-film>${ic('play')}Watch how</button><button type="button" class="btn block" data-close>Done</button></div>`, {
+    onOpen: (sh, close) => { sh.querySelector('[data-film]').addEventListener('click', () => import('./film.js').then(F => F.film('getapp', 'Get the app')).catch(() => toast('The film didn’t load. Check your signal and try again.', true))); const how = sh.querySelector('[data-how]'), ready = () => { if (canPrompt() && how.isConnected) { how.innerHTML = '<div class="yn"><button type="button" class="btn primary block">Install</button></div>'; how.querySelector('button').addEventListener('click', () => { close(); install() }) } }; ready(); document.addEventListener('mtl:caninstall', ready) }
   });
 }
 $('#install').hidden = isApp() || native(); $('#instBtn').addEventListener('click', getApp);

@@ -2,6 +2,8 @@
 // On iPhone, alerts work only once the site is on the home screen (iOS 16.4 and later), so Safari gets the calendar or a hint instead: ask needsApp() first.
 import { api, store, toast } from './common.js';
 import { ic } from './icons.js';
+import { addLine } from './homestep.js';
+export { addLine };
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // an iPad says it's a Mac
@@ -33,7 +35,7 @@ export async function alertsOn({ all, slug, remind, ch } = {}) {
     store.set('mtl:alerts', 1);
     return st;
   }
-  if (needsApp()) { toast('On an iPhone, put Manifest on your home screen first: tap Share, then Add to Home Screen. Open it from there and turn on alerts.', true); return null }
+  if (needsApp()) { toast(`On an iPhone, put Manifest on your home screen first: ${addLine}. Open it from there and turn on alerts.`, true); return null }
   if (!pushReady()) { toast('This browser can’t do alerts. Try Chrome, or the Manifest Live app.', true); return null }
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') { toast('Your browser is blocking alerts. Allow notifications for this site in its settings, then try again.', true); return null }

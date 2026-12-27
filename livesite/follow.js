@@ -6,6 +6,7 @@
 //   document hears 'mtl:follow' ({ h, on, n }) each time this phone follows or unfollows someone
 import { api, esc, store, toast, modal, busy, deviceId, slip } from './common.js';
 import { ic } from './icons.js';
+import { addLine, addSteps } from './homestep.js';
 import { alertsOn, chanAlertsOff, alertState, pushReady, needsApp } from './alerts.js';
 import { fill, remember } from './whoami.js';
 
@@ -57,7 +58,7 @@ async function after(h, name) {
   const no = store.get('mtl:folno') || 0; toast(`You’re following ${name}`); if (no > 1 || !(pushReady() || needsApp())) return;
   modal(alertHtml(h, name, false), { onOpen: (sh, close) => wireAlert(sh, close, h, name) });
 }
-const alertHtml = (h, name, on) => `<h3>${on ? 'Alerts are on' : `Get an alert when ${esc(name)} goes live`}</h3>${on ? `<p class="steel">This phone buzzes when ${esc(name)} goes live.</p>` : needsApp() ? `<p class="steel">On an iPhone, alerts come through the app on your home screen.</p><ol class="f-steps"><li>Tap Share ${ic('share', 'alone')} in Safari.</li><li>Scroll down and tap Add to Home Screen.</li><li>Open Manifest Live from your home screen and follow ${esc(name)} there.</li></ol>` : '<p class="steel">One alert when they start. Turn it off anytime.</p>'}
+const alertHtml = (h, name, on) => `<h3>${on ? 'Alerts are on' : `Get an alert when ${esc(name)} goes live`}</h3>${on ? `<p class="steel">This phone buzzes when ${esc(name)} goes live.</p>` : needsApp() ? `<p class="steel">On an iPhone, alerts come through the app on your home screen.</p><ol class="f-steps">${addSteps(ic('share', 'alone')).map(x => `<li>${x}</li>`).join('')}<li>Open Manifest Live from your home screen and follow ${esc(name)} there.</li></ol>` : '<p class="steel">One alert when they start. Turn it off anytime.</p>'}
   <div class="yn">${on ? '<button type="button" class="btn block" data-al="off">Turn alerts off</button>' : needsApp() ? '' : '<button type="button" class="btn primary block" data-al="on">Turn on alerts</button>'}<button type="button" class="btn block" data-al="no">${on || needsApp() ? 'Done' : 'Not now'}</button></div>`;
 function wireAlert(sh, close, h, name) {
   sh.addEventListener('click', async e => {
@@ -75,7 +76,7 @@ function manage(h, name) {
         try { keep(h, false, await api('/api/channels', { a: 'unfollow', handle: h, tok: S().tok })); chanAlertsOff(h).catch(() => { }); close(); toast(`Unfollowed ${name}`) } catch (x) { toast(x.message, true); busy(b, false) }
       });
       const box = sh.querySelector('#folal'), st = pushReady() ? await alertState('', h) : { on: false }; if (!box.isConnected) return; const on = !!st.show;
-      box.innerHTML = !pushReady() ? `<p class="steel">${needsApp() ? 'For an alert when they go live, add Manifest Live to your home screen: tap Share, then Add to Home Screen.' : 'This browser can’t do phone alerts. Try Chrome, or the Manifest Live app.'}</p>` : `<p class="steel">${on ? 'This phone gets an alert when they go live.' : 'Alerts are off on this phone.'}</p><button type="button" class="btn ${on ? '' : 'primary'} block" data-al="${on ? 'off' : 'on'}">${on ? 'Turn off alerts' : 'Alert me when they go live'}</button>`;
+      box.innerHTML = !pushReady() ? `<p class="steel">${needsApp() ? `For an alert when they go live, add Manifest Live to your home screen: ${addLine}.` : 'This browser can’t do phone alerts. Try Chrome, or the Manifest Live app.'}</p>` : `<p class="steel">${on ? 'This phone gets an alert when they go live.' : 'Alerts are off on this phone.'}</p><button type="button" class="btn ${on ? '' : 'primary'} block" data-al="${on ? 'off' : 'on'}">${on ? 'Turn off alerts' : 'Alert me when they go live'}</button>`;
       wireAlert(box, close, h, name);
     }
   });
