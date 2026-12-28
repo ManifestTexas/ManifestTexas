@@ -352,7 +352,7 @@ layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5)
 layout(location=7) in vec4 a0; layout(location=8) in vec4 a1; layout(location=9) in vec4 a2; layout(location=10) in vec4 aK;
 uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe, uEye; uniform vec3 uPal[64];
 uniform vec4 uMov[16]; uniform int uMovN; uniform vec3 uJ[8]; uniform float uHw, uPx; uniform vec4 uTop, uBot; uniform float uKeep; uniform vec3 uHairC[4]; flat out float vFade;
-uniform float uHr, uFd; uniform vec4 uQ[16]; uniform vec3 uHp;
+uniform float uHr, uFd; uniform vec4 uQ[16]; uniform vec3 uHp; uniform float uFp; uniform vec4 uSw;
 out vec3 vW; out vec3 vN; out vec2 vT; flat out vec4 vTint; flat out int vKd; out float vOcc; out float vAo;
 #ifndef FAR
 out mat3 vR; flat out float vMi; flat out float vSd;
@@ -365,6 +365,19 @@ mat3 qw(vec4 q, float k) { return qm(normalize(vec4(q.xyz * k, mix(1.0, q.w, k))
 float h1(float x) { x = fract(x * 0.1031); x *= x + 33.33; x *= x + x; return fract(x); }
 ${GPOSE}
 ${HFN}
+/* Whatever hangs over both legs (a dress, a skirt, a coat, a long tee: realDrape in real.js marks it) isn't glued to them. Every spot of it could go with the right leg, with the left one, or
+just hang there, and it goes with whichever pushes it out the farthest. So the cloth goes round both legs like a band, tight between them when you stride, and a leg never comes through it.
+sl: how far off the leg this spot hangs when you stand still; wt, kw: how much it's part of the hip and of the knee */
+vec3 drape(vec3 p, float sl, mat3 HR, mat3 HL, mat3 KR, mat3 KL, vec3 hp, vec3 kn, vec3 an, vec4 sw, out mat3 R) {
+vec2 ax = p.y > kn.y ? mix(hp.xz, kn.xz, clamp((hp.y - p.y) / (hp.y - kn.y), 0.0, 1.0)) : mix(kn.xz, an.xz, clamp((kn.y - p.y) / (kn.y - an.y), 0.0, 1.0));
+float ez = smoothstep(0.02, 0.09, sl); vec2 q = mix(vec2(sign(p.x) * max(abs(p.x) - ax.x, 0.0), p.z - ax.y), vec2(p.x * 0.75, p.z - ax.y), ez); float l = length(q); vec3 d = l > 1e-4 ? vec3(q.x, 0.0, q.y) / l : vec3(0.0, 0.0, -1.0), m = vec3(-1.0, 1.0, 1.0), e = p - d * sl, hl = hp * m, kl = kn * m;
+mat3 RR = HR * KR, RL = HL * KL; vec3 a = hp + HR * (kn + KR * (e - kn) - hp), b = hl + HL * (kl + KL * (e - kl) - hl), kR = hp + HR * (kn - hp) - kn, kL = hl + HL * (kl - hl) - kl;
+float up = (hp.y - kn.y), dn = min((kR.y + kn.y - hp.y) / up, (kL.y + kn.y - hp.y) / up), hang = smoothstep(-0.30, -0.70, dn), h = clamp((hp.y + 0.10 - p.y) / 0.62, 0.0, 1.5), lo = 0.2 + 0.8 * smoothstep(0.01, 0.07, sl);
+vec3 c = p + d * max(max(dot(kR, d), dot(kL, d)), 0.0) * smoothstep(kn.y + 0.16, kn.y - 0.06, p.y); { float t = -sw.w * h * lo, cs = cos(t), sn = sin(t); c.xz = vec2(c.x * cs + c.z * sn, c.z * cs - c.x * sn); c += (vec3(sw.x, 0.0, sw.y) * h * h + d * sw.z * h) * lo; c.y += abs(sw.z) * 0.35 * h * h * lo; }
+{ float f = 0.8 * hang * ez; a.y = mix(a.y, p.y, f); b.y = mix(b.y, p.y, f); }
+vec3 o = normalize(RR * d + RL * d + d * (0.6 * hang)); float sR = dot(a, o), sL = dot(b, o), s0 = dot(c, o) - 9.0 * (1.0 - hang), mx = max(max(sR, sL), s0); vec3 w = exp((vec3(sR, sL, s0) - mx) / (0.028 + 0.09 * ez)); w /= w.x + w.y + w.z;
+vec3 g = a * w.x + b * w.y + c * w.z; R = RR * w.x + RL * w.y + mat3(1.0) * w.z; return g + o * (mx - dot(g, o) + 0.055 * (w.x * (1.0 - KR[1][1]) + w.y * (1.0 - KL[1][1])) + clamp(length(kR.xz - kL.xz) * 4.0, 0.0, 1.0) * (0.016 * (1.0 - ez) * smoothstep(kn.y + 0.12, kn.y - 0.12, p.y) + 0.06 * smoothstep(0.34, 0.14, p.y)));
+}
 const vec3 WEAR[14] = vec3[14](vec3(.93, .92, .90), vec3(.05, .05, .055), vec3(.52, .06, .12), vec3(.10, .18, .44), vec3(.12, .32, .20), vec3(.28, .38, .56), vec3(.36, .37, .40), vec3(.08, .34, .72), vec3(.42, .20, .58), vec3(.88, .24, .56), vec3(.08, .46, .50), vec3(.62, .82, .94), vec3(.20, .08, .30), vec3(.90, .74, .10));
 void main(){
 int part = 0;
@@ -380,6 +393,7 @@ vMi = mi; vSd = seed;
 vec3 sc = vec3(Wd, H, mix(1.0, Wd, 0.6)), p = aP.xyz * sc, n = aN.xyz, hn = aK.xyz; float side = aP.x < 0.0 ? -1.0 : 1.0; mat3 R = mat3(1.0); vec3 mr = vec3(side, 1.0, 1.0) * sc;
 if (vKd != 2) { float bt = fract(uTime * 0.23 + h1(seed * 3.3)), bl = smoothstep(0.0, 0.012, bt) * smoothstep(0.045, 0.022, bt); if (mode == 22) bl = 1.0; p += aK.xyz * 0.02 * bl; }
 else { float sw = aT.y * aT.y * smoothstep(1.62, 1.3, aP.y); p.x += sw * (0.05 * sin(b * 0.5 + seed * 3.0 - 0.7) * (dance ? 0.4 + uHype : 0.12) - twist * 0.04); p.z -= sw * lean * 0.05; }
+if (uFp > 0.5 && a2.x > 0.30) p = uJ[0] * sc + vec3(0.0, -0.012, 0.0);
 if (uHr > 0.5) {
 int s = side < 0.0 ? 0 : 1;
 if (a0.x > 0.002) { vec3 sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr; float rs = s == 0 ? uQ[15].x : uQ[15].y;
@@ -389,7 +403,8 @@ if (a0.z > 0.002) { mat3 K = qw(uQ[7 + s], a0.z); p = wp0 + K * (p - wp0); R = K
 if (a0.y > 0.002) { mat3 F = qw(uQ[5 + s], a0.y); p = el + F * (p - el); R = F * R; }
 mat3 U = qw(uQ[3 + s], a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x; }
 float wt = vKd == 2 ? 0.0 : a1.x + a1.y;
-if (wt > 0.002) { float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; int l = s2 < 0.0 ? 0 : 1; vec3 hs = vec3(s2, 1.0, 1.0) * sc, hip = uJ[4] * hs, knee = uJ[5] * hs, ankle = uJ[6] * hs;
+if (wt > 0.002 && aK.w > 0.004) { float kw = a1.z + a1.w; mat3 D; p = drape(p, (aK.w * 127.0 - 1.0) / 504.0, qw(uQ[10], wt), qw(uQ[9], wt), qw(uQ[12], kw), qw(uQ[11], kw), uJ[4] * sc, uJ[5] * sc, uJ[6] * sc, uSw, D); R = D * R; }
+else if (wt > 0.002) { float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; int l = s2 < 0.0 ? 0 : 1; vec3 hs = vec3(s2, 1.0, 1.0) * sc, hip = uJ[4] * hs, knee = uJ[5] * hs, ankle = uJ[6] * hs;
 if (a2.y > 0.002) { mat3 A = qw(uQ[13 + l], a2.y); p = ankle + A * (p - ankle); R = A * R; }
 if (kr + kl > 0.002) { mat3 K = qw(uQ[11 + l], l == 0 ? kl : kr); p = knee + K * (p - knee); R = K * R; }
 vec4 tq = normalize(vec4(uQ[9].xyz * wL + uQ[10].xyz * wR, 1.0 - wt + uQ[9].w * wL + uQ[10].w * wR)); mat3 Tm = qm(tq); vec3 hp = vec3(wR > 0.0 && wL > 0.0 ? hip.x * abs(wR - wL) : hip.x, hip.yz); p = hp + Tm * (p - hp); R = Tm * R; }
@@ -406,7 +421,9 @@ float rs = clamp((abs(up.y) - 1.2) * 0.8 + (up.x - 1.5) * 0.5, 0.0, 1.0);
 mat3 U = rZ(up.y * a0.x) * rX(up.x * a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x;
 }
 float wt = vKd == 2 ? 0.0 : a1.x + a1.y;
-if (wt > 0.002) {
+if (wt > 0.002 && aK.w > 0.004) { float kw = a1.z + a1.w, z0 = hipShift / (2.0 * L), sb = dance ? 0.04 * sin(b * 0.5 + seed) : 0.0; mat3 D;
+p = drape(p, (aK.w * 127.0 - 1.0) / 504.0, rZ((0.03 - z0) * wt) * rX((hipA.y + sb) * wt), rZ((-0.03 - z0) * wt) * rX((hipA.x - sb) * wt), rX(kneeA.y * kw), rX(kneeA.x * kw), uJ[4] * sc, uJ[5] * sc, uJ[6] * sc, vec4(-hipShift * 1.5, walk ? 0.035 + 0.03 * sin(w * 2.0) : 0.0, dance ? 0.02 * sq : 0.0, dance ? twist * 1.2 : 0.0), D); R = D * R; }
+else if (wt > 0.002) {
 float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; vec3 hip = uJ[4] * vec3(s2, 1.0, 1.0) * sc, knee = uJ[5] * vec3(s2, 1.0, 1.0) * sc, ankle = uJ[6] * vec3(s2, 1.0, 1.0) * sc;
 float ha = hipA.x * wL + hipA.y * wR, ka = kneeA.x * kl + kneeA.y * kr;
 if (a2.y > 0.002) { mat3 A = rX((-((s2 < 0.0 ? hipA.x : hipA.y) + (s2 < 0.0 ? kneeA.x : kneeA.y)) + (s2 < 0.0 ? footA.x : footA.y)) * a2.y); p = ankle + A * (p - ankle); R = A * R; }
@@ -419,7 +436,7 @@ vOcc = mix(0.5, 1.0, smoothstep(0.0, 1.3, p.y));
 p.y += jump - drop; p.x += hipShift; mat3 Ry = rY(iB.w); p = Ry * p; R = Ry * R; n = R * n; hn = R * hn;
 }
 ${HROOM}
-vFade = uFd;
+vFade = uFd * (uFp < -0.5 ? smoothstep(0.24, 0.50, length(uEye.xz - xz)) : 1.0);
 vec3 wp = p + (uHr > 0.5 ? uHp : vec3(xz.x, iC.w, xz.y)); vT = aT; vAo = aN.w;
 #ifndef FAR
 vR = R;
