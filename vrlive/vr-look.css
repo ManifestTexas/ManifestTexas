@@ -113,6 +113,11 @@ html body #vrSheet .fpcode button .fic{width:20px;height:20px;margin:0;padding:0
 html body #vrSheet button,html body .fcard button,html body .vrcap button{min-height:44px}
 html body #vrSheet .fmapc+.td-h{margin-top:8px}
 html body .vrsh .vrpour,html body #vrPour{border-radius:10px;border-color:var(--line2)}
+/* pouring: the gauge is a small thing beside the buttons, and nothing else comes over your hands while you do it */
+html body #vrPour{gap:12px;padding:9px 12px}html body #vrPour .pcup{width:28px;height:38px;border-width:2px;border-radius:0 0 7px 7px}html body #vrPour .pcup b{left:-2px;right:-2px;border-top-width:1.5px}html body #vrPour .pmain small{font-size:14px;font-weight:600;line-height:1.3}
+html body.pouring #vrNote,html body.pouring #fCard,html body.pouring #fPrompt{display:none!important}
+html body.touch.pouring .fstack>#vrPour{position:fixed!important;left:12px!important;right:auto!important;bottom:calc(30px + var(--safe-b,0px))!important;width:auto!important;max-width:calc(100vw - 232px);margin:0;z-index:4}
+@media(orientation:landscape){html body.touch.pouring .fstack>#vrPour{max-width:300px;bottom:calc(20px + var(--safe-b,0px))!important}}
 /* the live site's own pop-ups over the venue (finding a ticket, posting to Social): the same sheet as on the rest of the site (css/25-sheets.css there) */
 html body .modal .sheet{max-width:500px;padding:24px 20px calc(22px + var(--safe-b));border:0;border-top:1px solid rgba(217,185,120,.55);border-radius:0;background:#0c0b09}
 @media(min-width:640px){html body .modal .sheet{padding:28px 28px 26px;border:1px solid var(--line2)}}

@@ -147,14 +147,14 @@ uL = mix(uL, aL, raise); uR = mix(uR, aR, raise); fL = mix(fL, bL, raise); fR = 
 if (phoneUp > 0.0) { uR = mix(uR, vec2(1.5, 0.15), phoneUp); fR = mix(fR, vec3(0.6, 0.0, 0.0), phoneUp); }
 if (mode == 3) {
 float x = mod(uTime + seed * 10.0, 6.0), sip = smoothstep(0.0, 0.35, x) * smoothstep(1.4, 1.0, x);
-uL = mix(vec2(0.45, -0.08), vec2(0.75, 0.12), sip); fL = vec3(mix(1.25, 2.2, sip), 0.0, 0.0); nod -= 0.3 * sip;
+uL = mix(vec2(0.45, -0.08), vec2(1.05, 0.05), sip); fL = vec3(mix(1.25, 2.1, sip), -0.78 * sip, 0.0); nod -= 0.2 * sip;
 }
 }
 else if (walk) {
 uL = vec2(0.04 - 0.36 * cos(w), -0.09); uR = vec2(0.04 + 0.36 * cos(w), 0.09); fL = vec3(0.34 - 0.16 * cos(w), 0.0, 0.0); fR = vec3(0.34 + 0.16 * cos(w), 0.0, 0.0);
 if (mode == 2) { uL = vec2(0.45, -0.08); fL = vec3(1.25, 0.0, 0.0); }
 if (mode == 11) { uL = vec2(1.15, -0.02); uR = vec2(1.15, 0.02); fL = fR = vec3(0.35, 0.0, 0.0); lean = 0.08; }
-if (mode == 23) { uL = vec2(-0.42, 0.16); uR = vec2(-0.42, -0.16); fL = vec3(-1.25, 1.25, 0.0); fR = vec3(-1.25, -1.25, 0.0); lean = 0.1; nod = 0.32; }
+if (mode == 23) { uL = vec2(-0.45, -0.17); uR = vec2(-0.45, 0.17); fL = vec3(0.85, -1.68, 0.0); fR = vec3(0.85, 1.68, 0.0); lean = 0.1; nod = 0.32; }
 if (mode == 44) { uR = vec2(0.45, 0.62); fR = vec3(1.15, -0.25, 0.0); wr = 1.0; uL = vec2(0.5, -0.2); fL = vec3(1.05, -0.5, 0.0); lean = 0.14; nod = 0.06; }
 }
 else if (mode == 4) {
@@ -247,7 +247,8 @@ uR = vec2(1.38 - 0.22 * pull, 0.02); fR = vec3(0.45 + 0.25 * pull, 0.0, 0.0); no
 }
 else if (mode == 32 || mode == 34 || (mode == 35 && ph >= 0.5)) {
 float t2 = mode == 35 ? smoothstep(0.55, 0.65, ph) * (1.0 - smoothstep(0.9, 0.98, ph)) : tilt;
-uR = vec2(0.72, -0.02); fR = vec3(1.0, 0.0, 1.35 * t2); nod = 0.24;
+vec2 u2 = mode == 32 ? vec2(0.93, 0.14) : mode == 34 ? vec2(1.08, -0.28) : vec2(1.05, -0.22); vec3 f2 = mode == 32 ? vec3(1.77, 0.26, 1.60) : mode == 34 ? vec3(2.45, 0.45, 1.92) : vec3(2.30, 0.43, 1.90);
+uR = mix(vec2(0.72, -0.02), u2, t2); fR = mix(vec3(1.0, 0.0, 0.0), f2, t2); nod = 0.28;
 }
 else if (mode == 33) { float pr = 0.08 * sin(ph * 9.42); uR = vec2(0.66, -0.2); fR = vec3(1.02 + pr, 0.55, 0.0); nod = 0.28; }
 else if (mode == 35) {
@@ -399,7 +400,7 @@ vec3 pel = vec3(0.0, uJ[7].y * sc.y, 0.0); mat3 Q = qm(uQ[0]); p = pel + Q * (p 
 } else {
 if (a0.x > 0.002) {
 bool left = side < 0.0; vec2 up = left ? uL : uR; vec3 fo = left ? fL : fR, sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr;
-if (a0.z > 0.002) { float hv = 0.16 + 0.10 * sin(uTime * 1.3 + seed * 7.0 + side); mat3 K = rX(a0.z * (dance ? hv * 1.6 : hv) + (part == 0 && left ? 0.0 : wr * a0.z)); p = wp0 + K * (p - wp0); R = K * R; }
+if (a0.z > 0.002) { float hv = 0.16 + 0.10 * sin(uTime * 1.3 + seed * 7.0 + side); mat3 K = rX(a0.z * (dance ? hv * 1.6 : hv) + (part == 0 && left ? 0.0 : clamp(wr, -0.4, 0.2) * a0.z)); p = wp0 + K * (p - wp0); R = K * R; }
 if (a0.y > 0.002) { mat3 F = rZ(fo.z * a0.y) * rY(fo.y * a0.y) * rX(fo.x * a0.y); p = el + F * (p - el); R = F * R; }
 float rs = clamp((abs(up.y) - 1.2) * 0.8 + (up.x - 1.5) * 0.5, 0.0, 1.0);
 mat3 U = rZ(up.y * a0.x) * rX(up.x * a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x;
