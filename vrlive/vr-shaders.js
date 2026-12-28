@@ -53,7 +53,19 @@ out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
 void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vT = aT; vC = vec3(1.0); vK = 0.0; gl_Position = uP * uV * w; }`,HFN=`bool bit(float f, float b) { return mod(floor(f / b), 2.0) > 0.5; }
 float hitc(float x) { return max(exp(-x * 5.0), smoothstep(0.78, 1.0, x)); }
 float gz(float x) { return exp(-x * x); }
-vec3 gait(float f) { f = fract(f); return vec3(0.13 + 0.35 * cos(6.2831853 * (f + 0.05)), -(0.09 + 0.24 * gz((f - 0.14) / 0.08) + 0.98 * gz((f - 0.74) / 0.115)), 0.30 * (gz(f / 0.06) + gz((f - 1.0) / 0.09)) - 0.62 * gz((f - 0.62) / 0.095)); }`,HPOSE=`float seed = iA.z, fl = iD.w, H = iD.y, Wd = iD.z;
+vec3 gait(float f) { f = fract(f); return vec3(0.13 + 0.35 * cos(6.2831853 * (f + 0.05)), -(0.09 + 0.24 * gz((f - 0.14) / 0.08) + 0.98 * gz((f - 0.74) / 0.115)), 0.30 * (gz(f / 0.06) + gz((f - 1.0) / 0.09)) - 0.62 * gz((f - 0.62) / 0.095)); }`,MOVED=`uniform highp sampler2D uMvT; uniform vec4 uMv[32]; uniform vec4 uMvP;
+bool CL = false, mvM = false, mvFar = false; ivec2 mvA, mvB; float mvFa, mvFb, mvX = 0.0; vec2 mvO = vec2(0.0), mvL = vec2(0.0); vec4 mvUL, mvFL, mvUR, mvFR;
+void mvSet(int k, float u, out ivec2 c, out float f) { vec4 m = uMv[k]; float x = fract(u) * m.y, i = min(floor(x), m.y - 1.0); c = ivec2(int(m.x + i + 0.5), int(m.x + mod(i + 1.0, m.y) + 0.5)); f = x - i; }
+vec4 mvT(int j, ivec2 c, float f) { vec4 a = texelFetch(uMvT, ivec2(j + 16 * (c.x & 1), c.x >> 1), 0); if (mvFar) return a; vec4 b = texelFetch(uMvT, ivec2(j + 16 * (c.y & 1), c.y >> 1), 0); return j == 15 ? mix(a, b, f) : mix(a, dot(a, b) < 0.0 ? -b : b, f); }
+vec4 qml(vec4 a, vec4 b) { return vec4(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz)); }
+vec4 qx1(float a) { return vec4(sin(a * 0.5), 0.0, 0.0, cos(a * 0.5)); } vec4 qy1(float a) { return vec4(0.0, sin(a * 0.5), 0.0, cos(a * 0.5)); } vec4 qz1(float a) { return vec4(0.0, 0.0, sin(a * 0.5), cos(a * 0.5)); }
+vec4 mvq(int j) {
+int k = mvM && j > 2 ? ((j & 1) == 1 ? j + 1 : j - 1) : j; vec4 q = mvT(k, mvA, mvFa); if (mvX > 0.0) { vec4 e = mvT(k, mvB, mvFb); q = normalize(q); e = normalize(e); q = mix(q, dot(q, e) < 0.0 ? -e : e, mvX); } if (mvM) q.yz = -q.yz; q = normalize(q);
+if (j >= 3 && j <= 6) { bool l = (j & 1) == 1; float o = l ? mvO.x : mvO.y; if (o > 0.0) { vec4 e = j < 5 ? (l ? mvUL : mvUR) : (l ? mvFL : mvFR); q = normalize(mix(q, dot(q, e) < 0.0 ? -e : e, o)); } }
+if (j == 2 && mvL.y > 0.0) { vec4 e = qy1(mvL.x); q = normalize(mix(q, dot(q, e) < 0.0 ? -e : e, mvL.y)); } return q;
+}
+vec3 mvp() { vec3 p = mvT(15, mvA, mvFa).xyz; if (mvX > 0.0) p = mix(p, mvT(15, mvB, mvFb).xyz, mvX); return mvM ? vec3(-p.x, p.yz) : p; }
+float mvUp(vec4 q) { return clamp((2.0 * (q.x * q.x + q.z * q.z) - 1.0 + 0.15) / 0.9, 0.0, 1.0); }`,HPOSE=`float seed = iA.z, fl = iD.w, H = iD.y, Wd = iD.z;
 int mode = int(iC.z + 0.0001); float ph = fract(iC.z + 0.0001);
 bool dj = bit(fl, 16.0), phone = bit(fl, 2.0), dance = mode == 0 || mode == 3, walk = mode == 1 || mode == 2 || mode == 11 || mode == 23 || mode == 44;
 bool smoke = bit(fl, 1024.0); float sx = mod(uTime + seed * 10.0, 7.0), drag = smoke ? smoothstep(0.15, 0.5, sx) * smoothstep(1.5, 1.15, sx) : 0.0;
@@ -285,7 +297,18 @@ if (!dance && !walk && mode != 10) lean += 0.012 * sin(uTime * 1.55 + seed * 5.0
 if (walk && mode != 23) { twist = 0.09 * cos(w); lean += 0.03; }
 if ((dance || mode == 14) && !dj) { vec2 tm = uMe.xz - iA.xy; float dm = length(tm);
 if (abs(iC.w - uMe.y) < 0.5 && dm < 3.4 && dm > 0.05) { float rel = atan(-tm.x, -tm.y) - iB.w; rel = atan(sin(rel), cos(rel));
-float kk = smoothstep(3.4, 1.8, dm) * (1.0 - smoothstep(1.6, 2.2, abs(rel))); look = mix(look, clamp(rel, -1.0, 1.0), kk); } }`,HROOM=`
+float kk = smoothstep(3.4, 1.8, dm) * (1.0 - smoothstep(1.6, 2.2, abs(rel))); look = mix(look, clamp(rel, -1.0, 1.0), kk); mvL = vec2(clamp(rel, -1.0, 1.0), kk); } }
+CL = uMvP.x > 0.5 && !dj && (groove || mode == 14 || mode == 12 || (mode == 28 && !smoke));
+if (CL) {
+mvM = h1(seed * 5.9) < 0.5; mvFar = distance(iA.xy, uMe.xz) > 8.0;
+if (groove) {
+float ub = uBeat - lagB * 0.7, off = floor(h1(seed * 4.7) * 32.0), sl = floor((ub + off) / 32.0), at = (ub + off) - sl * 32.0, n = bit(fl, 8192.0) ? uMvP.z : uMvP.y; sl = mod(sl, 512.0); int k = int(floor(h1(seed * 3.1 + sl * 1.7) * n));
+mvSet(k, ub / uMv[k].w, mvA, mvFa); if (at < 2.0) { int k0 = int(floor(h1(seed * 3.1 + mod(sl + 511.0, 512.0) * 1.7) * n)); if (k0 != k) { mvSet(k0, ub / uMv[k0].w, mvB, mvFb); mvX = 1.0 - smoothstep(0.0, 2.0, at); } }
+mvO = vec2(raise * (m < 0.2 ? 0.0 : 1.0), max(raise, phoneUp)); if (mode == 3) mvO = vec2(1.0, 0.0);
+} else { int k = mode == 12 ? 15 : mode == 28 ? 20 + int(floor(h1(seed * 2.7) * 4.0)) : 11 + int(floor(h1(seed * 2.7) * 4.0)); mvSet(k, uTime / uMv[k].z + h1(seed * 8.8), mvA, mvFa); if (mode == 28) mvM = false; }
+if (waving) mvO.y = 1.0;
+mvUL = qml(qz1(uL.y), qx1(uL.x)); mvUR = qml(qz1(uR.y), qx1(uR.x)); mvFL = qml(qml(qz1(fL.z), qy1(fL.y)), qx1(fL.x)); mvFR = qml(qml(qz1(fR.z), qy1(fR.y)), qx1(fR.x));
+}`,HROOM=`
   // make room for you, and for anyone walking through or scuffling nearby
   vec2 xz = iA.xy;
   if (dance && !dj) {
@@ -303,6 +326,8 @@ out vec3 vW; out vec3 vN; out vec2 vT; out vec3 vC; out float vK;
 float h1(float x) { x = fract(x * 0.1031); x *= x + 33.33; x *= x + x; return fract(x); }
 ${GPOSE}
 ${HFN}
+${MOVED}
+mat3 qm3(vec4 q) { vec3 a = q.xyz * 2.0, x = a * q.x, w = a * q.w; float yy = q.y * a.y, zz = q.z * a.z, yz = q.y * a.z; return mat3(1.0 - yy - zz, x.y + w.z, x.z - w.y, x.y - w.z, 1.0 - x.x - zz, yz + w.x, x.z + w.y, yz - w.x, 1.0 - x.x - yy); }
 void main(){
 int bone = int(aT.x + 0.5), part = int(aT.y + 0.5);
 ${HPOSE}
@@ -314,6 +339,9 @@ vec3 hip = vec3(side * 0.095 * Wd, 0.93 * H, 0.0), knee = hip - vec3(0.0, L, 0.0
 if (part == 4) { mat3 A = rX(-(ha + ka)); p = ankle + A * (p - ankle); n = A * n; }
 if (bone == 8 || bone == 10) { mat3 K = rX(ka); p = knee + K * (p - knee); n = K * n; }
 mat3 Tm = rZ(side * 0.03 - hipShift / (2.0 * L)) * rX(ha + (dance ? 0.04 * side * sin(b * 0.5 + seed) : 0.0)); p = hip + Tm * (p - hip); n = Tm * n;
+} else if (CL && bone >= 3 && bone <= 6) {
+int q = bone <= 4 ? 0 : 1; float side = q == 0 ? -1.0 : 1.0; vec3 sh = vec3(side * 0.175 * Wd, 1.41 * H, 0.0), el = vec3(side * 0.188 * Wd, 1.155 * H, 0.0), pel = vec3(0.0, 1.015 * H, 0.0); vec4 u4 = mvq(3 + q);
+if (bone == 4 || bone == 6) { mat3 F = qm3(mvq(5 + q)); p = el + F * (p - el); n = F * n; } mat3 U = qm3(u4); p = sh + U * (p - sh); n = U * n; p += vec3(-side * 0.018, 0.045, 0.0) * mvUp(u4); mat3 S = qm3(mvq(1)); p = pel + S * (p - pel); n = S * n; S = qm3(mvq(0)); p = pel + S * (p - pel) + mvp() * H; n = S * n; drop = 0.0; hipShift = 0.0;
 } else if (bone >= 1) {
 if (bone == 2) { vec3 neck = vec3(0.0, 1.46 * H, 0.0); mat3 R = rY(-twist * 0.6 + look) * rX(-nod); p = neck + R * (p - neck); n = R * n; }
 if (bone >= 3 && bone <= 6) {
@@ -365,6 +393,8 @@ mat3 qw(vec4 q, float k) { return qm(normalize(vec4(q.xyz * k, mix(1.0, q.w, k))
 float h1(float x) { x = fract(x * 0.1031); x *= x + 33.33; x *= x + x; return fract(x); }
 ${GPOSE}
 ${HFN}
+${MOVED}
+vec4 QQ(int j) { return uHr > 0.5 ? uQ[j] : mvq(j); }
 /* Whatever hangs over both legs (a dress, a skirt, a coat, a long tee: realDrape in real.js marks it) isn't glued to them. Every spot of it could go with the right leg, with the left one, or
 just hang there, and it goes with whichever pushes it out the farthest. So the cloth goes round both legs like a band, tight between them when you stride, and a leg never comes through it.
 sl: how far off the leg this spot hangs when you stand still; wt, kw: how much it's part of the hip and of the knee */
@@ -394,24 +424,24 @@ vec3 sc = vec3(Wd, H, mix(1.0, Wd, 0.6)), p = aP.xyz * sc, n = aN.xyz, hn = aK.x
 if (vKd != 2) { float bt = fract(uTime * 0.23 + h1(seed * 3.3)), bl = smoothstep(0.0, 0.012, bt) * smoothstep(0.045, 0.022, bt); if (mode == 22) bl = 1.0; p += aK.xyz * 0.02 * bl; }
 else { float sw = aT.y * aT.y * smoothstep(1.62, 1.3, aP.y); p.x += sw * (0.05 * sin(b * 0.5 + seed * 3.0 - 0.7) * (dance ? 0.4 + uHype : 0.12) - twist * 0.04); p.z -= sw * lean * 0.05; }
 if (uFp > 0.5 && a2.x > 0.30) p = uJ[0] * sc + vec3(0.0, -0.012, 0.0);
-if (uHr > 0.5) {
-int s = side < 0.0 ? 0 : 1;
-if (a0.x > 0.002) { vec3 sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr; float rs = s == 0 ? uQ[15].x : uQ[15].y;
-if (a0.z > 0.5 && vKd != 2) { float o = (s == 0 ? uQ[15].z : uQ[15].w) * side, fy = wp0.y - p.y; vec3 k2 = wp0 + vec3(-side * 0.030, -0.112, 0.0), k1 = wp0 + vec3(-side * 0.018, -0.080, 0.0);
+if (uHr > 0.5 || CL) {
+int s = side < 0.0 ? 0 : 1; vec4 q15 = uQ[15], qU = a0.x > 0.002 ? QQ(3 + s) : vec4(0.0, 0.0, 0.0, 1.0); if (CL && uHr < 0.5) { q15 = vec4(0.0, 0.0, mode == 3 ? -0.45 : dance ? -0.3 : 0.0, dance ? (bit(fl, 4.0) && uNight > 0.5 ? -0.85 : -0.3) : 0.0); if (a0.x > 0.002) { float up = mvUp(qU); q15.xy = vec2(up); } }
+if (a0.x > 0.002) { vec3 sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr; float rs = s == 0 ? q15.x : q15.y;
+if (a0.z > 0.5 && vKd != 2) { float o = (s == 0 ? q15.z : q15.w) * side, fy = wp0.y - p.y; vec3 k2 = wp0 + vec3(-side * 0.030, -0.112, 0.0), k1 = wp0 + vec3(-side * 0.018, -0.080, 0.0);
 float b2 = (o * side > 0.0 ? 0.55 : 1.15) * o * smoothstep(0.100, 0.124, fy), b1 = (o * side > 0.0 ? 0.36 : 0.95) * o * smoothstep(0.068, 0.092, fy); mat3 G = rZ(b2); p = k2 + G * (p - k2); R = G * R; G = rZ(b1); p = k1 + G * (p - k1); R = G * R; }
-if (a0.z > 0.002) { mat3 K = qw(uQ[7 + s], a0.z); p = wp0 + K * (p - wp0); R = K * R; }
-if (a0.y > 0.002) { mat3 F = qw(uQ[5 + s], a0.y); p = el + F * (p - el); R = F * R; }
-mat3 U = qw(uQ[3 + s], a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x; }
+if (a0.z > 0.002) { mat3 K = qw(QQ(7 + s), a0.z); p = wp0 + K * (p - wp0); R = K * R; }
+if (a0.y > 0.002) { mat3 F = qw(QQ(5 + s), a0.y); p = el + F * (p - el); R = F * R; }
+mat3 U = qw(qU, a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x; }
 float wt = vKd == 2 ? 0.0 : a1.x + a1.y;
-if (wt > 0.002 && aK.w > 0.004) { float kw = a1.z + a1.w; mat3 D; p = drape(p, (aK.w * 127.0 - 1.0) / 504.0, qw(uQ[10], wt), qw(uQ[9], wt), qw(uQ[12], kw), qw(uQ[11], kw), uJ[4] * sc, uJ[5] * sc, uJ[6] * sc, uSw, D); R = D * R; }
+if (wt > 0.002 && aK.w > 0.004) { float kw = a1.z + a1.w; mat3 D; p = drape(p, (aK.w * 127.0 - 1.0) / 504.0, qw(QQ(10), wt), qw(QQ(9), wt), qw(QQ(12), kw), qw(QQ(11), kw), uJ[4] * sc, uJ[5] * sc, uJ[6] * sc, (uHr > 0.5 ? uSw : dance ? vec4(0.0, 0.0, 0.015, 0.0) : vec4(0.0)), D); R = D * R; }
 else if (wt > 0.002) { float wR = a1.x, wL = a1.y, kr = a1.z, kl = a1.w, s2 = wL > wR ? -1.0 : 1.0; int l = s2 < 0.0 ? 0 : 1; vec3 hs = vec3(s2, 1.0, 1.0) * sc, hip = uJ[4] * hs, knee = uJ[5] * hs, ankle = uJ[6] * hs;
-if (a2.y > 0.002) { mat3 A = qw(uQ[13 + l], a2.y); p = ankle + A * (p - ankle); R = A * R; }
-if (kr + kl > 0.002) { mat3 K = qw(uQ[11 + l], l == 0 ? kl : kr); p = knee + K * (p - knee); R = K * R; }
-vec4 tq = normalize(vec4(uQ[9].xyz * wL + uQ[10].xyz * wR, 1.0 - wt + uQ[9].w * wL + uQ[10].w * wR)); mat3 Tm = qm(tq); vec3 hp = vec3(wR > 0.0 && wL > 0.0 ? hip.x * abs(wR - wL) : hip.x, hip.yz); p = hp + Tm * (p - hp); R = Tm * R; }
-if (a2.x > 0.002) { vec3 neck = uJ[0] * sc; mat3 K = qw(uQ[2], a2.x); p = neck + K * (p - neck); R = K * R; }
-if (a0.w > 0.002) { vec3 waist = uJ[7] * sc; mat3 S = qw(uQ[1], a0.w); p = waist + S * (p - waist); R = S * R; }
+if (a2.y > 0.002) { mat3 A = qw(QQ(13 + l), a2.y); p = ankle + A * (p - ankle); R = A * R; }
+if (kr + kl > 0.002) { mat3 K = qw(QQ(11 + l), l == 0 ? kl : kr); p = knee + K * (p - knee); R = K * R; }
+vec4 h9 = wL > 0.0 ? QQ(9) : vec4(0.0), h10 = wR > 0.0 ? QQ(10) : vec4(0.0), tq = normalize(vec4(h9.xyz * wL + h10.xyz * wR, 1.0 - wt + h9.w * wL + h10.w * wR)); mat3 Tm = qm(tq); vec3 hp = vec3(wR > 0.0 && wL > 0.0 ? hip.x * abs(wR - wL) : hip.x, hip.yz); p = hp + Tm * (p - hp); R = Tm * R; }
+if (a2.x > 0.002) { vec3 neck = uJ[0] * sc; mat3 K = qw(QQ(2), a2.x); p = neck + K * (p - neck); R = K * R; }
+if (a0.w > 0.002) { vec3 waist = uJ[7] * sc; mat3 S = qw(QQ(1), a0.w); p = waist + S * (p - waist); R = S * R; }
 vOcc = mix(0.62, 1.0, smoothstep(0.0, 1.1, p.y));
-vec3 pel = vec3(0.0, uJ[7].y * sc.y, 0.0); mat3 Q = qm(uQ[0]); p = pel + Q * (p - pel); R = Q * R; n = R * n; hn = R * hn;
+vec3 pel = vec3(0.0, uJ[7].y * sc.y, 0.0); mat3 Q = qm(QQ(0)); p = pel + Q * (p - pel); R = Q * R; if (uHr < 0.5) { p += mvp() * (groove || mode == 28 ? vec3(H) : vec3(0.45, 1.0, 0.45) * H); p.y += jump; mat3 Ry = rY(iB.w); p = Ry * p; R = Ry * R; } n = R * n; hn = R * hn;
 } else {
 if (a0.x > 0.002) {
 bool left = side < 0.0; vec2 up = left ? uL : uR; vec3 fo = left ? fL : fR, sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr;
@@ -575,7 +605,7 @@ if (abs(normalize(vN).y) > 0.6) return vec3(0.009, 0.009, 0.012) * (0.8 + 0.4 * 
 float u = az * rh / 0.56, fu = fract(u) - 0.5, fv = vT.y - 0.72;
 float h = hash2(vec2(floor(u), floor(vW.y * 1.6 + 0.2))), on = step(0.7, h) * (0.55 + 0.45 * sin(uTime * (0.7 + h * 2.4) + h * 40.0));
 float dot1 = (1.0 - smoothstep(0.04, 0.24, length(vec2(fu, fv * 2.4))));
-vec3 pcol = h > 0.94 ? pc * 1.8 : h > 0.9 ? vec3(1.0, 0.72, 0.3) : vec3(0.72, 0.8, 1.0);
+vec3 pcol = h > 0.9 ? vec3(1.0, 0.72, 0.3) : vec3(0.72, 0.8, 1.0);
 vec3 c = vec3(0.011, 0.011, 0.016) * (0.65 + 0.35 * step(0.5, fract(u + 0.25)));
 return (c + pcol * dot1 * on * (0.8 + bk * 0.7)) * max(rv, 0.15);
 }
@@ -936,8 +966,10 @@ precision highp float; in vec3 vC; in float vA; out vec4 o;
 ${GOUT}
 void main(){ float r = length(gl_PointCoord - 0.5), core = smoothstep(0.16, 0.0, r); float a = vA * (smoothstep(0.5, 0.0, r) * 0.55 + core); o = vec4(outc((lin(vC) * 2.6 + core * 1.5) * a), a); }`,BLOB_VS=`#version 300 es
 layout(location=0) in vec3 aP; layout(location=3) in vec4 iA; layout(location=5) in vec4 iC;
-uniform mat4 uP, uV; uniform vec3 uMe; uniform vec4 uMov[16]; uniform int uMovN; out vec2 vQ;
-void main(){ int mode = int(iC.z + 0.0001); vec2 xz = iA.xy;
+uniform mat4 uP, uV; uniform vec3 uMe; uniform vec4 uMov[16]; uniform int uMovN, uOwn; uniform ivec4 uHero[4]; out vec2 vQ; out float vK;
+void main(){ int mode = int(iC.z + 0.0001); vec2 xz = iA.xy; vK = 1.0;
+if (uOwn == 1) { vK = iA.w; vQ = aP.xy * 2.0; gl_Position = uP * uV * vec4(xz.x + aP.x * iA.z, iC.w + 0.012, xz.y + aP.y * iA.z, 1.0); return; }
+for (int k = 0; k < 4; k++) if (any(equal(uHero[k], ivec4(gl_InstanceID)))) { vQ = vec2(0.0); gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 if (mode == 0 || mode == 3) {
 for (int k = 0; k < 16; k++) { if (k >= uMovN) break; vec4 mv = uMov[k]; vec2 d = xz - mv.xy; float dl = length(d);
 if (abs(iC.w - mv.z) < 0.5 && dl < mv.w && dl > 0.02) xz = mv.xy + d / dl * mix(dl, mv.w, 0.85); }
@@ -945,8 +977,8 @@ vec2 d = xz - uMe.xz; float dl = length(d);
 if (abs(iC.w - uMe.y) < 0.5 && dl < 0.5) xz = uMe.xz + (dl > 0.001 ? d / dl : vec2(1.0, 0.0)) * 0.5;
 }
 vQ = aP.xy * 2.0; gl_Position = mode == 10 ? vec4(2.0, 2.0, 2.0, 1.0) : uP * uV * vec4(xz.x + aP.x * 0.95, iC.w + 0.012, xz.y + aP.y * 0.8, 1.0); }`,BLOB_FS=`#version 300 es
-precision highp float; in vec2 vQ; uniform float uK; out vec4 o;
-void main(){ float r = length(vQ); o = vec4(0.0, 0.0, 0.0, smoothstep(1.0, 0.15, r) * uK); }`,FULL_VS=`#version 300 es
+precision highp float; in vec2 vQ; in float vK; uniform float uK; out vec4 o;
+void main(){ float r = length(vQ); o = vec4(0.0, 0.0, 0.0, min(0.92, smoothstep(1.0, 0.15, r) * uK * vK)); }`,FULL_VS=`#version 300 es
 out vec2 vU; void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); vU = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`,DOWN_FS=`#version 300 es
 precision highp float; in vec2 vU; uniform sampler2D uSrc; uniform vec2 uTx; uniform float uThr, uPre, uDec; out vec4 o;
 vec3 s(vec2 d) { return texture(uSrc, vU + d * uTx).rgb; }
@@ -969,7 +1001,7 @@ for (int i = 0; i < 48; i++) { uv -= d; acc += texture(uSrc, uv).rgb * w; w *= 0
 o = vec4(acc * (uK / 48.0), 1.0); }`,FINAL_FS=`#version 300 es
 precision highp float; in vec2 vU;
 uniform sampler2D uHdr, uBloom, uShaft; uniform float uBloomK, uShaftK, uExpo, uDec, uTime, uBar, uVig, uCA, uGrain, uSat, uCon, uDirt;
-uniform vec3 uLift, uGain; uniform vec2 uRes; out vec4 o;
+uniform vec3 uLift, uGain; uniform vec2 uRes; uniform float uNos; out vec4 o;
 float hh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 acesT(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 float dirt(vec2 uv) { vec2 p = uv * vec2(uRes.x / uRes.y, 1.0) * 3.0; float s = 0.0;
@@ -979,6 +1011,7 @@ void main(){
 vec2 uv = vU, dc = uv - 0.5; float ca = uCA * dot(dc, dc);
 vec3 h = vec3(texture(uHdr, uv - dc * ca).r, texture(uHdr, uv).g, texture(uHdr, uv + dc * ca).b) * uDec;
 vec3 bl = texture(uBloom, uv).rgb;
+if (uNos > 0.002) { float e = smoothstep(0.16, 0.60, length(dc * vec2(1.0, 0.86))) * uNos; vec3 b = h; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854 + 0.39, r = (i % 2 == 0 ? 0.009 : 0.019) * e; b += texture(uHdr, uv + vec2(cos(a), sin(a) * uRes.x / uRes.y) * r).rgb * uDec; } h = mix(h, b / 9.0, min(1.0, e * 2.0)); bl *= 1.0 + 1.3 * uNos; }
 vec3 c = h + bl * uBloomK * (1.0 + uDirt * dirt(uv)) + texture(uShaft, uv).rgb * uShaftK;
 c = acesT(c * uExpo);
 float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -987,6 +1020,8 @@ c = mix(uLift, vec3(1.0), c) * uGain;
 c = pow(max(c, 0.0), vec3(1.0 / 2.2));
 c = clamp((c - 0.5) * uCon + 0.5, 0.0, 1.0);
 c *= 1.0 - uVig * dot(dc, dc) * 1.8;
+if (uNos > 0.002) { float l2 = dot(c, vec3(0.2126, 0.7152, 0.0722)), lk1 = smoothstep(0.95, 0.0, distance(uv, vec2(1.06 + 0.05 * sin(uTime * 0.31), 0.92 + 0.10 * sin(uTime * 0.23)))), lk2 = smoothstep(0.75, 0.0, distance(uv, vec2(-0.08, 0.20 + 0.08 * sin(uTime * 0.27 + 2.0))));
+vec3 w = mix(vec3(l2), c, 0.66) * vec3(1.10, 0.985, 0.80) + vec3(0.050, 0.030, 0.012); w = 1.0 - (1.0 - w) * (1.0 - vec3(0.62, 0.30, 0.09) * lk1 * lk1 * 0.85) * (1.0 - vec3(0.50, 0.20, 0.08) * lk2 * lk2 * 0.6); c = mix(c, w, uNos * 0.92); }
 c += (hh(uv * uRes + fract(uTime * 7.3) * 91.0) - 0.5) * uGrain;
 if (uv.y < uBar || uv.y > 1.0 - uBar) c = vec3(0.0);
 o = vec4(c, 1.0);
