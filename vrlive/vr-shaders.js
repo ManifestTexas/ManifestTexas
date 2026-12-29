@@ -380,7 +380,7 @@ layout(location=3) in vec4 iA; layout(location=4) in vec4 iB; layout(location=5)
 layout(location=7) in vec4 a0; layout(location=8) in vec4 a1; layout(location=9) in vec4 a2; layout(location=10) in vec4 aK;
 uniform mat4 uP, uV; uniform float uBeat, uHype, uTime, uDrop, uNight, uDropAge; uniform vec3 uMe, uEye; uniform vec3 uPal[64];
 uniform vec4 uMov[16]; uniform int uMovN; uniform vec3 uJ[8]; uniform float uHw, uPx; uniform vec4 uTop, uBot; uniform float uKeep; uniform vec3 uHairC[4]; flat out float vFade;
-uniform float uHr, uFd; uniform vec4 uQ[16]; uniform vec3 uHp; uniform float uFp; uniform vec4 uSw;
+uniform float uHr, uFd; uniform vec4 uQ[16]; uniform vec3 uHp; uniform float uFp; uniform vec4 uSw; uniform vec4 uGc[2], uGa[2]; uniform vec2 uGk;
 out vec3 vW; out vec3 vN; out vec2 vT; flat out vec4 vTint; flat out int vKd; out float vOcc; out float vAo;
 #ifndef FAR
 out mat3 vR; flat out float vMi; flat out float vSd;
@@ -395,6 +395,7 @@ ${GPOSE}
 ${HFN}
 ${MOVED}
 vec4 QQ(int j) { return uHr > 0.5 ? uQ[j] : mvq(j); }
+mat3 rA(vec3 a, float t) { float c = cos(t), s = sin(t), k = 1.0 - c; return mat3(c + a.x * a.x * k, a.y * a.x * k + a.z * s, a.z * a.x * k - a.y * s, a.x * a.y * k - a.z * s, c + a.y * a.y * k, a.z * a.y * k + a.x * s, a.x * a.z * k + a.y * s, a.y * a.z * k - a.x * s, c + a.z * a.z * k); }
 /* Whatever hangs over both legs (a dress, a skirt, a coat, a long tee: realDrape in real.js marks it) isn't glued to them. Every spot of it could go with the right leg, with the left one, or
 just hang there, and it goes with whichever pushes it out the farthest. So the cloth goes round both legs like a band, tight between them when you stride, and a leg never comes through it.
 sl: how far off the leg this spot hangs when you stand still; wt, kw: how much it's part of the hip and of the knee */
@@ -427,8 +428,13 @@ if (uFp > 0.5 && a2.x > 0.30) p = uJ[0] * sc + vec3(0.0, -0.012, 0.0);
 if (uHr > 0.5 || CL) {
 int s = side < 0.0 ? 0 : 1; vec4 q15 = uQ[15], qU = a0.x > 0.002 ? QQ(3 + s) : vec4(0.0, 0.0, 0.0, 1.0); if (CL && uHr < 0.5) { q15 = vec4(0.0, 0.0, mode == 3 ? -0.45 : dance ? -0.3 : 0.0, dance ? (bit(fl, 4.0) && uNight > 0.5 ? -0.85 : -0.3) : 0.0); if (a0.x > 0.002) { float up = mvUp(qU); q15.xy = vec2(up); } }
 if (a0.x > 0.002) { vec3 sh = uJ[1] * mr, el = uJ[2] * mr, wp0 = uJ[3] * mr; float rs = s == 0 ? q15.x : q15.y;
-if (a0.z > 0.5 && vKd != 2) { float o = (s == 0 ? q15.z : q15.w) * side, fy = wp0.y - p.y; vec3 k2 = wp0 + vec3(-side * 0.030, -0.112, 0.0), k1 = wp0 + vec3(-side * 0.018, -0.080, 0.0);
-float b2 = (o * side > 0.0 ? 0.55 : 1.15) * o * smoothstep(0.100, 0.124, fy), b1 = (o * side > 0.0 ? 0.36 : 0.95) * o * smoothstep(0.068, 0.092, fy); mat3 G = rZ(b2); p = k2 + G * (p - k2); R = G * R; G = rZ(b1); p = k1 + G * (p - k1); R = G * R; }
+/* A hand that holds something closes round it. uGc: the middle of what's held, from the wrist, and how thick it is; uGa: which way it runs, and how far the fingers have closed; uGk: how firmly nothing of the hand may be inside it.
+The fingers bend at their two rows of knuckles by what fits that thickness (measured on the hands themselves, 12 to 47 mm), the thumb stays out of that bend, and whatever is still inside is moved out to the surface, the far side of a finger by a finger's thickness more. */
+if (a0.z > 0.5 && vKd != 2) { float o = (s == 0 ? q15.z : q15.w) * side, fy = wp0.y - p.y; vec4 gc = uGc[s], ga = uGa[s]; float gp = s == 0 ? uGk.x : uGk.y, hs = length((uJ[2] - uJ[3]) * sc) / 0.233, hk = mix(1.0, hs, ga.w); vec3 k2 = wp0 + vec3(-side * 0.030, -0.112, 0.0) * hk, k1 = wp0 + vec3(-side * 0.018, -0.080, 0.0) * hk;
+float b2 = (o * side > 0.0 ? 0.55 : 1.15) * o * smoothstep(0.100 * hk, 0.124 * hk, fy), b1 = (o * side > 0.0 ? 0.36 : 0.95) * o * smoothstep(0.068 * hk, 0.092 * hk, fy);
+if (ga.w > 0.001) { float rr = max(gc.w / hs, 0.009), tw = smoothstep(0.022 * hs, 0.036 * hs, p.z - wp0.z) * smoothstep(0.112 * hs, 0.096 * hs, fy); b2 = mix(b2, -side * (0.62 + 0.009 / rr) * smoothstep(0.100 * hk, 0.124 * hk, fy) * (1.0 - tw), ga.w); b1 = mix(b1, -side * (-0.75 + 0.0195 / rr) * smoothstep(0.068 * hk, 0.092 * hk, fy) * (1.0 - tw), ga.w); }
+vec3 za = normalize(mix(vec3(0.0, 0.0, 1.0), ga.z < 0.0 ? -ga.xyz : ga.xyz, ga.w)); mat3 G = rA(za, b2); p = k2 + G * (p - k2); R = G * R; G = rA(za, b1); p = k1 + G * (p - k1); R = G * R;
+if (gp > 0.001) { vec3 gd = p - wp0 - gc.xyz, gq = gd - ga.xyz * dot(gd, ga.xyz); float gl2 = length(gq); vec3 ge = gq / max(gl2, 1e-5); float lim = gc.w + 0.0012 + 0.013 * hs * clamp(0.5 + 0.5 * dot(R * n, ge), 0.0, 1.0); if (gl2 < lim) p += ge * (lim - gl2) * gp; } }
 if (a0.z > 0.002) { mat3 K = qw(QQ(7 + s), a0.z); p = wp0 + K * (p - wp0); R = K * R; }
 if (a0.y > 0.002) { mat3 F = qw(QQ(5 + s), a0.y); p = el + F * (p - el); R = F * R; }
 mat3 U = qw(qU, a0.x); p = sh + U * (p - sh); R = U * R; p += vec3(-side * 0.018, 0.045, 0.0) * rs * a0.x; }
@@ -466,7 +472,7 @@ vOcc = mix(0.5, 1.0, smoothstep(0.0, 1.3, p.y));
 p.y += jump - drop; p.x += hipShift; mat3 Ry = rY(iB.w); p = Ry * p; R = Ry * R; n = R * n; hn = R * hn;
 }
 ${HROOM}
-vFade = uFd * (uFp < -0.5 ? smoothstep(0.24, 0.50, length(uEye.xz - xz)) : 1.0);
+vFade = uFd * (uFp < -0.5 ? smoothstep(0.24, 0.50, length(uEye.xz - xz)) : uHr < 0.5 ? smoothstep(0.34, 0.80, length(uEye.xz - xz)) : 1.0);
 vec3 wp = p + (uHr > 0.5 ? uHp : vec3(xz.x, iC.w, xz.y)); vT = aT; vAo = aN.w;
 #ifndef FAR
 vR = R;

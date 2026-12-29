@@ -82,3 +82,21 @@ Photos, stories, pages, chats and shows, on `/friends`, `/u/HANDLE` and `/p/POST
   48 hours (the Take It Down Act), and `/takedown` tells people how to ask.
 - Photos live in the site's Redis, with a limit (`SOCIAL_MAX_MB`, 120 MB unless it's set). The People tab shows how full it is. When it's full,
   new photos stop and the control room gets an email; everything else keeps working. More room means moving them to file storage.
+
+## The VR venue: hands, bins and a page that never zooms (Dec 28, 2026)
+
+- **`vrlive/vr-fit.js`** (a plain script, first thing in `pages/vr.html` and in `vrdate/index.html`): the venue never zooms as a page. Safari's pinch, two
+  fingers anywhere and a double tap are stopped, a box you type in can't make Safari jump in, and the page goes back to the top after the keyboard.
+  If the page is zoomed anyway, the whole body is laid over the part of the screen that's visible and shrunk by the same amount, so the stick and
+  the Action button are never under the address bar. A photo in the booth (`.yb-rs img`) zooms in its own frame instead: pinch, double tap, drag.
+- **A hand closes round what it holds.** `arm()` in `vr-1.js` puts the palm against the thing (`gripAt`, `handSize`) and tells the people's shader
+  where it is (`gripSet` -> `P.g` -> `gripU()` -> `uGc`, `uGa`, `uGk` in `REAL_VS`). The shader bends both rows of knuckles by what fits that
+  thickness, keeps the thumb out of the bend and moves anything still inside out to the surface. The numbers were measured on the hands themselves
+  (12 to 47 mm). Things thinner than 20 mm (a lime wedge) are pinched as before. A drink carried in the left hand, a neighbour's cup and the
+  bartenders' bottles, tins, glasses and taps all go through it; `fixed()` in `vr-backbar.js` uses the same point (`MV.gripAt`).
+- **Glasses in the booth** (`vr-avatar.js`, `vr-figure.js`): a lens has one smooth curve and a soft reflection, so one lens can't go grey while the
+  other stays dark; a thin frame far from the camera doesn't sparkle.
+- **Trash cans** are built by `cans()` in `vr-life.js`: a steel bin, a liner, cups in it and on the floor, TRASH lit on four sides (`sTrash`).
+- **Too close to the camera**: anyone within 0.8 m of it fades out (`nearK()` in `vr-1.js`, and `vFade` in `REAL_VS` for the far crowd), and people
+  who can step aside keep 0.5 m from you (`crowdPush` in `vr-life.js`).
+- **The hand fan** is held up in front of you and fanned (`V.inHand` in `vr-1.js`), not carried flat at the hip.
