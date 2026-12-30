@@ -61,9 +61,9 @@ async function load() { try { shows = (await api('/api/public?a=shows')).shows |
 async function loadComps() { try { const r = await api('/api/compete?a=list'); comps = (r.comps || []).slice(0, 6); known = [...(r.comps || []), ...(r.closed || [])]; if (drawn) draw() } catch { } }
 
 /* ---------- the rooms: the venue's own names and pictures ---------- */
-const ROOMS = [['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['neon', 'Starlight Carnival', 'Ferris wheel and a drone show'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],
+const ROOMS = [['neon', 'Starlight Carnival', 'Four rides and a drone show'], ['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],
   ['temple', 'The Lost Temple', 'Lanterns, stone and fire'], ['sun', 'Golden Hour', 'Sunset arches and gold streamers'], ['bass', 'The Bass Pit', 'Red lasers, heavy drops'], ['vinyl', 'The Vinyl Room', 'Dig through the crates'], ['studio', 'The Studio', 'Sit in on a session'], ['under', 'The Underground', 'Velvet booths, low light']];
-$('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp?2" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
+$('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp?${k === 'neon' ? 3 : 2}" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
 
 /* ---------- channels, alerts, and shows in person ---------- */
 fill($('#followForm'));
