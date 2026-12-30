@@ -63,7 +63,7 @@ async function loadComps() { try { const r = await api('/api/compete?a=list'); c
 /* ---------- the rooms: the venue's own names and pictures ---------- */
 const ROOMS = [['neon', 'Starlight Carnival', 'Four rides and a drone show'], ['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],
   ['temple', 'The Lost Temple', 'Lanterns, stone and fire'], ['sun', 'Golden Hour', 'Sunset arches and gold streamers'], ['bass', 'The Bass Pit', 'Red lasers, heavy drops'], ['vinyl', 'The Vinyl Room', 'Dig through the crates'], ['studio', 'The Studio', 'Sit in on a session'], ['under', 'The Underground', 'Velvet booths, low light']];
-$('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp?${k === 'neon' ? 3 : 2}" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
+$('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp?3" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
 
 /* ---------- channels, alerts, and shows in person ---------- */
 fill($('#followForm'));
