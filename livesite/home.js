@@ -61,8 +61,8 @@ async function load() { try { shows = (await api('/api/public?a=shows')).shows |
 async function loadComps() { try { const r = await api('/api/compete?a=list'); comps = (r.comps || []).slice(0, 6); known = [...(r.comps || []), ...(r.closed || [])]; if (drawn) draw() } catch { } }
 
 /* ---------- the rooms: the venue's own names and pictures ---------- */
-const ROOMS = [['neon', 'Starlight Carnival', 'Four rides and a drone show'], ['cyber', 'Cyber Dome', 'Glass floor, neon canopy'], ['canyon', 'The Canyon', 'Red rock at sundown'], ['crystal', 'The Crystal Palace', 'Chandeliers and marble'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop over the city'],
-  ['temple', 'The Lost Temple', 'Lanterns, stone and fire'], ['sun', 'Golden Hour', 'Sunset arches and gold streamers'], ['bass', 'The Bass Pit', 'Red lasers, heavy drops'], ['vinyl', 'The Vinyl Room', 'Dig through the crates'], ['studio', 'The Studio', 'Sit in on a session'], ['under', 'The Underground', 'Velvet booths, low light']];
+const ROOMS = [['neon', 'Starlight Carnival', 'Four rides and a drone show'], ['cyber', 'Cyber Dome', 'Kinetic lights over a glass floor'], ['canyon', 'The Canyon', 'Balloon glow over red rock'], ['crystal', 'The Crystal Palace', 'Snow under the glass'], ['club', 'The Club', 'A ceiling made of light'], ['skyline', 'Neon Skyline', 'A rooftop, an airship, the city'],
+  ['temple', 'The Lost Temple', 'A lantern release, stone and fire'], ['sun', 'Golden Hour', 'A kite festival at sunset'], ['bass', 'The Bass Pit', 'The pit, CO2 and red lasers'], ['vinyl', 'The Vinyl Room', 'Dig through the crates'], ['studio', 'The Studio', 'Sit in on a session'], ['under', 'The Underground', 'Velvet booths, low light']];
 $('#roomList').innerHTML = ROOMS.map(([k, n, t]) => `<a class="rm" href="/vr?stage=${k}"><img src="/assets/img/room/${k}.webp?3" alt="" loading="lazy" decoding="async"><span><b>${n}</b><small>${t}</small></span></a>`).join('');
 
 /* ---------- channels, alerts, and shows in person ---------- */
