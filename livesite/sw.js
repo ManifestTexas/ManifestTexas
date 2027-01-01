@@ -3,7 +3,7 @@
 //   the last saved copy shows right away while the fresh one loads behind it for next time.
 // - Fonts and versioned files (?v=...) never change, so they're kept on the phone and never downloaded twice.
 // - Other files come from the network, with the saved copy only when there's no connection. Video and data are never cached.
-const V = 'mtl-app-48';   // 2026-12-30: a festival layer in every venue, the pit, fire on the wings, the drone picker everywhere
+const V = 'mtl-app-49';   // 2026-12-31: the festival passport, sponsors in the sky, New this month on the home page
 const OFFLINE = '/offline.html';
 const KEEP = ['/assets/manifest-gold.png'];   // fonts are kept as pages use them (a page that never needs the big set never downloads it)
 const SLOW_MS = 3500;
