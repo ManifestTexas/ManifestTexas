@@ -109,3 +109,10 @@ Photos, stories, pages, chats and shows, on `/friends`, `/u/HANDLE` and `/p/POST
 - It always plays **without sound**, and the file has no audio track: these flyers often carry somebody else's song, and the venue sells tickets.
 - To add one: a 4:5 mp4 without audio, 576x720, under about 4 MB, in `assets/media/motion-NAME.mp4` (the live site serves it at `/media/`), then a line in `MF`.
   A phone that saves data or asks for less motion gets the still flyer, and so does a show that isn't listed.
+
+## A wide picture for a show's shared link (Jan 2, 2027)
+
+- Facebook shows a tall flyer as a small cropped square beside the link. A show with a wide picture (1200x630) gets the big preview instead: the flyer whole and centered on its own colors.
+- To give a show one: `python3 tools/live/flyer_card.py FLYER.jpg assets/img/share/NAME-v1.jpg "Live|in VR" "En vivo|en VR"` (it needs the site's fonts and the gold logo on the machine), then add `"<show slug>": "NAME-v1.jpg"` to `assets/img/share/wide.json` and publish. The server (`api/og.js`, `wideImg`) reads that list every five minutes: no server change.
+- A picture that changes gets a new file name (`-v2`): Facebook keeps the old one otherwise.
+
