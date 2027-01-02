@@ -154,9 +154,13 @@ async function collect(cs, quiet) {
     }
   }
 }
+// A tip of $5 or more comes with trading card packs. The VR venue picks this note up on this phone and hands the packs out (vrlive: tcPaid in the fest code).
+function tcCredit(sid, amount) {
+  try { const L = store.get('mtl:tcpaid', []), list = Array.isArray(L) ? L : []; if (list.some(p => p && p.sid === sid)) return; list.push({ sid, slug, amount: +amount || 0, at: Date.now() }); store.set('mtl:tcpaid', list.slice(-40)) } catch { }
+}
 async function tipped(cs) {
   for (let n = 0; n < 6; n++) {
-    try { const r = await api('/api/public', { a: 'tipclaim', slug, session: cs }); return toast(`Tip sent: ${money(r.amount)}. It’s in the chat.`) }
+    try { const r = await api('/api/public', { a: 'tipclaim', slug, session: cs }); tcCredit(cs, r.amount); return toast(`Tip sent: ${money(r.amount)}. It’s in the chat.${r.amount >= 500 ? ' Your card packs are waiting in the VR venue.' : ''}`) }
     catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 402) return toast(e.message, true); if (!n) toast('Your tip went through. It shows up in the chat in a moment.'); await wait(2500 * (n + 1)) }
   }
 }
