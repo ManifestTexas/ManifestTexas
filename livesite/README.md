@@ -100,3 +100,12 @@ Photos, stories, pages, chats and shows, on `/friends`, `/u/HANDLE` and `/p/POST
 - **Too close to the camera**: anyone within 0.8 m of it fades out (`nearK()` in `vr-1.js`, and `vFade` in `REAL_VS` for the far crowd), and people
   who can step aside keep 0.5 m from you (`crowdPush` in `vr-life.js`).
 - **The hand fan** is held up in front of you and fanned (`V.inHand` in `vr-1.js`), not carried flat at the hip.
+
+## Motion flyers in the VR venue (Jan 2, 2027)
+
+- Before a show starts, the venue's big screen plays the show's **motion flyer** beside the countdown (at the door too, before there's a ticket). It's in `vrlive/vr-4.js`:
+  `MF` lists which shows have one (a pattern for the show's address, then the video), `motionFlyer()` loads and plays it, `waitScreen()` draws it. The screen's colors tint the
+  room's lights, so the flyer does too. It stops for good once the show is live or over, and when nobody is looking.
+- It always plays **without sound**, and the file has no audio track: these flyers often carry somebody else's song, and the venue sells tickets.
+- To add one: a 4:5 mp4 without audio, 576x720, under about 4 MB, in `assets/media/motion-NAME.mp4` (the live site serves it at `/media/`), then a line in `MF`.
+  A phone that saves data or asks for less motion gets the still flyer, and so does a show that isn't listed.
