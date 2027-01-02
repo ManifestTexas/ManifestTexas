@@ -4,7 +4,7 @@ import asyncio, sys, base64
 from playwright.async_api import async_playwright
 FL, O, L, R = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 u = lambda f, m: f'data:{m};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
-S = '/home/claude/evo/wt/livesite/'; fly = u(FL, 'image/jpeg'); logo = u('/home/claude/gold/out/manifest-gold-1200.png', 'image/png')
+S = '/home/claude/manifesttexas/livesite/'; fly = u(FL, 'image/jpeg'); logo = u('/home/claude/gold/out/manifest-gold-1200.png', 'image/png')
 side = lambda t: "<div class=p><i></i><h1>" + t.replace('|', '<br>') + f"</h1><i></i><img class=l src='{logo}'></div>"
 H = f"""<style>@font-face{{font-family:MS;src:url({u(S + 'fonts/manifest-serif.woff2', 'font/woff2')})}}*{{box-sizing:border-box}}
 body{{margin:0;background:#000;width:1200px;height:630px;overflow:hidden;position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}}

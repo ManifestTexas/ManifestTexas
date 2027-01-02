@@ -69,7 +69,7 @@ you touch. The Mix-Off sign-up (`/compete/SLUG`) is live with real DJs: its form
 
 ## The server
 A copy of the live server's code is in `/home/claude/manifesttexas/tools/live/srv/` (its own small git repo; the first commit is what's live). `server2.mjs` runs it. Fix server
-bugs there, only where your task says so. The server publishes from the private repo `ManifestTexas/manifest`, branch `live-site` (push there, then make a production deployment of that commit from git on the Vercel project `manifest-texas-live`; a push alone deploys nothing). Still: change as few files as possible,
+bugs there, only where your task says so. **Every server file that changes has to be retyped by hand to publish it**, so: change as few files as possible,
 put new things in new small files, and don't touch a file over 20 KB unless the fix can't live anywhere else. Every change keeps working with data already
 saved and with an older page still open on someone's phone. List each changed file and why in your report. No new environment settings.
 
